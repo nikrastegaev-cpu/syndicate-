@@ -169,11 +169,12 @@ const unlock=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();a
 const beep=(...notes)=>{if(!sound||!ac)return;ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)});navigator.vibrate&&navigator.vibrate(80)};
 $('#snd').onclick=()=>{sound=!sound;localStorage.setItem('sound',sound?'on':'off');label();unlock();beep(660,990)};
 let last,missed=0,chatN=0,paintDm=()=>{};
+const mentionsMe=(m,nick)=>Array.from(String(m.body||'').matchAll(/@([\\p{L}\\p{N}_-]{1,24})/gu),x=>x[1].toLocaleLowerCase()).includes(String(nick||'').toLocaleLowerCase());
 function notify(d){
   const top=a=>Math.max(0,...a.map(x=>x.id)),now={chat:top(d.chat),news:top(d.news),events:top(d.events)};
   if(last){
     for(const[k,tune]of[['chat',[880]],['news',[523,784]]]){
-      const fresh=d[k].filter(x=>x.id>last[k]&&!(k==='chat'&&x.nick===d.nick));
+      const fresh=d[k].filter(x=>x.id>last[k]&&!(k==='chat'&&(x.nick===d.nick||!mentionsMe(x,d.nick))));
       if(!fresh.length)continue;
       beep(...tune);
       const b=document.querySelector('[data-t='+k+']');
@@ -320,7 +321,7 @@ function render(d){
   notify(d);
   {const max=Math.max(0,...d.chat.map(m=>m.id));
   if(!$('#chat').hidden&&!document.hidden){localStorage.setItem('seenChat',max);chatN=0}
-  else chatN=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick).length;
+  else chatN=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick&&mentionsMe(m,d.nick)).length;
   paintDm()}
   const preserveChatPlayback=[...document.querySelectorAll('#log audio,#log video')].some(x=>!x.paused);
   const state=JSON.stringify({...d,code:0});if(state===seen)return;seen=state;
