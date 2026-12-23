@@ -996,7 +996,12 @@ const openDmTarget=(target,title,group)=>{
   dmPoll().catch(()=>{});
 };
 const dmList=()=>{dmWith=null;dmSeen='';listSeen='';const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);dmPoll().catch(()=>{})};
-$('#dmTab').onclick=dmList;setInterval(()=>dmPoll().catch(()=>{}),5000);dmPoll().catch(()=>{});
+$('#dmTab').onclick=dmList;
+const showNetworkError=e=>{const message=e?.message||'сервер не отвечает';const target=$('#dmStatus');if(target)target.textContent='Нет связи с сервером. Проверьте мобильную сеть или DNS. ('+message+')';else say('Нет связи с сервером. Проверьте сеть или DNS. ('+message+')')};
+const pollDm=()=>dmPoll().catch(showNetworkError);
+setInterval(pollDm,5000);pollDm();
+window.addEventListener('offline',()=>say('Нет подключения к интернету.'));
+window.addEventListener('online',()=>{say('Связь восстановлена. Подключаемся…');api().catch(showNetworkError);pollDm()});
 // музыка и видео
 $('#clip').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;say('Загрузка…');
   try{await api('chat',{body:await upload(file)});db.functions.invoke('push',{body:{code,action:'send',kind:'chat'}}).catch(()=>{});say('');$('#log').scrollTop=1e9}
@@ -1059,6 +1064,7 @@ const all=el('button','@все');all.type='button';all.onclick=()=>{const i=$('#
     }else paint(false);
   }catch(e){btnPush.hidden=false;btnPush.disabled=true;btnPush.textContent=t('Уведомления недоступны');hint.hidden=false;hint.textContent=t('Не получилось')+': '+e.message}
 })();form('#nf','news');form('#if','invite');
-api();timer=setInterval(api,5000);
+const refreshApp=()=>api().catch(showNetworkError);
+refreshApp();timer=setInterval(refreshApp,5000);
 }
 </script></body></html>
