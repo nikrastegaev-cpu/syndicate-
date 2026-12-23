@@ -360,6 +360,35 @@ body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
   }
 }
 
+
+/* Compact, searchable group creation dialog */
+.dm-modal{
+  position:fixed!important;z-index:1000;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;
+  transform:translate(-50%,-50%);width:calc(100vw - 28px);max-width:420px;
+  max-height:calc(82vh - env(safe-area-inset-top,0px));min-height:0;
+  overflow:hidden;box-sizing:border-box;padding:13px;gap:9px;
+  background:linear-gradient(160deg,#285783,#183e6b);border:2px solid #78bfe8;border-radius:18px;
+  box-shadow:0 16px 48px #061a36bb;display:flex;flex-direction:column;
+}
+.dm-modal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+.dm-modal-head h3{margin:0;font-size:19px;line-height:1.2}
+.dm-modal .dm-modal-close{width:34px;height:34px;min-height:34px;padding:0;border-radius:10px;flex:none}
+.dm-modal input.dm-group-name,.dm-modal input.dm-group-search{
+  box-sizing:border-box;width:100%;height:43px;min-height:43px;flex:none;padding:8px 12px;
+  border:2px solid #8cc9eb;border-radius:11px;background:#e8f5ff;color:#203b5a;font-size:15px;
+}
+.dm-modal .dm-group-count{flex:none;color:#d9edff;font-size:13px;font-weight:800;padding:0 3px}
+.dm-modal .dm-contacts{flex:1 1 auto;min-height:90px;max-height:34vh;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:5px;padding:2px}
+.dm-modal .dm-contact{display:flex;align-items:center;gap:9px;min-height:42px;padding:7px 9px;
+  border:1px solid #6b9dc2;border-radius:10px;background:#315f8a;color:#fff;box-sizing:border-box}
+.dm-modal .dm-contact[hidden]{display:none}
+.dm-modal .dm-contact input{width:19px;height:19px;flex:none;margin:0;accent-color:#42b6ed}
+.dm-modal .dm-contact-name{flex:1;min-width:0;font-size:14px;font-weight:800;overflow-wrap:anywhere}
+.dm-modal .dm-contact-status{flex:none;color:#c5e1f4;font-size:11px}
+.dm-modal .dm-group-actions{display:flex;gap:8px;flex:none;margin-top:2px}
+.dm-modal .dm-group-actions button{flex:1;min-width:0;min-height:42px;padding:8px 10px;font-size:14px}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -756,18 +785,38 @@ const showContacts=box=>{
 };
 const createGroup=box=>{
   const modal=el('div');modal.className='dm-modal';
-  modal.append(el('h3','Создать группу'));
-  const name=el('input');name.type='text';name.maxLength=48;name.placeholder='Название группы';modal.append(name);
+  const head=el('div');head.className='dm-modal-head';
+  head.append(el('h3','Создать группу'));
+  const close=el('button','✕');close.type='button';close.className='dm-modal-close';close.onclick=()=>modal.remove();head.append(close);
+  modal.append(head);
+  const name=el('input');name.type='text';name.maxLength=48;name.placeholder='Название группы';name.className='dm-group-name';modal.append(name);
+  const people=(data0?.people||[]).filter(p=>p.nick!==data0.nick);
+  const search=el('input');search.type='search';search.placeholder='🔎 Найти участника';search.className='dm-group-search';modal.append(search);
+  const count=el('div','Выбрано: 0');count.className='dm-group-count';modal.append(count);
   const contacts=el('div');contacts.className='dm-contacts';
-  for(const p of (data0?.people||[]).filter(p=>p.nick!==data0.nick)){
-    const row=el('label');row.className='dm-contact';const cb=el('input');cb.type='checkbox';cb.value=p.nick;
-    row.append(cb,el('span',p.nick));contacts.append(row);
+  const checks=[];
+  const updateCount=()=>{const n=checks.filter(x=>x.cb.checked).length;count.textContent='Выбрано: '+n};
+  for(const p of people){
+    const row=el('label');row.className='dm-contact';row.dataset.nick=p.nick.toLocaleLowerCase();
+    const cb=el('input');cb.type='checkbox';cb.value=p.nick;
+    const label=el('span',p.nick);label.className='dm-contact-name';
+    const status=el('small',p.online?'В сети':'Не в сети');status.className='dm-contact-status';
+    row.append(cb,label,status);contacts.append(row);checks.push({row,cb});
+    cb.addEventListener('change',updateCount);
   }
+  search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase();for(const x of checks)x.row.hidden=!x.row.dataset.nick.includes(q)});
   modal.append(contacts);
-  const actions=el('div');actions.className='dm-actions';
+  const actions=el('div');actions.className='dm-actions dm-group-actions';
   const cancel=el('button','Отмена');cancel.type='button';cancel.onclick=()=>modal.remove();
-  const make=el('button','Создать');make.type='button';make.className='main';
-  make.onclick=async()=>{const selected=[...contacts.querySelectorAll('input:checked')].map(x=>x.value);if(!name.value.trim()||!selected.length){say('Укажите название и выберите участников.');return}make.disabled=true;try{const{data,error}=await db.rpc('dm_group_create',{p_code:code,p_name:name.value.trim(),p_members:selected});if(error)throw error;modal.remove();await dmPoll();openGroup(data.id,name.value.trim())}catch(e){say('Не получилось создать группу: '+e.message)}finally{make.disabled=false}};
+  const make=el('button','Создать группу');make.type='button';make.className='main';
+  make.onclick=async()=>{
+    const selected=checks.filter(x=>x.cb.checked).map(x=>x.cb.value);
+    if(!name.value.trim()||!selected.length){say('Укажите название и выберите хотя бы одного участника.');return}
+    make.disabled=true;
+    try{const{data,error}=await db.rpc('dm_group_create',{p_code:code,p_name:name.value.trim(),p_members:selected});if(error)throw error;modal.remove();await dmPoll();openGroup(data.id,name.value.trim())}
+    catch(e){say('Не получилось создать группу: '+e.message)}
+    finally{make.disabled=false}
+  };
   actions.append(cancel,make);modal.append(actions);box.append(modal);name.focus();
 };
 const dmPoll=async(body)=>{
