@@ -183,6 +183,9 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 #dmLog .dm-face{width:43px;height:43px;flex:none}
 #dmLog .dm-bubble{box-shadow:0 2px 0 #102f55;border-radius:13px 13px 13px 4px}
 #dmLog .dm-message.me .dm-bubble{border-radius:13px 13px 4px 13px}
+/* Frame badge on private avatars must use the same 40px anchor as ordinary chat. */
+#dmLog .dm-face{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;overflow:visible!important;box-sizing:border-box}
+#dmLog .dm-face[class*=f-]:after{right:-9px;bottom:-9px;font-size:18px;line-height:1}
 
 /* Keep the private-message composer visible and usable on small/mobile screens. */
 #dm{box-sizing:border-box;min-height:0;overflow:hidden;padding-bottom:8px!important}
