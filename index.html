@@ -603,7 +603,7 @@ const dmPoll=async(body)=>{
       const face=el('div');face.className='dm-face';
       if(person?.avatar)face.append(photo(person.avatar));else face.textContent=[...(person?.nick||title)][0]?.toUpperCase()||'?';
       const body=el('div');body.className='dm-content';
-      if(!mine&&m.nick)body.append(el('div',m.nick).className='dm-sender');
+      if(!mine&&m.nick){const sender=el('div',m.nick);sender.className='dm-sender';body.append(sender)}
       const bubble=el('div');bubble.className='dm-bubble';bubble.append(...rich(m.body));
       const tm=el('small',dt.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));tm.className='dm-time';bubble.append(tm);
       body.append(bubble);a.append(face,body);rows.push(a);
