@@ -120,7 +120,9 @@ body:has(#nl-badge-frame) nav{bottom:calc(60px + env(safe-area-inset-bottom,0px)
 body:has(#nl-badge-frame):not(.chat){padding-bottom:150px}
 body.chat:has(#nl-badge-frame) main{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
 body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
-\n.news-tabs{margin:0 0 10px;border-radius:12px;overflow:hidden}.news-tabs button{font-size:14px}#faqList details{padding:12px 2px;border-top:1px solid var(--line)}#faqList details:first-of-type{margin-top:8px}#faqList summary{cursor:pointer;font-weight:700;color:var(--acc)}#faqList details p{margin:8px 0 0}\n</style></head><body>
+
+.news-tabs{margin:0 0 10px;border-radius:12px;overflow:hidden}.news-tabs button{font-size:14px}#faqList details{padding:12px 2px;border-top:1px solid var(--line)}#faqList details:first-of-type{margin-top:8px}#faqList summary{cursor:pointer;font-weight:700;color:var(--acc)}#faqList details p{margin:8px 0 0}
+</style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
 <nav><button data-t="home" class="on">Союз</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button></nav>
@@ -156,7 +158,9 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   $('#log').scrollTop=1e9;
   if(b.dataset.t==='chat')chatN=0;paintDm();
 });
-const when=t=>new Date(t).toLocaleString(lang,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});\n$('#newsTab').onclick=()=>{$('#newsTab').classList.add('on');$('#faqTab').classList.remove('on');$('#newsList').hidden=false;$('#faqList').hidden=true};$('#faqTab').onclick=()=>{$('#faqTab').classList.add('on');$('#newsTab').classList.remove('on');$('#newsList').hidden=true;$('#faqList').hidden=false};\n
+const when=t=>new Date(t).toLocaleString(lang,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+$('#newsTab').onclick=()=>{$('#newsTab').classList.add('on');$('#faqTab').classList.remove('on');$('#newsList').hidden=false;$('#faqList').hidden=true};$('#faqTab').onclick=()=>{$('#faqTab').classList.add('on');$('#newsTab').classList.remove('on');$('#newsList').hidden=true;$('#faqList').hidden=false};
+
 
 let ac,sound=localStorage.getItem('sound')!=='off';
 const label=()=>$('#snd').textContent=t(sound?'🔔 Звук включён':'🔕 Звук выключен');
