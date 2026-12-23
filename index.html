@@ -39,7 +39,7 @@ nav button[data-n]:after{content:attr(data-n);position:absolute;top:0;right:12%;
 .row{display:flex;gap:5px;align-items:center;width:100%}.row input[name=body]{flex:1 1 0;width:0;min-width:0;border-radius:8px}
 .row button,.row label{flex:none;width:36px;height:42px;padding:0;border:0;background:none;font-size:22px;display:grid;place-items:center;cursor:pointer}.row .emo{order:2}.row label{order:3}.row .main{order:4}
 .row .main{width:42px;border-radius:50%;background:var(--acc);font-size:18px}input[type=file]{display:none}
-.pick,#stick{display:flex;flex-wrap:wrap;justify-content:center;max-height:150px;overflow:auto}.pick button,#stick button{border:0;background:none;font-size:24px;padding:4px 6px}#stick button{font-size:44px}
+.pick{display:flex;flex-wrap:wrap;justify-content:center;max-height:150px;overflow:auto}.pick button{border:0;background:none;font-size:24px;padding:4px 6px}
 .bar{display:flex;gap:8px;align-items:center}.bar label,.bar button{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:9px 12px}
 .members button,#members button,#tools article button{font-size:13px;padding:6px 10px;margin:2px}
 #pf{text-align:center}#ava i,#ava img{width:104px;height:104px;margin:auto;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--acc);color:#fff;font:700 42px sans-serif;overflow:hidden}
@@ -800,8 +800,6 @@ $('#pf [name=photo]').addEventListener('change',e=>{const input=e.target,file=in
   no.onclick=()=>{input.value='';$('#fname').textContent='';d.remove()};
   ok.onclick=()=>c.toBlob(b=>{const dt=new DataTransfer();dt.items.add(new File([b],'avatar.jpg',{type:'image/jpeg'}));input.files=dt.files;d.remove()},'image/jpeg',.85);
   img.onload=()=>{const k=S/Math.min(img.width,img.height);x=(S-img.width*k)/2;y=(S-img.height*k)/2;document.body.append(d);draw()};img.src=URL.createObjectURL(file)});
-'🧟 🧟‍♂️ 🏕️ ⚔️ 🛡️ 🏹 🔥 💪 👑 🏆 🎯 🚀 🐺 🐻 🦅 🦂 💀 👻 🤝 👍 👏 🙏 ❤️ 💔 🎉 🥳 😂 🤣 😭 😡 😴 🤯 🫡 🤔 😎 🥶 ⏰ 🆘 💯 🍻'.split(' ').forEach(m=>{const b=el('button',m);b.type='button';b.onclick=async()=>{$('#stick').hidden=true;try{await api('chat',{body:m});db.functions.invoke('push',{body:{code,action:'send',kind:'chat'}}).catch(()=>{});$('#log').scrollTop=1e9}catch(e){}};$('#stick').append(b)});
-$('#stickBtn').onclick=()=>$('#stick').hidden=!$('#stick').hidden;
 let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='';
 const dmTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
 paintDm=()=>{const n=dmTotal(),label=t('Личные')+(n?' ('+n+')':'');
