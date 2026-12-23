@@ -621,6 +621,7 @@ const dmPoll=async(body)=>{
     box.replaceChildren(...rows);
   }
   box.scrollTop=box.scrollHeight;
+  return d;
 };
 const panel=title=>{
   $('#dm')?.remove();const p=el('div'),x=el('button','← '+title);p.id='dm';
@@ -636,9 +637,16 @@ const openDmTarget=(target,title,group)=>{
   const log=el('div'),status=el('small'),f=el('form'),clip=el('label','📎'),file=el('input'),i=el('input'),b=el('button','➤');
   log.id='dmLog';status.id='dmStatus';file.type='file';clip.setAttribute('aria-label','Вложение');clip.append(file);i.placeholder='Сообщение…';i.maxLength=500;b.className='main';f.append(clip,i,b);p.append(head,log,status,f);
   const send=async text=>{
-    await dmPoll(text);
-    if(group)db.functions.invoke('push',{body:{code,action:'send',kind:'dm_group',ext:target.slice(6)}}).catch(()=>{});
-    else db.functions.invoke('push',{body:{code,action:'send',kind:'dm',to:title}}).catch(()=>{});
+    const result=await dmPoll(text);
+    const messageId=result?.list?.[0]?.id;
+    if(!messageId)throw new Error('Сообщение сохранено, но не удалось получить его ID для уведомления');
+    const payload=group
+      ? {code,action:'send',kind:'dm_group',ext:target.slice(6),item_id:messageId}
+      : {code,action:'send',kind:'dm',to:target,item_id:messageId};
+    const {data,error}=await db.functions.invoke('push',{body:payload});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    if(!data?.sent)status.textContent='Сообщение отправлено. Push не доставлен: '+(data?.reason||'проверьте подписку получателя');
   };
   f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;b.disabled=true;status.textContent='';try{await send(v);i.value=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}b.disabled=false};
   file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;file.disabled=true;status.textContent='Загрузка…';
