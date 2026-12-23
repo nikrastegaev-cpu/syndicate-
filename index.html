@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="flag-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="1st Syndicate"><meta name="theme-color" content="#f4f6fa">
 <title>1st Syndicate</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
@@ -289,6 +289,29 @@ body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 /* Chat layout and message bubbles intentionally retain their dedicated existing rules. */
 /* Private messages retain their dedicated overlay and conversation styles. */
 
+/* Compact Alliance home screen and disable pinch zoom */
+@media(max-width:700px){
+  body:has(#home:not([hidden])){overflow-y:auto;overscroll-behavior-y:contain}
+  body:has(#home:not([hidden])) main{padding:5px 10px 10px!important}
+  body:has(#home:not([hidden])) .home-brand{margin:2px 0 9px!important}
+  body:has(#home:not([hidden])) .home-brand strong{font-size:23px!important;line-height:1.1}
+  body:has(#home:not([hidden])) .hero{gap:9px!important;margin:0 0 9px!important;min-height:0!important;align-items:center!important}
+  body:has(#home:not([hidden])) .flag{width:27%!important;max-width:112px!important;height:auto!important}
+  body:has(#home:not([hidden])) .stats{padding:7px 9px!important;gap:4px!important;border-radius:12px!important}
+  body:has(#home:not([hidden])) .home-leader{min-height:0!important;gap:7px!important}
+  body:has(#home:not([hidden])) .home-leader-avatar{width:43px!important;height:43px!important;font-size:21px!important}
+  body:has(#home:not([hidden])) .home-leader strong{font-size:15px!important;line-height:1.15}
+  body:has(#home:not([hidden])) .home-leader small{font-size:10px!important}
+  body:has(#home:not([hidden])) .home-stat{font-size:12px!important;gap:5px!important}
+  body:has(#home:not([hidden])) .home-stat b{font-size:13px!important}
+  body:has(#home:not([hidden])) #hNews{min-height:0!important;margin:0 0 9px!important;padding:9px 11px!important;font-size:13px!important;line-height:1.25!important}
+  body:has(#home:not([hidden])) #hNews h3{font-size:15px!important;margin:0 0 3px!important}
+  body:has(#home:not([hidden])) #hNews p{font-size:12px!important;line-height:1.25!important;margin:0!important}
+  body:has(#home:not([hidden])) .tiles{gap:8px!important;margin:8px 0 10px!important}
+  body:has(#home:not([hidden])) .tiles button{min-height:65px!important;padding:6px 7px!important;border-radius:12px!important}
+  body:has(#home:not([hidden])) .tiles i{width:35px!important;height:35px!important;font-size:27px!important}
+  body:has(#home:not([hidden])) .tiles span{font-size:13px!important;line-height:1.1!important}
+}
 /* Mobile viewport and Alliance navigation: stable full-width layout */
 html{width:100%;min-height:100%;overflow-x:hidden;background:#1b315f}
 body{width:100%;max-width:100%;overflow-x:hidden}
