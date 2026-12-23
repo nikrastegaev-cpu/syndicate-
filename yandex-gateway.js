@@ -24,7 +24,8 @@ const ALLOWED_REQUEST_HEADERS = [
   "x-client-info",
   "x-upsert",
   "x-requested-with",
-  "apikey"
+  "apikey",
+  "authorization"
 ];
 
 const ALLOWED_RESPONSE_HEADERS = [
@@ -113,13 +114,10 @@ exports.handler = async function (event) {
       if (headers[name]) upstreamHeaders.set(name, headers[name]);
     }
 
-    // Yandex Cloud Functions removes the Authorization request header before
-    // invoking the handler. This app uses the public anon/publishable key,
-    // so restore the standard Supabase anon bearer from the apikey header.
-    // No service_role or secret key is used.
-    if (!upstreamHeaders.has("authorization") && upstreamHeaders.has("apikey")) {
-      upstreamHeaders.set("authorization", "Bearer " + upstreamHeaders.get("apikey"));
-    }
+    // Yandex Cloud Functions strips Authorization before invoking the handler.
+    // This Syndicate client uses anonymous/public access (no Supabase user JWT),
+    // so the publishable key is forwarded only as apikey. Supabase derives the
+    // anonymous role from that key; never turn it into a fake JWT.
 
     const init = { method, headers: upstreamHeaders, redirect: "manual" };
     if (!["GET", "HEAD"].includes(method) && event.body != null) {
