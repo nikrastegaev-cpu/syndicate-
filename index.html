@@ -926,20 +926,25 @@ const openDmTarget=(target,title,group)=>{
   const p=panel('Назад'),head=el('div');head.className='dm-head';head.append(el('h3',title));
   if(group)head.append(el('small','Групповой чат'));
   const log=el('div'),status=el('small'),f=el('form'),clip=el('label','📎'),file=el('input'),i=el('input'),b=el('button','➤');
-  log.id='dmLog';status.id='dmStatus';file.type='file';clip.setAttribute('aria-label','Вложение');clip.append(file);i.placeholder='Сообщение…';i.maxLength=500;b.className='main';f.append(clip,i,b);p.append(head,log,status,f);
+  log.id='dmLog';status.id='dmStatus';file.type='file';i.type='text';i.autocomplete='off';i.placeholder='Сообщение…';i.maxLength=500;b.type='submit';b.className='main';clip.setAttribute('aria-label','Вложение');clip.append(file);f.append(clip,i,b);p.append(head,log,status,f);
   const send=async text=>{
-    const result=await dmPoll(text);
+    // Сначала напрямую сохраняем сообщение через RPC, не смешивая отправку с фоновым опросом.
+    const result=await dmCall(text,target);
     const messageId=result?.list?.[0]?.id;
-    if(!messageId)throw new Error('Сообщение сохранено, но не удалось получить его ID для уведомления');
+    dmSeen='';
+    await dmPoll();
+    if(!messageId)return;
     const payload=group
       ? {code,action:'send',kind:'dm_group',ext:target.slice(6),item_id:messageId}
       : {code,action:'send',kind:'dm',to:target,item_id:messageId};
-    const {data,error}=await db.functions.invoke('push',{body:payload});
-    if(error)throw error;
-    if(data?.error)throw new Error(data.error);
-    if(!data?.sent)status.textContent='Сообщение отправлено. Push не доставлен: '+(data?.reason||'проверьте подписку получателя');
+    try{
+      const {data,error}=await db.functions.invoke('push',{body:payload});
+      if(error)throw error;
+      if(data?.error)throw new Error(data.error);
+      if(!data?.sent)status.textContent='Сообщение отправлено. Push не доставлен: '+(data?.reason||'проверьте подписку получателя');
+    }catch(pushError){status.textContent='Сообщение отправлено, но уведомление не доставлено: '+pushError.message}
   };
-  f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;b.disabled=true;status.textContent='';try{await send(v);i.value=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}b.disabled=false};
+  f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(v);i.value='';i.focus()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
   file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;file.disabled=true;status.textContent='Загрузка…';
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
   dmPoll().catch(()=>{});
