@@ -67,10 +67,15 @@ function reply(statusCode, body, origin = ALLOWED_ORIGIN, extra = {}) {
   };
 }
 
+function getParams(event) {
+  return event.multiValueQueryStringParameters || event.queryStringParameters || {};
+}
+
 function makeQuery(event) {
-  const params = event.multiValueQueryStringParameters || event.queryStringParameters || {};
+  const params = getParams(event);
   const out = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
+    if (key === "__path") continue;
     if (Array.isArray(value)) {
       for (const item of value) out.append(key, String(item));
     } else if (value !== undefined && value !== null) {
@@ -100,7 +105,11 @@ exports.handler = async function (event) {
     };
   }
 
-  const path = event.path || event.rawPath || "/";
+  // Yandex Cloud Functions invoke URLs do not route arbitrary path suffixes.
+  // Pass the intended upstream path as ?__path=/rest/v1/...
+  const params = getParams(event);
+  const requestedPath = Array.isArray(params.__path) ? params.__path[0] : params.__path;
+  const path = requestedPath || event.path || event.rawPath || "/";
   if (!ALLOWED_PREFIXES.some(prefix => path.startsWith(prefix))) {
     return reply(404, { error: "Path not allowed" });
   }
