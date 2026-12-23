@@ -412,6 +412,12 @@ body{width:100%;max-width:100%;overflow-x:hidden}
 .member-profile-likes:disabled{opacity:.72}
 .member-profile-remaining{display:block;color:#d9eafb;font-size:12px;margin:4px 0 14px}
 .member-profile-actions{display:flex;gap:8px}.member-profile-actions button{flex:1}
+
+/* Compact private-chat composer: reclaim vertical space for the conversation. */
+#dm>form{min-height:0!important;padding:5px 7px!important;gap:6px!important;border-radius:13px!important}
+#dm>form>input:not([type=file]){height:42px!important;min-height:42px!important;padding:0 11px!important;font-size:15px!important;border-radius:11px!important}
+#dm>form>button{width:42px!important;height:42px!important;min-height:42px!important;flex:0 0 42px!important;font-size:21px!important;border-radius:11px!important}
+#dm>form>label{width:36px!important;height:42px!important;min-height:42px!important;flex:0 0 36px!important;font-size:21px!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
