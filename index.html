@@ -246,6 +246,89 @@ body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
  .home-leader{display:flex;align-items:center;gap:10px}.home-leader-avatar{width:52px;height:52px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#23446f}.home-leader-avatar img{width:100%;height:100%;object-fit:cover}
  .home-stat{display:flex;justify-content:space-between}.home-rank{background:#8cde64;border-radius:99px;text-align:center}
 }
+
+/* Unified alliance game UI for every tab */
+:root{--bg:#1d3768;--card:#294b7b;--text:#f2f7ff;--mute:#b8cce6;--line:#5277a4;--acc:#36a9e8;--mine:#dff4ff;--chat:#183967;--top:#1a3765}
+body{min-height:100vh;background:linear-gradient(180deg,#1d3768 0%,#214779 58%,#183967 100%);color:#f3f7ff;font-family:Rubik,sans-serif}
+header{background:linear-gradient(180deg,#1b3765,#244a7a);color:#fff;border:0;border-bottom:2px solid #4779a8;box-shadow:0 4px 14px #0b234c66;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}
+header h1{color:#f5f8ff;text-shadow:0 2px 0 #18365e;font-weight:900;letter-spacing:.3px}
+main{width:100%;max-width:760px;margin:0 auto;padding:10px 13px 112px}
+#status{color:#ffe7a4;background:#214d7a;border:1px solid #527eaa;border-radius:12px;padding:8px 12px}
+section:not([hidden]){animation:tabEnter .18s ease-out}
+@keyframes tabEnter{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Shared game-style tabs and controls */
+.tabs{display:flex;gap:8px;padding:8px;background:#214d7a;border:1px solid #527eaa;border-radius:16px;margin:8px 0 12px;box-shadow:inset 0 1px 0 #ffffff20}
+.tabs button{flex:1;min-width:0;border:1px solid #5a91bd;border-radius:13px;padding:11px 8px;background:linear-gradient(145deg,#4b91bf,#326b9e);color:#fff;font-weight:900;text-shadow:0 1px #21466f;box-shadow:0 3px 0 #194a77}
+.tabs button.on{background:linear-gradient(180deg,#e8f7ff,#cceaff);color:#315f87;text-shadow:none;border-color:#d8f4ff;box-shadow:inset 0 2px 3px #fff,0 3px 0 #164b78}
+button,input,textarea,select{font-family:Rubik,sans-serif;border-radius:13px}
+button{color:#fff;background:linear-gradient(145deg,#397eae,#28618f);border:1px solid #659ac0;box-shadow:0 3px 0 #16446e}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #16446e}
+button.main,.main{background:linear-gradient(180deg,#62d2fb,#2589d4);border:2px solid #72d9ff;color:#fff;box-shadow:0 4px 0 #15548a;text-shadow:0 1px #15548a}
+input,textarea,select{background:#e5f4ff;color:#263c5c;border:2px solid #83b9df;box-shadow:inset 0 2px 4px #173a5c20}
+input::placeholder,textarea::placeholder{color:#617d9a}
+article{background:linear-gradient(145deg,#e8f5ff,#d6eaff);color:#34445f;border:2px solid #a9d2f0;border-radius:17px;box-shadow:0 4px 0 #102f55}
+article h3{color:#2e5278;font-weight:900}
+article p{color:#3f5069}
+small{color:#c1d6eb}
+a{color:#1e71bd}
+#people{background:#214d7a;border:1px solid #5a84ac;border-radius:14px;color:#fff;margin:8px 0;max-height:30vh}
+#people div{border-bottom:1px solid #ffffff20}
+#people span{color:#f3f8ff}
+/* News and FAQ */
+#newsList,#faqList{display:flex;flex-direction:column;gap:10px}
+#newsList article,#faqList article{margin:8px 0;padding:15px;background:linear-gradient(145deg,#e8f5ff,#d9ecff);border:2px solid #a9d8f4;box-shadow:0 4px 0 #12345d}
+#newsList article h3,#faqList h3{font-size:18px}
+#faqList details{padding:12px 10px;margin:7px 0;border-radius:12px;background:#d3eaff;border:1px solid #a2c9e8;color:#314765}
+#faqList summary{font-weight:900;color:#315d84;cursor:pointer}
+#faqList details p{margin-top:8px;color:#405773}
+.news-reactions button,.news-comment-form button{background:linear-gradient(#63d4ff,#2588e0);color:#fff;border:1px solid #8ce2ff}
+.news-comments{border-color:#abcce7}
+.news-comment{color:#334b69}
+/* Chat: same blue game shell, keep existing message structure and handlers */
+body.chat{background:#1d3768}
+body.chat header{background:#1b3765}
+body.chat main{max-width:none;padding-left:0;padding-right:0}
+#chat .tabs{border-radius:0;margin:0;padding:9px 10px;background:#2d6592;border:0}
+#log{background:linear-gradient(180deg,#20477e,#173665);padding:10px 12px}
+#cf{background:#2e6794;border-top:2px solid #4f8db8;padding:9px 8px}
+#cf .row input[name=body]{background:#1d4674;border:2px solid #77a8ce;color:#fff}
+#cf .row .main{width:48px;height:48px;border-radius:13px}
+#cf .pick button,#stick button{color:#fff}
+#reply{color:#fff;background:#285b88;border:1px solid #6da4cb;border-radius:10px}
+#people{background:#214d7a}
+/* Profile */
+#profile{padding:4px 0 20px}
+#pf{display:grid;gap:12px;padding:17px;background:linear-gradient(145deg,#294d7e,#203e6e);border:2px solid #527eaa;border-radius:18px;box-shadow:0 5px 0 #102c51}
+#ava i,#ava img{border:4px solid #9de8f5;box-shadow:0 0 0 3px #326d9d,0 5px 12px #10294b;background:#2a6393}
+#pf .file{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;border-radius:12px;background:#315f8e;color:#fff;border:1px solid #6b9dc4}
+#profile>button,#profile .opts button,#profile .opts select{min-height:48px}
+#framesTitle{margin:18px 4px 8px;color:#f4f8ff;font-size:19px;font-weight:900}
+#frames{padding:14px;background:#244879;border:1px solid #527da8;border-radius:16px}
+#profile .opts{padding:10px;background:#244879;border:1px solid #527da8;border-radius:14px}
+#hint{display:block;padding:8px 10px;color:#dcecff}
+/* Headquarters */
+#adm{padding:4px 0 20px}
+#tools{display:flex;flex-direction:column;gap:12px;padding:14px;background:linear-gradient(145deg,#294d7e,#203e6e);border:2px solid #527eaa;border-radius:18px;box-shadow:0 5px 0 #102c51}
+#tools>button,#tools form button{min-height:46px}
+#tools article,#members article,#common{background:linear-gradient(145deg,#e8f5ff,#d6eaff);color:#34445f}
+#tools form{padding:12px;margin:0;background:#315f8e;border:1px solid #638fb7;border-radius:14px}
+#tools form input,#tools form textarea{width:100%}
+#members{display:grid;gap:8px}
+#members>div,#members article{border-radius:14px}
+#members button{background:linear-gradient(#58c9f3,#287fc1);color:#fff;border:1px solid #8cddf7}
+/* Private messages and bottom navigation */
+#dm{background:linear-gradient(180deg,#1e4c7a,#173763);color:#fff}
+#dmLog{background:linear-gradient(180deg,#1c4577,#15365f);border:1px solid #527ba4}
+#dm form{background:#2d6592;border:1px solid #659bc1}
+#dm form>input:not([type=file]){background:#1d4674;border-color:#83b8df}
+nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:760px;margin:auto;padding:7px 6px calc(7px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#2c6795,#1c4774);border:2px solid #477eaa;border-radius:19px;box-shadow:0 7px 24px #071d3b88}
+nav button{color:#d5e8fa;background:transparent;border:1px solid transparent;box-shadow:none;text-shadow:0 1px #15365b}
+nav button:before{filter:none}
+nav .on{background:linear-gradient(145deg,#58c7ef,#287bb8);color:#fff;border:1px solid #9aeaff;box-shadow:inset 0 2px 4px #ffffff80,0 3px 0 #16466e}
+nav button:active{box-shadow:none}
+@media(min-width:701px){main{padding-bottom:35px}nav{bottom:12px}}
+@media(max-width:390px){.tabs button{font-size:13px;padding:10px 4px}#pf{padding:12px}#tools{padding:10px}}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
