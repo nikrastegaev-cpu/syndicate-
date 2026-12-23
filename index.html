@@ -295,13 +295,14 @@ function render(d){
   if(!$('#chat').hidden&&!document.hidden){localStorage.setItem('seenChat',max);chatN=0}
   else chatN=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick).length;
   paintDm()}
-  if([...document.querySelectorAll('#log audio,#log video')].some(x=>!x.paused))return;
+  const preserveChatPlayback=[...document.querySelectorAll('#log audio,#log video')].some(x=>!x.paused);
   const state=JSON.stringify({...d,code:0});if(state===seen)return;seen=state;
   const admin=d.admin;
   document.querySelector('[data-t=adm]').hidden=$('#tools').hidden=!admin;
   const del=(kind,id)=>btn(t('Удалить'),()=>api('del_'+kind,{id}),true);
   $('#newsList').replaceChildren(...d.news.map(n=>{const a=el('article');a.append(el('h3',n.title),(p=>(p.append(...rich(n.body)),p))(el('p')),...(n.img?[photo(n.img)]:[]),el('small',when(n.created_at)));if(admin)a.append(' ',del('news',n.id));return a}));
   if(!d.news.length)$('#newsList').textContent=t('Новостей пока нет.');
+  if(!preserveChatPlayback){
   const log=$('#log'),bottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
   let day='',prev='';
   log.replaceChildren(...d.chat.flatMap(m=>{
@@ -333,6 +334,7 @@ function render(d){
     bar.hidden=!have;col.append(bar,pick)}
    row.append(ava,col);out.push(row);return out}));
   if(bottom)log.scrollTop=1e9;
+  }
   $('#members').replaceChildren(...(d.members||[]).map(m=>{
     const a=el('article',m.nick);
     if(m.admin){const tag=el('span',t('АДМИН'));tag.className='tag';a.append(tag)}
