@@ -457,57 +457,7 @@ body{width:100%;max-width:100%;overflow-x:hidden}
 <script>
 // ВСТАВЬТЕ СЮДА СВОИ ДАННЫЕ ИЗ SUPABASE
 const URL_DB="https://brtrtmszenajmdxzthgn.supabase.co";
-const GATEWAY_URL="https://functions.yandexcloud.net/d4e044j3lidp2l9o73n1";
 const KEY="sb_publishable_H4V6qd6vsuNrx36UaeeNuQ_3-Qgg6ZB"; // только anon / publishable, НЕ service_role
-
-// Rewrite only Supabase requests through the Yandex gateway.
-// The gateway expects the original Supabase path in the __path query parameter.
-const gatewayUrl=value=>{
-  const u=new URL(value);
-  if(u.origin!==URL_DB)return value;
-  const target=new URL(GATEWAY_URL);
-  target.searchParams.set("__path",u.pathname);
-  u.searchParams.forEach((v,k)=>target.searchParams.append(k,v));
-  if(!target.searchParams.has("apikey"))target.searchParams.set("apikey",KEY);
-  return target.toString();
-};
-const gatewayFetch=async(input,init)=>{
-  // Do not wrap input/init in a new Request: Safari can reject streamed
-  // request bodies before they can be buffered.
-  const isRequest=typeof Request!=="undefined"&&input instanceof Request;
-  const source=new URL(isRequest?input.url:String(input));
-  if(source.origin!==URL_DB)return fetch(input,init);
-  const method=String(init?.method||(isRequest?input.method:"GET")).toUpperCase();
-  const headers=new Headers(init?.headers||(isRequest?input.headers:undefined));
-  const target=new URL(GATEWAY_URL);
-  target.searchParams.set("__path",source.pathname);
-  source.searchParams.forEach((v,k)=>target.searchParams.append(k,v));
-  if(!target.searchParams.has("apikey"))target.searchParams.set("apikey",KEY);
-  let body;
-  if(method!=="GET"&&method!=="HEAD"){
-    if(init&&Object.prototype.hasOwnProperty.call(init,"body"))body=init.body;
-    else if(isRequest&&input.body)body=await input.clone().arrayBuffer();
-    if(typeof ReadableStream!=="undefined"&&body instanceof ReadableStream){
-      body=await new Response(body).arrayBuffer();
-    }
-  }
-  const options={
-    method,
-    headers,
-    mode:"cors",
-    credentials:init?.credentials||(isRequest?input.credentials:"same-origin"),
-    cache:init?.cache||(isRequest?input.cache:"default"),
-    redirect:init?.redirect||(isRequest?input.redirect:"follow"),
-    referrer:init?.referrer||(isRequest?input.referrer:undefined),
-    referrerPolicy:init?.referrerPolicy||(isRequest?input.referrerPolicy:undefined),
-    integrity:init?.integrity||(isRequest?input.integrity:undefined),
-    keepalive:init?.keepalive||(isRequest?input.keepalive:false),
-    signal:init?.signal||(isRequest?input.signal:undefined)
-  };
-  if(body!==undefined)options.body=body;
-  return fetch(target.toString(),options);
-};
-const createDb=()=>supabase.createClient(URL_DB,KEY,{global:{fetch:gatewayFetch}});
 
 const $=s=>document.querySelector(s);
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
@@ -630,7 +580,7 @@ function join(){
   const f=el('form'),i=el('input'),b=el('button',t('Войти в лагерь'));
   i.placeholder=t('Ваш ник в игре');i.required=true;i.maxLength=24;b.className='main';f.append(i,b);
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;
-    const{data,error}=await createDb().rpc('join_camp',{p_join:joinKey,p_nick:i.value});
+    const{data,error}=await supabase.createClient(URL_DB,KEY).rpc('join_camp',{p_join:joinKey,p_nick:i.value});
     if(error){b.disabled=false;return say(t(error.message==='taken'?'Этот ник уже занят.':error.message==='invite'?'Ссылка больше не действует.':'Не получилось'))}
     localStorage.setItem('code',data);location.hash=data};
   document.querySelector('main').replaceChildren(f,$('#status'));
@@ -641,7 +591,7 @@ const lock=()=>{if(joinKey)return join();const m=document.querySelector('main');
 
 if(!code)lock();
 else{
-const db=createDb();
+const db=supabase.createClient(URL_DB,KEY);
 let earned=null,netError=false,seen='',timer,data0;const cache={},ready={};
 const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
 const api=async(action='load',data={})=>{
@@ -819,9 +769,9 @@ const openMemberProfile=async nick=>{
   await refresh();
 };
 const rich=text=>text.split(/(https?:\/\/[^\s]+|@[^\s,!?]+)/).map((p,n)=>{if(!(n%2))return p;if(p[0]==='@')return el('u',p);
-if(p.startsWith(URL_DB+'/storage/v1/object/public/files/')||p.startsWith(GATEWAY_URL+'?__path='))return attachment(p);const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});
+if(p.startsWith(URL_DB+'/storage/v1/object/public/files/'))return attachment(p);const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});
 const attachment=url=>{
-  const[originalSrc,tail]=url.split('#'),src=gatewayUrl(originalSrc),ext=new URL(originalSrc).pathname.split('.').pop().toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
+  const[src,tail]=url.split('#'),ext=src.split('.').pop().toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';i.onclick=()=>window.open(src);return i}
   if(/^(mp4|mov|webm|mp3|m4a|aac|wav|ogg|flac)$/.test(ext)){const v=el(/^(mp4|mov|webm)$/.test(ext)?'video':'audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
   const a=el('a','📎 '+name);a.href=src;a.target='_blank';a.rel='noopener noreferrer';return a};
@@ -832,7 +782,7 @@ const upload=async file=>{
   if(error||!data?.path){let m=error?.message||'сервер не дал ссылку для загрузки';try{m+=' ('+error.context.status+': '+(await error.context.text()).slice(0,120)+')'}catch(e){}throw new Error(m)}
   const store=db.storage.from('files'),up=await store.uploadToSignedUrl(data.path,data.token,file,{contentType:file.type||'application/octet-stream'});
   if(up.error)throw up.error;
-  return gatewayUrl(store.getPublicUrl(data.path).data.publicUrl)+'#'+encodeURIComponent([...file.name].slice(-30).join(''));
+  return store.getPublicUrl(data.path).data.publicUrl+'#'+encodeURIComponent([...file.name].slice(-30).join(''));
 };
 let reply=null;const tr={};
 const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.textContent=m?'↩ '+m.nick+': '+m.text.slice(0,60)+'  ✕':''};
