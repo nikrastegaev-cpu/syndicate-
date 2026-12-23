@@ -323,6 +323,43 @@ body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
   nav{height:78px!important;min-height:0!important}
 }
 
+
+/* Restore the original full-width bottom navigation on the Alliance home tab only */
+@media(max-width:700px){
+  body:has(#home:not([hidden])) nav{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+    width:auto!important;max-width:none!important;height:auto!important;min-height:78px!important;
+    margin:0!important;padding:7px 5px calc(7px + env(safe-area-inset-bottom,0px))!important;
+    display:flex!important;align-items:center!important;justify-content:space-around!important;gap:3px!important;
+    border:0!important;border-top:2px solid #3176a6!important;border-radius:0!important;
+    background:linear-gradient(180deg,#24618e,#163b69)!important;
+    box-shadow:0 -5px 18px #071d3b88!important;overflow:visible!important;
+  }
+  body:has(#home:not([hidden])) nav button{
+    flex:1 1 0!important;min-width:0!important;width:auto!important;height:auto!important;min-height:62px!important;
+    display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:2px!important;
+    margin:0!important;padding:7px 1px!important;border:1px solid transparent!important;border-radius:12px!important;
+    background:transparent!important;color:#d8eaff!important;font-size:11px!important;font-weight:800!important;
+    line-height:1.15!important;white-space:nowrap!important;box-shadow:none!important;text-shadow:none!important;
+  }
+  body:has(#home:not([hidden])) nav button:before{
+    width:47px!important;height:42px!important;display:grid!important;place-items:center!important;
+    border:2px solid #7dc5ec!important;border-radius:13px!important;
+    background:linear-gradient(145deg,#5fc7f0,#24649d)!important;
+    box-shadow:inset 0 2px 2px #ffffff80,inset 0 -4px 0 #174b7a,0 3px 0 #102e55!important;
+    font-size:25px!important;line-height:1.1!important;filter:none!important;
+  }
+  body:has(#home:not([hidden])) nav [data-t=home]:before{content:"🌲"!important}
+  body:has(#home:not([hidden])) nav [data-t=news]:before{content:"📋"!important}
+  body:has(#home:not([hidden])) nav [data-t=chat]:before{content:"💬"!important}
+  body:has(#home:not([hidden])) nav [data-t=profile]:before{content:"⚙️"!important}
+  body:has(#home:not([hidden])) nav .on{background:#3187ba!important;color:#fff!important;box-shadow:inset 0 2px 5px #0e345c!important}
+  body:has(#home:not([hidden])) nav .on:before{
+    background:linear-gradient(145deg,#83e4ff,#3288c2)!important;border-color:#b9efff!important;
+    box-shadow:inset 0 2px 3px #ffffffaa,inset 0 -4px 0 #205d91,0 3px 0 #102e55!important;
+  }
+}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
