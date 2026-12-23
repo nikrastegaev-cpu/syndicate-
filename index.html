@@ -1,0 +1,423 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="flag-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="1st Syndicate"><meta name="theme-color" content="#f4f6fa">
+<title>1st Syndicate</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f2f5;--card:#fff;--text:#111b24;--mute:#707c88;--line:#dde2e8;--acc:#2481cc;--mine:#effdde;--chat:#d9e6ef;color-scheme:light}
+:root[data-theme=dark]{--bg:#0e1621;--card:#17212b;--text:#f1f5f8;--mute:#8b9bab;--line:#26333f;--acc:#3e9ee0;--mine:#2b5278;--chat:#0b121a;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,Inter,Roboto,sans-serif;padding-bottom:90px}
+header{display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+header small,header .map{display:none}h1{margin:0 auto;font-size:18px;text-align:center}
+main{max-width:640px;margin:auto;padding:8px 12px}
+small{color:var(--mute)}#status:empty{display:none}
+button,input,textarea,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-width:0}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc)}
+button{cursor:pointer;font-weight:600}.main{background:var(--acc);border-color:var(--acc);color:#fff}
+form,#tools{display:grid;gap:10px;margin:12px 0}
+article{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+h3{margin:0;font-size:17px}p{margin:6px 0;white-space:pre-wrap}article img{display:block;max-width:100%;max-height:320px;border-radius:12px;margin:6px 0}
+.left{color:var(--acc);font-weight:700;font-size:19px}.tag{color:var(--acc);font-size:11px;font-weight:700;margin-inline-start:8px}
+nav{position:fixed;z-index:2;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1 1 0;border:0;background:none;color:var(--mute);font-size:11px;padding:4px 0;position:relative;overflow:hidden}
+nav button:before{display:block;font-size:22px;filter:grayscale(1)}nav .on{color:var(--acc)}nav .on:before{filter:none}
+[data-t=news]:before{content:"📰"}[data-t=events]:before{content:"📅"}[data-t=chat]:before{content:"💬"}[data-t=adm]:before{content:"🛡️"}[data-t=profile]:before{content:"👤"}
+nav button[data-n]:after{content:attr(data-n);position:absolute;top:0;right:12%;background:#e5484d;color:#fff;border-radius:99px;padding:0 6px}
+#who{width:100%;text-align:start;border-radius:0;border-width:0 0 1px;font-size:14px}
+#people{overflow:auto;background:var(--card);padding:4px 12px;max-height:35vh}#people div{display:flex;gap:10px;align-items:center;padding:6px 0}#people span{flex:1}
+#people i,#people img{width:36px;height:36px;margin:0;border-radius:50%;object-fit:cover;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700}.on-dot{color:var(--acc)}
+#log{display:flex;flex-direction:column;overflow:auto;background:var(--chat);padding:8px}#log>:first-child{margin-top:auto}
+#log article{flex:none;align-self:flex-start;max-width:82%;margin:2px 0;padding:7px 11px;border-radius:16px 16px 16px 4px}
+#log article.me{align-self:flex-end;background:var(--mine);border-radius:16px 16px 4px 16px}
+#log b{display:block;font-size:13px}#log span{white-space:pre-wrap}#log span.big{display:block;font-size:30px;line-height:1.3}
+#log time{float:right;font-size:11px;color:var(--mute);margin:7px 0 0 10px}
+#log article button{float:right;border:0;background:none;color:var(--mute);font-size:11px;padding:4px}
+.day{align-self:center;flex:none;font-size:12px;background:#0006;color:#fff;border-radius:99px;padding:2px 12px;margin:8px 0}
+#cf{grid-template-columns:minmax(0,1fr);gap:4px;margin:6px 0 0;padding:0 6px}
+.row{display:flex;gap:2px;align-items:center}.row input[name=body]{flex:1;border-radius:99px}
+.row button,.row label{flex:none;width:40px;height:42px;padding:0;border:0;background:none;font-size:22px;display:grid;place-items:center;cursor:pointer}
+.row .main{width:42px;border-radius:50%;background:var(--acc);font-size:18px}input[type=file]{display:none}
+.pick,#stick{display:flex;flex-wrap:wrap;justify-content:center;max-height:150px;overflow:auto}.pick button,#stick button{border:0;background:none;font-size:24px;padding:4px 6px}#stick button{font-size:44px}
+.bar{display:flex;gap:8px;align-items:center}.bar label,.bar button{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:9px 12px}
+.members button,#members button,#tools article button{font-size:13px;padding:6px 10px;margin:2px}
+#pf{text-align:center}#ava i,#ava img{width:104px;height:104px;margin:auto;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--acc);color:#fff;font:700 42px sans-serif;overflow:hidden}
+.file{color:var(--acc);padding:8px;cursor:pointer}
+.opts{display:flex;gap:10px;margin:12px 0}.opts>*{flex:1}
+body.chat{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding:0}
+body.chat header{width:100%}
+body.chat main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:0 0 calc(74px + env(safe-area-inset-bottom,0px))}
+body.chat #chat{flex:1;min-height:0;display:flex;flex-direction:column}body.chat #log{flex:1;min-height:0}
+body.chat #people{max-height:25vh;flex:none}
+
+:root{--bg:#d6e8fb;--card:#fff;--text:#1d2b4f;--mute:#53678f;--line:#b7cdea;--acc:#1f7fd6;--mine:#d4f7ff;--chat:#c3daf4;--top:#dcecff}
+:root[data-theme=dark]{--bg:#1c2f5f;--card:#25396b;--text:#fff6e6;--mute:#b4c3e6;--line:#3a528c;--acc:#4fc3ff;--mine:#2d6aa8;--chat:#172752;--top:#1b2f5e}
+body{font-family:Rubik,sans-serif;font-weight:500}header{background:var(--top);border:0}h1{margin:0;margin-inline-end:auto;font-weight:900;font-size:22px;text-transform:uppercase}h1:before{content:"🌲 "}
+article{border:2px solid var(--line);box-shadow:0 4px 0 #0003}
+.main{background:linear-gradient(#63d4ff,#2588e0);border:2px solid #1463ae;box-shadow:0 4px 0 #14528f;text-shadow:0 2px #14528f}
+.left{color:#ffb338}
+nav{background:var(--top);border-top:2px solid var(--line)}nav button{font-size:10px}nav button:before{filter:none}nav .on{background:#2f8fe0;color:#fff;border-radius:14px}
+[data-t=home]:before{content:"🏕️"}
+.hero{display:flex;gap:12px;margin:8px 0}
+.flag{width:112px;flex:none;text-align:center;color:#fff;font-weight:900;font-size:16px;padding:10px 4px 34px;background:linear-gradient(#ff7a62,#e8424a);border:4px solid #ffd257;border-bottom:0;clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%)}
+.flag b{display:block;font-size:30px}.flag i{display:block;font-size:36px;font-style:normal}
+.stats{flex:1;min-width:0;background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-around;overflow-wrap:anywhere}
+#hNews{background:#e8f5ff;color:#33365a}
+.timer{background:var(--card);border-radius:14px;padding:12px;text-align:center}.timer .left{font-size:18px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.tiles button{display:flex;align-items:center;gap:8px;min-height:74px;padding:8px;color:#fff;font-weight:900;border:2px solid #b9f1ff;border-radius:16px;background:linear-gradient(115deg,#45e5fb 36%,#52a8ee 36.5%);box-shadow:0 5px 0 #1d5c9e;text-shadow:0 2px #1d4f8c,0 0 3px #1d4f8c}
+.tiles i{font-style:normal;font-size:32px}.tiles span{flex:1;font-size:15px;overflow-wrap:anywhere}
+
+.flag{width:112px;height:auto;align-self:flex-start;padding:0;border:0;background:none;clip-path:none}
+.tabs{display:flex;padding:6px 8px;gap:4px;background:#2f6391}.tabs button{flex:1;border:0;background:#3f77a6;color:#fff;font-weight:900;padding:8px}.tabs .on{background:#e2f4fb;color:#3b6f96}
+#log{background:linear-gradient(#1d4486,#16336b)}
+.msg{display:flex;gap:8px;align-self:flex-start;max-width:92%;margin:6px 0;flex:none}.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.ava{width:46px;height:46px;flex:none;border:3px solid #ffd257;border-radius:8px;display:grid;place-items:center;overflow:hidden;color:#fff;font-weight:900}.ava img{width:100%;height:100%;object-fit:cover;margin:0;border-radius:0}
+.col{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.me .col{align-items:flex-end}
+.who{border:0;background:none;color:#c3d3e8;padding:0 0 3px;font-size:13px;border-radius:0}.who em{font-style:normal;font-size:10px;background:#a5532c;color:#ffd9a0;border-radius:99px;padding:1px 7px;margin-inline-end:5px}
+#log article,#log article.me{max-width:100%;align-self:inherit;background:#f6f5e1;color:#2f3440;border:3px solid #3f7fd0;border-radius:10px;margin:0}
+#log article.me{border-color:#a45ad8}#log u{text-decoration:none;color:#4f74c9}
+#log time,#log article button{color:#6d7280}
+#cf{background:#2f6391;margin:0;padding:8px 6px}.row input[name=body]{border-radius:8px;background:#1f4a78;color:#fff;border-color:#5b86ad}.row input::placeholder{color:#c3d3e8}
+.row .main{border-radius:12px;background:linear-gradient(#63d4ff,#2588e0)}
+
+.fresh{position:relative}nav .fresh:after,.tiles .fresh:after{content:"";position:absolute;top:2px;right:18%;width:11px;height:11px;border-radius:50%;background:#ff3b30;border:2px solid #fff}.tiles .fresh:after{top:-5px;right:-4px;width:16px;height:16px}
+#frames{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:12px 0}.fr{width:52px;height:52px;padding:0}.fr.sel{outline:3px solid #4fc3ff;outline-offset:6px}
+.ava,.face{position:relative;overflow:visible}.face{display:block;flex:none;border-radius:50%}
+.ava[class*=f-],.face[class*=f-],.fr[class*=f-],#ava[class*=f-]{position:relative;border:4px solid var(--f);box-shadow:0 0 10px 2px var(--f)}
+#ava[class*=f-]{width:116px;margin:8px auto;border-radius:50%}
+[class*=f-]:after{content:var(--i);position:absolute;right:-9px;bottom:-9px;font-size:18px;line-height:1}
+.f-gold{--f:#ffcc33;--i:"👑"}.f-neon{--f:#ff3df2;--i:"📸"}.f-moon{--f:#8f7bff;--i:"🌙"}.f-zombie{--f:#7ddc4a;--i:"🧟"}.f-frost{--f:#7fe4ff;--i:"❄️"}
+
+section:not([hidden]){animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+button,article,input,textarea{transition:transform .15s,background-color .2s,border-color .2s,box-shadow .2s}button:active{transform:scale(.95)}
+button,nav button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+article{border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px #0002}
+header{box-shadow:0 4px 16px #0003;position:relative;z-index:1}
+nav{left:10px;right:10px;max-width:620px;margin:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 28px #0005}
+nav button{border-radius:16px;transition:background-color .2s,color .2s}
+.tiles button{min-height:88px;border-radius:20px}.tiles button:only-child,.tiles button:last-child:nth-child(odd){grid-column:1/-1}
+.stats,#hNews{border-radius:18px;box-shadow:0 6px 18px #0002}
+#log{scroll-behavior:smooth;overscroll-behavior:contain}#log article{border-radius:14px}
+body.chat main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.ava{width:40px;height:40px}.ava img{position:absolute;inset:0;border-radius:5px}.face img{display:block}
+#log article{font-size:14px;padding:5px 9px}.msg{margin:4px 0;max-width:88%}.who{font-size:12px}
+.quote{display:block;border-inline-start:3px solid #3f7fd0;padding-inline-start:6px;color:#667}
+#log .tr{display:block;border-top:1px solid #0002;color:#1d4f8c}#log a{color:#1f6fd6}
+#reply{font-size:13px;text-align:start}
+#crop{position:fixed;inset:0;z-index:20;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:20px}
+#crop canvas{width:min(80vw,360px);height:min(80vw,360px);border-radius:50%;touch-action:none}#crop input,#crop button{width:min(80vw,360px)}
+.rc{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.rc button{font-size:13px;padding:1px 8px;border-radius:99px;background:#2f6391;color:#fff;border:1px solid #5b86ad}.rc button.my{background:#2588e0;border-color:#fff}
+audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
+.row button,.row label{width:34px}
+#dm{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px))}
+#dmLog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}#dmLog article{margin:0;padding:6px 10px;max-width:85%;align-self:flex-start;flex:none}#dmLog article.me{align-self:flex-end;background:var(--mine)}
+#dm form{display:flex;margin:0}#dm input{flex:1}
+body:has(#nl-badge-frame) nav{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+body:has(#nl-badge-frame):not(.chat){padding-bottom:150px}
+body.chat:has(#nl-badge-frame) main{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+</style></head><body>
+<header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
+<main>
+<nav><button data-t="home" class="on">Союз</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button></nav>
+<p id="status" role="status"></p>
+
+<section id="profile" hidden><form id="pf"><div id="ava"></div><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main">Сохранить</button></form><button type="button" id="theme" style="width:100%;margin-top:12px"></button><h3 id="framesTitle">🏆 Секретные рамки</h3><div id="frames"></div><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button id="push" class="main" style="width:100%" hidden></button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></section>
+<section id="home">
+<div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div id="hMe"></div><div id="hMembers"></div><div id="hOnline"></div></div></div>
+<article class="note" id="hNews"></article>
+<div class="tiles"></div></section>
+<section id="news" hidden><div id="newsList"></div></section>
+<section id="chat" hidden><div class="tabs"><button type="button" class="on">Чат</button><button type="button" id="toNews">Объявления</button><button type="button" id="dmTab">Личные</button></div><button type="button" id="who" hidden></button><div id="people" hidden></div><div id="log"></div><form id="cf"><div class="pick" hidden></div><div id="stick" hidden></div><small class="fn"></small><button type="button" id="reply" hidden></button><div class="row"><button type="button" id="stickBtn" aria-label="Stickers">🧸</button><button type="button" class="emo" aria-label="Emoji">😀</button><input name="body" placeholder="Сообщение союзникам" maxlength="500" autocomplete="off"><label aria-label="Photo">📎<input type="file" name="photo" accept="image/*"></label><label aria-label="Music or video">🎵<input type="file" id="clip" accept="audio/*,video/*"></label><button class="main" aria-label="Send">➤</button></div></form></section>
+<section id="adm" hidden>
+<div id="tools" hidden>
+<button type="button" id="me"></button>
+<article id="common"></article>
+<form id="if"><input name="nick" placeholder="Ник союзника" required maxlength="24"><button class="main">Создать приглашение</button></form><input id="link" readonly hidden aria-label="Ссылка-приглашение"><div id="members"></div>
+<form id="nf"><input name="title" placeholder="Заголовок новости" required maxlength="100"><textarea name="body" placeholder="Текст" required maxlength="1500" rows="3"></textarea><div><div class="bar"><button type="button" class="emo">😀</button><label>📷<input type="file" name="photo" accept="image/*"></label><small class="fn"></small></div><div class="pick" hidden></div></div><button class="main">Опубликовать</button></form>
+</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ВСТАВЬТЕ СЮДА СВОИ ДАННЫЕ ИЗ SUPABASE
+const URL_DB="https://brtrtmszenajmdxzthgn.supabase.co";
+const KEY="sb_publishable_H4V6qd6vsuNrx36UaeeNuQ_3-Qgg6ZB"; // только anon / publishable, НЕ service_role
+
+const $=s=>document.querySelector(s);
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const say=t=>$('#status').textContent=t||'';
+$('.map').append(...Array.from({length:9},()=>el('i')));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);if(x===b)delete x.dataset.n;if(b.dataset.t==='news')seeNews();document.body.classList.toggle('chat',b.dataset.t==='chat');$('#'+x.dataset.t).hidden=x!==b});
+  $('#log').scrollTop=1e9;
+});
+const when=t=>new Date(t).toLocaleString(lang,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+
+let ac,sound=localStorage.getItem('sound')!=='off';
+const label=()=>$('#snd').textContent=t(sound?'🔔 Звук включён':'🔕 Звук выключен');
+const unlock=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()};
+addEventListener('pointerdown',unlock);
+const beep=(...notes)=>{if(!sound||!ac)return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)});navigator.vibrate&&navigator.vibrate(80)};
+$('#snd').onclick=()=>{sound=!sound;localStorage.setItem('sound',sound?'on':'off');label();unlock();beep(660,990)};
+let last,missed=0;
+function notify(d){
+  const top=a=>Math.max(0,...a.map(x=>x.id)),now={chat:top(d.chat),news:top(d.news),events:top(d.events)};
+  if(last){
+    for(const[k,tune]of[['chat',[880]],['news',[523,784]]]){
+      const fresh=d[k].filter(x=>x.id>last[k]&&!(k==='chat'&&x.nick===d.nick));
+      if(!fresh.length)continue;
+      beep(...tune);
+      const b=document.querySelector('[data-t='+k+']');
+      if(k!=='news'&&(!b.classList.contains('on')||document.hidden))b.dataset.n=+(b.dataset.n||0)+fresh.length;
+      if(document.hidden)document.title='('+(missed+=fresh.length)+') 1st Syndicate';
+    }
+    for(const k in now)now[k]=Math.max(now[k],last[k]);
+  }
+  last=now;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){missed=0;document.title='1st Syndicate'}});
+const left=at=>{let m=Math.ceil((new Date(at)-Date.now())/6e4);if(m<=0)return t('Началось!');const d=Math.floor(m/1440),h=Math.floor(m%1440/60);return t('Через')+' '+(d?d+' '+t('д')+' ':'')+(h?h+' '+t('ч')+' ':'')+m%60+' '+t('мин')};
+setInterval(()=>document.querySelectorAll('.left').forEach(e=>e.textContent=left(e.dataset.at)),10000);
+const X={"🏆 Секретные рамки":["🏆 Geheime Rahmen","🏆 Тайни рамки","🏆 إطارات سرية"],"Открыта новая рамка!":["Neuer Rahmen freigeschaltet!","Отключена е нова рамка!","تم فتح إطار جديد!"],"Объявления":["Ankündigungen","Обявления","الإعلانات"],"Союз":["Allianz","Съюз","التحالف"],"Профиль": ["Profil", "Профил", "الملف الشخصي"], "Фото профиля": ["Profilfoto", "Профилна снимка", "صورة الملف"], "Сохранить": ["Speichern", "Запази", "حفظ"], "Включить уведомления": ["Mitteilungen aktivieren", "Включи известията", "تفعيل الإشعارات"], "Уведомления включены.": ["Mitteilungen sind aktiv.", "Известията са включени.", "الإشعارات مفعّلة."], "Уведомления запрещены в настройках телефона.": ["Mitteilungen sind in den Telefoneinstellungen blockiert.", "Известията са забранени в настройките на телефона.", "الإشعارات محظورة في إعدادات الهاتف."], "Чтобы получать уведомления, добавьте сайт на экран «Домой» и откройте оттуда.": ["Für Mitteilungen die Seite zum Home-Bildschirm hinzufügen und von dort öffnen.", "За известия добавете сайта на началния екран и го отворете оттам.", "لتلقي الإشعارات أضف الموقع إلى الشاشة الرئيسية وافتحه من هناك."], "Войти в лагерь": ["Lager beitreten", "Влез в лагера", "انضم إلى المعسكر"], "Ваш ник в игре": ["Dein Nickname im Spiel", "Вашият ник в играта", "اسمك في اللعبة"], "Этот ник уже занят.": ["Dieser Name ist vergeben.", "Този ник е зает.", "هذا الاسم مستخدم."], "Ссылка больше не действует.": ["Dieser Link gilt nicht mehr.", "Връзката вече не е валидна.", "هذا الرابط لم يعد صالحًا."], "Ссылка скопирована.": ["Link kopiert.", "Връзката е копирана.", "تم نسخ الرابط."], "Мой личный вход": ["Mein persönlicher Zugang", "Моят личен вход", "رابط دخولي الشخصي"], "Общая ссылка-приглашение": ["Gemeinsamer Einladungslink", "Обща връзка за покана", "رابط الدعوة العام"], "Копировать": ["Kopieren", "Копирай", "نسخ"], "Сменить ссылку": ["Link ändern", "Смени връзката", "تغيير الرابط"], "Передать главу": ["Anführer übergeben", "Предай водачеството", "نقل القيادة"], "Вставьте ссылку-приглашение": ["Einladungslink einfügen", "Поставете връзката за покана", "الصق رابط الدعوة"], "Участников": ["Mitglieder", "Участници", "الأعضاء"], "онлайн": ["online", "на линия", "متصل"], "Новости": ["News", "Новини", "الأخبار"], "События": ["Events", "Събития", "الفعاليات"], "Чат": ["Chat", "Чат", "الدردشة"], "Штаб": ["Zentrale", "Щаб", "المقر"], "Отправить": ["Senden", "Изпрати", "إرسال"], "Сообщение союзникам": ["Nachricht an Verbündete", "Съобщение до съюзниците", "رسالة إلى الحلفاء"], "Лагерь альянса в Tiles Survive!": ["Allianzlager in Tiles Survive!", "Лагерът на алианса в Tiles Survive!", "معسكر التحالف في Tiles Survive!"], "Ник союзника": ["Name des Verbündeten", "Ник на съюзника", "اسم الحليف"], "Создать приглашение": ["Einladung erstellen", "Създай покана", "إنشاء دعوة"], "Заголовок новости": ["Titel der Nachricht", "Заглавие на новината", "عنوان الخبر"], "Текст": ["Text", "Текст", "النص"], "Опубликовать": ["Veröffentlichen", "Публикувай", "نشر"], "Название события": ["Name des Events", "Име на събитието", "اسم الفعالية"], "Добавить событие": ["Event hinzufügen", "Добави събитие", "إضافة فعالية"], "Новостей пока нет.": ["Noch keine News.", "Все още няма новини.", "لا توجد أخبار بعد."], "Ближайших событий нет.": ["Keine anstehenden Events.", "Няма предстоящи събития.", "لا توجد فعاليات قادمة."], "Удалить": ["Löschen", "Изтрий", "حذف"], "Точно?": ["Sicher?", "Сигурни ли сте?", "متأكد؟"], "Я иду": ["Ich bin dabei", "Идвам", "سأشارك"], "Не смогу": ["Ich kann nicht", "Няма да мога", "لن أشارك"], "Идут": ["Dabei", "Идват", "المشاركون"], "по вашему времени": ["deine Zeit", "по вашето време", "بتوقيتك"], "админ": ["Admin", "админ", "مشرف"], "АДМИН": ["ADMIN", "АДМИН", "مشرف"], "Снять админа": ["Admin entfernen", "Махни админ", "إزالة الإشراف"], "Сделать админом": ["Zum Admin machen", "Направи админ", "تعيين مشرفًا"], "Исключить": ["Entfernen", "Изключи", "طرد"], "🔔 Звук включён": ["🔔 Ton an", "🔔 Звукът е включен", "🔔 الصوت مفعّل"], "🔕 Звук выключен": ["🔕 Ton aus", "🔕 Звукът е изключен", "🔕 الصوت متوقف"], "Началось!": ["Gestartet!", "Започна!", "بدأت!"], "Через": ["In", "След", "بعد"], "д": ["T", "д", "ي"], "ч": ["Std", "ч", "س"], "мин": ["Min", "мин", "د"], "Не получилось": ["Fehlgeschlagen", "Неуспешно", "تعذّر التنفيذ"], "Готово.": ["Fertig.", "Готово.", "تم."], "Скопируйте ссылку и отправьте лично союзнику.": ["Link kopieren und privat an den Verbündeten senden.", "Копирайте връзката и я изпратете лично на съюзника.", "انسخ الرابط وأرسله إلى حليفك على الخاص."], "Вход только по приглашению. Попросите ссылку у главы альянса.": ["Nur mit Einladung. Bitte den Anführer um einen Link.", "Вход само с покана. Поискайте връзка от водача.", "الدخول بدعوة فقط. اطلب رابطًا من القائد."], "🌙 Тёмная тема": ["🌙 Dunkles Design", "🌙 Тъмна тема", "🌙 الوضع الداكن"], "☀️ Светлая тема": ["☀️ Helles Design", "☀️ Светла тема", "☀️ الوضع الفاتح"]};
+const L={
+'🏆 Секретные рамки':['🏆 Секретні рамки','🏆 Secret frames'],'Открыта новая рамка!':['Відкрито нову рамку!','New frame unlocked!'],
+'Объявления':['Оголошення','Announcements'],
+'Союз':['Союз','Alliance'],
+'🌙 Тёмная тема':['🌙 Темна тема','🌙 Dark theme'],'☀️ Светлая тема':['☀️ Світла тема','☀️ Light theme'],
+'Профиль':['Профіль','Profile'],'Фото профиля':['Фото профілю','Profile photo'],'Сохранить':['Зберегти','Save'],
+'Включить уведомления':['Увімкнути сповіщення','Turn on notifications'],'Уведомления включены.':['Сповіщення увімкнено.','Notifications are on.'],
+'Уведомления запрещены в настройках телефона.':['Сповіщення заборонені в налаштуваннях телефону.','Notifications are blocked in phone settings.'],
+'Чтобы получать уведомления, добавьте сайт на экран «Домой» и откройте оттуда.':['Щоб отримувати сповіщення, додайте сайт на екран «Домів» і відкрийте звідти.','To get notifications, add the site to your Home Screen and open it from there.'],
+'Войти в лагерь':['Увійти в табір','Join the camp'],'Ваш ник в игре':['Ваш нік у грі','Your in-game nick'],
+'Этот ник уже занят.':['Цей нік уже зайнятий.','This nick is taken.'],'Ссылка больше не действует.':['Посилання більше не діє.','This link no longer works.'],
+'Ссылка скопирована.':['Посилання скопійовано.','Link copied.'],'Мой личный вход':['Мій особистий вхід','My personal link'],
+'Общая ссылка-приглашение':['Загальне посилання-запрошення','Shared invite link'],'Копировать':['Копіювати','Copy'],
+'Сменить ссылку':['Змінити посилання','Reset link'],'Передать главу':['Передати главу','Make leader'],
+'Вставьте ссылку-приглашение':['Вставте посилання-запрошення','Paste your invite link'],
+'Участников':['Учасників','Members'],'онлайн':['онлайн','online'],
+'Новости':['Новини','News'],'События':['Події','Events'],'Чат':['Чат','Chat'],'Штаб':['Штаб','HQ'],
+'Отправить':['Надіслати','Send'],'Сообщение союзникам':['Повідомлення союзникам','Message your allies'],
+'Лагерь альянса в Tiles Survive!':['Табір альянсу в Tiles Survive!','Alliance camp in Tiles Survive!'],
+'Ник союзника':['Нік союзника','Ally nickname'],'Создать приглашение':['Створити запрошення','Create invite'],
+'Заголовок новости':['Заголовок новини','News title'],'Текст':['Текст','Text'],'Опубликовать':['Опублікувати','Publish'],
+'Название события':['Назва події','Event name'],'Добавить событие':['Додати подію','Add event'],
+'Новостей пока нет.':['Новин поки немає.','No news yet.'],'Ближайших событий нет.':['Найближчих подій немає.','No upcoming events.'],
+'Удалить':['Видалити','Delete'],'Точно?':['Точно?','Sure?'],'Я иду':['Я йду','I am in'],'Не смогу':['Не зможу','I am out'],
+'Идут':['Йдуть','Going'],'по вашему времени':['за вашим часом','your time'],'админ':['адмін','admin'],'АДМИН':['АДМІН','ADMIN'],
+'Снять админа':['Зняти адміна','Remove admin'],'Сделать админом':['Зробити адміном','Make admin'],'Исключить':['Виключити','Remove'],
+'🔔 Звук включён':['🔔 Звук увімкнено','🔔 Sound on'],'🔕 Звук выключен':['🔕 Звук вимкнено','🔕 Sound off'],
+'Началось!':['Почалося!','Started!'],'Через':['Через','In'],'д':['д','d'],'ч':['год','h'],'мин':['хв','min'],
+'Не получилось':['Не вдалося','Something went wrong'],'Готово.':['Готово.','Done.'],
+'Скопируйте ссылку и отправьте лично союзнику.':['Скопіюйте посилання та надішліть союзнику особисто.','Copy the link and send it to your ally privately.'],
+'Вход только по приглашению. Попросите ссылку у главы альянса.':['Вхід лише за запрошенням. Попросіть посилання у глави альянсу.','Invite only. Ask the alliance leader for a link.']};
+const langs=['ru','uk','en','de','bg','ar'],nav0=navigator.language.slice(0,2);
+let lang=localStorage.getItem('lang')||(langs.includes(nav0)?nav0:'en');
+const t=k=>{if(lang==='ru')return k;const i=['de','bg','ar'].indexOf(lang);return (i<0?(L[k]||[])[lang==='uk'?0:1]:(X[k]||[])[i])||k};
+label();const statics=[];
+let theme=localStorage.getItem('theme')||'dark';
+function themeLabel(){document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#1b2f5e':'#dcecff';$('#theme').textContent=t(theme==='dark'?'☀️ Светлая тема':'🌙 Тёмная тема')}
+document.querySelectorAll('#framesTitle,.tabs button,nav button,form button.main,header small,#avaText,input[placeholder],textarea[placeholder]').forEach(e=>{const a=e.placeholder?'placeholder':'textContent';statics.push([e,a,e[a]])});
+const translate=()=>{statics.forEach(([e,a,k])=>e[a]=t(k));document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';themeLabel()};
+$('#lang').value=lang;translate();
+const shrink=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{let max=1000,q=.75,out;const c=document.createElement('canvas');do{const k=Math.min(1,max/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);max*=.8}while(out.length>390000);URL.revokeObjectURL(u);ok(out)};i.onerror=no;i.src=u});
+document.querySelectorAll('.pick').forEach(p=>{const f=p.closest('form');
+  '😀 😁 😂 🤣 😊 😉 😘 🥰 😜 🤪 🤗 🤫 😴 🥱 🤯 🥶 🥵 😱 🤬 🤡 👻 💀 🤝 ✌️ 👌 🤙 👀 💯 ⚡ 💣 🏆 👑 🎁 🍻 ☕ 🌙 ☀️ 😍 😎 🤔 😢 😡 👍 👎 👏 🙏 💪 🔥 ❤️ 🎉 ✅ ❌ ⚔️ 🛡️ 🧟 🏕️ 🎯 ⏰ 🚀'.split(' ').forEach(m=>{const b=el('button',m);b.type='button';b.onclick=()=>{const i=f.elements.body;i.setRangeText(m,i.selectionStart,i.selectionEnd,'end');i.focus()};p.append(b)});
+  f.querySelector('.emo').onclick=()=>p.hidden=!p.hidden;
+  f.elements.photo.onchange=e=>f.querySelector('.fn').textContent=e.target.files[0]?.name||'';
+  f.onreset=()=>{f.querySelector('.fn').textContent='';p.hidden=true};
+});
+let latestNews=0;
+const dot=()=>{const fresh=latestNews>+(localStorage.getItem('seenNews')||0),open=!$('#news').hidden&&!document.hidden;if(fresh&&open)return seeNews();document.querySelectorAll('[data-t=news],.tiles [data-tile=news]').forEach(e=>e.classList.toggle('fresh',fresh))};
+const seeNews=()=>{localStorage.setItem('seenNews',latestNews);dot()};
+const hash=location.hash.slice(1),joinKey=hash.startsWith('join-')?hash.slice(5):'';
+const saved=localStorage.getItem('code'),code=joinKey?saved:hash||saved;
+if(code){localStorage.setItem('code',code);if(joinKey)history.replaceState(null,'','#'+code)}
+addEventListener('hashchange',()=>location.reload());
+function join(){
+  const f=el('form'),i=el('input'),b=el('button',t('Войти в лагерь'));
+  i.placeholder=t('Ваш ник в игре');i.required=true;i.maxLength=24;b.className='main';f.append(i,b);
+  f.onsubmit=async e=>{e.preventDefault();b.disabled=true;
+    const{data,error}=await supabase.createClient(URL_DB,KEY).rpc('join_camp',{p_join:joinKey,p_nick:i.value});
+    if(error){b.disabled=false;return say(t(error.message==='taken'?'Этот ник уже занят.':error.message==='invite'?'Ссылка больше не действует.':'Не получилось'))}
+    localStorage.setItem('code',data);location.hash=data};
+  document.querySelector('main').replaceChildren(f,$('#status'));
+}
+const paste=()=>{const i=el('input');i.placeholder=t('Вставьте ссылку-приглашение');i.style.width='100%';i.onchange=()=>{const c=i.value.trim().split('#').pop();if(c)location.hash=c};return i};
+const lock=()=>{if(joinKey)return join();const m=document.querySelector('main');m.replaceChildren(el('p',t('Вход только по приглашению. Попросите ссылку у главы альянса.')),paste());
+  const old=localStorage.getItem('lastCode');if(old){const b=el('button','Войти снова');b.className='main';b.style.cssText='width:100%;margin-top:12px';b.onclick=()=>{localStorage.setItem('code',old);location.hash=old;location.reload()};m.append(b)}};
+
+if(!code)lock();
+else{
+const db=supabase.createClient(URL_DB,KEY);
+let earned=null,netError=false,seen='',timer,data0;const cache={},ready={};
+const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
+const api=async(action='load',data={})=>{
+  const{data:d,error}=await db.rpc('api',{p_code:code,p_action:action,p_data:data});
+  if(error){
+    if(error.message==='invite'){clearInterval(timer);localStorage.removeItem('code');lock()}
+    else if(error.message!=='taken'){netError=true;say(t('Не получилось')+': '+error.message)}
+    throw error;
+  }
+  if(netError){netError=false;say()}render(d);return d;
+};
+const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.dataset.s){b.dataset.s=1;b.textContent=t('Точно?');return}fn()};return b};
+function render(d){
+  const frames=d.frames||{},got=d.mine||[];
+  if(earned!==null&&got.length>earned){say(t('Открыта новая рамка!'));beep(660,880,1100,1320)}earned=got.length;
+  $('#frames').replaceChildren(...['gold','neon','moon','zombie','frost'].map(id=>{const open=got.includes(id),b=el('button',open?'':'❓');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:'')+(frames[d.nick]===id?' sel':'');b.onclick=()=>api('frame',{frame:frames[d.nick]===id?null:id});return b}));
+  latestNews=Math.max(0,...d.news.map(n=>n.id));dot();
+  const all=d.people||[];
+  $('#hMe').textContent='👑 Лидер: '+(Object.keys(d.ranks||{}).find(n=>d.ranks[n]===5)||'—');
+  $('#hMembers').textContent='👥 '+t('Участников')+': '+all.length;
+  $('#hOnline').textContent='🟢 '+t('онлайн')+': '+all.filter(p=>p.online).length+' · 💬 Русский';
+  $('#hNews').replaceChildren(...(d.news[0]?[el('h3',d.news[0].title),el('p',d.news[0].body.slice(0,140))]:[el('p',t('Новостей пока нет.'))]));
+  $('.tiles').replaceChildren(...[['news','📋','Новости'],['chat','💬','Чат'],['profile','🪪','Профиль'],['dm','✉️','Личные'],['adm','🛡️','Штаб']].filter(x=>x[0]!=='adm'||d.admin).map(([id,icon,name])=>{const b=el('button'),i=el('i',icon);b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>id==='dm'?dmList():document.querySelector('[data-t='+id+']').click();return b}));
+  dot();
+  const mine=(d.people||[]).find(p=>p.nick===d.nick),nickInput=$('#pf [name=nick]');
+  if(nickInput.dataset.saved!==d.nick){nickInput.value=nickInput.dataset.saved=d.nick}
+  $('#ava').className=frames[d.nick]?'f-'+frames[d.nick]:'';$('#ava').replaceChildren(mine&&mine.avatar?photo(mine.avatar):el('i',[...d.nick][0].toUpperCase()));
+  $('#if').hidden=$('#me').hidden=!d.owner;if(!d.owner)$('#link').hidden=true;
+  const url=c=>location.origin+location.pathname+'#'+c;
+  const copy=c=>{navigator.clipboard?.writeText(url(c)).then(()=>say(t('Ссылка скопирована.')),()=>prompt('',url(c)))};
+  $('#me').textContent='🔗 '+t('Мой личный вход');$('#me').onclick=()=>copy(code);
+  if(d.join){const box=$('#common');box.replaceChildren(el('h3',t('Общая ссылка-приглашение')),el('p',url('join-'+d.join)),btn(t('Копировать'),()=>copy('join-'+d.join)));if(d.owner)box.append(' ',btn(t('Сменить ссылку'),()=>api('newjoin'),true))}
+  $('#common').hidden=!d.join;
+  const people=d.people||[];
+  $('#who').hidden=!people.length;
+  $('#who').textContent='👥 '+t('Участников')+': '+people.length+' · '+t('онлайн')+': '+people.filter(p=>p.online).length;
+  $('#people').replaceChildren(...people.map(p=>{const row=el('div'),dot=el('i',[...p.nick][0].toUpperCase());dot.style.background='hsl('+[...p.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';const face=el('b');face.className='face'+((d.frames||{})[p.nick]?' f-'+d.frames[p.nick]:'');face.append(p.avatar?photo(p.avatar):dot);if(p.nick!==d.nick)row.onclick=()=>openDm(p.nick);row.append(face,el('span',p.nick+((d.ranks||{})[p.nick]?' · Р'+d.ranks[p.nick]:'')));if(p.online){const on=el('small','● '+t('онлайн'));on.className='on-dot';row.append(on)}return row}));
+  data0=d;
+  notify(d);
+  {const nav=$('nav [data-t=chat]'),max=Math.max(0,...d.chat.map(m=>m.id));
+  if(!$('#chat').hidden&&!document.hidden){localStorage.setItem('seenChat',max);delete nav.dataset.n}
+  else{const n=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick).length;if(n)nav.dataset.n=n;else delete nav.dataset.n}}
+  if([...document.querySelectorAll('#log audio,#log video')].some(x=>!x.paused))return;
+  const state=JSON.stringify({...d,code:0});if(state===seen)return;seen=state;
+  const admin=d.admin;
+  document.querySelector('[data-t=adm]').hidden=$('#tools').hidden=!admin;
+  const del=(kind,id)=>btn(t('Удалить'),()=>api('del_'+kind,{id}),true);
+  $('#newsList').replaceChildren(...d.news.map(n=>{const a=el('article');a.append(el('h3',n.title),(p=>(p.append(...rich(n.body)),p))(el('p')),...(n.img?[photo(n.img)]:[]),el('small',when(n.created_at)));if(admin)a.append(' ',del('news',n.id));return a}));
+  if(!d.news.length)$('#newsList').textContent=t('Новостей пока нет.');
+  const log=$('#log'),bottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
+  let day='',prev='';
+  log.replaceChildren(...d.chat.flatMap(m=>{
+    const out=[],date=new Date(m.created_at),key=date.toDateString(),mine=m.nick===d.nick;
+    if(key!==day){day=key;prev='';const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';out.push(sep)}
+    const a=el('article');a.className=mine?'me':'';
+    const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',m.nick);
+    row.className=mine?'msg me':'msg';col.className='col';ava.className='ava';who.type='button';who.className='who';
+    if(frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
+    ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
+    ava.style.background='hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
+    const R=(d.ranks||{})[m.nick];if(R)who.prepend(el('em','Р'+R));
+    ava.onclick=()=>{if(!mine)openDm(m.nick)};who.onclick=()=>{const input=$('#cf [name=body]');input.value+='@'+m.nick+' ';input.focus()};
+    let body=m.body;const q=body.match(/^↩ (.*)\n/);
+    if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
+    if(m.img)a.append(photo(m.img));
+    const only=m.img&&body==='📷';
+    if(!only){const text=el('span');text.append(...rich(body));if(!m.img&&/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(body))text.className='big';a.append(text)}
+    let x0=0,y0=0;row.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+    row.ontouchend=e=>{const c=e.changedTouches[0];if(Math.abs(c.clientX-x0)>60&&Math.abs(c.clientY-y0)<40){setReply({nick:m.nick,text:only?'📷':body});$('#cf [name=body]').focus()}};
+    if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>translateMsg(m.id,body,box);a.append(box,go)}
+    a.append(el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})));
+    if(d.owner){const x=btn('✕',()=>api('del_chat',{id:m.id}),true);x.title=t('Удалить');a.append(x)}
+    col.append(who,a);
+    {const bar=el('div'),pick=el('div'),have=(d.reacts||[]).some(x=>x.id===m.id);bar.className='rc';pick.className='rc';pick.hidden=true;a.onclick=e=>{if(e.target.closest('a,button,audio,video'))return;const open=pick.hidden;document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);pick.hidden=!open};pick.classList.add('rp');
+    const send=emoji=>api('react',{id:m.id,emoji}).catch(()=>{});
+    for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){const b=el('button',x.emoji+' '+x.n);b.type='button';if(x.my)b.className='my';b.onclick=()=>send(x.emoji);bar.append(b)}
+    for(const e of ['👍','❤️','😂','🔥','😮','😢']){const b=el('button',e);b.type='button';b.onclick=()=>send(e);pick.append(b)}
+    bar.hidden=!have;col.append(bar,pick)}
+   row.append(ava,col);out.push(row);return out}));
+  if(bottom)log.scrollTop=1e9;
+  $('#members').replaceChildren(...(d.members||[]).map(m=>{
+    const a=el('article',m.nick);
+    if(m.admin){const tag=el('span',t('АДМИН'));tag.className='tag';a.append(tag)}
+    a.append(el('br'));
+    if(d.owner){const sel=el('select');for(const n of [4,3,2,1]){const o=el('option','Р'+n);o.value=n;sel.append(o)}sel.value=(d.ranks||{})[m.nick]||1;sel.onchange=()=>api('rank',{id:m.nick,rank:+sel.value}).catch(()=>{});a.append(sel,' ')}
+    if(d.owner)a.append(btn(t('Передать главу'),()=>api('transfer',{id:m.nick}),true));
+    if(!m.admin)a.append(btn(t('Исключить'),()=>api('kick',{id:m.nick}),true));
+    return a}));
+}
+const rich=text=>text.split(/(https?:\/\/[^\s]+|@[^\s,!?]+)/).map((p,n)=>{if(!(n%2))return p;if(p[0]==='@')return el('u',p);
+if(p.startsWith(URL_DB+'/storage/v1/object/public/files/')){const v=el(/\.(mp4|mov|webm)$/i.test(p)?'video':'audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=p;return v}const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});
+let reply=null;const tr={};
+const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.textContent=m?'↩ '+m.nick+': '+m.text.slice(0,60)+'  ✕':''};
+$('#reply').onclick=()=>setReply(null);
+const foreign=x=>(['ru','uk','bg'].includes(lang)?/[a-z\u0600-\u06ff\u3040-\u9fff]{2}/i:/[\u0400-\u04ff\u0600-\u06ff\u3040-\u9fff]{2}/).test(x.replace(/https?:\S+|@\S+/g,''));
+const translateMsg=async(id,text,box)=>{try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+lang+'&dt=t&q='+encodeURIComponent(text));tr[id+lang]=(await r.json())[0].map(x=>x[0]).join('');box.textContent=tr[id+lang];box.hidden=false}catch(e){say(t('Не получилось'))}};
+const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
+  ev.preventDefault();const f=ev.target,button=f.querySelector('.main');if(button.disabled)return;
+  const v=Object.fromEntries(new FormData(f)),file=v.photo;delete v.photo;
+  if(action==='chat'&&!v.body.trim()&&!file?.size)return;
+  button.disabled=true;
+  try{
+    if(file?.size){v.img=await shrink(file);if(action==='chat'&&!v.body.trim())v.body='📷'}
+    const d=await api(action,prep(v));
+    if(['chat','news','event'].includes(action))db.functions.invoke('push',{body:{code,action:'send',kind:action}}).catch(()=>{});
+    f.reset();say(action==='chat'?'':t('Готово.'));
+    if(action==='chat')$('#log').scrollTop=1e9;
+    if(d.code){const l=$('#link');l.hidden=false;l.value=location.origin+location.pathname+'#'+d.code;l.select();navigator.clipboard&&navigator.clipboard.writeText(l.value).catch(()=>{});say(t('Скопируйте ссылку и отправьте лично союзнику.'))}
+  }catch(e){say(e?.message==='taken'?t('Этот ник уже занят.'):t('Не получилось')+': '+(e?.message||'📷'))}
+  finally{button.disabled=false}
+};
+$('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);themeLabel()};
+$('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);translate();label();seen='';data0&&render(data0)};
+$('#toNews').onclick=()=>document.querySelector('[data-t=news]').click();
+$('#who').onclick=()=>$('#people').hidden=!$('#people').hidden;
+form('#pf','profile');
+$('#out').onclick=e=>{const b=e.target;if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно выйти?';return}localStorage.setItem('lastCode',code);localStorage.removeItem('code');history.replaceState(null,'',location.pathname);location.reload()};
+// кадрирование фото
+$('#pf [name=photo]').addEventListener('change',e=>{const input=e.target,file=input.files[0];if(!file)return;
+  const img=new Image(),d=el('div'),c=el('canvas'),z=el('input'),ok=el('button','Готово'),no=el('button','Отмена'),S=600;
+  d.id='crop';c.width=c.height=S;z.type='range';z.min=1;z.max=4;z.step=.01;z.value=1;ok.className='main';d.append(c,z,ok,no);
+  let x=0,y=0,p;const draw=()=>{const k=S/Math.min(img.width,img.height)*z.value,w=img.width*k,h=img.height*k;x=Math.min(0,Math.max(S-w,x));y=Math.min(0,Math.max(S-h,y));c.getContext('2d').drawImage(img,x,y,w,h)};
+  let old=1;z.oninput=()=>{const r=z.value/old;x=S/2-(S/2-x)*r;y=S/2-(S/2-y)*r;old=z.value;draw()};
+  c.onpointerdown=e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>p=null;
+  c.onpointermove=e=>{if(!p)return;const k=S/c.clientWidth;x+=(e.clientX-p[0])*k;y+=(e.clientY-p[1])*k;p=[e.clientX,e.clientY];draw()};
+  no.onclick=()=>{input.value='';$('#fname').textContent='';d.remove()};
+  ok.onclick=()=>c.toBlob(b=>{const dt=new DataTransfer();dt.items.add(new File([b],'avatar.jpg',{type:'image/jpeg'}));input.files=dt.files;d.remove()},'image/jpeg',.85);
+  img.onload=()=>{const k=S/Math.min(img.width,img.height);x=(S-img.width*k)/2;y=(S-img.height*k)/2;document.body.append(d);draw()};img.src=URL.createObjectURL(file)});
+'🧟 🧟‍♂️ 🏕️ ⚔️ 🛡️ 🏹 🔥 💪 👑 🏆 🎯 🚀 🐺 🐻 🦅 🦂 💀 👻 🤝 👍 👏 🙏 ❤️ 💔 🎉 🥳 😂 🤣 😭 😡 😴 🤯 🫡 🤔 😎 🥶 ⏰ 🆘 💯 🍻'.split(' ').forEach(m=>{const b=el('button',m);b.type='button';b.onclick=async()=>{$('#stick').hidden=true;try{await api('chat',{body:m});db.functions.invoke('push',{body:{code,action:'send',kind:'chat'}}).catch(()=>{});$('#log').scrollTop=1e9}catch(e){}};$('#stick').append(b)});
+$('#stickBtn').onclick=()=>$('#stick').hidden=!$('#stick').hidden;
+let dmWith=null,dmSeen='',unread={};
+const dmCall=async(body)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:document.hidden?null:dmWith,p_body:body||null});if(error)throw error;return data};
+const dmPoll=async(body)=>{const d=await dmCall(body),sum=o=>Object.values(o).reduce((a,b)=>a+b,0);if(sum(d.unread)>sum(unread))beep(880,1175);unread=d.unread;
+  const n=sum(unread);$('#dmTab').textContent='Личные'+(n?' ('+n+')':'');
+  const box=$('#dmLog');if(!box||!dmWith)return;const key=dmWith+JSON.stringify(d.list);if(key===dmSeen)return;dmSeen=key;
+  box.replaceChildren(...d.list.map(m=>{const a=el('article');a.className=m.mine?'me':'';a.append(...rich(m.body),el('small',' '+when(m.created_at)));return a}));box.scrollTop=1e9};
+const panel=title=>{$('#dm')?.remove();const p=el('div'),x=el('button','← '+title);p.id='dm';x.onclick=()=>{p.remove();dmWith=null};p.append(x);document.body.append(p);return p};
+const openDm=nick=>{dmWith=nick;dmSeen='';const p=panel(nick),log=el('div'),f=el('form'),i=el('input'),b=el('button','➤');log.id='dmLog';i.placeholder='Личное сообщение';i.maxLength=500;b.className='main';f.append(i,b);p.append(log,f);
+  f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;b.disabled=true;try{await dmPoll(v);i.value='';db.functions.invoke('push',{body:{code,action:'send',kind:'dm',to:nick}}).catch(()=>{})}catch(err){say(t('Не получилось'))}b.disabled=false};dmPoll().catch(()=>{})};
+const dmList=()=>{dmWith=null;const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';for(const u of (data0?.people||[]).filter(u=>u.nick!==data0.nick)){const b=el('button',u.nick+(unread[u.nick]?' ('+unread[u.nick]+')':'')+(u.online?' 🟢':''));b.onclick=()=>openDm(u.nick);box.append(b)}p.append(box)};
+$('#dmTab').onclick=dmList;setInterval(()=>dmPoll().catch(()=>{}),5000);
+// музыка и видео
+$('#clip').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;if(file.size>20971520)return say('Файл больше 20 МБ');say('Загрузка…');
+  try{const{data,error}=await db.functions.invoke('push',{body:{code,action:'upload',ext:file.name.split('.').pop().toLowerCase()}});if(error)throw error;
+    const store=db.storage.from('files'),up=await store.uploadToSignedUrl(data.path,data.token,file,{contentType:file.type});if(up.error)throw up.error;
+    await api('chat',{body:store.getPublicUrl(data.path).data.publicUrl});db.functions.invoke('push',{body:{code,action:'send',kind:'chat'}}).catch(()=>{});say('')}
+  catch(err){say(t('Не получилось')+': файл')}};
+form('#cf','chat',v=>{if(reply){v.body=('↩ '+reply.nick+': '+reply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v.body).slice(0,500);setReply(null)}return v});
+const all=el('button','@все');all.type='button';all.onclick=()=>{const i=$('#cf [name=body]');i.value+='@все ';i.focus()};$('#cf .pick').prepend(all);
+(async()=>{
+  const btnPush=$('#push'),hint=$('#hint');
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  if(ios&&!installed){hint.hidden=false;hint.textContent=t('Чтобы получать уведомления, добавьте сайт на экран «Домой» и откройте оттуда.');return}
+  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))return;
+  const call=async body=>{const{data,error}=await db.functions.invoke('push',{body:{code,...body}});if(error)throw error;return data};
+  try{
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const{key}=await call({action:'key'});
+    const bytes=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+    const save=async()=>{const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});await call({action:'sub',sub:sub.toJSON()});btnPush.hidden=true};
+    if(Notification.permission==='granted')return await save();
+    btnPush.hidden=false;btnPush.textContent=t('Включить уведомления');
+    btnPush.onclick=async()=>{try{
+      if(await Notification.requestPermission()!=='granted')return say(t('Уведомления запрещены в настройках телефона.'));
+      await save();say(t('Уведомления включены.'));
+    }catch(e){say(t('Не получилось')+': '+e.message)}};
+  }catch(e){hint.hidden=false;hint.textContent=t('Не получилось')+': '+e.message}
+})();form('#nf','news');form('#if','invite');
+api();timer=setInterval(api,5000);
+}
+</script></body></html>
