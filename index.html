@@ -792,9 +792,9 @@ const openMemberProfile=async nick=>{
   await refresh();
 };
 const rich=text=>text.split(/(https?:\/\/[^\s]+|@[^\s,!?]+)/).map((p,n)=>{if(!(n%2))return p;if(p[0]==='@')return el('u',p);
-if(p.startsWith(URL_DB+'/storage/v1/object/public/files/'))return attachment(p);const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});
+if(p.startsWith(URL_DB+'/storage/v1/object/public/files/')||p.startsWith(GATEWAY_URL+'?__path='))return attachment(p);const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});
 const attachment=url=>{
-  const[originalSrc,tail]=url.split('#'),src=gatewayUrl(originalSrc),ext=originalSrc.split('.').pop().toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
+  const[originalSrc,tail]=url.split('#'),src=gatewayUrl(originalSrc),ext=new URL(originalSrc).pathname.split('.').pop().toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';i.onclick=()=>window.open(src);return i}
   if(/^(mp4|mov|webm|mp3|m4a|aac|wav|ogg|flac)$/.test(ext)){const v=el(/^(mp4|mov|webm)$/.test(ext)?'video':'audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
   const a=el('a','📎 '+name);a.href=src;a.target='_blank';a.rel='noopener noreferrer';return a};
