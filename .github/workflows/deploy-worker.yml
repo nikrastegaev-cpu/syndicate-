@@ -1,4 +1,5 @@
 name: Deploy Syndicate API Worker
+# Deployment trigger: credentials have been added
 
 on:
   workflow_dispatch:
