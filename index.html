@@ -336,15 +336,14 @@ function render(d){
     return a
   }));
   if(!d.news.length)$('#newsList').textContent=t('Новостей пока нет.');
-  if(!preserveChatPlayback){
   const log=$('#log'),bottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
   let day='',prev='';
-  log.replaceChildren(...d.chat.flatMap(m=>{
+  const renderedChat=d.chat.flatMap(m=>{
     const out=[],date=new Date(m.created_at),key=date.toDateString(),mine=m.nick===d.nick;
     if(key!==day){day=key;prev='';const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';out.push(sep)}
     const a=el('article');a.className=mine?'me':'';
     const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',m.nick);
-    row.className=mine?'msg me':'msg';col.className='col';ava.className='ava';who.type='button';who.className='who';
+    row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';
     if(frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
     ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background='hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
@@ -366,9 +365,21 @@ function render(d){
     for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){const b=el('button',x.emoji+' '+x.n);b.type='button';if(x.my)b.className='my';b.onclick=()=>send(x.emoji);bar.append(b)}
     for(const e of ['👍','❤️','😂','🔥','😮','😢']){const b=el('button',e);b.type='button';b.onclick=()=>send(e);pick.append(b)}
     bar.hidden=!have;col.append(bar,pick)}
-   row.append(ava,col);out.push(row);return out}));
+   row.append(ava,col);out.push(row);return out});
+  if(preserveChatPlayback){
+    const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
+    let pendingDay=null;const additions=[];
+    for(const node of renderedChat){
+      if(node.classList&&node.classList.contains('day')){pendingDay=node;continue}
+      if(node.dataset&&node.dataset.id&&!existing.has(node.dataset.id)){
+        if(pendingDay)additions.push(pendingDay);
+        additions.push(node);
+      }
+      pendingDay=null;
+    }
+    if(additions.length)log.append(...additions);
+  }else log.replaceChildren(...renderedChat);
   if(bottom)log.scrollTop=1e9;
-  }
   $('#members').replaceChildren(...(d.members||[]).map(m=>{
     const a=el('article',m.nick);
     if(m.admin){const tag=el('span',t('АДМИН'));tag.className='tag';a.append(tag)}
