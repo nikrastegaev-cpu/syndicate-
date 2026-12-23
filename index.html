@@ -112,7 +112,7 @@ body.chat main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .rc{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.rc button{font-size:13px;padding:1px 8px;border-radius:99px;background:#2f6391;color:#fff;border:1px solid #5b86ad}.rc button.my{background:#2588e0;border-color:#fff}
 audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 .row button,.row label{width:34px}
-#dm{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px))}
+#dm{position:fixed;inset:0 0 calc(88px + env(safe-area-inset-bottom,0px));z-index:1;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}
 #dm.dm-protected::after{content:'Личные сообщения скрыты';position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);color:var(--text);font-weight:700;font-size:18px}
 #dmLog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}#dmLog article{margin:0;padding:6px 10px;max-width:85%;align-self:flex-start;flex:none}#dmLog article.me{align-self:flex-end;background:var(--mine)}
 #dm form{display:flex;gap:6px;margin:0}#dm input{flex:1}#dm form label{display:grid;place-items:center;width:42px;flex:none;font-size:22px;cursor:pointer}#dmStatus:empty{display:none}#dmLog small{font-size:11px}
