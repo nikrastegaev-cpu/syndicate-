@@ -479,9 +479,24 @@ const gatewayFetch=async(input,init)=>{
   target.searchParams.set("__path",source.pathname);
   source.searchParams.forEach((v,k)=>target.searchParams.append(k,v));
   // Pass the publishable key in the query as well as the SDK header.
-  // This keeps the gateway authenticated even if the platform drops custom headers.
   if(!target.searchParams.has("apikey"))target.searchParams.set("apikey",KEY);
-  return fetch(new Request(target.toString(),request));
+  // Buffer the body before forwarding. Reusing a Request with a streamed body
+  // triggers ReadableStream upload errors in some mobile browsers.
+  const body=(request.method==="GET"||request.method==="HEAD")?undefined:await request.arrayBuffer();
+  return fetch(target.toString(),{
+    method:request.method,
+    headers:new Headers(request.headers),
+    body,
+    mode:"cors",
+    credentials:request.credentials,
+    cache:request.cache,
+    redirect:request.redirect,
+    referrer:request.referrer,
+    referrerPolicy:request.referrerPolicy,
+    integrity:request.integrity,
+    keepalive:request.keepalive,
+    signal:request.signal
+  });
 };
 const createDb=()=>supabase.createClient(URL_DB,KEY,{global:{fetch:gatewayFetch}});
 
