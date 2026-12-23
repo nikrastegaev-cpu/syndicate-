@@ -184,6 +184,49 @@ body.chat:has(#nl-badge-frame) main{padding-bottom:calc(136px + env(safe-area-in
 body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 
 .news-tabs{margin:0 0 10px;border-radius:12px;overflow:hidden}.news-tabs button{font-size:14px}#faqList details{padding:12px 2px;border-top:1px solid var(--line)}#faqList details:first-of-type{margin-top:8px}#faqList summary{cursor:pointer;font-weight:700;color:var(--acc)}#faqList details p{margin:8px 0 0}
+
+/* Alliance home — game-inspired visual refresh */
+@media (max-width:700px){
+ body:has(#home:not([hidden])){background:linear-gradient(180deg,#1b315f 0%,#203f76 65%,#173260 100%);color:#f4f7ff;padding-bottom:100px}
+ body:has(#home:not([hidden])) header{display:none}
+ body:has(#home:not([hidden])) main{padding:10px 13px 22px;max-width:720px}
+ body:has(#home:not([hidden])) #home{display:block}
+ body:has(#home:not([hidden])) .home-brand{display:flex;align-items:center;justify-content:space-between;margin:8px 0 22px;padding:0 2px;color:#e8f7ff}
+ .home-brand strong{font-size:29px;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 0 #17345f}
+ .home-brand button{width:58px;height:58px;border:3px solid #78df9a;border-radius:50%;padding:0;background:linear-gradient(#6ce58c,#28ad62);font-size:29px;box-shadow:0 4px 0 #155b4c}
+ body:has(#home:not([hidden])) .hero{gap:13px;align-items:stretch;margin:0 0 18px;min-height:180px}
+ body:has(#home:not([hidden])) .flag{width:31%;max-width:150px;object-fit:contain;filter:drop-shadow(0 5px 3px #081c3c80)}
+ body:has(#home:not([hidden])) .stats{background:linear-gradient(145deg,#294b7b,#1d3968);border:1px solid #4d6e9b;border-radius:14px;padding:10px;color:#f4f7ff;gap:8px;box-shadow:0 5px 14px #081c3c55}
+ .home-leader{display:flex;align-items:center;gap:10px;min-height:56px}
+ .home-leader-avatar{width:58px;height:58px;flex:none;border:3px solid #a8e8ed;border-radius:12px;background:#19365f;display:grid;place-items:center;overflow:hidden;font-size:26px}
+ .home-leader-avatar img{width:100%;height:100%;object-fit:cover}
+ .home-leader small{display:block;color:#b9d1ee;font-size:12px}
+ .home-leader strong{display:block;color:#fff;font-size:19px;font-weight:900;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+ .home-stat{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:#e7f2ff}
+ .home-stat b{font-size:16px;color:#fff}
+ .home-rank{height:13px;border-radius:99px;background:#7edc61;border:2px solid #d5f6b9;display:flex;align-items:center;justify-content:center;color:#23436b;font-size:9px;font-weight:900;text-shadow:0 1px #fff}
+ body:has(#home:not([hidden])) #hNews{margin:0 0 16px;padding:14px 16px;background:#e4f3ff;color:#34435e;border:2px solid #b6d8f5;border-radius:14px;box-shadow:0 4px 0 #102c55;font-size:15px;line-height:1.35;min-height:90px}
+ body:has(#home:not([hidden])) #hNews h3{font-size:18px;font-weight:900;color:#30415f;margin-bottom:5px}
+ body:has(#home:not([hidden])) #hNews p{font-size:14px;color:#536b8a}
+ body:has(#home:not([hidden])) .tiles{gap:12px;margin:16px 0 20px}
+ body:has(#home:not([hidden])) .tiles button{position:relative;min-height:86px;padding:9px 10px;border:2px solid #a5eaff;border-radius:15px;background:linear-gradient(118deg,#35d9ed 0 43%,#4ca5ed 43.5% 100%);box-shadow:0 4px 0 #164d86, inset 0 1px 0 #ffffff90;text-shadow:0 2px 0 #1b4e83,0 0 2px #1b4e83}
+ body:has(#home:not([hidden])) .tiles i{width:44px;font-size:34px;filter:drop-shadow(0 2px 1px #184c7b)}
+ body:has(#home:not([hidden])) .tiles span{font-size:15px;text-align:center;line-height:1.12}
+ body:has(#home:not([hidden])) nav{left:0;right:0;bottom:0;max-width:none;margin:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom,0px));border:0;border-top:2px solid #3176a6;border-radius:0;background:linear-gradient(180deg,#24618e,#163b69);box-shadow:0 -5px 18px #071d3b88}
+ body:has(#home:not([hidden])) nav button{color:#d8eaff;border-radius:12px;font-size:11px;font-weight:800;padding:7px 1px}
+ body:has(#home:not([hidden])) nav button:before{font-size:25px;filter:none}
+ body:has(#home:not([hidden])) nav .on{background:#3187ba;color:#fff;box-shadow:inset 0 2px 5px #0e345c}
+ body:has(#home:not([hidden])) nav [data-t=home]:before{content:"⬅️"}
+ body:has(#home:not([hidden])) nav [data-t=news]:before{content:"👥"}
+ body:has(#home:not([hidden])) nav [data-t=chat]:before{content:"⚙️"}
+ body:has(#home:not([hidden])) nav [data-t=profile]:before{content:"🚩"}
+}
+@media(min-width:701px){
+ .home-brand{display:flex;align-items:center;justify-content:space-between;margin:10px 0 20px}
+ .home-brand strong{font-size:28px}.home-brand button{border-radius:50%;background:#32b96a;color:white;font-size:24px}
+ .home-leader{display:flex;align-items:center;gap:10px}.home-leader-avatar{width:52px;height:52px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:#23446f}.home-leader-avatar img{width:100%;height:100%;object-fit:cover}
+ .home-stat{display:flex;justify-content:space-between}.home-rank{background:#8cde64;border-radius:99px;text-align:center}
+}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -192,7 +235,8 @@ body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 
 <section id="profile" hidden><form id="pf"><div id="ava"></div><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main">Сохранить</button></form><button type="button" id="installApp" class="main" style="width:100%;margin-top:12px">＋ Добавить на экран домой</button><button type="button" id="theme" style="width:100%;margin-top:12px"></button><h3 id="framesTitle">🏆 Секретные рамки</h3><div id="frames"></div><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button id="push" class="main" style="width:100%;margin-top:12px" hidden></button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></section>
 <section id="home">
-<div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div id="hMe"></div><div id="hMembers"></div><div id="hOnline"></div></div></div>
+<div class="home-brand"><strong>🌲 СОЮЗ</strong><button type="button" id="homeShield" aria-label="Штаб союза">🛡️</button></div>
+<div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div class="home-leader"><div class="home-leader-avatar" id="hLeaderAvatar">👑</div><div><small>Лидер союза</small><strong id="hMe"></strong></div></div><div class="home-stat" id="hMembers"></div><div class="home-stat" id="hOnline"></div><div class="home-rank"><span>Уровень союза</span><strong>АКТИВЕН</strong></div></div></div>
 <article class="note" id="hNews"></article>
 <div class="tiles"></div></section>
 <section id="news" hidden><div class="tabs news-tabs"><button type="button" id="newsTab" class="on">Новости</button><button type="button" id="faqTab">FAQ</button></div><div id="newsList"></div><div id="faqList" hidden><article><h3>❓ Часто задаваемые вопросы</h3><details><summary>Как вступить в 1st Syndicate?</summary><p>Вход доступен только по приглашению. Попросите ссылку у главы альянса или администратора.</p></details><details><summary>Как добавить сайт на главный экран?</summary><p>Откройте сайт в браузере, нажмите «Поделиться» и выберите «На экран Домой» (на iPhone). На Android используйте пункт «Установить приложение» или «Добавить на главный экран» в меню браузера.</p></details><details><summary>Как получать уведомления?</summary><p>Откройте сайт с главного экрана и разрешите уведомления в браузере. Уведомления приходят о личных сообщениях, новостях и упоминаниях через @ник в общем чате.</p></details><details><summary>Как отметить новость или оставить комментарий?</summary><p>Во вкладке «Новости» нажмите на реакцию под публикацией или напишите комментарий в поле под ней.</p></details><details><summary>Какие файлы можно отправлять в чате?</summary><p>Можно прикреплять изображения, аудио и видео. Максимальный размер одного файла — 50 МБ.</p></details><details><summary>Кто может удалять сообщения общего чата?</summary><p>Удалять сообщения могут только участники с рангом Р4 и глава альянса Р5.</p></details><details><summary>Можно ли сделать скриншот личной переписки?</summary><p>Содержимое личных сообщений скрывается, когда приложение теряет фокус или сворачивается. Браузер не может гарантированно запретить системный снимок экрана.</p></details></article></div></section>
@@ -360,9 +404,11 @@ function render(d){
   $('#frames').replaceChildren(...['gold','neon','moon','zombie','frost'].map(id=>{const open=got.includes(id),b=el('button',open?'':'❓');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:'')+(frames[d.nick]===id?' sel':'');b.onclick=()=>api('frame',{frame:frames[d.nick]===id?null:id});return b}));
   latestNews=Math.max(0,...d.news.map(n=>n.id));dot();
   const all=d.people||[];
-  $('#hMe').textContent='👑 Лидер: '+(Object.keys(d.ranks||{}).find(n=>d.ranks[n]===5)||'—');
-  $('#hMembers').textContent='👥 '+t('Участников')+': '+all.length;
-  $('#hOnline').textContent='🟢 '+t('онлайн')+': '+all.filter(p=>p.online).length+' · 💬 Русский';
+  const leaderNick=Object.keys(d.ranks||{}).find(n=>d.ranks[n]===5)||'—',leader=all.find(p=>p.nick===leaderNick);
+  $('#hMe').textContent=leaderNick;
+  $('#hLeaderAvatar').replaceChildren(leader?.avatar?photo(leader.avatar):el('span','👑'));
+  $('#hMembers').textContent='👥 '+t('Участники')+' <b>'+all.length+'</b>';
+  $('#hOnline').textContent='💬 '+t('В сети')+' <b>'+all.filter(p=>p.online).length+'</b>';
   $('#hNews').replaceChildren(...(d.news[0]?[el('h3',d.news[0].title),el('p',d.news[0].body.slice(0,140))]:[el('p',t('Новостей пока нет.'))]));
   $('.tiles').replaceChildren(...[['news','📋','Новости'],['chat','💬','Чат'],['profile','🪪','Профиль'],['dm','✉️','Личные'],['adm','🛡️','Штаб']].filter(x=>x[0]!=='adm'||d.admin).map(([id,icon,name])=>{const b=el('button'),i=el('i',icon);b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>id==='dm'?dmList():document.querySelector('[data-t='+id+']').click();return b}));
   dot();
@@ -511,6 +557,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
 $('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);themeLabel()};
 $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);translate();label();seen='';data0&&render(data0)};
 $('#toNews').onclick=()=>document.querySelector('[data-t=news]').click();
+$('#homeShield').onclick=()=>document.querySelector('[data-t=adm]')?.click();
 $('#who').onclick=()=>$('#people').hidden=!$('#people').hidden;
 form('#pf','profile');
 $('#out').onclick=e=>{const b=e.target;if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно выйти?';return}localStorage.setItem('lastCode',code);localStorage.removeItem('code');history.replaceState(null,'',location.pathname);location.reload()};
