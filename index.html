@@ -148,14 +148,6 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 #dmLog .dm-day{align-self:stretch;display:flex;align-items:center;gap:10px;margin:8px 0;color:#a9c5dc;font-size:12px;font-weight:700;white-space:nowrap}
 #dmLog .dm-day:before,#dmLog .dm-day:after{content:'';height:1px;flex:1;background:#ffffff35}
 #dmLog .dm-message{display:flex;align-items:flex-end;gap:7px;max-width:94%;align-self:flex-start;background:transparent!important;padding:0!important;margin:0!important;color:#243b5d!important}
-#dmLog .dm-message{border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important}
-#dmLog .dm-message.me{background:transparent!important}
-#dmLog .dm-sender{display:block;color:#d8e8f7!important;font-size:12px;font-weight:800;line-height:1.2;padding:0 6px 2px;text-shadow:0 1px 2px #102f55}
-#dmLog .dm-face{width:38px;height:38px}
-#dmLog .dm-content{max-width:calc(100% - 45px)}
-#dmLog .dm-bubble{box-shadow:0 2px 0 #102f55;border-radius:12px 12px 12px 4px}
-#dmLog .dm-message.me .dm-bubble{border-radius:12px 12px 4px 12px}
-
 #dmLog .dm-message.me{align-self:flex-end;flex-direction:row-reverse}
 #dmLog .dm-face{width:43px;height:43px;flex:none;overflow:hidden;border:2px solid #d5c7ff;border-radius:10px;background:#2c6e9a;display:grid;place-items:center;color:#fff;font-weight:800;font-size:17px}
 #dmLog .dm-face img{width:100%;height:100%;object-fit:cover}
@@ -174,6 +166,16 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 #dm form>input::placeholder{color:#c3d1e3}
 #dm form>button{width:56px;height:56px;flex:none;border:2px solid #54b9ed;border-radius:15px;background:linear-gradient(#54c8f4,#2589d3);color:#fff;font-size:25px;box-shadow:0 3px 0 #14558b}
 #dm form>button:active{transform:translateY(2px);box-shadow:none}
+/* Final private-message layout overrides: no card around each message */
+#dmLog article.dm-message{display:flex;flex:none;align-items:flex-end;gap:7px;width:auto;max-width:94%;align-self:flex-start;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:transparent!important;color:#243b5d!important}
+#dmLog article.dm-message.me{align-self:flex-end;flex-direction:row-reverse;background:transparent!important}
+#dmLog .dm-content{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:calc(100% - 50px)}
+#dmLog .dm-message.me .dm-content{align-items:flex-end}
+#dmLog .dm-sender{display:block;color:#d8e8f7!important;font-size:12px;font-weight:800;line-height:1.2;padding:0 6px 2px;text-shadow:0 1px 2px #102f55}
+#dmLog .dm-face{width:43px;height:43px;flex:none}
+#dmLog .dm-bubble{box-shadow:0 2px 0 #102f55;border-radius:13px 13px 13px 4px}
+#dmLog .dm-message.me .dm-bubble{border-radius:13px 13px 4px 13px}
+
 
 
 body:has(#nl-badge-frame) nav{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
