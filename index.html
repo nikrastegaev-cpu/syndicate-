@@ -394,6 +394,18 @@ body{width:100%;max-width:100%;overflow-x:hidden}
 .dm-modal .dm-group-actions{display:flex;gap:8px;flex:none;margin-top:2px}
 .dm-modal .dm-group-actions button{flex:1;min-width:0;min-height:42px;padding:8px 10px;font-size:14px}
 
+/* Member profile card */
+.member-profile{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:#061426cc}
+.member-profile-card{width:min(100%,390px);max-height:88dvh;overflow:auto;padding:22px 18px;border:2px solid #78c8f2;border-radius:22px;background:linear-gradient(160deg,#245d87,#15365f);color:#fff;text-align:center;box-shadow:0 16px 48px #0008}
+.member-profile-close{display:flex;justify-content:flex-end}.member-profile-close button{padding:5px 11px;background:#ffffff20;color:#fff;border:1px solid #ffffff40}
+.member-profile-avatar{width:112px;height:112px;margin:6px auto 12px;border:4px solid #9bdfff;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#286b99;font-size:42px;font-weight:900;color:#fff}
+.member-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.member-profile-name{font-size:22px;font-weight:900;overflow-wrap:anywhere}
+.member-profile-meta{margin:5px 0 16px;color:#c9e2f5;font-size:13px}
+.member-profile-likes{display:block;width:100%;padding:13px 12px;margin:10px 0;border:2px solid #ffd66d;border-radius:15px;background:linear-gradient(#ffe69a,#f3b93e);color:#563b08;font-size:18px;font-weight:900;box-shadow:0 4px 0 #9c6d1b}
+.member-profile-likes:disabled{opacity:.72}
+.member-profile-remaining{display:block;color:#d9eafb;font-size:12px;margin:4px 0 14px}
+.member-profile-actions{display:flex;gap:8px}.member-profile-actions button{flex:1}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -581,7 +593,7 @@ function render(d){
   dot();
   const mine=(d.people||[]).find(p=>p.nick===d.nick),nickInput=$('#pf [name=nick]');
   if(nickInput.dataset.saved!==d.nick){nickInput.value=nickInput.dataset.saved=d.nick}
-  $('#ava').className=frames[d.nick]?'f-'+frames[d.nick]:'';$('#ava').replaceChildren(mine&&mine.avatar?photo(mine.avatar):el('i',[...d.nick][0].toUpperCase()));
+  $('#ava').className=frames[d.nick]?'f-'+frames[d.nick]:'';$('#ava').replaceChildren(mine&&mine.avatar?photo(mine.avatar):el('i',[...d.nick][0].toUpperCase()));$('#ava').style.cursor='pointer';$('#ava').onclick=()=>openMemberProfile(d.nick);
   $('#if').hidden=$('#me').hidden=!d.owner;if(!d.owner)$('#link').hidden=true;
   const url=c=>location.origin+location.pathname+'#'+c;
   const copy=c=>{navigator.clipboard?.writeText(url(c)).then(()=>say(t('Ссылка скопирована.')),()=>prompt('',url(c)))};
@@ -591,7 +603,7 @@ function render(d){
   const people=d.people||[];
   $('#who').hidden=!people.length;
   $('#who').textContent='👥 '+t('Участников')+': '+people.length+' · '+t('онлайн')+': '+people.filter(p=>p.online).length;
-  $('#people').replaceChildren(...people.map(p=>{const row=el('div'),dot=el('i',[...p.nick][0].toUpperCase());dot.style.background='hsl('+[...p.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';const face=el('b');face.className='face'+((d.frames||{})[p.nick]?' f-'+d.frames[p.nick]:'');face.append(p.avatar?photo(p.avatar):dot);if(p.nick!==d.nick)row.onclick=()=>openDm(p.nick);row.append(face,el('span',p.nick+((d.ranks||{})[p.nick]?' · Р'+d.ranks[p.nick]:'')));if(p.online){const on=el('small','● '+t('онлайн'));on.className='on-dot';row.append(on)}return row}));
+  $('#people').replaceChildren(...people.map(p=>{const row=el('div'),dot=el('i',[...p.nick][0].toUpperCase());dot.style.background='hsl('+[...p.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';const face=el('b');face.className='face'+((d.frames||{})[p.nick]?' f-'+d.frames[p.nick]:'');face.append(p.avatar?photo(p.avatar):dot);row.style.cursor='pointer';row.onclick=()=>openMemberProfile(p.nick);row.append(face,el('span',p.nick+((d.ranks||{})[p.nick]?' · Р'+d.ranks[p.nick]:'')));if(p.online){const on=el('small','● '+t('онлайн'));on.className='on-dot';row.append(on)}return row}));
   data0=d;
   notify(d);
   {const max=Math.max(0,...d.chat.map(m=>m.id));
@@ -644,7 +656,7 @@ function render(d){
     ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background='hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
     const R=(d.ranks||{})[m.nick];if(R)who.prepend(el('em','Р'+R));
-    ava.onclick=()=>{if(!mine)openDm(m.nick)};who.onclick=()=>{const input=$('#cf [name=body]');input.value+='@'+m.nick+' ';input.focus()};
+    ava.style.cursor=who.style.cursor='pointer';ava.onclick=who.onclick=()=>openMemberProfile(m.nick);
     let body=m.body;const q=body.match(/^↩ (.*)\n/);
     if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
     if(m.img)a.append(photo(m.img));
@@ -685,6 +697,49 @@ function render(d){
     if(!m.admin)a.append(btn(t('Исключить'),()=>api('kick',{id:m.nick}),true));
     return a}));
 }
+const openMemberProfile=async nick=>{
+  $('.member-profile')?.remove();
+  const overlay=el('div');overlay.className='member-profile';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+  const card=el('div');card.className='member-profile-card';
+  const closeRow=el('div');closeRow.className='member-profile-close';
+  const close=el('button','✕');close.type='button';close.onclick=()=>overlay.remove();closeRow.append(close);
+  const avatar=el('div');avatar.className='member-profile-avatar';
+  const name=el('div');name.className='member-profile-name';
+  const meta=el('div');meta.className='member-profile-meta';
+  const likes=el('button');likes.type='button';likes.className='member-profile-likes';
+  const remaining=el('small');remaining.className='member-profile-remaining';
+  const actions=el('div');actions.className='member-profile-actions';
+  const message=el('button','✉️ Написать');message.type='button';message.onclick=()=>{overlay.remove();if(nick!==data0.nick)openDm(nick)};
+  const done=el('button','Закрыть');done.type='button';done.onclick=()=>overlay.remove();
+  actions.append(message,done);card.append(closeRow,avatar,name,meta,likes,remaining,actions);overlay.append(card);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
+  document.body.append(overlay);
+  const refresh=async()=>{
+    likes.disabled=true;likes.textContent='Загрузка…';
+    try{
+      const{data,error}=await db.rpc('profile_api',{p_code:code,p_action:'load',p_target:nick});
+      if(error)throw error;
+      const p=data.profile,own=p.nick===data0.nick;
+      avatar.replaceChildren(p.avatar?photo(p.avatar):el('span',[...p.nick][0]?.toUpperCase()||'?'));
+      if(p.frame)avatar.classList.add('f-'+p.frame);
+      name.textContent=p.nick;
+      meta.textContent=(p.rank===5?'👑 Глава союза':p.rank===4?'🛡️ Руководство':'Участник')+' · '+(p.online?'● В сети':'Не в сети');
+      likes.textContent='❤️  '+p.likes+' лайков';
+      likes.disabled=own||data.remaining<=0;
+      likes.onclick=async()=>{
+        likes.disabled=true;
+        try{
+          const{error}=await db.rpc('profile_api',{p_code:code,p_action:'like',p_target:nick});
+          if(error)throw error;
+          await refresh();
+        }catch(e){say(e.message==='daily_limit'?'На сегодня все 10 лайков использованы.':t('Не получилось')+': '+e.message);await refresh()}
+      };
+      remaining.textContent=own?'Это ваш профиль':'Осталось лайков сегодня: '+data.remaining+' из 10';
+      if(own){message.hidden=true;likes.disabled=true}
+    }catch(e){likes.textContent='Не удалось загрузить профиль';remaining.textContent=e.message}
+  };
+  await refresh();
+};
 const rich=text=>text.split(/(https?:\/\/[^\s]+|@[^\s,!?]+)/).map((p,n)=>{if(!(n%2))return p;if(p[0]==='@')return el('u',p);
 if(p.startsWith(URL_DB+'/storage/v1/object/public/files/'))return attachment(p);const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});
 const attachment=url=>{
