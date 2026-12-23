@@ -585,7 +585,7 @@ function render(d){
   const all=d.people||[];
   const leaderNick=Object.keys(d.ranks||{}).find(n=>d.ranks[n]===5)||'—',leader=all.find(p=>p.nick===leaderNick);
   $('#hMe').textContent=leaderNick;
-  $('#hLeaderAvatar').replaceChildren(leader?.avatar?photo(leader.avatar):el('span','👑'));
+  $('#hLeaderAvatar').replaceChildren(leader?.avatar?photo(leader.avatar):el('span','👑'));$('#hLeaderAvatar').style.cursor=leader?'pointer':'default';$('#hLeaderAvatar').onclick=()=>{if(leader)openMemberProfile(leader.nick)};
   $('#hMembers').textContent='👥 '+t('Участники')+': '+all.length;
   $('#hOnline').textContent='💬 '+t('В сети')+': '+all.filter(p=>p.online).length;
   $('#hNews').replaceChildren(...(d.news[0]?[el('h3',d.news[0].title),el('p',d.news[0].body.slice(0,140))]:[el('p',t('Новостей пока нет.'))]));
@@ -603,7 +603,7 @@ function render(d){
   const people=d.people||[];
   $('#who').hidden=!people.length;
   $('#who').textContent='👥 '+t('Участников')+': '+people.length+' · '+t('онлайн')+': '+people.filter(p=>p.online).length;
-  $('#people').replaceChildren(...people.map(p=>{const row=el('div'),dot=el('i',[...p.nick][0].toUpperCase());dot.style.background='hsl('+[...p.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';const face=el('b');face.className='face'+((d.frames||{})[p.nick]?' f-'+d.frames[p.nick]:'');face.append(p.avatar?photo(p.avatar):dot);row.style.cursor='pointer';row.onclick=()=>openMemberProfile(p.nick);row.append(face,el('span',p.nick+((d.ranks||{})[p.nick]?' · Р'+d.ranks[p.nick]:'')));if(p.online){const on=el('small','● '+t('онлайн'));on.className='on-dot';row.append(on)}return row}));
+  $('#people').replaceChildren(...people.map(p=>{const row=el('div'),dot=el('i',[...p.nick][0].toUpperCase());dot.style.background='hsl('+[...p.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';const face=el('b');face.className='face'+((d.frames||{})[p.nick]?' f-'+d.frames[p.nick]:'');face.append(p.avatar?photo(p.avatar):dot);face.style.cursor='pointer';face.title='Открыть профиль';face.onclick=()=>openMemberProfile(p.nick);row.append(face,el('span',p.nick+((d.ranks||{})[p.nick]?' · Р'+d.ranks[p.nick]:'')));if(p.online){const on=el('small','● '+t('онлайн'));on.className='on-dot';row.append(on)}return row}));
   data0=d;
   notify(d);
   {const max=Math.max(0,...d.chat.map(m=>m.id));
@@ -656,7 +656,7 @@ function render(d){
     ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background='hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
     const R=(d.ranks||{})[m.nick];if(R)who.prepend(el('em','Р'+R));
-    ava.style.cursor=who.style.cursor='pointer';ava.onclick=who.onclick=()=>openMemberProfile(m.nick);
+    ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);who.style.cursor='default';
     let body=m.body;const q=body.match(/^↩ (.*)\n/);
     if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
     if(m.img)a.append(photo(m.img));
