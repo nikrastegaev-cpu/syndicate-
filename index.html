@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="flag-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="1st Syndicate"><meta name="theme-color" content="#f4f6fa">
 <title>1st Syndicate</title>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- Use system fonts: avoid a third-party font request that may fail on mobile networks. -->
 <style>
 :root{--bg:#f1f2f5;--card:#fff;--text:#111b24;--mute:#707c88;--line:#dde2e8;--acc:#2481cc;--mine:#effdde;--chat:#d9e6ef;color-scheme:light}
 :root[data-theme=dark]{--bg:#0e1621;--card:#17212b;--text:#f1f5f8;--mute:#8b9bab;--line:#26333f;--acc:#3e9ee0;--mine:#2b5278;--chat:#0b121a;color-scheme:dark}
@@ -571,6 +571,7 @@ document.querySelectorAll('.pick').forEach(p=>{const f=p.closest('form');
 let latestNews=0;
 const dot=()=>{const fresh=latestNews>+(localStorage.getItem('seenNews')||0),open=!$('#news').hidden&&!document.hidden;if(fresh&&open)return seeNews();document.querySelectorAll('[data-t=news],.tiles [data-tile=news]').forEach(e=>e.classList.toggle('fresh',fresh))};
 const seeNews=()=>{localStorage.setItem('seenNews',latestNews);dot()};
+const swRegistration=('serviceWorker' in navigator)?navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>null):Promise.resolve(null);
 const hash=location.hash.slice(1),joinKey=hash.startsWith('join-')?hash.slice(5):'';
 const saved=localStorage.getItem('code'),code=joinKey?saved:hash||saved;
 if(code){localStorage.setItem('code',code);if(joinKey)history.replaceState(null,'','#'+code)}
@@ -1015,7 +1016,7 @@ const all=el('button','@все');all.type='button';all.onclick=()=>{const i=$('#
     return;
   }
   try{
-    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    const reg=await swRegistration;if(!reg)throw new Error('Не удалось запустить офлайн-кеш');await navigator.serviceWorker.ready;
     const{key}=await call({action:'key'});
     const bytes=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
     const paint=enabled=>{
