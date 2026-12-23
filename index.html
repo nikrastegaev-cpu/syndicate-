@@ -184,8 +184,9 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 #dmLog .dm-bubble{box-shadow:0 2px 0 #102f55;border-radius:13px 13px 13px 4px}
 #dmLog .dm-message.me .dm-bubble{border-radius:13px 13px 4px 13px}
 /* Frame badge on private avatars must use the same 40px anchor as ordinary chat. */
-#dmLog .dm-face{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;overflow:visible!important;box-sizing:border-box}
-#dmLog .dm-face[class*=f-]:after{right:-9px;bottom:-9px;font-size:18px;line-height:1}
+#dmLog .dm-face{position:relative!important;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;overflow:visible!important;box-sizing:border-box}
+#dmLog .dm-face img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:1px!important}
+#dmLog .dm-face[class*=f-]:after{position:absolute!important;right:-5px!important;bottom:-5px!important;z-index:3;font-size:16px!important;line-height:1!important;pointer-events:none}
 
 /* Keep the private-message composer visible and usable on small/mobile screens. */
 #dm{box-sizing:border-box;min-height:0;overflow:hidden;padding-bottom:8px!important}
@@ -930,7 +931,7 @@ const dmPoll=async(body)=>{
       const mine=!!m.mine,person=personByNick(m.nick||(mine?data0?.nick:title)),a=el('article');a.className='dm-message'+(mine?' me':'');
       const face=el('div');face.className='dm-face';
       if(person?.avatar)face.append(photo(person.avatar));else face.textContent=[...(person?.nick||title)][0]?.toUpperCase()||'?';
-      const faceNick=person?.nick||(mine?data0?.nick:title),activeFrame=data0?.frames?.[faceNick];if(activeFrame)face.classList.add('f-'+activeFrame);
+      const faceNick=person?.nick||(mine?data0?.nick:title),activeFrame=person?.frame||data0?.frames?.[faceNick];if(activeFrame)face.classList.add('f-'+activeFrame);
       if(!mine&&person?.nick){face.style.cursor='pointer';face.title='Открыть профиль';face.onclick=()=>openMemberProfile(person.nick)}
       const body=el('div');body.className='dm-content';
       if(m.nick){const sender=el('div',m.nick);sender.className='dm-sender';if(!mine){sender.style.cursor='pointer';sender.title='Открыть профиль';sender.onclick=()=>openMemberProfile(m.nick)}body.append(sender)}
