@@ -546,7 +546,7 @@ const shrink=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectU
 document.querySelectorAll('.pick').forEach(p=>{const f=p.closest('form');
   '😀 😁 😂 🤣 😊 😉 😘 🥰 😜 🤪 🤗 🤫 😴 🥱 🤯 🥶 🥵 😱 🤬 🤡 👻 💀 🤝 ✌️ 👌 🤙 👀 💯 ⚡ 💣 🏆 👑 🎁 🍻 ☕ 🌙 ☀️ 😍 😎 🤔 😢 😡 👍 👎 👏 🙏 💪 🔥 ❤️ 🎉 ✅ ❌ ⚔️ 🛡️ 🧟 🏕️ 🎯 ⏰ 🚀'.split(' ').forEach(m=>{const b=el('button',m);b.type='button';b.onclick=()=>{const i=f.elements.body;i.setRangeText(m,i.selectionStart,i.selectionEnd,'end');i.focus()};p.append(b)});
   f.querySelector('.emo').onclick=()=>p.hidden=!p.hidden;
-  f.elements.photo.onchange=e=>f.querySelector('.fn').textContent=e.target.files[0]?.name||'';
+  if(f.elements.photo)f.elements.photo.onchange=e=>f.querySelector('.fn').textContent=e.target.files[0]?.name||'';
   f.onreset=()=>{f.querySelector('.fn').textContent='';p.hidden=true};
 });
 let latestNews=0;
