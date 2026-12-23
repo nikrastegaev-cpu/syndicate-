@@ -176,7 +176,13 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 #dmLog .dm-bubble{box-shadow:0 2px 0 #102f55;border-radius:13px 13px 13px 4px}
 #dmLog .dm-message.me .dm-bubble{border-radius:13px 13px 4px 13px}
 
-
+/* Keep the private-message composer visible and usable on small/mobile screens. */
+#dm{box-sizing:border-box;min-height:0;overflow:hidden}
+#dm>form{display:flex!important;position:relative;z-index:2;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;min-height:64px!important;margin:0!important}
+#dm>form>input:not([type=file]){display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 0;min-width:0;width:0}
+#dm>form>button{display:grid!important;place-items:center;visibility:visible!important;flex:0 0 52px}
+#dm>form>label{display:grid!important;place-items:center;visibility:visible!important;flex:0 0 42px}
+#dmLog{min-height:0}
 
 body:has(#nl-badge-frame) nav{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 body:has(#nl-badge-frame):not(.chat){padding-bottom:150px}
@@ -439,6 +445,8 @@ const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;re
 const say=t=>$('#status').textContent=t||'';
 $('.map').append(...Array.from({length:9},()=>el('i')));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  // Close the full-screen DM layer before changing the main tab.
+  $('#dm')?.remove();dmWith=null;dmSeen='';
   document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);if(x===b)delete x.dataset.n;if(b.dataset.t==='news')seeNews();document.body.classList.toggle('chat',b.dataset.t==='chat');$('#'+x.dataset.t).hidden=x!==b});
   $('#log').scrollTop=1e9;
   if(b.dataset.t==='chat')chatN=0;paintDm();
