@@ -413,7 +413,7 @@ const attachment=url=>{
   if(/^(mp4|mov|webm|mp3|m4a|aac|wav|ogg|flac)$/.test(ext)){const v=el(/^(mp4|mov|webm)$/.test(ext)?'video':'audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
   const a=el('a','📎 '+name);a.href=src;a.target='_blank';a.rel='noopener noreferrer';return a};
 const upload=async file=>{
-  if(file.size>20971520)throw new Error('файл больше 20 МБ');
+  if(file.size>52428800)throw new Error('файл больше 50 МБ');
   const ext=(file.name.includes('.')?file.name.split('.').pop():'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'bin';
   const{data,error}=await db.functions.invoke('push',{body:{code,action:'upload',ext}});
   if(error||!data?.path){let m=error?.message||'сервер не дал ссылку для загрузки';try{m+=' ('+error.context.status+': '+(await error.context.text()).slice(0,120)+')'}catch(e){}throw new Error(m)}
