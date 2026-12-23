@@ -254,7 +254,7 @@ body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 
 <section id="profile" hidden><form id="pf"><div id="ava"></div><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main">Сохранить</button></form><button type="button" id="installApp" class="main" style="width:100%;margin-top:12px">＋ Добавить на экран домой</button><button type="button" id="theme" style="width:100%;margin-top:12px"></button><h3 id="framesTitle">🏆 Секретные рамки</h3><div id="frames"></div><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button id="push" class="main" style="width:100%;margin-top:12px" hidden></button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></section>
 <section id="home">
-<div class="home-brand"><strong>🌲 СОЮЗ</strong><button type="button" id="homeShield" aria-label="Штаб союза">🛡️</button></div>
+<div class="home-brand"><strong>🌲 СОЮЗ</strong></div>
 <div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div class="home-leader"><div class="home-leader-avatar" id="hLeaderAvatar">👑</div><div><small>Лидер союза</small><strong id="hMe"></strong></div></div><div class="home-stat" id="hMembers"></div><div class="home-stat" id="hOnline"></div><div class="home-rank"><span>Уровень союза</span><strong>АКТИВЕН</strong></div></div></div>
 <article class="note" id="hNews"></article>
 <div class="tiles"></div></section>
@@ -426,8 +426,8 @@ function render(d){
   const leaderNick=Object.keys(d.ranks||{}).find(n=>d.ranks[n]===5)||'—',leader=all.find(p=>p.nick===leaderNick);
   $('#hMe').textContent=leaderNick;
   $('#hLeaderAvatar').replaceChildren(leader?.avatar?photo(leader.avatar):el('span','👑'));
-  $('#hMembers').textContent='👥 '+t('Участники')+' <b>'+all.length+'</b>';
-  $('#hOnline').textContent='💬 '+t('В сети')+' <b>'+all.filter(p=>p.online).length+'</b>';
+  $('#hMembers').textContent='👥 '+t('Участники')+': '+all.length;
+  $('#hOnline').textContent='💬 '+t('В сети')+': '+all.filter(p=>p.online).length;
   $('#hNews').replaceChildren(...(d.news[0]?[el('h3',d.news[0].title),el('p',d.news[0].body.slice(0,140))]:[el('p',t('Новостей пока нет.'))]));
   $('.tiles').replaceChildren(...[['news','📋','Новости'],['chat','💬','Чат'],['profile','🪪','Профиль'],['dm','✉️','Личные'],['adm','🛡️','Штаб']].filter(x=>x[0]!=='adm'||d.admin).map(([id,icon,name])=>{const b=el('button'),i=el('i',icon);b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>id==='dm'?dmList():document.querySelector('[data-t='+id+']').click();return b}));
   dot();
@@ -576,7 +576,6 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
 $('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);themeLabel()};
 $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);translate();label();seen='';data0&&render(data0)};
 $('#toNews').onclick=()=>document.querySelector('[data-t=news]').click();
-$('#homeShield').onclick=()=>document.querySelector('[data-t=adm]')?.click();
 $('#who').onclick=()=>$('#people').hidden=!$('#people').hidden;
 form('#pf','profile');
 $('#out').onclick=e=>{const b=e.target;if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно выйти?';return}localStorage.setItem('lastCode',code);localStorage.removeItem('code');history.replaceState(null,'',location.pathname);location.reload()};
