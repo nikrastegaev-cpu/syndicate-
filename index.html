@@ -19,6 +19,7 @@ form,#tools{display:grid;gap:10px;margin:12px 0}
 article{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
 h3{margin:0;font-size:17px}p{margin:6px 0;white-space:pre-wrap}article img{display:block;max-width:100%;max-height:320px;border-radius:12px;margin:6px 0}
 .left{color:var(--acc);font-weight:700;font-size:19px}.tag{color:var(--acc);font-size:11px;font-weight:700;margin-inline-start:8px}
+.news-reactions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.news-reactions button{padding:6px 9px;font-size:14px}.news-reactions button.my{border-color:var(--acc);background:var(--mine)}.news-comments{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.news-comment{padding:6px 0;overflow-wrap:anywhere}.news-comment small{margin-left:6px}.news-comment-form{display:flex;grid-template-columns:1fr auto;gap:8px;margin:8px 0 0}.news-comment-form input{flex:1}.news-comment-form button{white-space:nowrap}
 nav{position:fixed;z-index:2;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
 nav button{flex:1 1 0;border:0;background:none;color:var(--mute);font-size:11px;padding:4px 0;position:relative;overflow:hidden}
 nav button:before{display:block;font-size:22px;filter:grayscale(1)}nav .on{color:var(--acc)}nav .on:before{filter:none}
@@ -300,7 +301,34 @@ function render(d){
   const admin=d.admin;
   document.querySelector('[data-t=adm]').hidden=$('#tools').hidden=!admin;
   const del=(kind,id)=>btn(t('Удалить'),()=>api('del_'+kind,{id}),true);
-  $('#newsList').replaceChildren(...d.news.map(n=>{const a=el('article');a.append(el('h3',n.title),(p=>(p.append(...rich(n.body)),p))(el('p')),...(n.img?[photo(n.img)]:[]),el('small',when(n.created_at)));if(admin)a.append(' ',del('news',n.id));return a}));
+  $('#newsList').replaceChildren(...d.news.map(n=>{
+    const a=el('article');
+    a.append(el('h3',n.title),(p=>(p.append(...rich(n.body)),p))(el('p')),...(n.img?[photo(n.img)]:[]),el('small',when(n.created_at)));
+    const reactions=el('div');reactions.className='news-reactions';
+    for(const emoji of ['👍','❤️','😂','🔥','😮','😢']){
+      const r=(n.reactions||[]).find(x=>x.emoji===emoji),b=el('button',emoji+(r?' '+r.n:''));
+      b.type='button';if(r&&r.my)b.className='my';
+      b.onclick=()=>api('news_react',{id:n.id,emoji}).catch(()=>{});
+      reactions.append(b);
+    }
+    a.append(reactions);
+    const comments=el('div');comments.className='news-comments';
+    comments.append(el('strong',t('Комментарии')));
+    for(const c of (n.comments||[])){
+      const line=el('div');line.className='news-comment';
+      const who=el('b',c.nick+' ');
+      line.append(who,el('span',c.body),el('small',' · '+when(c.created_at)));
+      comments.append(line);
+    }
+    const form=el('form');form.className='news-comment-form';
+    const input=el('input');input.placeholder=t('Написать комментарий…');input.maxLength=1000;input.required=true;
+    const send=el('button',t('Отправить'));send.type='submit';send.className='main';
+    form.append(input,send);
+    form.onsubmit=e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;api('news_comment',{id:n.id,body}).then(()=>{input.value=''}).catch(()=>{}).finally(()=>{send.disabled=false})};
+    comments.append(form);a.append(comments);
+    if(admin)a.append(' ',del('news',n.id));
+    return a
+  }));
   if(!d.news.length)$('#newsList').textContent=t('Новостей пока нет.');
   if(!preserveChatPlayback){
   const log=$('#log'),bottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
