@@ -185,7 +185,7 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 #dmLog .dm-message.me .dm-bubble{border-radius:13px 13px 4px 13px}
 /* Private avatars intentionally mirror the ordinary-chat .ava geometry. */
 #dmLog .dm-face{position:relative!important;display:grid!important;place-items:center!important;width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;flex:none!important;overflow:visible!important;box-sizing:content-box!important;border:3px solid #ffd257!important;border-radius:5px!important;color:#fff!important;font-weight:900!important}
-#dmLog .dm-face img{position:static!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:0!important}
+#dmLog .dm-face img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;margin:0!important;border-radius:1px!important;z-index:0!important}
 #dmLog .dm-face[class*=f-]{border:4px solid var(--f)!important;box-shadow:0 0 10px 2px var(--f)!important}
 #dmLog .dm-face[class*=f-]:after{right:-9px!important;bottom:-9px!important;font-size:18px!important;line-height:1!important;z-index:2!important;pointer-events:none!important}
 
