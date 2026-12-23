@@ -472,8 +472,7 @@ function notify(d){
 }
 const protectDm=()=>{$('#dm')?.classList.add('dm-protected')};
 const revealDm=()=>{if(!document.hidden)$('#dm')?.classList.remove('dm-protected')};
-window.addEventListener('blur',protectDm);
-window.addEventListener('focus',revealDm);
+// Не скрываем личку на window.blur: на iOS это событие может срабатывать при открытии клавиатуры.
 window.addEventListener('pagehide',protectDm);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)protectDm();else{revealDm();missed=0;document.title='1st Syndicate'}});
 let installPrompt=null;
