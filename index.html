@@ -819,7 +819,7 @@ const createGroup=box=>{
     catch(e){say('Не получилось создать группу: '+e.message)}
     finally{make.disabled=false}
   };
-  actions.append(cancel,make);modal.append(actions);box.append(modal);name.focus();
+  actions.append(cancel,make);modal.append(actions);document.body.append(modal);name.focus();
 };
 const dmPoll=async(body)=>{
   const w=body||!document.hidden?dmWith:null,d=await dmCall(body,w),before=unread,had=dmTotal();
