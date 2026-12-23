@@ -4,7 +4,7 @@ const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com','fonts.googleapis.c
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
-    await Promise.all(SHELL.map(async path=>{try{const response=await fetch(path,{cache:'reload'});if(response.ok)await cache.put(path,response)}catch(_){}}));
+    await Promise.all(SHELL.map(async path=>{try{const response=await fetch(path,{cache:'reload'});if(response.ok)await cache.put(new URL(path,self.registration.scope).href,response)}catch(_){}}));
     await self.skipWaiting();
   })());
 });
@@ -29,9 +29,9 @@ self.addEventListener('fetch',event=>{
     if(request.mode==='navigate'){
       try{
         const fresh=await fetch(request);
-        if(fresh&&fresh.ok)await cache.put('./index.html',fresh.clone());
+        if(fresh&&fresh.ok)await cache.put(new URL('./index.html',self.registration.scope).href,fresh.clone());
         return fresh;
-      }catch(_){return cached||await cache.match('./index.html')||await cache.match('./')}
+      }catch(_){return cached||await cache.match(new URL('./index.html',self.registration.scope).href)||await cache.match(new URL('./',self.registration.scope).href)}
     }
     try{
       const fresh=await fetch(request);
