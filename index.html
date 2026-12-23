@@ -288,6 +288,41 @@ body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 #adm #members{display:grid;gap:8px}
 /* Chat layout and message bubbles intentionally retain their dedicated existing rules. */
 /* Private messages retain their dedicated overlay and conversation styles. */
+
+/* Mobile layout repair: fixed-height bottom bar, no overlap with page content */
+@media(max-width:700px){
+  body:not(.chat){padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+  body.chat{padding:0!important}
+  nav{
+    position:fixed!important;
+    left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+    width:auto!important;max-width:760px!important;height:82px!important;min-height:0!important;
+    margin:0 auto!important;padding:5px 6px!important;
+    display:flex!important;align-items:stretch!important;justify-content:space-around!important;
+    gap:2px!important;overflow:hidden!important;
+    border:2px solid #477eaa!important;border-radius:20px!important;
+    background:linear-gradient(180deg,#2c6795,#1c4774)!important;
+    box-shadow:0 7px 24px #071d3b88!important;
+  }
+  nav button{
+    flex:1 1 0!important;min-width:0!important;width:0!important;height:100%!important;min-height:0!important;
+    margin:0!important;padding:5px 1px!important;display:flex!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:3px!important;
+    overflow:hidden!important;border:1px solid transparent!important;border-radius:13px!important;
+    background:transparent!important;color:#d5e8fa!important;font-size:11px!important;line-height:1.15!important;
+    box-shadow:none!important;white-space:nowrap!important;
+  }
+  nav button:before{display:block!important;flex:none!important;font-size:24px!important;line-height:1.1!important}
+  nav button:after{top:0!important;right:5%!important}
+  nav .on{background:linear-gradient(145deg,#58c7ef,#287bb8)!important;color:#fff!important;border:1px solid #9aeaff!important}
+  body.chat main{padding-bottom:calc(98px + env(safe-area-inset-bottom,0px))!important}
+  body.chat #chat{min-height:0!important}
+}
+@media(min-width:701px){
+  body:not(.chat){padding-bottom:100px!important}
+  nav{height:78px!important;min-height:0!important}
+}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
