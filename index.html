@@ -113,7 +113,7 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 .row button,.row label{width:34px}
 #dm{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px calc(8px + env(safe-area-inset-bottom,0px))}
 #dmLog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}#dmLog article{margin:0;padding:6px 10px;max-width:85%;align-self:flex-start;flex:none}#dmLog article.me{align-self:flex-end;background:var(--mine)}
-#dm form{display:flex;margin:0}#dm input{flex:1}
+#dm form{display:flex;gap:6px;margin:0}#dm input{flex:1}#dm form label{display:grid;place-items:center;width:42px;flex:none;font-size:22px;cursor:pointer}#dmStatus:empty{display:none}#dmLog small{font-size:11px}
 body:has(#nl-badge-frame) nav{bottom:calc(60px + env(safe-area-inset-bottom,0px))}
 body:has(#nl-badge-frame):not(.chat){padding-bottom:150px}
 body.chat:has(#nl-badge-frame) main{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))}
@@ -130,7 +130,7 @@ body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 <article class="note" id="hNews"></article>
 <div class="tiles"></div></section>
 <section id="news" hidden><div id="newsList"></div></section>
-<section id="chat" hidden><div class="tabs"><button type="button" class="on">Чат</button><button type="button" id="toNews">Объявления</button><button type="button" id="dmTab">Личные</button></div><button type="button" id="who" hidden></button><div id="people" hidden></div><div id="log"></div><form id="cf"><div class="pick" hidden></div><div id="stick" hidden></div><small class="fn"></small><button type="button" id="reply" hidden></button><div class="row"><button type="button" id="stickBtn" aria-label="Stickers">🧸</button><button type="button" class="emo" aria-label="Emoji">😀</button><input name="body" placeholder="Сообщение союзникам" maxlength="500" autocomplete="off"><label aria-label="Photo">📎<input type="file" name="photo" accept="image/*"></label><label aria-label="Music or video">🎵<input type="file" id="clip" accept="audio/*,video/*"></label><button class="main" aria-label="Send">➤</button></div></form></section>
+<section id="chat" hidden><div class="tabs"><button type="button" class="on">Чат</button><button type="button" id="toNews">Объявления</button><button type="button" id="dmTab">Личные</button></div><button type="button" id="who" hidden></button><div id="people" hidden></div><div id="log"></div><form id="cf"><div class="pick" hidden></div><div id="stick" hidden></div><small class="fn"></small><button type="button" id="reply" hidden></button><div class="row"><button type="button" id="stickBtn" aria-label="Stickers">🧸</button><button type="button" class="emo" aria-label="Emoji">😀</button><input name="body" placeholder="Сообщение союзникам" maxlength="500" autocomplete="off"><label aria-label="Photo">📎<input type="file" name="photo" accept="image/*"></label><label aria-label="Music or video">🎵<input type="file" id="clip" accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.flac"></label><button class="main" aria-label="Send">➤</button></div></form></section>
 <section id="adm" hidden>
 <div id="tools" hidden>
 <button type="button" id="me"></button>
@@ -152,16 +152,17 @@ $('.map').append(...Array.from({length:9},()=>el('i')));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);if(x===b)delete x.dataset.n;if(b.dataset.t==='news')seeNews();document.body.classList.toggle('chat',b.dataset.t==='chat');$('#'+x.dataset.t).hidden=x!==b});
   $('#log').scrollTop=1e9;
+  if(b.dataset.t==='chat')chatN=0;paintDm();
 });
 const when=t=>new Date(t).toLocaleString(lang,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 
 let ac,sound=localStorage.getItem('sound')!=='off';
 const label=()=>$('#snd').textContent=t(sound?'🔔 Звук включён':'🔕 Звук выключен');
 const unlock=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()};
-addEventListener('pointerdown',unlock);
-const beep=(...notes)=>{if(!sound||!ac)return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)});navigator.vibrate&&navigator.vibrate(80)};
+['pointerdown','touchend','click','keydown'].forEach(e=>addEventListener(e,unlock));
+const beep=(...notes)=>{if(!sound||!ac)return;ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)});navigator.vibrate&&navigator.vibrate(80)};
 $('#snd').onclick=()=>{sound=!sound;localStorage.setItem('sound',sound?'on':'off');label();unlock();beep(660,990)};
-let last,missed=0;
+let last,missed=0,chatN=0,paintDm=()=>{};
 function notify(d){
   const top=a=>Math.max(0,...a.map(x=>x.id)),now={chat:top(d.chat),news:top(d.news),events:top(d.events)};
   if(last){
@@ -290,9 +291,10 @@ function render(d){
   $('#people').replaceChildren(...people.map(p=>{const row=el('div'),dot=el('i',[...p.nick][0].toUpperCase());dot.style.background='hsl('+[...p.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';const face=el('b');face.className='face'+((d.frames||{})[p.nick]?' f-'+d.frames[p.nick]:'');face.append(p.avatar?photo(p.avatar):dot);if(p.nick!==d.nick)row.onclick=()=>openDm(p.nick);row.append(face,el('span',p.nick+((d.ranks||{})[p.nick]?' · Р'+d.ranks[p.nick]:'')));if(p.online){const on=el('small','● '+t('онлайн'));on.className='on-dot';row.append(on)}return row}));
   data0=d;
   notify(d);
-  {const nav=$('nav [data-t=chat]'),max=Math.max(0,...d.chat.map(m=>m.id));
-  if(!$('#chat').hidden&&!document.hidden){localStorage.setItem('seenChat',max);delete nav.dataset.n}
-  else{const n=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick).length;if(n)nav.dataset.n=n;else delete nav.dataset.n}}
+  {const max=Math.max(0,...d.chat.map(m=>m.id));
+  if(!$('#chat').hidden&&!document.hidden){localStorage.setItem('seenChat',max);chatN=0}
+  else chatN=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick).length;
+  paintDm()}
   if([...document.querySelectorAll('#log audio,#log video')].some(x=>!x.paused))return;
   const state=JSON.stringify({...d,code:0});if(state===seen)return;seen=state;
   const admin=d.admin;
@@ -341,7 +343,21 @@ function render(d){
     return a}));
 }
 const rich=text=>text.split(/(https?:\/\/[^\s]+|@[^\s,!?]+)/).map((p,n)=>{if(!(n%2))return p;if(p[0]==='@')return el('u',p);
-if(p.startsWith(URL_DB+'/storage/v1/object/public/files/')){const v=el(/\.(mp4|mov|webm)$/i.test(p)?'video':'audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=p;return v}const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});
+if(p.startsWith(URL_DB+'/storage/v1/object/public/files/'))return attachment(p);const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});
+const attachment=url=>{
+  const[src,tail]=url.split('#'),ext=src.split('.').pop().toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
+  if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';i.onclick=()=>window.open(src);return i}
+  if(/^(mp4|mov|webm|mp3|m4a|aac|wav|ogg|flac)$/.test(ext)){const v=el(/^(mp4|mov|webm)$/.test(ext)?'video':'audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
+  const a=el('a','📎 '+name);a.href=src;a.target='_blank';a.rel='noopener noreferrer';return a};
+const upload=async file=>{
+  if(file.size>20971520)throw new Error('файл больше 20 МБ');
+  const ext=(file.name.includes('.')?file.name.split('.').pop():'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'bin';
+  const{data,error}=await db.functions.invoke('push',{body:{code,action:'upload',ext}});
+  if(error||!data?.path){let m=error?.message||'сервер не дал ссылку для загрузки';try{m+=' ('+error.context.status+': '+(await error.context.text()).slice(0,120)+')'}catch(e){}throw new Error(m)}
+  const store=db.storage.from('files'),up=await store.uploadToSignedUrl(data.path,data.token,file,{contentType:file.type||'application/octet-stream'});
+  if(up.error)throw up.error;
+  return store.getPublicUrl(data.path).data.publicUrl+'#'+encodeURIComponent([...file.name].slice(-30).join(''));
+};
 let reply=null;const tr={};
 const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.textContent=m?'↩ '+m.nick+': '+m.text.slice(0,60)+'  ✕':''};
 $('#reply').onclick=()=>setReply(null);
@@ -381,23 +397,41 @@ $('#pf [name=photo]').addEventListener('change',e=>{const input=e.target,file=in
   img.onload=()=>{const k=S/Math.min(img.width,img.height);x=(S-img.width*k)/2;y=(S-img.height*k)/2;document.body.append(d);draw()};img.src=URL.createObjectURL(file)});
 '🧟 🧟‍♂️ 🏕️ ⚔️ 🛡️ 🏹 🔥 💪 👑 🏆 🎯 🚀 🐺 🐻 🦅 🦂 💀 👻 🤝 👍 👏 🙏 ❤️ 💔 🎉 🥳 😂 🤣 😭 😡 😴 🤯 🫡 🤔 😎 🥶 ⏰ 🆘 💯 🍻'.split(' ').forEach(m=>{const b=el('button',m);b.type='button';b.onclick=async()=>{$('#stick').hidden=true;try{await api('chat',{body:m});db.functions.invoke('push',{body:{code,action:'send',kind:'chat'}}).catch(()=>{});$('#log').scrollTop=1e9}catch(e){}};$('#stick').append(b)});
 $('#stickBtn').onclick=()=>$('#stick').hidden=!$('#stick').hidden;
-let dmWith=null,dmSeen='',unread={};
-const dmCall=async(body)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:document.hidden?null:dmWith,p_body:body||null});if(error)throw error;return data};
-const dmPoll=async(body)=>{const d=await dmCall(body),sum=o=>Object.values(o).reduce((a,b)=>a+b,0);if(sum(d.unread)>sum(unread))beep(880,1175);unread=d.unread;
-  const n=sum(unread);$('#dmTab').textContent='Личные'+(n?' ('+n+')':'');
-  const box=$('#dmLog');if(!box||!dmWith)return;const key=dmWith+JSON.stringify(d.list);if(key===dmSeen)return;dmSeen=key;
-  box.replaceChildren(...d.list.map(m=>{const a=el('article');a.className=m.mine?'me':'';a.append(...rich(m.body),el('small',' '+when(m.created_at)));return a}));box.scrollTop=1e9};
+let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='';
+const dmTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
+paintDm=()=>{const n=dmTotal(),label=t('Личные')+(n?' ('+n+')':'');
+  $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
+  const nav=$('nav [data-t=chat]');if(chatN+n)nav.dataset.n=chatN+n;else delete nav.dataset.n};
+const dmCall=async(body,w)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:w,p_body:body||null});if(error)throw error;return data};
+const fillList=box=>{const users=(data0?.people||[]).filter(u=>u.nick!==data0.nick),key=JSON.stringify(users.map(u=>[u.nick,unread[u.nick],u.online]));if(key===listSeen)return;listSeen=key;
+  box.replaceChildren(...users.map(u=>{const b=el('button',u.nick+(unread[u.nick]?' ('+unread[u.nick]+')':'')+(u.online?' 🟢':''));b.onclick=()=>openDm(u.nick);return b}))};
+const dmPoll=async(body)=>{
+  const w=body||!document.hidden?dmWith:null,d=await dmCall(body,w),before=unread,had=dmTotal();
+  unread=d.unread||{};
+  let ring=dmReady&&dmTotal()>had;dmReady=true;
+  const same=w&&w===dmWith,list=same?d.list||[]:[];
+  if(same){const newest=Math.max(0,...list.filter(m=>!m.mine).map(m=>+new Date(m.created_at)));if(lastIn!==null&&newest>lastIn&&!before[w])ring=true;lastIn=newest}
+  if(ring){beep(880,1175);if(document.hidden)document.title='('+(++missed)+') 1st Syndicate'}
+  paintDm();
+  const box=$('#dmLog');if(!box)return;
+  if(!dmWith)return fillList(box);
+  if(!same||(!body&&[...box.querySelectorAll('audio,video')].some(x=>!x.paused)))return;
+  const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
+  box.replaceChildren(...list.map(m=>{const a=el('article');a.className=m.mine?'me':'';a.append(...rich(m.body),el('small',' '+new Date(m.created_at).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})));return a}));box.scrollTop=1e9};
 const panel=title=>{$('#dm')?.remove();const p=el('div'),x=el('button','← '+title);p.id='dm';x.onclick=()=>{p.remove();dmWith=null};p.append(x);document.body.append(p);return p};
-const openDm=nick=>{dmWith=nick;dmSeen='';const p=panel(nick),log=el('div'),f=el('form'),i=el('input'),b=el('button','➤');log.id='dmLog';i.placeholder='Личное сообщение';i.maxLength=500;b.className='main';f.append(i,b);p.append(log,f);
-  f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;b.disabled=true;try{await dmPoll(v);i.value='';db.functions.invoke('push',{body:{code,action:'send',kind:'dm',to:nick}}).catch(()=>{})}catch(err){say(t('Не получилось'))}b.disabled=false};dmPoll().catch(()=>{})};
-const dmList=()=>{dmWith=null;const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';for(const u of (data0?.people||[]).filter(u=>u.nick!==data0.nick)){const b=el('button',u.nick+(unread[u.nick]?' ('+unread[u.nick]+')':'')+(u.online?' 🟢':''));b.onclick=()=>openDm(u.nick);box.append(b)}p.append(box)};
-$('#dmTab').onclick=dmList;setInterval(()=>dmPoll().catch(()=>{}),5000);
+const openDm=nick=>{dmWith=nick;dmSeen='';lastIn=null;const p=panel(nick),log=el('div'),status=el('small'),f=el('form'),clip=el('label','📎'),file=el('input'),i=el('input'),b=el('button','➤');
+  log.id='dmLog';status.id='dmStatus';file.type='file';clip.setAttribute('aria-label','Вложение');clip.append(file);i.placeholder='Личное сообщение';i.maxLength=500;b.className='main';f.append(clip,i,b);p.append(log,status,f);
+  const send=async text=>{await dmPoll(text);db.functions.invoke('push',{body:{code,action:'send',kind:'dm',to:nick}}).catch(()=>{})};
+  f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;b.disabled=true;status.textContent='';try{await send(v);i.value=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}b.disabled=false};
+  file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;file.disabled=true;status.textContent='Загрузка…';
+    try{const url=await upload(chosen);if(dmWith!==nick)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
+  dmPoll().catch(()=>{})};
+const dmList=()=>{dmWith=null;listSeen='';const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);fillList(box);dmPoll().catch(()=>{})};
+$('#dmTab').onclick=dmList;setInterval(()=>dmPoll().catch(()=>{}),5000);dmPoll().catch(()=>{});
 // музыка и видео
-$('#clip').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;if(file.size>20971520)return say('Файл больше 20 МБ');say('Загрузка…');
-  try{const{data,error}=await db.functions.invoke('push',{body:{code,action:'upload',ext:file.name.split('.').pop().toLowerCase()}});if(error)throw error;
-    const store=db.storage.from('files'),up=await store.uploadToSignedUrl(data.path,data.token,file,{contentType:file.type});if(up.error)throw up.error;
-    await api('chat',{body:store.getPublicUrl(data.path).data.publicUrl});db.functions.invoke('push',{body:{code,action:'send',kind:'chat'}}).catch(()=>{});say('')}
-  catch(err){say(t('Не получилось')+': файл')}};
+$('#clip').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;say('Загрузка…');
+  try{await api('chat',{body:await upload(file)});db.functions.invoke('push',{body:{code,action:'send',kind:'chat'}}).catch(()=>{});say('');$('#log').scrollTop=1e9}
+  catch(err){say(t('Не получилось')+': '+err.message)}};
 form('#cf','chat',v=>{if(reply){v.body=('↩ '+reply.nick+': '+reply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v.body).slice(0,500);setReply(null)}return v});
 const all=el('button','@все');all.type='button';all.onclick=()=>{const i=$('#cf [name=body]');i.value+='@все ';i.focus()};$('#cf .pick').prepend(all);
 (async()=>{
