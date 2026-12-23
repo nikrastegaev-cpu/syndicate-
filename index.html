@@ -604,6 +604,7 @@ const api=async(action='load',data={})=>{
 };
 const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.dataset.s){b.dataset.s=1;b.textContent=t('Точно?');return}fn()};return b};
 function render(d){
+  data0=d; // Refresh current member data before private messages are painted.
   const frames=d.frames||{},got=d.mine||[];
   if(earned!==null&&got.length>earned){say(t('Открыта новая рамка!'));beep(660,880,1100,1320)}earned=got.length;
   $('#frames').replaceChildren(...['gold','neon','moon','zombie','frost'].map(id=>{const open=got.includes(id),b=el('button',open?'':'❓');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:'')+(frames[d.nick]===id?' sel':'');b.onclick=()=>api('frame',{frame:frames[d.nick]===id?null:id});return b}));
@@ -630,7 +631,7 @@ function render(d){
   $('#who').hidden=!people.length;
   $('#who').textContent='👥 '+t('Участников')+': '+people.length+' · '+t('онлайн')+': '+people.filter(p=>p.online).length;
   $('#people').replaceChildren(...people.map(p=>{const row=el('div'),dot=el('i',[...p.nick][0].toUpperCase());dot.style.background='hsl('+[...p.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';const face=el('b');face.className='face'+((d.frames||{})[p.nick]?' f-'+d.frames[p.nick]:'');face.append(p.avatar?photo(p.avatar):dot);face.style.cursor='pointer';face.title='Открыть профиль';face.onclick=()=>openMemberProfile(p.nick);row.append(face,el('span',p.nick+((d.ranks||{})[p.nick]?' · Р'+d.ranks[p.nick]:'')));if(p.online){const on=el('small','● '+t('онлайн'));on.className='on-dot';row.append(on)}return row}));
-  data0=d;
+  
   notify(d);
   {const max=Math.max(0,...d.chat.map(m=>m.id));
   if(!$('#chat').hidden&&!document.hidden){localStorage.setItem('seenChat',max);chatN=0}
