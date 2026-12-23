@@ -472,31 +472,40 @@ const gatewayUrl=value=>{
   return target.toString();
 };
 const gatewayFetch=async(input,init)=>{
-  const request=new Request(input,init);
-  const source=new URL(request.url);
-  if(source.origin!==URL_DB)return fetch(request);
+  // Do not wrap input/init in a new Request: Safari can reject streamed
+  // request bodies before they can be buffered.
+  const isRequest=typeof Request!=="undefined"&&input instanceof Request;
+  const source=new URL(isRequest?input.url:String(input));
+  if(source.origin!==URL_DB)return fetch(input,init);
+  const method=String(init?.method||(isRequest?input.method:"GET")).toUpperCase();
+  const headers=new Headers(init?.headers||(isRequest?input.headers:undefined));
   const target=new URL(GATEWAY_URL);
   target.searchParams.set("__path",source.pathname);
   source.searchParams.forEach((v,k)=>target.searchParams.append(k,v));
-  // Pass the publishable key in the query as well as the SDK header.
   if(!target.searchParams.has("apikey"))target.searchParams.set("apikey",KEY);
-  // Buffer the body before forwarding. Reusing a Request with a streamed body
-  // triggers ReadableStream upload errors in some mobile browsers.
-  const body=(request.method==="GET"||request.method==="HEAD")?undefined:await request.arrayBuffer();
-  return fetch(target.toString(),{
-    method:request.method,
-    headers:new Headers(request.headers),
-    body,
+  let body;
+  if(method!=="GET"&&method!=="HEAD"){
+    if(init&&Object.prototype.hasOwnProperty.call(init,"body"))body=init.body;
+    else if(isRequest&&input.body)body=await input.clone().arrayBuffer();
+    if(typeof ReadableStream!=="undefined"&&body instanceof ReadableStream){
+      body=await new Response(body).arrayBuffer();
+    }
+  }
+  const options={
+    method,
+    headers,
     mode:"cors",
-    credentials:request.credentials,
-    cache:request.cache,
-    redirect:request.redirect,
-    referrer:request.referrer,
-    referrerPolicy:request.referrerPolicy,
-    integrity:request.integrity,
-    keepalive:request.keepalive,
-    signal:request.signal
-  });
+    credentials:init?.credentials||(isRequest?input.credentials:"same-origin"),
+    cache:init?.cache||(isRequest?input.cache:"default"),
+    redirect:init?.redirect||(isRequest?input.redirect:"follow"),
+    referrer:init?.referrer||(isRequest?input.referrer:undefined),
+    referrerPolicy:init?.referrerPolicy||(isRequest?input.referrerPolicy:undefined),
+    integrity:init?.integrity||(isRequest?input.integrity:undefined),
+    keepalive:init?.keepalive||(isRequest?input.keepalive:false),
+    signal:init?.signal||(isRequest?input.signal:undefined)
+  };
+  if(body!==undefined)options.body=body;
+  return fetch(target.toString(),options);
 };
 const createDb=()=>supabase.createClient(URL_DB,KEY,{global:{fetch:gatewayFetch}});
 
