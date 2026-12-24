@@ -622,19 +622,12 @@ body:has(#home:not([hidden])) main,body.chat main,
 @keyframes legendGlow{from{filter:brightness(.95);box-shadow:0 0 8px #d9a83b}to{filter:brightness(1.2);box-shadow:0 0 18px #ffdf8a}}
 @keyframes stormPulse{from{filter:brightness(.9)}to{filter:brightness(1.35);box-shadow:0 0 18px #79dfff}}
 /* Graphic avatar frames: lightweight transparent SVG overlays. */
-.ava[class*=f-],.face[class*=f-],#ava[class*=f-],.dm-face[class*=f-],.member-profile-avatar[class*=f-],.dm-avatar[class*=f-],.home-leader-avatar[class*=f-]{
-  position:relative!important;overflow:visible!important;isolation:isolate;
-}
-.ava[class*=f-] img,.face[class*=f-] img,#ava[class*=f-] img,.dm-face[class*=f-] img,.member-profile-avatar[class*=f-] img,.dm-avatar[class*=f-] img,.home-leader-avatar[class*=f-] img{
-  position:relative;z-index:1;border-radius:inherit;
-}
-.ava[class*=f-]::before,.face[class*=f-]::before,#ava[class*=f-]::before,.dm-face[class*=f-]::before,.member-profile-avatar[class*=f-]::before,.dm-avatar[class*=f-]::before,.home-leader-avatar[class*=f-]::before,.frame-item .fr[class*=f-]::before{
-  content:"";position:absolute;inset:-9px;z-index:3;display:block;pointer-events:none;border:0!important;border-radius:0!important;opacity:1!important;
-  background-repeat:no-repeat;background-position:center;background-size:100% 100%;filter:drop-shadow(0 0 3px var(--f));
-}
+.ava[class*=f-],.face[class*=f-],#ava[class*=f-],.dm-face[class*=f-],.member-profile-avatar[class*=f-],.dm-avatar[class*=f-],.home-leader-avatar[class*=f-]{position:relative!important;overflow:visible!important;isolation:isolate;border-color:transparent!important;box-shadow:none!important}
+.ava[class*=f-] img,.face[class*=f-] img,#ava[class*=f-] img,.dm-face[class*=f-] img,.member-profile-avatar[class*=f-] img,.dm-avatar[class*=f-] img,.home-leader-avatar[class*=f-] img{position:relative;z-index:1;border-radius:inherit}
+.ava[class*=f-]::before,.face[class*=f-]::before,#ava[class*=f-]::before,.dm-face[class*=f-]::before,.member-profile-avatar[class*=f-]::before,.dm-avatar[class*=f-]::before,.home-leader-avatar[class*=f-]::before,.frame-item .fr[class*=f-]::before{content:"";position:absolute;inset:-15px;z-index:3;display:block;pointer-events:none;border:0!important;border-radius:0!important;opacity:1!important;background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 1px 4px var(--f))}
 .ava[class*=f-]::after,.face[class*=f-]::after,#ava[class*=f-]::after,.dm-face[class*=f-]::after,.member-profile-avatar[class*=f-]::after,.dm-avatar[class*=f-]::after,.home-leader-avatar[class*=f-]::after{content:none!important}
 .frame-item .fr[class*=f-]{overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:0!important}
-.frame-item .fr[class*=f-]::before{inset:-7px}
+.frame-item .fr[class*=f-]::before{inset:-9px}
 .f-spark::before{background-image:url('./frames/spark.svg')}
 .f-silver::before{background-image:url('./frames/silver.svg')}
 .f-gold::before{background-image:url('./frames/gold.svg')}
@@ -650,7 +643,6 @@ body:has(#home:not([hidden])) main,body.chat main,
 .f-storm::before{background-image:url('./frames/storm.svg')}
 .f-titan::before{background-image:url('./frames/titan.svg')}
 .f-test::before{background-image:url('./frames/test.svg')}
-.ava[class*=f-],.face[class*=f-],#ava[class*=f-],.dm-face[class*=f-],.member-profile-avatar[class*=f-],.dm-avatar[class*=f-],.home-leader-avatar[class*=f-]{border-color:transparent!important;box-shadow:none!important}
 .frame-item .fr.locked-frame{opacity:.55}
 
 /* Celebratory system messages in the alliance chat */
