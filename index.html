@@ -1003,7 +1003,7 @@ const openDmTarget=(target,title,group)=>{
   const voiceSend=el('button','Отправить голосовое');voiceSend.type='button';voiceSend.className='main';
   const voiceDiscard=el('button','Удалить');voiceDiscard.type='button';
   previewActions.append(voiceSend,voiceDiscard);preview.append(previewAudio,previewActions);
-  f.append(clip,record,i,b);p.append(head,log,status,preview,f);
+  f.append(clip,i,record,b);p.append(head,log,status,preview,f);
   let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceFile=null,voiceObjectUrl=null,voiceTimer=null,voiceDisposed=false;
   const clearVoice=()=>{
     if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
