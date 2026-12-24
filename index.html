@@ -449,10 +449,18 @@ body,body *{font-family:RubikLocal,Rubik,Arial,sans-serif!important}
 #log article,#log article span,#log article a{font-weight:600!important}
 #dmLog .dm-bubble,#dmLog .dm-bubble .dm-tr{font-weight:600!important}
 
-/* Hard-disable any blur/transparency on the chat tab strip (including iOS Safari). */
-body.chat #chat,
-body.chat #chat>.tabs,
-body.chat #chat>.tabs *,
+/* Chat tabs: remove only the visual blur; preserve app and interaction animations. */
+body.chat #chat>.tabs{
+  position:relative!important;
+  z-index:50!important;
+  background:#2f6391!important;
+  background-image:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  opacity:1!important;
+}
 body.chat #chat>.tabs button,
 body.chat #chat>.tabs button:before,
 body.chat #chat>.tabs button:after{
@@ -462,168 +470,20 @@ body.chat #chat>.tabs button:after{
   -webkit-backdrop-filter:none!important;
   opacity:1!important;
   text-shadow:none!important;
-  transform:none!important;
-  animation:none!important;
   mix-blend-mode:normal!important;
-  isolation:isolate!important;
-}
-body.chat #chat>.tabs{
-  position:relative!important;
-  z-index:50!important;
-  display:flex!important;
-  background:#2f6391!important;
-  background-image:none!important;
-  border:0!important;
-  box-shadow:none!important;
-  -webkit-transform:translateZ(0);
-  transform:translateZ(0);
+  -webkit-font-smoothing:antialiased!important;
+  text-rendering:geometricPrecision!important;
 }
 body.chat #chat>.tabs button{
   background:#3f77a6!important;
   color:#fff!important;
   box-shadow:none!important;
-  border:0!important;
   -webkit-appearance:none!important;
   appearance:none!important;
 }
 body.chat #chat>.tabs button.on{
   background:#e2f4fb!important;
   color:#3b6f96!important;
-}
-
-/* iOS Safari: prevent the chat section's entrance animation from rasterizing the tab labels as a blurred layer. */
-body.chat #chat{
-  animation:none!important;
-  -webkit-animation:none!important;
-  transform:none!important;
-  -webkit-transform:none!important;
-  filter:none!important;
-  -webkit-filter:none!important;
-  opacity:1!important;
-  will-change:auto!important;
-}
-body.chat #chat .tabs,
-body.chat #chat .tabs button{
-  transition:none!important;
-  animation:none!important;
-  -webkit-animation:none!important;
-  transform:none!important;
-  -webkit-transform:none!important;
-  filter:none!important;
-  -webkit-filter:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  opacity:1!important;
-  text-shadow:none!important;
-  box-shadow:none!important;
-  outline:none!important;
-  -webkit-tap-highlight-color:transparent!important;
-}
-body.chat #chat .tabs button{
-  font-family:RubikLocal,Arial,sans-serif!important;
-  font-weight:900!important;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:geometricPrecision;
-}
-body.chat #chat .tabs button:focus,
-body.chat #chat .tabs button:focus-visible{
-  outline:none!important;
-  box-shadow:none!important;
-}
-
-/* Final iOS Safari rendering correction: keep chat tabs in the normal text layer. */
-body.chat section:not([hidden]),
-body.chat #chat,
-body.chat #chat .tabs,
-body.chat #chat .tabs *{
-  animation:none!important;
-  -webkit-animation:none!important;
-  transform:none!important;
-  -webkit-transform:none!important;
-  filter:none!important;
-  -webkit-filter:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  opacity:1!important;
-  will-change:auto!important;
-  isolation:auto!important;
-}
-body.chat #chat .tabs{
-  contain: none!important;
-  -webkit-transform-style:flat!important;
-  transform-style:flat!important;
-}
-body.chat #chat .tabs button{
-  font-family:RubikLocal,Arial,sans-serif!important;
-  font-size:17px!important;
-  font-weight:900!important;
-  -webkit-font-smoothing:antialiased!important;
-  text-shadow:none!important;
-}
-.ava.vs-avatar{position:relative!important;display:block!important;line-height:normal!important;font-size:0!important;overflow:hidden!important}
-.ava.vs-avatar .vs-mark{
-  position:absolute!important;
-  inset:0!important;
-  display:grid!important;
-  place-items:center!important;
-  width:100%!important;
-  height:100%!important;
-  margin:0!important;
-  padding:0!important;
-  color:#fff!important;
-  font-family:Arial,sans-serif!important;
-  font-size:17px!important;
-  font-style:normal!important;
-  font-weight:1000!important;
-  line-height:1!important;
-  letter-spacing:-1px!important;
-  text-align:center!important;
-  white-space:nowrap!important;
-  text-shadow:1px 2px 0 #4b0711,0 0 5px #ffcc70!important;
-}
-
-/* Reduce the chat tab strip footprint and keep labels crisp on iPhone. */
-body.chat #chat>.tabs{
-  box-sizing:border-box!important;
-  height:64px!important;
-  min-height:64px!important;
-  padding:4px 8px!important;
-  gap:4px!important;
-  align-items:center!important;
-  transform:none!important;
-  -webkit-transform:none!important;
-  filter:none!important;
-  -webkit-filter:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  background:#2f6391!important;
-  box-shadow:none!important;
-}
-body.chat #chat>.tabs button{
-  box-sizing:border-box!important;
-  height:48px!important;
-  min-height:48px!important;
-  padding:4px 5px!important;
-  margin:0!important;
-  font-size:15px!important;
-  line-height:1.1!important;
-  font-weight:800!important;
-  letter-spacing:0!important;
-  filter:none!important;
-  -webkit-filter:none!important;
-  backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;
-  text-shadow:none!important;
-  box-shadow:none!important;
-  transform:none!important;
-  -webkit-transform:none!important;
-  animation:none!important;
-  -webkit-animation:none!important;
-  opacity:1!important;
-}
-body.chat #chat>.tabs button:active{
-  transform:none!important;
-  -webkit-transform:none!important;
 }
 
 /* Compact alliance chat composer on mobile. */
