@@ -1669,12 +1669,6 @@ mentionInput.addEventListener('keydown',e=>{
       let current=await wait(reg.pushManager.getSubscription(),'Подписка браузера');
       // Restore the server record for an existing browser subscription.
       if(current&&Notification.permission==='granted')await call({action:'sub',sub:current.toJSON()});
-      // If permission was already granted but the browser subscription disappeared,
-      // recreate it on launch; no new permission prompt is needed.
-      if(!current&&Notification.permission==='granted'){
-        current=await wait(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes}),'Восстановление подписки',15000);
-        await call({action:'sub',sub:current.toJSON()});
-      }
       paint(!!current&&Notification.permission==='granted');
       hint.hidden=true;
     }catch(err){
@@ -1683,7 +1677,7 @@ mentionInput.addEventListener('keydown',e=>{
       message(t('Не получилось')+': '+(err?.message||String(err)));
     }
   })();
-})();;
+})();
 ;
 $('#vsEditDay').onchange=()=>{
   const form=$('#vsEditor'),day=Number($('#vsEditDay').value),row=vsScheduleCache.find(x=>Number(x.weekday)===day);
