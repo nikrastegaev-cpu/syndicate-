@@ -773,7 +773,7 @@ async function checkDirectRoute(){
   if(routeProbe)return routeProbe;
   routeProbe=(async()=>{
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),1800);
+    const timeout=setTimeout(()=>controller.abort(),600);
     try{
       await nativeFetch(URL_DB+'/auth/v1/health',{method:'GET',headers:{apikey:KEY},cache:'no-store',signal:controller.signal});
       routeMode='direct';
