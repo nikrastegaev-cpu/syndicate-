@@ -1590,22 +1590,31 @@ mentionInput.addEventListener('keydown',e=>{
       btnPush.onclick=async()=>{
         btnPush.disabled=true;
         try{
-          if(enabled){
-            const sub=await reg.pushManager.getSubscription();
-            if(sub)await call({action:'unsub',sub:sub.toJSON()});
-            if(sub)await sub.unsubscribe();
-            enabled=false;say(t('Уведомления выключены.'));
+          const current=await reg.pushManager.getSubscription();
+          if(current){
+            await call({action:'unsub',sub:current.toJSON()});
+            await current.unsubscribe();
+            enabled=false;
+            paint(false);
+            say(t('Уведомления выключены.'));
           }else{
             if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){
-              say(t('Уведомления запрещены в настройках телефона.'));return;
+              paint(false);
+              say(t('Уведомления запрещены в настройках телефона.'));
+              return;
             }
-            const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
-            await call({action:'sub',sub:sub.toJSON()});
-            enabled=true;say(t('Уведомления включены.'));
+            const fresh=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+            await call({action:'sub',sub:fresh.toJSON()});
+            enabled=true;
+            paint(true);
+            say(t('Уведомления включены.'));
           }
+        }catch(e){
+          const actual=await reg.pushManager.getSubscription().catch(()=>null);
+          enabled=!!actual&&Notification.permission==='granted';
           paint(enabled);
-        }catch(e){say(t('Не получилось')+': '+e.message)}
-        finally{btnPush.disabled=false}
+          say(t('Не получилось')+': '+e.message);
+        }finally{btnPush.disabled=false}
       };
     };
     let current=await reg.pushManager.getSubscription();
