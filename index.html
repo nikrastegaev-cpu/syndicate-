@@ -706,6 +706,35 @@ body:has(#home:not([hidden])) main,body.chat main,
   transform:translateX(-50%)!important;font-size:23px!important;line-height:1!important;
   z-index:5!important;filter:drop-shadow(0 0 5px #ffd700);
 }
+
+/* Premium frame artwork — original miniature layout restored from backup. */
+.ava[class*=f-],.face[class*=f-],#ava[class*=f-],.dm-face[class*=f-],.member-profile-avatar[class*=f-],.dm-avatar[class*=f-],.home-leader-avatar[class*=f-]{position:relative!important;overflow:visible!important;isolation:isolate}
+.ava[class*=f-] img,.face[class*=f-] img,#ava[class*=f-] img,.dm-face[class*=f-] img,.member-profile-avatar[class*=f-] img,.dm-avatar[class*=f-] img,.home-leader-avatar[class*=f-] img{position:relative;z-index:1}
+.ava[class*=f-]::before,.face[class*=f-]::before,#ava[class*=f-]::before,.dm-face[class*=f-]::before,.member-profile-avatar[class*=f-]::before,.dm-avatar[class*=f-]::before,.home-leader-avatar[class*=f-]::before,.fr[class*=f-]::before{
+content:""!important;position:absolute!important;inset:-10px!important;z-index:4!important;display:block!important;pointer-events:none!important;
+border:0!important;border-radius:0!important;background-color:transparent!important;
+background-image:url('./frames/frame-sprite.webp')!important;background-repeat:no-repeat!important;
+background-size:500% 300%!important;background-position:0% 0%;opacity:1!important;filter:drop-shadow(0 1px 3px #0008)
+}
+.frame-item .fr[class*=f-]::before,.fr[class*=f-]::before{inset:-7px!important}
+.ava.f-test:after,.face.f-test:after,#ava.f-test:after,.dm-face.f-test:after,.member-profile-avatar.f-test:after,.dm-avatar.f-test:after,.home-leader-avatar.f-test:after{content:none!important}
+#hLeaderAvatar.ava.f-test:before{content:""!important}
+.f-spark::before{background-position:0% 0%!important}
+.f-silver::before{background-position:25% 0%!important}
+.f-gold::before{background-position:50% 0%!important}
+.f-royal::before{background-position:75% 0%!important}
+.f-legend::before{background-position:100% 0%!important}
+.f-neon::before{background-position:0% 50%!important}
+.f-prism::before{background-position:25% 50%!important}
+.f-aurora::before{background-position:50% 50%!important}
+.f-zombie::before{background-position:75% 50%!important}
+.f-moon::before{background-position:100% 50%!important}
+.f-frost::before{background-position:0% 100%!important}
+.f-storm::before{background-position:25% 100%!important}
+.f-titan::before{background-position:50% 100%!important}
+.f-test::before{background-position:75% 100%!important}
+.f-undead::before{background-position:100% 100%!important}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
