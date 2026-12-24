@@ -1275,6 +1275,16 @@ paintDm=()=>{const n=dmTotal(),label=t('Личные')+(n?' ('+n+')':'');
   $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
   const nav=$('nav [data-t=chat]');if(chatN+n)nav.dataset.n=chatN+n;else delete nav.dataset.n};
 const dmCall=async(body,w)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:w,p_body:body||null});if(error)throw error;return data};
+let dmPresenceBusy=false;
+const syncDmPresence=()=>{
+  if(dmPresenceBusy)return;
+  const peer=(!document.hidden&&dmWith&&!String(dmWith).startsWith('group:')&&$('#dm'))?dmWith:null;
+  dmPresenceBusy=true;
+  db.rpc('dm_presence_set',{p_code:code,p_with:peer})
+    .catch(err=>console.warn('DM presence update failed:',err))
+    .finally(()=>{dmPresenceBusy=false});
+};
+document.addEventListener('visibilitychange',syncDmPresence);
 const personByNick=nick=>(data0?.people||[]).find(p=>p.nick===nick);
 const fmtDmTime=value=>value?new Date(value).toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Новый чат';
 const dmRow=(title,preview,time,count,person,group,click)=>{
@@ -1354,6 +1364,7 @@ const createGroup=box=>{
   actions.append(cancel,make);modal.append(actions);document.body.append(modal);name.focus();
 };
 const dmPoll=async(body)=>{
+  syncDmPresence();
   const w=body||!document.hidden?dmWith:null,d=await dmCall(body,w),before=unread,had=dmTotal();
   unread={...(d.unread||{})};
   if(!w&&d.groups)for(const g of d.groups)unread[g.id]=+g.unread||0;
