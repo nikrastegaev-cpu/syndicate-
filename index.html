@@ -602,6 +602,7 @@ body:has(#home:not([hidden])) main,body.chat main,
 .f-undead{--f:#b6d879;--i:"☠️";box-shadow:inset 0 0 0 2px #526b32,0 0 13px #91b85a!important}
 .f-storm{--f:#79dfff;--i:"⚡";animation:stormPulse 1.5s ease-in-out infinite alternate}
 .f-titan{--f:#ff9d55;--i:"🛡️";box-shadow:inset 0 0 0 3px #7b341f,0 0 0 3px #ffd1a0,0 0 16px #f2763c!important}
+.f-test{--f:#a8ffdf;--i:"🧪";border:3px solid #a8ffdf!important;box-shadow:inset 0 0 0 3px #244f57,0 0 0 3px #a8ffdf,0 0 18px #65ffd0!important;animation:stormPulse 1.8s ease-in-out infinite alternate}
 @keyframes legendGlow{from{filter:brightness(.95);box-shadow:0 0 8px #d9a83b}to{filter:brightness(1.2);box-shadow:0 0 18px #ffdf8a}}
 @keyframes stormPulse{from{filter:brightness(.9)}to{filter:brightness(1.35);box-shadow:0 0 18px #79dfff}}
 /* Celebratory system messages in the alliance chat */
@@ -844,6 +845,7 @@ function render(d){
     ['storm','Гроза событий','Участие в 10 событиях','⚡'],
     ['titan','Титан союза','Участие в 20 событиях','🛡️']
   ];
+  if(d.nick==='Эль Пабло')frameCatalog.push(['test','Тестовая рамка','Только для Эль Пабло — проверка уведомлений','🧪']);
   $('#frames').replaceChildren(...frameCatalog.map(([id,name,goal,icon])=>{
     const open=got.includes(id),selected=frames[d.nick]===id,item=el('div');item.className='frame-item '+(open?'unlocked':'locked');
     const b=el('button',open?icon:'🔒');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:' locked-frame')+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
