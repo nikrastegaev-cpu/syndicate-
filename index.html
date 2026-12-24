@@ -1568,11 +1568,8 @@ mentionInput.addEventListener('keydown',e=>{
     if(data?.error)throw new Error(data.error);
     return data;
   };
-  let busy=false,regPromise=null;
-  const showError=e=>{
-    hint.hidden=false;
-    hint.textContent=t('Не получилось')+': '+(e?.message||String(e));
-  };
+  let busy=false,regPromise=null,revision=0;
+  const message=value=>{hint.hidden=false;hint.textContent=value};
   const paint=on=>{
     btnPush.hidden=false;
     btnPush.disabled=busy;
@@ -1580,74 +1577,69 @@ mentionInput.addEventListener('keydown',e=>{
     btnTest.hidden=!on;
   };
   const getReg=async()=>{
-    if(!('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window))
-      throw new Error(t('Этот браузер не поддерживает push-уведомления.'));
-    if(ios&&!installed)
-      throw new Error(t('На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда.'));
+    if(!('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window))throw new Error(t('Этот браузер не поддерживает push-уведомления.'));
+    if(ios&&!installed)throw new Error(t('На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда.'));
     if(!regPromise)regPromise=swRegistration;
     const reg=await regPromise;
     if(!reg)throw new Error('Не удалось запустить офлайн-кеш');
     return reg;
   };
-  const readState=async()=>{
-    const reg=await getReg();
-    return {reg,sub:await reg.pushManager.getSubscription()};
-  };
+  const state=async()=>{const reg=await getReg();return {reg,sub:await reg.pushManager.getSubscription()}};
   btnPush.type='button';
   btnPush.hidden=false;
   btnPush.disabled=false;
-  btnPush.textContent=t('Проверить уведомления');
-  btnPush.onclick=async()=>{
+  btnPush.addEventListener('click',async e=>{
+    e.preventDefault();e.stopPropagation();
     if(busy)return;
-    busy=true;btnPush.disabled=true;
+    busy=true;revision++;
+    btnPush.disabled=true;
+    btnPush.textContent=t('Проверяю…');
+    message(t('Проверяю состояние уведомлений…'));
     try{
-      const {reg,sub}=await readState();
+      const {reg,sub}=await state();
       if(sub&&Notification.permission==='granted'){
-        const payload=sub.toJSON();
-        const removed=await sub.unsubscribe();
-        if(!removed)throw new Error('Браузер не отключил подписку');
-        try{await call({action:'unsub',sub:payload})}catch(e){showError(e)}
+        const data=sub.toJSON();
+        const ok=await sub.unsubscribe();
+        if(!ok)throw new Error('Браузер отказался отключить подписку');
+        try{await call({action:'unsub',sub:data})}catch(err){message('Подписка отключена в браузере, но сервер не подтвердил удаление: '+err.message)}
         paint(false);
-        say(t('Уведомления выключены.'));
+        message(t('Уведомления выключены.'));
       }else{
         if(sub)await sub.unsubscribe().catch(()=>{});
         if(Notification.permission!=='granted'){
           const permission=await Notification.requestPermission();
-          if(permission!=='granted')throw new Error(t('Уведомления запрещены в настройках телефона.'));
+          if(permission!=='granted')throw new Error(t('Разрешение на уведомления не выдано. Проверьте настройки браузера.'));
         }
-        const result=await call({action:'key'});
-        if(!result?.key)throw new Error('Сервер не вернул ключ уведомлений');
-        const normalized=result.key.replace(/-/g,'+').replace(/_/g,'/');
-        const bytes=Uint8Array.from(atob(normalized),c=>c.charCodeAt(0));
-        const fresh=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+        const keyResult=await call({action:'key'});
+        if(!keyResult?.key)throw new Error('Сервер не вернул ключ уведомлений');
+        const key=keyResult.key.replace(/-/g,'+').replace(/_/g,'/');
+        const applicationServerKey=Uint8Array.from(atob(key),c=>c.charCodeAt(0));
+        const fresh=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
         try{await call({action:'sub',sub:fresh.toJSON()})}
-        catch(e){await fresh.unsubscribe().catch(()=>{});throw e}
+        catch(err){await fresh.unsubscribe().catch(()=>{});throw err}
         paint(true);
-        say(t('Уведомления включены.'));
+        message(t('Уведомления включены.'));
       }
-      hint.hidden=true;
-    }catch(e){
-      showError(e);
-      try{
-        const {sub}=await readState();
-        paint(!!sub&&Notification.permission==='granted');
-      }catch(_){paint(false)}
+    }catch(err){
+      message(t('Не получилось')+': '+(err?.message||String(err)));
+      try{const current=await state();paint(!!current.sub&&Notification.permission==='granted')}
+      catch(_){paint(false)}
     }finally{
       busy=false;btnPush.disabled=false;
     }
-  };
+  },{capture:true});
   btnTest.type='button';
   btnTest.onclick=async()=>{
     btnTest.disabled=true;
-    try{
-      const result=await call({action:'test'});
-      if(result?.sent)say('Тест отправлен на '+result.sent+' устройство(а).');
-      else say('Тест не доставлен: '+(result?.reason||'нет активной подписки'));
-    }catch(e){showError(e)}
+    try{const result=await call({action:'test'});message(result?.sent?'Тест отправлен на '+result.sent+' устройство(а).':'Тест не доставлен: '+(result?.reason||'нет активной подписки'))}
+    catch(err){message(t('Не получилось')+': '+(err?.message||String(err)))}
     finally{btnTest.disabled=false}
   };
-  readState().then(({sub})=>paint(!!sub&&Notification.permission==='granted')).catch(e=>{paint(false);showError(e)});
+  const initRevision=revision;
+  state().then(({sub})=>{if(revision===initRevision&&!busy)paint(!!sub&&Notification.permission==='granted')})
+    .catch(err=>{if(revision===initRevision&&!busy){paint(false);message(t('Не получилось')+': '+(err?.message||String(err)))}})
 })();
+;
 $('#vsEditDay').onchange=()=>{
   const form=$('#vsEditor'),day=Number($('#vsEditDay').value),row=vsScheduleCache.find(x=>Number(x.weekday)===day);
   $('#vsEditTitle').value=row?.title||'';$('#vsEditBody').value=row?.body||'';
