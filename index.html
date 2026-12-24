@@ -868,8 +868,9 @@ function render(d){
     if(m.img)a.append(photo(m.img));
     const only=m.img&&body==='📷';
     if(!only){const text=el('span');text.append(...rich(body));if(!m.img&&/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(body))text.className='big';a.append(text)}
-    let x0=0,y0=0;row.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
-    row.ontouchend=e=>{const c=e.changedTouches[0],dx=c.clientX-x0;if(Math.abs(dx)>60&&Math.abs(c.clientY-y0)<40){if(row.animate)row.animate([{transform:'translateX(0)'},{transform:'translateX('+(dx>0?'8px':'-8px')+')'},{transform:'translateX(0)'}],{duration:220,easing:'ease-out'});setReply({nick:m.nick,text:only?'📷':body});$('#cf [name=body]').focus()}};
+    let x0=0,y0=0,swiping=false,dragX=0;const resetSwipe=()=>{row.style.transition='transform 170ms ease-out';row.style.transform='translateX(0)';swiping=false;dragX=0};row.ontouchstart=e=>{if(!e.touches.length)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;dragX=0;row.style.transition='none'};
+    row.ontouchmove=e=>{if(!e.touches.length)return;const c=e.touches[0],dx=c.clientX-x0,dy=c.clientY-y0;if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;if(swiping){if(e.cancelable)e.preventDefault();dragX=Math.max(-48,Math.min(48,dx*.85));row.style.transform='translateX('+dragX+'px)'}};
+    row.ontouchend=e=>{const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;if(swiping&&Math.abs(dx)>55&&Math.abs(dy)<55){setReply({nick:m.nick,text:only?'📷':body});$('#cf [name=body]').focus()}resetSwipe()};row.ontouchcancel=resetSwipe;
     if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>{if(!box.hidden){box.hidden=true;return}translateMsg(m.id,body,box)};a.append(box,go)}
     a.append(el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})));
     if((d.ranks||{})[d.nick]>=4){const x=btn('✕',()=>api('del_chat',{id:m.id}),true);x.title=t('Удалить');a.append(x)}
