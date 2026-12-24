@@ -678,6 +678,11 @@ body:has(#home:not([hidden])) main,body.chat main,
 #profile #pf #ava.f-test{box-sizing:border-box!important;display:grid!important;place-items:center!important;width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;padding:0!important;overflow:visible!important;position:relative!important;border:4px solid #ffd34d!important;border-radius:50%!important}
 #profile #pf #ava.f-test>img,#profile #pf #ava.f-test>i{box-sizing:border-box!important;display:block!important;flex:none!important;width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important;max-width:104px!important;max-height:104px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;object-fit:cover!important;overflow:hidden!important}
 #profile #pf #ava.f-test:after{content:"👑"!important;position:absolute!important;top:-22px!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translateX(-50%)!important;font-size:23px!important;line-height:1!important;z-index:5!important}
+
+/* Hard-clip the photo to the inner circle of the test frame in the opened player profile. */
+.member-profile-avatar.f-test{box-sizing:border-box!important;width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;padding:0!important;position:relative!important;overflow:visible!important;border-radius:50%!important}
+.member-profile-avatar.f-test>img{position:absolute!important;inset:4px!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;object-fit:cover!important;clip-path:circle(50% at 50% 50%)!important;overflow:hidden!important;z-index:1!important}
+.member-profile-avatar.f-test:after{z-index:4!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
