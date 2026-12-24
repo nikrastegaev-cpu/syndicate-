@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: syndicate-capacity-check
+  group: syndicate-capacity-check-v2
   cancel-in-progress: true
 
 jobs:
@@ -19,26 +19,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Run staged read-only checks
+      - name: Run staged health checks
         env:
           SUPABASE_URL: https://brtrtmszenajmdxzthgn.supabase.co
           RELAY_URL: https://syndicate-relay.onrender.com
-          APP_ORIGIN: https://nikrastegaev-cpu.github.io
         run: |
           node <<'NODE'
-          const fs = require('node:fs');
-          const html = fs.readFileSync('index.html', 'utf8');
-          const match = html.match(/const KEY="([^"]+)"/);
-          if (!match) throw new Error('Public client key not found in index.html');
-          const key = match[1];
           const stages = [5, 10, 20, 50];
           const rounds = 3;
           const timeoutMs = 10000;
           const routes = [
-            { name: 'supabase-direct', base: process.env.SUPABASE_URL, relay: false },
-            { name: 'render-relay', base: process.env.RELAY_URL, relay: true },
+            { name: 'supabase-auth-health', url: process.env.SUPABASE_URL + '/auth/v1/health', headers: {} },
+            { name: 'render-relay-health', url: process.env.RELAY_URL + '/healthz', headers: {} },
           ];
-          const path = '/rest/v1/chat?select=id,created_at&order=created_at.desc&limit=100';
           const results = [];
           const percentile = (a, p) => a[Math.min(a.length - 1, Math.ceil(a.length * p) - 1)];
           async function one(route) {
@@ -46,9 +39,7 @@ jobs:
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             const start = performance.now();
             try {
-              const headers = { apikey: key, authorization: 'Bearer ' + key, accept: 'application/json', 'cache-control': 'no-store' };
-              if (route.relay) headers.origin = process.env.APP_ORIGIN;
-              const response = await fetch(route.base + path, { method: 'GET', headers, signal: controller.signal, cache: 'no-store' });
+              const response = await fetch(route.url, { method: 'GET', headers: route.headers, signal: controller.signal, cache: 'no-store' });
               await response.arrayBuffer();
               return { ok: response.ok, status: response.status, ms: performance.now() - start };
             } catch (e) {
@@ -82,7 +73,7 @@ jobs:
                 }
               }
             }
-            fs.writeFileSync('capacity-results.json', JSON.stringify({ generatedAt: new Date().toISOString(), readOnly: true, results }, null, 2));
+            require('node:fs').writeFileSync('capacity-results.json', JSON.stringify({ generatedAt: new Date().toISOString(), readOnly: true, scope: 'health endpoints only; not a chat/database load test', results }, null, 2));
             if (results.some(x => x.errors > 0)) process.exitCode = 1;
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
@@ -90,7 +81,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: syndicate-capacity-results
+          name: syndicate-capacity-health-results
           path: capacity-results.json
           if-no-files-found: ignore
           retention-days: 7
