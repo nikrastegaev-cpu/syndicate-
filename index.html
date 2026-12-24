@@ -1485,6 +1485,8 @@ const openDmTarget=(target,title,group)=>{
     catch(err){status.textContent=t('Не получилось')+': '+err.message}
     finally{voiceSend.disabled=false;record.disabled=false}
   };
+  let pushNoticeTimer=0;
+  const pushNotice=value=>{status.textContent=value;const notice=++pushNoticeTimer;setTimeout(()=>{if(notice===pushNoticeTimer&&status.textContent===value)status.textContent=''},1000)};
   const send=async text=>{
     // Save the message first. Refreshing the dialog must never prevent push from being attempted.
     const result=await dmCall(text,target);
@@ -1506,15 +1508,15 @@ const openDmTarget=(target,title,group)=>{
       if(!data?.sent){
         const reason=data?.reason||'';
         if(reason==='recipient_has_no_push_subscription'||reason==='group_members_have_no_push_subscriptions')
-          status.textContent='Сообщение отправлено. У получателя не включены push-уведомления.';
+          pushNotice('Сообщение отправлено. У получателя не включены push-уведомления.');
         else if(reason==='no_active_subscriptions')
-          status.textContent='Сообщение отправлено. Сейчас нет устройств с включёнными уведомлениями.';
+          pushNotice('Сообщение отправлено. Сейчас нет устройств с включёнными уведомлениями.');
         else if(reason!=='already_processed'&&reason!=='no_mention')
-          status.textContent='Сообщение отправлено. Push временно не доставлен.';
+          pushNotice('Сообщение отправлено. Push временно не доставлен.');
       }
     }catch(pushError){
       console.warn('DM saved; push delivery failed:',pushError);
-      status.textContent='Сообщение отправлено. Сервис уведомлений временно недоступен.';
+      pushNotice('Сообщение отправлено. Сервис уведомлений временно недоступен.');
     }
   };
   f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(v);i.value='';i.focus()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
