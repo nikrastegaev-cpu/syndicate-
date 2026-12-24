@@ -582,6 +582,50 @@ body.chat #chat .tabs button{
   text-shadow:1px 2px 0 #4b0711,0 0 5px #ffcc70!important;
 }
 
+/* Reduce the chat tab strip footprint and keep labels crisp on iPhone. */
+body.chat #chat>.tabs{
+  box-sizing:border-box!important;
+  height:64px!important;
+  min-height:64px!important;
+  padding:4px 8px!important;
+  gap:4px!important;
+  align-items:center!important;
+  transform:none!important;
+  -webkit-transform:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  background:#2f6391!important;
+  box-shadow:none!important;
+}
+body.chat #chat>.tabs button{
+  box-sizing:border-box!important;
+  height:48px!important;
+  min-height:48px!important;
+  padding:4px 5px!important;
+  margin:0!important;
+  font-size:15px!important;
+  line-height:1.1!important;
+  font-weight:800!important;
+  letter-spacing:0!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  text-shadow:none!important;
+  box-shadow:none!important;
+  transform:none!important;
+  -webkit-transform:none!important;
+  animation:none!important;
+  -webkit-animation:none!important;
+  opacity:1!important;
+}
+body.chat #chat>.tabs button:active{
+  transform:none!important;
+  -webkit-transform:none!important;
+}
+
 /* Compact alliance chat composer on mobile. */
 body.chat #cf{
   flex:none!important;
