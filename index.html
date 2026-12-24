@@ -890,6 +890,8 @@ let vsScheduleCache=[];
 
 function renderRoster(d){
   const root=$('#rosterList');if(!root)return;
+  // Preserve expanded rank groups when the regular data refresh redraws the roster.
+  const expanded=new Set([...root.querySelectorAll('.roster-rank[open]')].map(section=>section.dataset.rank));
   const people=Array.isArray(d.people)?d.people:[];
   const ranks=d.ranks||{},frames=d.frames||{};
   const ranked=people.map(p=>({...p,rank:Number(ranks[p.nick]||1)}));
@@ -906,7 +908,7 @@ function renderRoster(d){
   const groups=el('div');groups.className='roster-groups';
   for(const rank of [4,3,2,1]){
     const members=ranked.filter(p=>p.rank===rank).sort((a,b)=>a.nick.localeCompare(b.nick,'ru'));
-    const section=el('details');section.className='roster-rank';
+    const section=el('details');section.className='roster-rank';section.dataset.rank=String(rank);section.open=expanded.has(String(rank));
     const summary=el('summary');summary.append(el('span','Р'+rank),el('small',members.length+' '+(members.length===1?'участник':members.length>=2&&members.length<=4?'участника':'участников')));
     const list=el('div');list.className='roster-list';
     for(const person of members){
