@@ -1593,110 +1593,97 @@ mentionInput.addEventListener('keydown',e=>{
     if(data?.error)throw new Error(data.error);
     return data;
   };
-  let busy=false,regPromise=null,revision=0;
+  let reg=null,keyBytes=null,enabled=false,busy=false;
   const message=value=>{hint.hidden=false;hint.textContent=value};
   const paint=on=>{
+    enabled=!!on;
     btnPush.hidden=false;
     btnPush.disabled=busy;
-    btnPush.textContent=on?t('Выключить уведомления'):t('Включить уведомления');
-    btnTest.hidden=!on;
+    btnPush.textContent=enabled?t('Выключить уведомления'):t('Включить уведомления');
+    btnTest.hidden=!enabled;
+    // Keep one state-specific handler, as in the original working implementation.
+    btnPush.onclick=toggle;
   };
-  const getReg=async()=>{
-    if(!('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window))throw new Error(t('Этот браузер не поддерживает push-уведомления.'));
-    if(ios&&!installed)throw new Error(t('На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда.'));
-    if(!regPromise)regPromise=swRegistration;
-    const reg=await regPromise;
-    if(!reg)throw new Error('Не удалось запустить офлайн-кеш');
-    return reg;
-  };
-  const state=async()=>{message(t('Проверяю Service Worker…'));const reg=await wait(getReg(),'Service Worker');message(t('Проверяю подписку браузера…'));return {reg,sub:await wait(reg.pushManager.getSubscription(),'Подписка браузера')}};
-  btnPush.type='button';
-  btnPush.hidden=false;
-  btnPush.disabled=false;
-  btnPush.addEventListener('click',async e=>{
-    e.preventDefault();e.stopPropagation();
+  const toggle=async()=>{
     if(busy)return;
-    // iOS Safari requires the permission prompt to be started directly in the tap handler,
-    // before any awaited Service Worker or network operation.
+    busy=true;btnPush.disabled=true;
+    // Start the iOS permission request synchronously from the tap, before any await.
     let permissionRequest=null;
-    try{if('Notification'in window&&Notification.permission==='default')permissionRequest=Notification.requestPermission()}catch(err){permissionRequest=Promise.reject(err)}
-    busy=true;revision++;
-    btnPush.disabled=true;
-    btnPush.textContent=t('Проверяю…');
-    message(t('Проверяю состояние уведомлений…'));
+    if(!enabled&&Notification.permission==='default'){
+      try{permissionRequest=Notification.requestPermission()}catch(err){permissionRequest=Promise.reject(err)}
+    }
     try{
-      const {reg,sub}=await state();
-      if(sub&&Notification.permission==='granted'){
-        const data=sub.toJSON();
-        message(t('Отключаю уведомления…'));
-        const ok=await wait(sub.unsubscribe(),'Отключение подписки');
-        if(!ok)throw new Error('Браузер отказался отключить подписку');
-        try{await call({action:'unsub',sub:data})}catch(err){message('Подписка отключена на устройстве, но сервер не подтвердил удаление: '+err.message)}
+      const current=await wait(reg.pushManager.getSubscription(),'Подписка браузера');
+      if(enabled){
+        if(current){
+          const data=current.toJSON();
+          const removed=await wait(current.unsubscribe(),'Отключение подписки');
+          if(!removed)throw new Error('Браузер не отключил подписку');
+          try{await call({action:'unsub',sub:data})}
+          catch(err){message('На этом устройстве уведомления выключены, но сервер не подтвердил удаление: '+err.message)}
+        }
         paint(false);
         message(t('Уведомления выключены.'));
       }else{
-        if(sub)await sub.unsubscribe().catch(()=>{});
         if(Notification.permission!=='granted'){
-          message(t('Ожидаю разрешение браузера…'));
           const permission=await wait(permissionRequest||Notification.requestPermission(),'Разрешение браузера',30000);
-          if(permission!=='granted')throw new Error(t('Разрешение на уведомления не выдано. Проверьте настройки телефона.'));
+          if(permission!=='granted')throw new Error(t('Уведомления запрещены в настройках телефона.'));
         }
-        message(t('Получаю ключ уведомлений…'));
-        const keyResult=await call({action:'key'});
-        if(!keyResult?.key)throw new Error('Сервер не вернул ключ уведомлений');
-        const key=keyResult.key.replace(/-/g,'+').replace(/_/g,'/');
-        const applicationServerKey=Uint8Array.from(atob(key),c=>c.charCodeAt(0));
-        message(t('Создаю подписку браузера…'));
-        const fresh=await wait(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey}),'Создание подписки',15000);
-        message(t('Сохраняю подписку на сервере…'));
-        try{await call({action:'sub',sub:fresh.toJSON()})}
-        catch(err){await fresh.unsubscribe().catch(()=>{});throw err}
+        const sub=current||await wait(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes}),'Создание подписки',15000);
+        await call({action:'sub',sub:sub.toJSON()});
         paint(true);
         message(t('Уведомления включены.'));
       }
     }catch(err){
-      // Never run the same potentially stalled state check a second time in the error path.
-      // Show the error and release the control immediately; the next tap reads the real state.
+      // Read the browser's real state once; never leave the control stuck in a loading state.
+      try{
+        const actual=await wait(reg.pushManager.getSubscription(),'Проверка подписки',5000);
+        paint(!!actual&&Notification.permission==='granted');
+      }catch(_){paint(false)}
       message(t('Не получилось')+': '+(err?.message||String(err)));
-      paint(false);
     }finally{
       busy=false;btnPush.disabled=false;
     }
-  },{capture:true});
+  };
+  btnPush.type='button';
+  btnPush.hidden=true;
   btnTest.type='button';
+  btnTest.hidden=true;
   btnTest.onclick=async()=>{
     btnTest.disabled=true;
     try{const result=await call({action:'test'});message(result?.sent?'Тест отправлен на '+result.sent+' устройство(а).':'Тест не доставлен: '+(result?.reason||'нет активной подписки'))}
     catch(err){message(t('Не получилось')+': '+(err?.message||String(err)))}
     finally{btnTest.disabled=false}
   };
-  // On every app launch, silently restore the server-side subscription when this device
-  // has already granted notification permission. Browsers do not allow prompting without a gesture.
-  const initRevision=revision;
   (async()=>{
     try{
-      const {reg,sub}=await state();
-      if(revision!==initRevision||busy)return;
-      if(Notification.permission==='granted'){
-        let active=sub;
-        if(!active){
-          message(t('Восстанавливаю уведомления…'));
-          const keyResult=await call({action:'key'});
-          if(!keyResult?.key)throw new Error('Сервер не вернул ключ уведомлений');
-          const key=keyResult.key.replace(/-/g,'+').replace(/_/g,'/');
-          const applicationServerKey=Uint8Array.from(atob(key),c=>c.charCodeAt(0));
-          active=await wait(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey}),'Восстановление подписки',15000);
-        }
-        await call({action:'sub',sub:active.toJSON()});
-        if(revision===initRevision&&!busy){paint(true);hint.hidden=true}
-      }else{
-        if(revision===initRevision&&!busy){paint(false);hint.hidden=true}
+      if(!('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window))throw new Error(t('Этот браузер не поддерживает push-уведомления.'));
+      if(ios&&!installed)throw new Error(t('На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда.'));
+      reg=await wait(swRegistration,'Service Worker');
+      if(!reg)throw new Error('Не удалось запустить Service Worker');
+      await wait(navigator.serviceWorker.ready,'Готовность Service Worker');
+      const keyResult=await call({action:'key'});
+      if(!keyResult?.key)throw new Error('Сервер не вернул ключ уведомлений');
+      const key=keyResult.key.replace(/-/g,'+').replace(/_/g,'/');
+      keyBytes=Uint8Array.from(atob(key),c=>c.charCodeAt(0));
+      let current=await wait(reg.pushManager.getSubscription(),'Подписка браузера');
+      // Restore the server record for an existing browser subscription.
+      if(current&&Notification.permission==='granted')await call({action:'sub',sub:current.toJSON()});
+      // If permission was already granted but the browser subscription disappeared,
+      // recreate it on launch; no new permission prompt is needed.
+      if(!current&&Notification.permission==='granted'){
+        current=await wait(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes}),'Восстановление подписки',15000);
+        await call({action:'sub',sub:current.toJSON()});
       }
+      paint(!!current&&Notification.permission==='granted');
+      hint.hidden=true;
     }catch(err){
-      if(revision===initRevision&&!busy){paint(false);message(t('Не получилось восстановить уведомления')+': '+(err?.message||String(err)))}
+      btnPush.hidden=false;btnPush.disabled=true;btnPush.textContent=t('Уведомления недоступны');
+      btnTest.hidden=true;
+      message(t('Не получилось')+': '+(err?.message||String(err)));
     }
-  })()
-})();
+  })();
+})();;
 ;
 $('#vsEditDay').onchange=()=>{
   const form=$('#vsEditor'),day=Number($('#vsEditDay').value),row=vsScheduleCache.find(x=>Number(x.weekday)===day);
