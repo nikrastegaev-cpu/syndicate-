@@ -766,6 +766,42 @@ body:has(#home:not([hidden])) main,body.chat main,
 const URL_DB="https://brtrtmszenajmdxzthgn.supabase.co";
 const KEY="sb_publishable_H4V6qd6vsuNrx36UaeeNuQ_3-Qgg6ZB"; // только anon / publishable, НЕ service_role
 
+const RELAY_DB="https://syndicate-relay.onrender.com";
+const nativeFetch=window.fetch.bind(window);
+let routeMode='direct',routeCheckedAt=0,routeProbe=null;
+async function checkDirectRoute(){
+  if(routeProbe)return routeProbe;
+  routeProbe=(async()=>{
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),4500);
+    try{
+      await nativeFetch(URL_DB+'/auth/v1/health',{method:'GET',headers:{apikey:KEY},cache:'no-store',signal:controller.signal});
+      routeMode='direct';
+    }catch(_){routeMode='relay'}
+    finally{clearTimeout(timeout);routeCheckedAt=Date.now();routeProbe=null}
+    return routeMode;
+  })();
+  return routeProbe;
+}
+async function syndicateFetch(input,init){
+  let original;
+  try{original=input instanceof Request?input.url:String(input)}catch(_){return nativeFetch(input,init)}
+  let target;
+  try{target=new URL(original,location.href)}catch(_){return nativeFetch(input,init)}
+  if(target.origin!==URL_DB)return nativeFetch(input,init);
+  if(!routeCheckedAt||Date.now()-routeCheckedAt>15000)await checkDirectRoute();
+  const usingRelay=routeMode==='relay';
+  if(usingRelay)target=new URL(target.pathname+target.search,RELAY_DB);
+  const request=input instanceof Request?(usingRelay?new Request(target.href,input):input):target.href;
+  try{return await nativeFetch(request,init)}
+  catch(error){
+    // Do not replay a failed POST: the server may already have processed it.
+    if(!usingRelay){routeMode='relay';routeCheckedAt=Date.now()}
+    throw error;
+  }
+}
+const CLIENT_OPTIONS={global:{fetch:syndicateFetch}};
+
 const $=s=>document.querySelector(s);
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 const say=t=>$('#status').textContent=t||'';
@@ -909,7 +945,7 @@ function join(){
   pw.type='password';pw.placeholder=t('Новый пароль (минимум 8 символов)');pw.required=true;pw.minLength=8;pw.maxLength=72;pw.autocomplete='new-password';
   b.className='main';f.append(i,g,pw,b);
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;
-    const client=supabase.createClient(URL_DB,KEY);const{data,error}=await client.rpc('join_camp',{p_join:activeJoin,p_nick:i.value,p_game_id:g.value.trim()});
+    const client=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);const{data,error}=await client.rpc('join_camp',{p_join:activeJoin,p_nick:i.value,p_game_id:g.value.trim()});
     if(error){b.disabled=false;return say(t(error.message==='taken'?'Этот ник уже занят.':error.message==='game_id_taken'?'Этот игровой ID уже зарегистрирован.':error.message==='game_id_required'?'Укажите игровой ID (от 3 до 40 символов).':error.message==='invite'?'Ссылка больше не действует.':'Не получилось'))}
     const passResult=await client.rpc('set_camp_password',{p_code:data,p_password:pw.value});localStorage.setItem('code',data);localStorage.removeItem(draftKey);localStorage.removeItem('pendingJoin');location.hash=data;if(passResult.error)say(t('Не получилось')+': '+passResult.error.message)};
   document.querySelector('main').replaceChildren(f,$('#status'));
@@ -921,7 +957,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
   p.type='password';p.placeholder=t('Пароль');p.required=true;p.autocomplete='current-password';
   b.className='main';f.append(n,p,b);
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{
-    const{data,error}=await supabase.createClient(URL_DB,KEY).rpc('login_camp',{p_nick:n.value,p_password:p.value});
+    const{data,error}=await supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS).rpc('login_camp',{p_nick:n.value,p_password:p.value});
     if(error)throw error;
     if(data?.ok&&data.code){localStorage.setItem('code',data.code);localStorage.removeItem('lastCode');location.hash=data.code;return}
     say(t(data?.error==='login_locked'?'Слишком много попыток. Попробуйте через 15 минут.':'Неверный ник или пароль.'));
@@ -932,7 +968,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
 
 if(!code)lock();
 else{
-const db=supabase.createClient(URL_DB,KEY);
+const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);
 let earned=null,netError=false,seen='',timer,data0;const cache={},ready={};
 const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
 const api=async(action='load',data={})=>{
