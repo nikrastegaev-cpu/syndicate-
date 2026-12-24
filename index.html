@@ -116,6 +116,8 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 .row button,.row label{width:34px}
 /* Hide the underlying chat sub-tabs while the private-messages layer is open. */
 body:has(#dm) #chat>.tabs{display:none!important}
+/* Hide the alliance-chat composer while the private-messages layer is open. */
+body:has(#dm) #cf{display:none!important}
 #dm{position:fixed;inset:0 0 calc(88px + env(safe-area-inset-bottom,0px));z-index:1;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}
 #dm.dm-protected::after{content:'Личные сообщения скрыты';position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);color:var(--text);font-weight:700;font-size:18px}
 #dmLog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}#dmLog article{margin:0;padding:6px 10px;max-width:85%;align-self:flex-start;flex:none}#dmLog article.me{align-self:flex-end;background:var(--mine)}
