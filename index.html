@@ -621,6 +621,12 @@ body:has(#home:not([hidden])) main,body.chat main,
 #log .msg.system time{color:#8b672b}
 #log .msg.system .rc{display:none!important}
 
+
+/* Alliance leader thumbnail: keep the test crown and frame inside the chat-sized avatar. */
+#hLeaderAvatar.ava.f-test{width:40px!important;height:40px!important;min-width:40px!important;box-sizing:border-box!important;overflow:hidden!important;border-radius:8px!important;position:relative!important;isolation:isolate}
+#hLeaderAvatar.ava.f-test img{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:4px!important}
+#hLeaderAvatar.ava.f-test:before{inset:2px!important;border-radius:4px!important;z-index:1}
+#hLeaderAvatar.ava.f-test:after{top:1px!important;right:50%!important;bottom:auto!important;transform:translateX(50%)!important;font-size:12px!important;line-height:1!important;z-index:2}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
