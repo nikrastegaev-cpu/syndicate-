@@ -1670,9 +1670,32 @@ mentionInput.addEventListener('keydown',e=>{
     catch(err){message(t('Не получилось')+': '+(err?.message||String(err)))}
     finally{btnTest.disabled=false}
   };
+  // On every app launch, silently restore the server-side subscription when this device
+  // has already granted notification permission. Browsers do not allow prompting without a gesture.
   const initRevision=revision;
-  state().then(({sub})=>{if(revision===initRevision&&!busy){paint(!!sub&&Notification.permission==='granted');hint.hidden=true}})
-    .catch(err=>{if(revision===initRevision&&!busy){paint(false);message(t('Не получилось')+': '+(err?.message||String(err)))}})
+  (async()=>{
+    try{
+      const {reg,sub}=await state();
+      if(revision!==initRevision||busy)return;
+      if(Notification.permission==='granted'){
+        let active=sub;
+        if(!active){
+          message(t('Восстанавливаю уведомления…'));
+          const keyResult=await call({action:'key'});
+          if(!keyResult?.key)throw new Error('Сервер не вернул ключ уведомлений');
+          const key=keyResult.key.replace(/-/g,'+').replace(/_/g,'/');
+          const applicationServerKey=Uint8Array.from(atob(key),c=>c.charCodeAt(0));
+          active=await wait(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey}),'Восстановление подписки',15000);
+        }
+        await call({action:'sub',sub:active.toJSON()});
+        if(revision===initRevision&&!busy){paint(true);hint.hidden=true}
+      }else{
+        if(revision===initRevision&&!busy){paint(false);hint.hidden=true}
+      }
+    }catch(err){
+      if(revision===initRevision&&!busy){paint(false);message(t('Не получилось восстановить уведомления')+': '+(err?.message||String(err)))}
+    }
+  })()
 })();
 ;
 $('#vsEditDay').onchange=()=>{
