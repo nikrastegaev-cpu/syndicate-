@@ -1136,7 +1136,7 @@ const closeDmPanel=()=>{
 const panel=title=>{
   dmVoiceCleanup();$('#dm')?.remove();const p=el('div'),head=el('div'),x=el('button','← '+title),back=el('button','Чат');
   p.id='dm';head.className='dm-head dm-navigation';
-  x.type='button';x.onclick=closeDmPanel;
+  x.type='button';x.onclick=()=>{dmVoiceCleanup();dmWith=null;dmSeen='';lastIn=null;dmPoll().catch(showNetworkError)};
   back.type='button';back.className='dm-back-chat';back.onclick=()=>{const chatTab=document.querySelector('nav button[data-t="chat"]');if(chatTab)chatTab.click();else closeDmPanel()};
   head.append(x,back);p.append(head);document.body.append(p);return p;
 };
