@@ -24,7 +24,7 @@ h3{margin:0;font-size:17px}p{margin:6px 0;white-space:pre-wrap}article img{displ
 nav{position:fixed;z-index:2;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
 nav button{flex:1 1 0;border:0;background:none;color:var(--mute);font-size:11px;padding:4px 0;position:relative;overflow:hidden}
 nav button:before{display:block;font-size:22px;filter:grayscale(1)}nav .on{color:var(--acc)}nav .on:before{filter:none}
-[data-t=news]:before{content:"📰"}[data-t=events]:before{content:"📅"}[data-t=chat]:before{content:"💬"}[data-t=adm]:before{content:"🛡️"}[data-t=profile]:before{content:"👤"}
+[data-t=roster]:before{content:"👥"}[data-t=news]:before{content:"📰"}[data-t=events]:before{content:"📅"}[data-t=chat]:before{content:"💬"}[data-t=adm]:before{content:"🛡️"}[data-t=profile]:before{content:"👤"}
 nav button[data-n]:after{content:attr(data-n);position:absolute;top:0;right:12%;background:#e5484d;color:#fff;border-radius:99px;padding:0 6px}
 #who{width:100%;text-align:start;border-radius:0;border-width:0 0 1px;font-size:14px}
 #people{overflow:auto;background:var(--card);padding:4px 12px;max-height:35vh}#people div{display:flex;gap:10px;align-items:center;padding:6px 0}#people span{flex:1}
@@ -640,10 +640,38 @@ body:has(#home:not([hidden])) main,body.chat main,
 #cf .mention-picker button{display:flex;align-items:center;width:100%;min-height:42px;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:#fff;text-align:left;box-shadow:none}
 #cf .mention-picker button:active,#cf .mention-picker button:focus{background:#2b75aa;outline:none}
 #cf .mention-picker small{display:block;padding:8px 10px;color:#c5d9ec}
+
+/* Alliance member directory: fixed R5 leader, collapsible R4–R1 groups. */
+#roster{padding-bottom:18px}
+.roster-heading{text-align:center;margin:8px 0 16px}
+.roster-heading h2{margin:0 0 4px;font-size:22px}
+.roster-heading p{margin:0;color:var(--mute);font-size:13px}
+.roster-leaders{display:flex;flex-direction:column;align-items:center;gap:12px;margin:0 auto 20px}
+.roster-leader{display:flex;flex-direction:column;align-items:center;gap:7px;width:min(100%,260px);padding:16px 12px;border:1px solid #d5ae55;border-radius:18px;background:linear-gradient(145deg,#294b78,#1b365f);color:#fff;box-shadow:0 5px 16px #071a3455}
+.roster-leader .roster-avatar{width:76px;height:76px;border-radius:16px;font-size:27px}
+.roster-leader strong{font-size:17px;overflow-wrap:anywhere}
+.roster-leader small{color:#f5d98e;font-weight:800;letter-spacing:.04em}
+.roster-groups{display:flex;flex-direction:column;gap:9px}
+.roster-rank{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.roster-rank summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;cursor:pointer;list-style:none;font-weight:800}
+.roster-rank summary::-webkit-details-marker{display:none}
+.roster-rank summary:after{content:"⌄";font-size:19px;color:var(--mute);transition:transform .18s}
+.roster-rank[open] summary:after{transform:rotate(180deg)}
+.roster-rank summary small{margin-left:auto;color:var(--mute);font-weight:500}
+.roster-list{display:flex;flex-direction:column;padding:0 10px 8px}
+.roster-person{display:flex;align-items:center;gap:11px;width:100%;padding:9px 5px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--text);text-align:left}
+.roster-avatar{position:relative;flex:none;width:46px;height:46px;border-radius:11px}
+.roster-avatar img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.roster-person-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.roster-person-info strong{overflow-wrap:anywhere;font-size:14px}
+.roster-person-info small{color:var(--mute);font-size:12px}
+.roster-online{color:#6ee59a!important}
+.roster-offline{color:var(--mute)!important}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
-<nav><button data-t="home" class="on">Союз</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.0.0</small></nav>
+<nav><button data-t="home" class="on">Союз</button><button data-t="roster">Участники</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.0.0</small></nav>
 <p id="status" role="status"></p>
 
 <section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main">Сохранить</button></form><button type="button" id="installApp" class="main" style="width:100%;margin-top:12px">＋ Добавить на экран домой</button><button type="button" id="theme" style="width:100%;margin-top:12px"></button><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button id="push" class="main" style="width:100%;margin-top:12px" hidden></button><button type="button" id="pushTest" style="width:100%;margin-top:8px" hidden>🔔 Отправить тестовое уведомление</button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">🏆 Секретная коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div></section>
@@ -652,6 +680,7 @@ body:has(#home:not([hidden])) main,body.chat main,
 <div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div class="home-leader"><div class="ava" id="hLeaderAvatar">👑</div><div><small>Лидер союза</small><strong id="hMe"></strong></div></div><div class="home-stat" id="hMembers"></div><div class="home-stat" id="hOnline"></div></div></div>
 <article class="note" id="hNews"></article>
 <div class="tiles"></div></section>
+<section id="roster" hidden><div class="roster-heading"><h2>Участники союза</h2><p>Состав и ранги альянса</p></div><div id="rosterList"></div></section>
 <section id="news" hidden><div class="tabs news-tabs"><button type="button" id="newsTab" class="on">Новости</button><button type="button" id="vsTab">VS</button><button type="button" id="faqTab">FAQ</button></div><div id="newsList"></div><div id="vsPanel" hidden><div id="vsList"></div><section id="vsAdmin" hidden><h3>⚙️ Редактирование расписания VS</h3><form id="vsEditor"><select id="vsEditDay" aria-label="День недели"><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option></select><input id="vsEditTitle" maxlength="100" placeholder="Заголовок" required><textarea id="vsEditBody" rows="8" maxlength="5000" placeholder="Текст расписания" required></textarea><button class="main" type="submit">Сохранить расписание</button></form><button type="button" id="vsPublishNow" class="vs-publish">Опубликовать выбранный день в чате и закрепить</button></section></div><div id="faqList" hidden><article><h3>❓ FAQ — возможности приложения</h3>
 <h4>💬 Общий чат</h4>
 <details><summary>Как отправить сообщение?</summary><p>Откройте вкладку «Чат», нажмите на поле ввода, напишите текст и нажмите кнопку отправки. Можно добавить эмодзи.</p></details>
@@ -858,6 +887,43 @@ const api=async(action='load',data={})=>{
 const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.dataset.s){b.dataset.s=1;b.textContent=t('Точно?');return}fn()};return b};
 const vsDays=[['Понедельник',1],['Вторник',2],['Среда',3],['Четверг',4],['Пятница',5],['Суббота',6]];
 let vsScheduleCache=[];
+
+function renderRoster(d){
+  const root=$('#rosterList');if(!root)return;
+  const people=Array.isArray(d.people)?d.people:[];
+  const ranks=d.ranks||{},frames=d.frames||{};
+  const ranked=people.map(p=>({...p,rank:Number(ranks[p.nick]||1)}));
+  const leaders=ranked.filter(p=>p.rank===5).sort((a,b)=>a.nick.localeCompare(b.nick,'ru'));
+  const leaderBox=el('div');leaderBox.className='roster-leaders';
+  for(const person of leaders){
+    const card=el('button');card.type='button';card.className='roster-leader';
+    const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
+    avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
+    const title=el('strong',person.nick),role=el('small','👑 ГЛАВА СОЮЗА');
+    card.append(avatar,title,role);card.onclick=()=>openMemberProfile(person.nick);leaderBox.append(card);
+  }
+  if(!leaders.length)leaderBox.append(el('p','Глава союза пока не отображается.'));
+  const groups=el('div');groups.className='roster-groups';
+  for(const rank of [4,3,2,1]){
+    const members=ranked.filter(p=>p.rank===rank).sort((a,b)=>a.nick.localeCompare(b.nick,'ru'));
+    const section=el('details');section.className='roster-rank';
+    const summary=el('summary');summary.append(el('span','Р'+rank),el('small',members.length+' '+(members.length===1?'участник':members.length>=2&&members.length<=4?'участника':'участников')));
+    const list=el('div');list.className='roster-list';
+    for(const person of members){
+      const row=el('button');row.type='button';row.className='roster-person';
+      const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
+      avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
+      const info=el('span');info.className='roster-person-info';
+      info.append(el('strong',person.nick),el('small',(person.online?'● В сети':'Не в сети')+' · Р'+rank));
+      info.lastChild.className=person.online?'roster-online':'roster-offline';
+      row.append(avatar,info);row.onclick=()=>openMemberProfile(person.nick);list.append(row);
+    }
+    if(!members.length)list.append(el('small','Пока нет участников этого ранга.'));
+    section.append(summary,list);groups.append(section);
+  }
+  root.replaceChildren(leaderBox,groups);
+}
+
 function renderVs(d){
   vsScheduleCache=Array.isArray(d.vs_schedule)?d.vs_schedule:[];
   const feed=$('#vsList');feed.replaceChildren();
@@ -917,8 +983,9 @@ function render(d){
   $('#hLeaderAvatar').className='ava'+(frames[leaderNick]?' f-'+frames[leaderNick]:'');$('#hLeaderAvatar').replaceChildren(leader?.avatar?photo(leader.avatar):el('span','👑'));$('#hLeaderAvatar').style.cursor=leader?'pointer':'default';$('#hLeaderAvatar').onclick=()=>{if(leader)openMemberProfile(leader.nick)};
   $('#hMembers').textContent='👥 '+t('Участники')+': '+all.length;
   $('#hOnline').textContent='💬 '+t('В сети')+': '+all.filter(p=>p.online).length;
+  renderRoster(d);
   $('#hNews').replaceChildren(...(d.news[0]?[el('h3',d.news[0].title),el('p',d.news[0].body.slice(0,140))]:[el('p',t('Новостей пока нет.'))]));
-  $('.tiles').replaceChildren(...[['news','📋','Новости'],['chat','💬','Чат'],['profile','🪪','Профиль'],['dm','✉️','Личные'],['adm','🛡️','Штаб']].filter(x=>x[0]!=='adm'||d.admin).map(([id,icon,name])=>{const b=el('button'),i=el('i',icon);b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>id==='dm'?dmList():document.querySelector('[data-t='+id+']').click();return b}));
+  $('.tiles').replaceChildren(...[['roster','👥','Участники'],['news','📋','Новости'],['chat','💬','Чат'],['profile','🪪','Профиль'],['dm','✉️','Личные'],['adm','🛡️','Штаб']].filter(x=>x[0]!=='adm'||d.admin).map(([id,icon,name])=>{const b=el('button'),i=el('i',icon);b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>id==='dm'?dmList():document.querySelector('[data-t='+id+']').click();return b}));
   dot();
   const mine=(d.people||[]).find(p=>p.nick===d.nick),nickInput=$('#pf [name=nick]');
   if(nickInput.dataset.saved!==d.nick){nickInput.value=nickInput.dataset.saved=d.nick}
