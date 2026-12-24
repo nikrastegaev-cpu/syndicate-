@@ -1131,7 +1131,7 @@ const closeDmPanel=()=>{
   dmVoiceCleanup();
   $('#dm')?.remove();
   dmWith=null;dmSeen='';listSeen='';
-  dmPoll().catch(()=>{});
+  dmPoll().catch(showNetworkError);
 };
 const panel=title=>{
   dmVoiceCleanup();$('#dm')?.remove();const p=el('div'),head=el('div'),x=el('button','← '+title),back=el('button','Чат');
@@ -1226,7 +1226,7 @@ const openDmTarget=(target,title,group)=>{
   f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(v);i.value='';i.focus()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
   file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;file.disabled=true;status.textContent='Загрузка…';
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
-  dmPoll().catch(()=>{});
+  dmPoll().catch(showNetworkError);
 };
 const dmList=()=>{dmWith=null;dmSeen='';listSeen='';const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);dmPoll().catch(showNetworkError)};
 $('#dmTab').onclick=dmList;
