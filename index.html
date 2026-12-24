@@ -505,6 +505,68 @@ body:has(#home:not([hidden])) #hNews h3,body:has(#home:not([hidden])) #hNews p{c
 :root[data-theme=dark] body:has(#home:not([hidden])) #hNews h3,:root[data-theme=dark] body:has(#home:not([hidden])) #hNews p{color:#e0e8f0!important}
 :root[data-theme=dark] body nav{background:linear-gradient(180deg,#1b2b3d,#111d2c)!important;border-color:#34485d!important}
 
+
+/* Home / Alliance tab: make every surface follow the selected theme. */
+:root:not([data-theme=dark]) body:has(#home:not([hidden])){
+ background:linear-gradient(180deg,#dce6ef 0%,#cbd8e6 68%,#c3d2e1 100%)!important;
+ color:var(--text)!important;
+}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) .home-brand{color:#26384d!important}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) .stats{
+ background:linear-gradient(145deg,#eaf1f7,#dce6ef)!important;
+ color:#26384d!important;border-color:#b6c6d8!important;
+}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) .home-leader small{color:#66788d!important}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) .home-leader strong,
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) .home-stat,
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) .home-stat b{color:#26384d!important}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) .home-leader-avatar{
+ background:#c5d8e9!important;border-color:#91abc2!important;color:#26384d!important;
+}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) #hNews{
+ background:#e5edf5!important;color:#26384d!important;border-color:#b6c6d8!important;
+ box-shadow:0 4px 12px #34495e20!important;
+}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) #hNews h3,
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) #hNews p{color:#26384d!important}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) .tiles button{
+ background:linear-gradient(120deg,#a9c7df,#83acd0)!important;
+ color:#20384e!important;border:1px solid #769bbd!important;
+ box-shadow:0 3px 0 #6689a8!important;text-shadow:none!important;
+}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) .tiles button i{
+ text-shadow:none!important;filter:none!important;
+}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) nav{
+ background:#d7e3ef!important;border-color:#b6c6d8!important;
+}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) nav button{color:#536b80!important}
+:root:not([data-theme=dark]) body:has(#home:not([hidden])) nav button.on{
+ background:#347fb8!important;color:#fff!important;
+}
+:root[data-theme=dark] body:has(#home:not([hidden])) .home-brand{color:#e2eaf2!important}
+:root[data-theme=dark] body:has(#home:not([hidden])) .home-leader small{color:#9aabba!important}
+:root[data-theme=dark] body:has(#home:not([hidden])) .home-leader strong,
+:root[data-theme=dark] body:has(#home:not([hidden])) .home-stat,
+:root[data-theme=dark] body:has(#home:not([hidden])) .home-stat b{color:#e2eaf2!important}
+:root[data-theme=dark] body:has(#home:not([hidden])) .home-leader-avatar{
+ background:#24384d!important;border-color:#48627d!important;color:#e2eaf2!important;
+}
+:root[data-theme=dark] body:has(#home:not([hidden])) .tiles button{
+ background:linear-gradient(120deg,#345675,#263f58)!important;
+ color:#e2eaf2!important;border:1px solid #496580!important;
+ box-shadow:0 3px 0 #101b29!important;text-shadow:none!important;
+}
+:root[data-theme=dark] body:has(#home:not([hidden])) .tiles button i{ text-shadow:none!important;filter:none!important}
+:root[data-theme=dark] body:has(#home:not([hidden])) nav{
+ background:linear-gradient(180deg,#1b2b3d,#111d2c)!important;border-color:#344457!important;
+}
+@media(max-width:700px){
+ :root:not([data-theme=dark]) body:has(#home:not([hidden])) nav{
+  background:#d7e3ef!important;border-color:#b6c6d8!important;
+ }
+}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
