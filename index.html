@@ -455,7 +455,7 @@ body,body *{font-family:RubikLocal,Rubik,Arial,sans-serif!important}
 <button type="button" id="me"></button>
 <article id="common"></article>
 <form id="if"><input name="nick" placeholder="Ник союзника" required maxlength="24"><button class="main">Создать приглашение</button></form><input id="link" readonly hidden aria-label="Ссылка-приглашение"><div id="members"></div>
-<form id="nf"><input name="title" placeholder="Заголовок новости" required maxlength="100"><textarea name="body" placeholder="Текст" required maxlength="1500" rows="3"></textarea><div><div class="bar"><button type="button" class="emo">😀</button><label>📷<input type="file" name="photo" accept="image/*"></label><small class="fn"></small></div><div class="pick" hidden></div></div><button class="main">Опубликовать</button></form>
+<form id="nf"><input name="title" placeholder="Заголовок новости" required maxlength="100"><textarea name="body" placeholder="Текст" required maxlength="1500" rows="3"></textarea><div><div class="bar"><button type="button" class="emo">😀</button><label>📷<input type="file" name="photo" accept="image/*"></label><small class="fn"></small></div><div class="pick" hidden></div></div><div class="bar"><button class="main">Опубликовать</button><button type="button" id="newsCancelEdit" hidden>Отмена</button></div></form>
 </div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" onerror="this.onerror=null;document.write('<script src=&quot;https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js&quot;><\/script>')"></script>
@@ -673,7 +673,7 @@ function render(d){
     form.append(input,send);
     form.onsubmit=e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;api('news_comment',{id:n.id,body}).then(()=>{input.value=''}).catch(()=>{}).finally(()=>{send.disabled=false})};
     comments.append(form);a.append(comments);
-    if(admin)a.append(' ',del('news',n.id));
+    if(admin){const edit=btn('✏️ Редактировать',()=>{const f=$('#nf');f.dataset.editId=String(n.id);f.elements.title.value=n.title;f.elements.body.value=n.body;f.querySelector('.main').textContent='Сохранить изменения';$('#newsCancelEdit').hidden=false;f.scrollIntoView({behavior:'smooth',block:'center'});f.elements.title.focus();say('Редактирование новости №'+n.id)});a.append(' ',edit,' ',del('news',n.id));}
     return a
   }));
   if(!d.news.length)$('#newsList').textContent=t('Новостей пока нет.');
@@ -797,13 +797,17 @@ const translateMsg=async(id,text,box)=>{try{const r=await fetch('https://transla
 const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
   ev.preventDefault();const f=ev.target,button=f.querySelector('.main');if(button.disabled)return;
   const v=Object.fromEntries(new FormData(f)),file=v.photo;delete v.photo;
+  const editing=action==='news'&&!!f.dataset.editId,requestAction=editing?'edit_news':action;
+  if(editing)v.id=f.dataset.editId;
   if(action==='chat'&&!v.body.trim()&&!file?.size)return;
   button.disabled=true;
   try{
     if(file?.size){v.img=await shrink(file);if(action==='chat'&&!v.body.trim())v.body='📷'}
-    const d=await api(action,prep(v));
-    if(['chat','news','event'].includes(action))db.functions.invoke('push',{body:{code,action:'send',kind:action}}).catch(()=>{});
-    f.reset();say(action==='chat'?'':t('Готово.'));
+    const d=await api(requestAction,prep(v));
+    if(['chat','event'].includes(action)||(action==='news'&&!editing))db.functions.invoke('push',{body:{code,action:'send',kind:action}}).catch(()=>{});
+    f.reset();delete f.dataset.editId;
+    if(action==='news'){button.textContent='Опубликовать';$('#newsCancelEdit').hidden=true}
+    say(action==='chat'?'':t('Готово.'));
     if(action==='chat')$('#log').scrollTop=1e9;
     if(d.code){const l=$('#link');l.hidden=false;l.value=location.origin+location.pathname+'#'+d.code;l.select();navigator.clipboard&&navigator.clipboard.writeText(l.value).catch(()=>{});say(t('Скопируйте ссылку и отправьте лично союзнику.'))}
   }catch(e){say(e?.message==='taken'?t('Этот ник уже занят.'):t('Не получилось')+': '+(e?.message||'📷'))}
@@ -1068,7 +1072,7 @@ const all=el('button','@все');all.type='button';all.onclick=()=>{const i=$('#
       paint(true);
     }else paint(false);
   }catch(e){btnPush.hidden=false;btnPush.disabled=true;btnPush.textContent=t('Уведомления недоступны');hint.hidden=false;hint.textContent=t('Не получилось')+': '+e.message}
-})();form('#nf','news');form('#if','invite');
+})();form('#nf','news');$('#newsCancelEdit').onclick=()=>{const f=$('#nf');f.reset();delete f.dataset.editId;f.querySelector('.main').textContent='Опубликовать';$('#newsCancelEdit').hidden=true;say('Редактирование отменено.')};form('#if','invite');
 const refreshApp=()=>api().catch(showNetworkError);
 refreshApp();timer=setInterval(refreshApp,5000);
 }
