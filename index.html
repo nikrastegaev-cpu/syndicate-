@@ -621,30 +621,6 @@ body:has(#home:not([hidden])) main,body.chat main,
 .f-test{--f:#ffd34d;--i:"👑";overflow:visible!important;border:4px solid #ffd34d!important;background:linear-gradient(145deg,#fff3a6,#d99a18 48%,#fff0a0)!important;box-shadow:0 0 0 3px #9a6410,0 0 12px #ffd700,0 0 25px #ffbf00!important;animation:testGoldGlow 1.8s ease-in-out infinite alternate}.f-test:after{content:"👑";top:-22px;right:50%;bottom:auto;transform:translateX(50%);font-size:23px;filter:drop-shadow(0 0 5px #ffd700);text-shadow:0 1px 2px #754400}.fr.f-test{color:#704400!important}.ava.f-test,.face.f-test,#ava.f-test{border-color:#ffd34d!important;box-shadow:0 0 0 3px #9a6410,0 0 14px #ffd700,0 0 28px #ffbf00!important}@keyframes testGoldGlow{from{filter:brightness(.98);box-shadow:0 0 0 3px #9a6410,0 0 10px #ffd700,0 0 19px #ffbf00}to{filter:brightness(1.25);box-shadow:0 0 0 4px #b27b12,0 0 18px #ffe66d,0 0 34px #ffbf00}}
 @keyframes legendGlow{from{filter:brightness(.95);box-shadow:0 0 8px #d9a83b}to{filter:brightness(1.2);box-shadow:0 0 18px #ffdf8a}}
 @keyframes stormPulse{from{filter:brightness(.9)}to{filter:brightness(1.35);box-shadow:0 0 18px #79dfff}}
-/* Graphic avatar frames: lightweight transparent SVG overlays. */
-.ava[class*=f-],.face[class*=f-],#ava[class*=f-],.dm-face[class*=f-],.member-profile-avatar[class*=f-],.dm-avatar[class*=f-],.home-leader-avatar[class*=f-]{position:relative!important;overflow:visible!important;isolation:isolate;border-color:transparent!important;box-shadow:none!important}
-.ava[class*=f-] img,.face[class*=f-] img,#ava[class*=f-] img,.dm-face[class*=f-] img,.member-profile-avatar[class*=f-] img,.dm-avatar[class*=f-] img,.home-leader-avatar[class*=f-] img{position:relative;z-index:1;border-radius:inherit}
-.ava[class*=f-]::before,.face[class*=f-]::before,#ava[class*=f-]::before,.fr[class*=f-]::before,.dm-face[class*=f-]::before,.member-profile-avatar[class*=f-]::before,.dm-avatar[class*=f-]::before,.home-leader-avatar[class*=f-]::before,.frame-item .fr[class*=f-]::before{content:"";position:absolute;inset:-15px;z-index:3;display:block;pointer-events:none;border:0!important;border-radius:0!important;opacity:1!important;background-repeat:no-repeat;background-position:center;background-size:contain;filter:drop-shadow(0 1px 4px var(--f))}
-.ava[class*=f-]::after,.face[class*=f-]::after,#ava[class*=f-]::after,.dm-face[class*=f-]::after,.member-profile-avatar[class*=f-]::after,.dm-avatar[class*=f-]::after,.home-leader-avatar[class*=f-]::after{content:none!important}
-.frame-item .fr[class*=f-]{overflow:visible!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:0!important}
-.frame-item .fr[class*=f-]::before{inset:-9px}
-.f-spark::before{background-image:url('./frames/spark.svg')}
-.f-silver::before{background-image:url('./frames/silver.svg')}
-.f-gold::before{background-image:url('./frames/gold.svg')}
-.f-royal::before{background-image:url('./frames/royal.svg')}
-.f-legend::before{background-image:url('./frames/legend.svg')}
-.f-neon::before{background-image:url('./frames/neon.svg')}
-.f-prism::before{background-image:url('./frames/prism.svg')}
-.f-aurora::before{background-image:url('./frames/aurora.svg')}
-.f-zombie::before{background-image:url('./frames/zombie.svg')}
-.f-undead::before{background-image:url('./frames/undead.svg')}
-.f-moon::before{background-image:url('./frames/moon.svg')}
-.f-frost::before{background-image:url('./frames/frost.svg')}
-.f-storm::before{background-image:url('./frames/storm.svg')}
-.f-titan::before{background-image:url('./frames/titan.svg')}
-.f-test::before{background-image:url('./frames/test.svg')}
-.frame-item .fr.locked-frame{opacity:.55}
-
 /* Celebratory system messages in the alliance chat */
 #log .msg.system{align-self:center;max-width:96%;width:100%;justify-content:center}
 #log .msg.system .ava{display:none}
