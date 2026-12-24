@@ -531,6 +531,57 @@ body.chat #chat .tabs button:focus-visible{
   box-shadow:none!important;
 }
 
+/* Final iOS Safari rendering correction: keep chat tabs in the normal text layer. */
+body.chat section:not([hidden]),
+body.chat #chat,
+body.chat #chat .tabs,
+body.chat #chat .tabs *{
+  animation:none!important;
+  -webkit-animation:none!important;
+  transform:none!important;
+  -webkit-transform:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  opacity:1!important;
+  will-change:auto!important;
+  isolation:auto!important;
+}
+body.chat #chat .tabs{
+  contain: none!important;
+  -webkit-transform-style:flat!important;
+  transform-style:flat!important;
+}
+body.chat #chat .tabs button{
+  font-family:RubikLocal,Arial,sans-serif!important;
+  font-size:17px!important;
+  font-weight:900!important;
+  -webkit-font-smoothing:antialiased!important;
+  text-shadow:none!important;
+}
+.ava.vs-avatar{position:relative!important;display:block!important;line-height:normal!important;font-size:0!important;overflow:hidden!important}
+.ava.vs-avatar .vs-mark{
+  position:absolute!important;
+  inset:0!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  color:#fff!important;
+  font-family:Arial,sans-serif!important;
+  font-size:17px!important;
+  font-style:normal!important;
+  font-weight:1000!important;
+  line-height:1!important;
+  letter-spacing:-1px!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  text-shadow:1px 2px 0 #4b0711,0 0 5px #ffcc70!important;
+}
+
 /* Compact alliance chat composer on mobile. */
 body.chat #cf{
   flex:none!important;
@@ -859,7 +910,7 @@ function render(d){
     const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',m.nick);
     row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';
     if(frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
-    if(m.nick==='VS'){ava.textContent='VS';ava.classList.add('vs-avatar');ava.title='VS'}else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
+    if(m.nick==='VS'){const mark=el('span','VS');mark.className='vs-mark';ava.replaceChildren(mark);ava.classList.add('vs-avatar');ava.title='VS'}else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background=m.nick==='VS'?'linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)':'hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
     const R=(d.ranks||{})[m.nick];if(R)who.prepend(el('em','Р'+R));
     ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=()=>{const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)};
