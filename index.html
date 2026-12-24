@@ -133,6 +133,10 @@ body:has(#dm) #cf{display:none!important}
 .dm-avatar{width:58px;height:58px;flex:none;border:3px solid #8bdcff;border-radius:13px;overflow:hidden;display:grid;place-items:center;background:#286b9c;font-size:27px;font-weight:900;color:#fff}
 .dm-avatar img{width:100%;height:100%;object-fit:cover}
 .dm-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dm-title-line{display:flex;align-items:center;gap:7px;min-width:0}
+.dm-title-line strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-presence{display:inline-block;width:9px;height:9px;flex:none;border:1.5px solid #a9c5e1;border-radius:50%;background:transparent}
+.dm-presence.is-online{border-color:#39e477;background:#39e477;box-shadow:0 0 6px #39e47788}
 .dm-info strong{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-info span{font-size:13px;color:#c9dcf1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-info small{font-size:11px;color:#a9c5e1}
@@ -1249,7 +1253,7 @@ const dmRow=(title,preview,time,count,person,group,click)=>{
   else if(person?.avatar)av.append(photo(person.avatar));
   else av.textContent=[...title][0]?.toUpperCase()||'?';
   if(!group&&person?.frame)av.classList.add('f-'+person.frame);
-  const info=el('div');info.className='dm-info';info.append(el('strong',title),el('span',preview||'Нет сообщений'),el('small',fmtDmTime(time)));
+  const info=el('div');info.className='dm-info';const titleLine=el('div');titleLine.className='dm-title-line';titleLine.append(el('strong',title));if(!group&&person){const presence=el('i');presence.className='dm-presence'+(person.online?' is-online':'');presence.setAttribute('aria-label',person.online?'В сети':'Не в сети');presence.title=person.online?'В сети':'Не в сети';titleLine.append(presence)}info.append(titleLine,el('span',preview||'Нет сообщений'),el('small',fmtDmTime(time)));
   const meta=el('div');meta.className='dm-meta';
   if(count>0){const dot=el('span',count>9?'9+':String(count));dot.className='dm-unread count';meta.append(dot)}
   else if(person?.online)meta.append(el('span')); 
