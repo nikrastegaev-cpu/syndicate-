@@ -809,7 +809,7 @@ function notify(d){
       if(!fresh.length)continue;
       beep(...tune);
       const badgeTab=k==='events'?'news':k,b=document.querySelector('[data-t='+badgeTab+']');
-      if(b&&(!b.classList.contains('on')||document.hidden)&&(k!=='news'||k==='events'))b.dataset.n=+(b.dataset.n||0)+fresh.length;
+      if(b&&(!b.classList.contains('on')||document.hidden))b.dataset.n=+(b.dataset.n||0)+fresh.length;
       if(document.hidden)document.title='('+(missed+=fresh.length)+') 1st Syndicate';
     }
     for(const k in now)now[k]=Math.max(now[k],last[k]);
