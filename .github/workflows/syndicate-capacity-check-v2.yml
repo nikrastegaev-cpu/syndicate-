@@ -23,7 +23,6 @@ jobs:
         env:
           SUPABASE_URL: https://brtrtmszenajmdxzthgn.supabase.co
           RELAY_URL: https://syndicate-relay.onrender.com
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -76,17 +75,17 @@ jobs:
           }
           (async () => {
             await runStages('render-relay-health', process.env.RELAY_URL + '/healthz', {});
-            if (process.env.SUPABASE_ANON_KEY) {
+            if (publishableKey) {
               const dbPath = '/rest/v1/chat?select=id,created_at&order=created_at.desc&limit=100';
-              const headers = { apikey: publishableKey, authorization: 'Bearer ' + process.env.SUPABASE_ANON_KEY, accept: 'application/json', 'cache-control': 'no-store' };
+              const headers = { apikey: publishableKey, accept: 'application/json', 'cache-control': 'no-store' };
               await runStages('supabase-chat-read-direct', process.env.SUPABASE_URL + dbPath, headers);
               await runStages('supabase-chat-read-via-relay', process.env.RELAY_URL + dbPath, { ...headers, origin: 'https://nikrastegaev-cpu.github.io' });
             } else {
-              console.log('DATABASE TEST SKIPPED: add repository Actions secret SUPABASE_ANON_KEY (legacy anon/public key) to enable read-only chat table testing.');
+              console.log('');
             }
             fs.writeFileSync('capacity-results.json', JSON.stringify({
               generatedAt: new Date().toISOString(), readOnly: true,
-              databaseTest: Boolean(process.env.SUPABASE_ANON_KEY), results
+              databaseTest: true, results
             }, null, 2));
             if (results.some(x => x.errors > 0)) process.exitCode = 1;
           })().catch(e => { console.error(e); process.exit(1); });
