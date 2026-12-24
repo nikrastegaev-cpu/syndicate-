@@ -19,61 +19,75 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Run staged health checks
+      - name: Run staged read-only checks
         env:
           SUPABASE_URL: https://brtrtmszenajmdxzthgn.supabase.co
           RELAY_URL: https://syndicate-relay.onrender.com
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const match = html.match(/const KEY="([^"]+)"/);
+          if (!match) throw new Error('Public client key not found in index.html');
+          const publishableKey = match[1];
           const stages = [5, 10, 20, 50];
           const rounds = 3;
           const timeoutMs = 10000;
-          const routes = [
-            { name: 'supabase-auth-health', url: process.env.SUPABASE_URL + '/auth/v1/health', headers: {} },
-            { name: 'render-relay-health', url: process.env.RELAY_URL + '/healthz', headers: {} },
-          ];
           const results = [];
           const percentile = (a, p) => a[Math.min(a.length - 1, Math.ceil(a.length * p) - 1)];
-          async function one(route) {
+          async function one(url, headers) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             const start = performance.now();
             try {
-              const response = await fetch(route.url, { method: 'GET', headers: route.headers, signal: controller.signal, cache: 'no-store' });
+              const response = await fetch(url, { method: 'GET', headers, signal: controller.signal, cache: 'no-store' });
               await response.arrayBuffer();
               return { ok: response.ok, status: response.status, ms: performance.now() - start };
             } catch (e) {
               return { ok: false, status: 0, ms: performance.now() - start, error: e.name === 'AbortError' ? 'timeout' : String(e).slice(0, 120) };
             } finally { clearTimeout(timer); }
           }
-          (async () => {
-            for (const route of routes) {
-              let stop = false;
-              for (const clients of stages) {
-                if (stop) break;
-                const sample = [];
-                for (let round = 0; round < rounds; round++) {
-                  sample.push(...await Promise.all(Array.from({ length: clients }, () => one(route))));
-                }
-                const times = sample.map(x => x.ms).sort((a,b) => a-b);
-                const failures = sample.filter(x => !x.ok);
-                const summary = {
-                  route: route.name, concurrentClients: clients, requests: sample.length,
-                  errors: failures.length, errorRatePct: +(100 * failures.length / sample.length).toFixed(2),
-                  statuses: failures.reduce((m,x) => (m[x.status || x.error] = (m[x.status || x.error] || 0) + 1, m), {}),
-                  p50Ms: +percentile(times, .50).toFixed(1),
-                  p95Ms: +percentile(times, .95).toFixed(1),
-                  maxMs: +Math.max(...times).toFixed(1)
-                };
-                results.push(summary);
-                console.log(JSON.stringify(summary));
-                if (summary.errorRatePct >= 10 || summary.p95Ms >= 5000) {
-                  console.log('Stopping higher concurrency for ' + route.name + ' due to elevated errors or latency.');
-                  stop = true;
-                }
+          async function runStages(route, url, headers) {
+            let stop = false;
+            for (const clients of stages) {
+              if (stop) break;
+              const sample = [];
+              for (let round = 0; round < rounds; round++) {
+                sample.push(...await Promise.all(Array.from({ length: clients }, () => one(url, headers))));
+              }
+              const times = sample.map(x => x.ms).sort((a,b) => a-b);
+              const failures = sample.filter(x => !x.ok);
+              const summary = {
+                route, concurrentClients: clients, requests: sample.length,
+                errors: failures.length, errorRatePct: +(100 * failures.length / sample.length).toFixed(2),
+                statuses: failures.reduce((m,x) => (m[x.status || x.error] = (m[x.status || x.error] || 0) + 1, m), {}),
+                p50Ms: +percentile(times, .50).toFixed(1),
+                p95Ms: +percentile(times, .95).toFixed(1),
+                maxMs: +Math.max(...times).toFixed(1)
+              };
+              results.push(summary);
+              console.log(JSON.stringify(summary));
+              if (summary.errorRatePct >= 10 || summary.p95Ms >= 5000) {
+                console.log('Stopping higher concurrency for ' + route + ' due to elevated errors or latency.');
+                stop = true;
               }
             }
-            require('node:fs').writeFileSync('capacity-results.json', JSON.stringify({ generatedAt: new Date().toISOString(), readOnly: true, scope: 'health endpoints only; not a chat/database load test', results }, null, 2));
+          }
+          (async () => {
+            await runStages('render-relay-health', process.env.RELAY_URL + '/healthz', {});
+            if (process.env.SUPABASE_ANON_KEY) {
+              const dbPath = '/rest/v1/chat?select=id,created_at&order=created_at.desc&limit=100';
+              const headers = { apikey: publishableKey, authorization: 'Bearer ' + process.env.SUPABASE_ANON_KEY, accept: 'application/json', 'cache-control': 'no-store' };
+              await runStages('supabase-chat-read-direct', process.env.SUPABASE_URL + dbPath, headers);
+              await runStages('supabase-chat-read-via-relay', process.env.RELAY_URL + dbPath, { ...headers, origin: 'https://nikrastegaev-cpu.github.io' });
+            } else {
+              console.log('DATABASE TEST SKIPPED: add repository Actions secret SUPABASE_ANON_KEY (legacy anon/public key) to enable read-only chat table testing.');
+            }
+            fs.writeFileSync('capacity-results.json', JSON.stringify({
+              generatedAt: new Date().toISOString(), readOnly: true,
+              databaseTest: Boolean(process.env.SUPABASE_ANON_KEY), results
+            }, null, 2));
             if (results.some(x => x.errors > 0)) process.exitCode = 1;
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
@@ -81,7 +95,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: syndicate-capacity-health-results
+          name: syndicate-capacity-results
           path: capacity-results.json
           if-no-files-found: ignore
           retention-days: 7
