@@ -594,8 +594,8 @@ const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;re
 const say=t=>$('#status').textContent=t||'';
 $('.map').append(...Array.from({length:9},()=>el('i')));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  // Close the full-screen DM layer before changing the main tab.
-  $('#dm')?.remove();dmWith=null;dmSeen='';
+  // Close the full-screen DM layer and stop any active microphone before changing tabs.
+  dmVoiceCleanup();$('#dm')?.remove();dmWith=null;dmSeen='';
   document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);if(x===b)delete x.dataset.n;if(b.dataset.t==='news')seeNews();document.body.classList.toggle('chat',b.dataset.t==='chat');$('#'+x.dataset.t).hidden=x!==b});
   $('#log').scrollTop=1e9;
   if(b.dataset.t==='chat')chatN=0;paintDm();
@@ -1023,7 +1023,7 @@ const showDmList=(box,d)=>{
   if(!items.length)list.append(el('small','Пока нет переписок. Выберите контакт или создайте группу.'));
 };
 const showContacts=box=>{
-  const head=el('div');head.className='dm-head';const back=el('button','← Назад');back.type='button';back.onclick=()=>dmPoll().catch(()=>{});
+  const head=el('div');head.className='dm-head';const back=el('button','← Назад');back.type='button';back.onclick=()=>dmPoll().catch(showNetworkError);
   head.append(back,el('h3','Контакты'));const list=el('div');list.className='dm-list';
   for(const p of (data0?.people||[]).filter(p=>p.nick!==data0.nick)){
     list.append(dmRow(p.nick,p.online?'● В сети':'Начать переписку',null,unread[p.nick]||0,p,false,()=>openDm(p.nick)));
@@ -1228,7 +1228,7 @@ const openDmTarget=(target,title,group)=>{
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
   dmPoll().catch(()=>{});
 };
-const dmList=()=>{dmWith=null;dmSeen='';listSeen='';const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);dmPoll().catch(()=>{})};
+const dmList=()=>{dmWith=null;dmSeen='';listSeen='';const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);dmPoll().catch(showNetworkError)};
 $('#dmTab').onclick=dmList;
 const showNetworkError=e=>{const message=e?.message||'сервер не отвечает';const target=$('#dmStatus');if(target)target.textContent='Нет связи с сервером. Проверьте мобильную сеть или DNS. ('+message+')';else say('Нет связи с сервером. Проверьте сеть или DNS. ('+message+')')};
 const pollDm=()=>dmPoll().catch(showNetworkError);
