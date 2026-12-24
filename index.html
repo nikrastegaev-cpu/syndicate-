@@ -645,7 +645,7 @@ function renderVs(d){
     card.append(el('h3','Расписание на сегодня'),el('p','На воскресенье расписание пока не добавлено.'));
     feed.append(card);
   }
-  const admin=$('#vsAdmin');admin.hidden=!d.admin;
+  const admin=$('#vsAdmin');admin.hidden=!(d.admin||d.owner);
   if(!d.admin)return;
   const form=$('#vsEditor'),day=$('#vsEditDay'),chosen=form.dataset.loadedDay?Number(day.value):(Number(d.vs_today?.weekday)||1);
   if(!form.dataset.dirty||form.dataset.loadedDay!==String(chosen)){
@@ -1191,6 +1191,7 @@ $('#vsEditor').onsubmit=async e=>{
 };
 $('#vsPublishNow').onclick=async()=>{
   const day=Number($('#vsEditDay').value),row=vsScheduleCache.find(x=>Number(x.weekday)===day);
+  if($('#vsEditor').dataset.dirty){say('Сначала сохраните изменения расписания, затем публикуйте его.');return}
   if(!row)return;
   if(!confirm('Опубликовать выбранное расписание в общем чате и закрепить его вместо текущего закреплённого сообщения?'))return;
   const button=$('#vsPublishNow');button.disabled=true;
