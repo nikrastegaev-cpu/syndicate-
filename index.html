@@ -285,7 +285,7 @@ body:not(.chat){padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 #newsList,#faqList{display:flex;flex-direction:column;gap:10px}
 #newsList article,#faqList article{background:linear-gradient(145deg,#e8f5ff,#d9ecff);color:#34445f;border:2px solid #a9d8f4;box-shadow:0 4px 0 #12345d}
 #newsList article{position:relative;padding-top:34px}
-#newsList article .news-edit-icon{position:absolute;top:7px;right:8px;width:28px;height:28px;min-width:28px;padding:0;border:1px solid #8bb9dc;border-radius:8px;background:#eaf6ff;color:#315f87;font-size:19px;line-height:1;box-shadow:none;display:grid;place-items:center}
+#newsList article .news-edit-icon{position:absolute;top:7px;right:8px;width:28px;height:28px;min-width:28px;padding:0;border:1px solid #8bb9dc;border-radius:8px;background:#eaf6ff;color:#315f87;font-size:19px;line-height:1;box-shadow:none;display:grid;place-items:center}#newsList article .news-edit-icon{right:42px}#newsList article .news-delete-icon{position:absolute;top:7px;right:8px;width:28px;height:28px;min-width:28px;padding:0;border:1px solid #e5a5a5;border-radius:8px;background:#fff0f0;color:#b43b3b;font-size:17px;line-height:1;box-shadow:none;display:grid;place-items:center}
 #newsList article h3,#faqList h3{color:#2e5278;font-weight:900}
 #newsList article p,#faqList details p{color:#405773}
 #faqList details{padding:12px 10px;margin:7px 0;border-radius:12px;background:#d3eaff;border:1px solid #a2c9e8;color:#314765}
@@ -675,7 +675,7 @@ function render(d){
     form.append(input,send);
     form.onsubmit=e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;api('news_comment',{id:n.id,body}).then(()=>{input.value=''}).catch(()=>{}).finally(()=>{send.disabled=false})};
     comments.append(form);a.append(comments);
-    if(admin){const edit=el('button','✎');edit.type='button';edit.className='news-edit-icon';edit.title='Редактировать новость';edit.setAttribute('aria-label','Редактировать новость');edit.onclick=()=>{const f=$('#nf');f.dataset.editId=String(n.id);f.elements.title.value=n.title;f.elements.body.value=n.body;f.querySelector('.main').textContent='Сохранить изменения';$('#newsCancelEdit').hidden=false;f.scrollIntoView({behavior:'smooth',block:'center'});f.elements.title.focus();say('Редактирование новости №'+n.id)};a.append(edit,' ',del('news',n.id));}
+    if(admin){const edit=el('button','✎');edit.type='button';edit.className='news-edit-icon';edit.title='Редактировать новость';edit.setAttribute('aria-label','Редактировать новость');edit.onclick=()=>{const f=$('#nf');f.dataset.editId=String(n.id);f.elements.title.value=n.title;f.elements.body.value=n.body;f.querySelector('.main').textContent='Сохранить изменения';$('#newsCancelEdit').hidden=false;f.scrollIntoView({behavior:'smooth',block:'center'});f.elements.title.focus();say('Редактирование новости №'+n.id)};const trash=btn('🗑',()=>api('del_news',{id:n.id}),true);trash.type='button';trash.className='news-delete-icon';trash.title='Удалить новость';trash.setAttribute('aria-label','Удалить новость');a.append(edit,trash);}
     return a
   }));
   if(!d.news.length)$('#newsList').textContent=t('Новостей пока нет.');
