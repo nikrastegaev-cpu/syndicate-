@@ -1599,27 +1599,30 @@ mentionInput.addEventListener('keydown',e=>{
   btnPush.addEventListener('click',async e=>{
     e.preventDefault();e.stopPropagation();
     if(busy)return;
+    // iOS Safari requires the permission prompt to be started directly in the tap handler,
+    // before any awaited Service Worker or network operation.
+    let permissionRequest=null;
+    try{if('Notification'in window&&Notification.permission==='default')permissionRequest=Notification.requestPermission()}catch(err){permissionRequest=Promise.reject(err)}
     busy=true;revision++;
     btnPush.disabled=true;
     btnPush.textContent=t('Проверяю…');
     message(t('Проверяю состояние уведомлений…'));
     try{
-      message(t('Проверяю состояние уведомлений…'));
       const {reg,sub}=await state();
       if(sub&&Notification.permission==='granted'){
         const data=sub.toJSON();
         message(t('Отключаю уведомления…'));
         const ok=await wait(sub.unsubscribe(),'Отключение подписки');
         if(!ok)throw new Error('Браузер отказался отключить подписку');
-        try{await call({action:'unsub',sub:data})}catch(err){message('Подписка отключена в браузере, но сервер не подтвердил удаление: '+err.message)}
+        try{await call({action:'unsub',sub:data})}catch(err){message('Подписка отключена на устройстве, но сервер не подтвердил удаление: '+err.message)}
         paint(false);
         message(t('Уведомления выключены.'));
       }else{
         if(sub)await sub.unsubscribe().catch(()=>{});
         if(Notification.permission!=='granted'){
           message(t('Ожидаю разрешение браузера…'));
-          const permission=await wait(Notification.requestPermission(),'Разрешение браузера',30000);
-          if(permission!=='granted')throw new Error(t('Разрешение на уведомления не выдано. Проверьте настройки браузера.'));
+          const permission=await wait(permissionRequest||Notification.requestPermission(),'Разрешение браузера',30000);
+          if(permission!=='granted')throw new Error(t('Разрешение на уведомления не выдано. Проверьте настройки телефона.'));
         }
         message(t('Получаю ключ уведомлений…'));
         const keyResult=await call({action:'key'});
@@ -1636,7 +1639,7 @@ mentionInput.addEventListener('keydown',e=>{
       }
     }catch(err){
       message(t('Не получилось')+': '+(err?.message||String(err)));
-      paint(false);
+      try{const current=await state();paint(!!current.sub&&Notification.permission==='granted')}catch(_){paint(false)}
     }finally{
       busy=false;btnPush.disabled=false;
     }
@@ -1649,7 +1652,7 @@ mentionInput.addEventListener('keydown',e=>{
     finally{btnTest.disabled=false}
   };
   const initRevision=revision;
-  state().then(({sub})=>{if(revision===initRevision&&!busy)paint(!!sub&&Notification.permission==='granted')})
+  state().then(({sub})=>{if(revision===initRevision&&!busy){paint(!!sub&&Notification.permission==='granted');hint.hidden=true}})
     .catch(err=>{if(revision===initRevision&&!busy){paint(false);message(t('Не получилось')+': '+(err?.message||String(err)))}})
 })();
 ;
