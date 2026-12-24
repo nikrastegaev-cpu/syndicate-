@@ -1,6 +1,6 @@
-const CACHE='syndicate-shell-v5';
-const SHELL=['./','./index.html','./manifest.json','./flag.png','./flag-180.png','./flag-512.png'];
-const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com','fonts.googleapis.com','fonts.gstatic.com']);
+const CACHE='syndicate-shell-v6';
+const SHELL=['./','./index.html','./manifest.json','./flag.png','./flag-180.png','./flag-512.png','./fonts/Rubik-Variable.ttf'];
+const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
