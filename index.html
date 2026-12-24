@@ -892,22 +892,29 @@ const dot=()=>{const fresh=latestNews>+(localStorage.getItem('seenNews')||0),ope
 const seeNews=()=>{localStorage.setItem('seenNews',latestNews);dot()};
 const swRegistration=('serviceWorker' in navigator)?navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>null):Promise.resolve(null);
 const hash=location.hash.slice(1),joinKey=hash.startsWith('join-')?hash.slice(5):'';
-const saved=localStorage.getItem('code'),code=joinKey?saved:hash||saved;
+const saved=localStorage.getItem('code');
+if(joinKey&&!saved)localStorage.setItem('pendingJoin',joinKey);
+const activeJoin=joinKey||(!saved?localStorage.getItem('pendingJoin')||'':''),code=joinKey?saved:hash||saved;
 if(code){localStorage.setItem('code',code);if(joinKey)history.replaceState(null,'','#'+code)}
 addEventListener('hashchange',()=>location.reload());
 function join(){
   const f=el('form'),i=el('input'),g=el('input'),b=el('button',t('Войти в лагерь'));
+  const draftKey='joinDraft:'+activeJoin;
+  let draft={};try{draft=JSON.parse(localStorage.getItem(draftKey)||'{}')}catch(_){}
+  i.value=draft.nick||'';g.value=draft.gameId||'';
+  const saveDraft=()=>localStorage.setItem(draftKey,JSON.stringify({nick:i.value,gameId:g.value}));
+  i.addEventListener('input',saveDraft);g.addEventListener('input',saveDraft);
   i.placeholder=t('Ваш ник в игре');i.required=true;i.maxLength=24;
   g.placeholder=t('Игровой ID (уникальный)');g.required=true;g.minLength=3;g.maxLength=40;g.autocomplete='off';
   b.className='main';f.append(i,g,b);
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;
-    const{data,error}=await supabase.createClient(URL_DB,KEY).rpc('join_camp',{p_join:joinKey,p_nick:i.value,p_game_id:g.value.trim()});
+    const{data,error}=await supabase.createClient(URL_DB,KEY).rpc('join_camp',{p_join:activeJoin,p_nick:i.value,p_game_id:g.value.trim()});
     if(error){b.disabled=false;return say(t(error.message==='taken'?'Этот ник уже занят.':error.message==='game_id_taken'?'Этот игровой ID уже зарегистрирован.':error.message==='game_id_required'?'Укажите игровой ID (от 3 до 40 символов).':error.message==='invite'?'Ссылка больше не действует.':'Не получилось'))}
-    localStorage.setItem('code',data);location.hash=data};
+    localStorage.setItem('code',data);localStorage.removeItem(draftKey);localStorage.removeItem('pendingJoin');location.hash=data};
   document.querySelector('main').replaceChildren(f,$('#status'));
 }
 const paste=()=>{const i=el('input');i.placeholder=t('Вставьте ссылку-приглашение');i.style.width='100%';i.onchange=()=>{const c=i.value.trim().split('#').pop();if(c)location.hash=c};return i};
-const lock=()=>{if(joinKey)return join();const m=document.querySelector('main');m.replaceChildren(el('p',t('Вход только по приглашению. Попросите ссылку у главы альянса.')),paste());
+const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main');m.replaceChildren(el('p',t('Вход только по приглашению. Попросите ссылку у главы альянса.')),paste());
   const old=localStorage.getItem('lastCode');if(old){const b=el('button','Войти снова');b.className='main';b.style.cssText='width:100%;margin-top:12px';b.onclick=()=>{localStorage.setItem('code',old);location.hash=old;location.reload()};m.append(b)}};
 
 if(!code)lock();
