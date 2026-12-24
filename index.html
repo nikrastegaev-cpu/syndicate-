@@ -175,6 +175,15 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 #dm form>input::placeholder{color:#c3d1e3}
 #dm form>button{width:56px;height:56px;flex:none;border:2px solid #54b9ed;border-radius:15px;background:linear-gradient(#54c8f4,#2589d3);color:#fff;font-size:25px;box-shadow:0 3px 0 #14558b}
 #dm form>button:active{transform:translateY(2px);box-shadow:none}
+#dm form>.dm-record{width:48px;height:56px;flex:none;border:2px solid #8bdcff;border-radius:15px;background:#1d5d8a;color:#fff;font-size:23px;box-shadow:0 3px 0 #123b62}
+#dm form>.dm-record.recording{background:#b93648;border-color:#ff9aa7;animation:dmRecordPulse 1s infinite alternate}
+#dm .dm-voice-preview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#1b5688;border:1px solid #8bdcff;border-radius:14px}
+#dm .dm-voice-preview[hidden]{display:none}
+#dm .dm-voice-preview audio{flex:1;min-width:150px;width:180px;margin:0}
+#dm .dm-voice-actions{display:flex;gap:6px}
+#dm .dm-voice-actions button{padding:7px 10px;border:1px solid #8bdcff;border-radius:9px;background:#286b99;color:#fff;font-size:12px}
+#dm .dm-voice-actions button.main{background:#2588e0}
+@keyframes dmRecordPulse{to{filter:brightness(1.35)}}
 /* Final private-message layout overrides: no card around each message */
 #dmLog article.dm-message{display:flex;flex:none;align-items:flex-end;gap:7px;width:auto;max-width:94%;align-self:flex-start;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:transparent!important;color:#243b5d!important}
 #dmLog article.dm-message.me{align-self:flex-end;flex-direction:row-reverse;background:transparent!important}
@@ -780,7 +789,9 @@ if(p.startsWith(URL_DB+'/storage/v1/object/public/files/'))return attachment(p);
 const attachment=url=>{
   const[src,tail]=url.split('#'),ext=src.split('.').pop().toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';i.onclick=()=>window.open(src);return i}
-  if(/^(mp4|mov|webm|mp3|m4a|aac|wav|ogg|flac)$/.test(ext)){const v=el(/^(mp4|mov|webm)$/.test(ext)?'video':'audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
+  const voiceWebm=/^голосовое сообщение\.webm$/i.test(name);
+  if(/^(mp4|mov|webm)$/.test(ext)&&!voiceWebm){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
+  if(voiceWebm||/^(mp3|m4a|aac|wav|ogg|flac)$/.test(ext)){const v=el('audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
   const a=el('a','📎 '+name);a.href=src;a.target='_blank';a.rel='noopener noreferrer';return a};
 const upload=async file=>{
   if(file.size>52428800)throw new Error('файл больше 50 МБ');
@@ -968,9 +979,10 @@ const dmPoll=async(body)=>{
   requestAnimationFrame(()=>{if(box.isConnected)box.scrollTop=box.scrollHeight});
   return d;
 };
+let dmVoiceCleanup=()=>{};
 const panel=title=>{
-  $('#dm')?.remove();const p=el('div'),x=el('button','← '+title);p.id='dm';
-  x.type='button';x.onclick=()=>{p.remove();dmWith=null;dmSeen='';dmPoll().catch(()=>{})};
+  dmVoiceCleanup();$('#dm')?.remove();const p=el('div'),x=el('button','← '+title);p.id='dm';
+  x.type='button';x.onclick=()=>{dmVoiceCleanup();p.remove();dmWith=null;dmSeen='';dmPoll().catch(()=>{})};
   p.append(x);document.body.append(p);return p;
 };
 const openDm=nick=>openDmTarget(nick,nick,false);
@@ -982,8 +994,60 @@ const openDmTarget=(target,title,group)=>{
   const groupDelete=el('button','Удалить группу');groupDelete.type='button';groupDelete.id='dmDeleteGroup';groupDelete.className='dm-group-delete';groupDelete.hidden=true;
   groupDelete.onclick=async()=>{if(!confirm('Удалить группу и всю историю сообщений для всех участников?'))return;groupDelete.disabled=true;try{const{error}=await db.rpc('dm_group_delete',{p_code:code,p_group:target.slice(6)});if(error)throw error;p.remove();dmWith=null;dmSeen='';await dmPoll()}catch(e){say('Не удалось удалить группу: '+e.message);groupDelete.disabled=false}};
   if(group)head.append(groupDelete);
-  const log=el('div'),status=el('small'),f=el('form'),clip=el('label','📎'),file=el('input'),i=el('input'),b=el('button','➤');
-  log.id='dmLog';status.id='dmStatus';file.type='file';i.type='text';i.autocomplete='off';i.placeholder='Сообщение…';i.maxLength=500;b.type='submit';b.className='main';clip.setAttribute('aria-label','Вложение');clip.append(file);f.append(clip,i,b);p.append(head,log,status,f);
+  const log=el('div'),status=el('small'),f=el('form'),clip=el('label','📎'),file=el('input'),i=el('input'),b=el('button','➤'),record=el('button','🎙');
+  log.id='dmLog';status.id='dmStatus';file.type='file';i.type='text';i.autocomplete='off';i.placeholder='Сообщение…';i.maxLength=500;b.type='submit';b.className='main';clip.setAttribute('aria-label','Вложение');clip.append(file);
+  record.type='button';record.className='dm-record';record.title='Записать голосовое сообщение';record.setAttribute('aria-label','Записать голосовое сообщение');record.hidden=group;
+  const preview=el('div');preview.className='dm-voice-preview';preview.hidden=true;
+  const previewAudio=el('audio');previewAudio.controls=true;previewAudio.preload='metadata';
+  const previewActions=el('div');previewActions.className='dm-voice-actions';
+  const voiceSend=el('button','Отправить голосовое');voiceSend.type='button';voiceSend.className='main';
+  const voiceDiscard=el('button','Удалить');voiceDiscard.type='button';
+  previewActions.append(voiceSend,voiceDiscard);preview.append(previewAudio,previewActions);
+  f.append(clip,record,i,b);p.append(head,log,status,preview,f);
+  let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceFile=null,voiceObjectUrl=null,voiceTimer=null,voiceDisposed=false;
+  const clearVoice=()=>{
+    if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
+    if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
+    if(voiceObjectUrl){URL.revokeObjectURL(voiceObjectUrl);voiceObjectUrl=null}
+    voiceFile=null;voiceChunks=[];voiceRecorder=null;previewAudio.removeAttribute('src');previewAudio.load();preview.hidden=true;
+    record.textContent='🎙';record.classList.remove('recording');record.disabled=false;
+  };
+  dmVoiceCleanup=()=>{voiceDisposed=true;if(voiceRecorder&&voiceRecorder.state==='recording'){try{voiceRecorder.stop()}catch(e){}}clearVoice()};
+  record.onclick=async()=>{
+    if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();return}
+    if(voiceFile){status.textContent='Сначала отправьте или удалите готовую запись.';return}
+    if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){status.textContent='Запись голоса не поддерживается этим браузером.';return}
+    record.disabled=true;status.textContent='Запрашиваю доступ к микрофону…';
+    try{
+      voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const types=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
+      const mime=types.find(type=>MediaRecorder.isTypeSupported?.(type))||'';
+      voiceRecorder=new MediaRecorder(voiceStream,mime?{mimeType:mime}:undefined);voiceChunks=[];voiceDisposed=false;
+      voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
+      voiceRecorder.onstop=()=>{
+        if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
+        if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
+        record.textContent='🎙';record.classList.remove('recording');record.disabled=false;
+        if(voiceDisposed)return;
+        if(!voiceChunks.length){status.textContent='Не удалось получить аудиозапись.';voiceRecorder=null;return}
+        const type=voiceRecorder?.mimeType||voiceChunks[0].type||'audio/webm';
+        const ext=type.includes('mp4')?'m4a':'webm';
+        voiceFile=new File(voiceChunks,'Голосовое сообщение.'+ext,{type});
+        voiceObjectUrl=URL.createObjectURL(voiceFile);previewAudio.src=voiceObjectUrl;preview.hidden=false;
+        status.textContent='Запись готова. Прослушайте её перед отправкой.';
+      };
+      voiceRecorder.start();record.disabled=false;record.textContent='■';record.classList.add('recording');
+      status.textContent='Идёт запись… Нажмите ■, чтобы закончить.';
+      voiceTimer=setTimeout(()=>{if(voiceRecorder?.state==='recording')voiceRecorder.stop()},120000);
+    }catch(err){if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}record.disabled=false;status.textContent=err?.name==='NotAllowedError'?'Нет доступа к микрофону. Разрешите его для сайта в настройках Safari.':'Не удалось начать запись: '+(err?.message||err)}
+  };
+  voiceDiscard.onclick=()=>{clearVoice();status.textContent='Запись удалена.'};
+  voiceSend.onclick=async()=>{
+    if(!voiceFile||voiceSend.disabled)return;voiceSend.disabled=true;record.disabled=true;status.textContent='Загружаю голосовое сообщение…';
+    try{const url=await upload(voiceFile);if(dmWith!==target)return;await send(url);clearVoice();status.textContent=''}
+    catch(err){status.textContent=t('Не получилось')+': '+err.message}
+    finally{voiceSend.disabled=false;record.disabled=false}
+  };
   const send=async text=>{
     // Сначала напрямую сохраняем сообщение через RPC, не смешивая отправку с фоновым опросом.
     const result=await dmCall(text,target);
