@@ -38,8 +38,8 @@ app.all("*", async (req, res) => {
   if (!ALLOWED_METHODS.has(req.method)) return res.status(405).json({ error: "method_not_allowed" });
   const requestOrigin = req.headers.origin || "";
   const trustedOrigin = ALLOWED_ORIGINS.has(requestOrigin);
-  const publicReadWithoutOrigin = !requestOrigin && ["GET", "HEAD"].includes(req.method);
-  if (!trustedOrigin && !publicReadWithoutOrigin) return res.status(403).json({ error: "origin_not_allowed" });
+  const publicAttachmentRead = !requestOrigin && ["GET", "HEAD"].includes(req.method) && req.path.startsWith("/storage/v1/object/public/files/");
+  if (!trustedOrigin && !publicAttachmentRead) return res.status(403).json({ error: "origin_not_allowed" });
   if (!ALLOWED_PREFIXES.some(prefix => req.path.startsWith(prefix))) return res.status(404).json({ error: "route_not_allowed" });
 
   const now = Date.now();
