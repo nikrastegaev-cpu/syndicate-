@@ -1562,8 +1562,9 @@ mentionInput.addEventListener('keydown',e=>{
 (()=>{
   const btnPush=$('#push'),btnTest=$('#pushTest'),hint=$('#hint');
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  const wait=(promise,stage,ms=12000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(stage+': превышено время ожидания')),ms))]);
   const call=async body=>{
-    const{data,error}=await db.functions.invoke('push',{body:{code,...body}});
+    const{data,error}=await wait(db.functions.invoke('push',{body:{code,...body}}),'Ответ сервера',15000);
     if(error)throw error;
     if(data?.error)throw new Error(data.error);
     return data;
@@ -1584,7 +1585,7 @@ mentionInput.addEventListener('keydown',e=>{
     if(!reg)throw new Error('Не удалось запустить офлайн-кеш');
     return reg;
   };
-  const state=async()=>{const reg=await getReg();return {reg,sub:await reg.pushManager.getSubscription()}};
+  const state=async()=>{message(t('Проверяю Service Worker…'));const reg=await wait(getReg(),'Service Worker');message(t('Проверяю подписку браузера…'));return {reg,sub:await wait(reg.pushManager.getSubscription(),'Подписка браузера')}};
   btnPush.type='button';
   btnPush.hidden=false;
   btnPush.disabled=false;
@@ -1596,10 +1597,12 @@ mentionInput.addEventListener('keydown',e=>{
     btnPush.textContent=t('Проверяю…');
     message(t('Проверяю состояние уведомлений…'));
     try{
+      message(t('Проверяю состояние уведомлений…'));
       const {reg,sub}=await state();
       if(sub&&Notification.permission==='granted'){
         const data=sub.toJSON();
-        const ok=await sub.unsubscribe();
+        message(t('Отключаю уведомления…'));
+        const ok=await wait(sub.unsubscribe(),'Отключение подписки');
         if(!ok)throw new Error('Браузер отказался отключить подписку');
         try{await call({action:'unsub',sub:data})}catch(err){message('Подписка отключена в браузере, но сервер не подтвердил удаление: '+err.message)}
         paint(false);
@@ -1607,14 +1610,18 @@ mentionInput.addEventListener('keydown',e=>{
       }else{
         if(sub)await sub.unsubscribe().catch(()=>{});
         if(Notification.permission!=='granted'){
-          const permission=await Notification.requestPermission();
+          message(t('Ожидаю разрешение браузера…'));
+          const permission=await wait(Notification.requestPermission(),'Разрешение браузера',30000);
           if(permission!=='granted')throw new Error(t('Разрешение на уведомления не выдано. Проверьте настройки браузера.'));
         }
+        message(t('Получаю ключ уведомлений…'));
         const keyResult=await call({action:'key'});
         if(!keyResult?.key)throw new Error('Сервер не вернул ключ уведомлений');
         const key=keyResult.key.replace(/-/g,'+').replace(/_/g,'/');
         const applicationServerKey=Uint8Array.from(atob(key),c=>c.charCodeAt(0));
-        const fresh=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+        message(t('Создаю подписку браузера…'));
+        const fresh=await wait(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey}),'Создание подписки',15000);
+        message(t('Сохраняю подписку на сервере…'));
         try{await call({action:'sub',sub:fresh.toJSON()})}
         catch(err){await fresh.unsubscribe().catch(()=>{});throw err}
         paint(true);
@@ -1622,8 +1629,7 @@ mentionInput.addEventListener('keydown',e=>{
       }
     }catch(err){
       message(t('Не получилось')+': '+(err?.message||String(err)));
-      try{const current=await state();paint(!!current.sub&&Notification.permission==='granted')}
-      catch(_){paint(false)}
+      paint(false);
     }finally{
       busy=false;btnPush.disabled=false;
     }
