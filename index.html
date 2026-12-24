@@ -603,11 +603,12 @@ body:has(#home:not([hidden])) main,body.chat main,
 .f-storm{--f:#79dfff;--i:"⚡";animation:stormPulse 1.5s ease-in-out infinite alternate}
 .f-titan{--f:#ff9d55;--i:"🛡️";box-shadow:inset 0 0 0 3px #7b341f,0 0 0 3px #ffd1a0,0 0 16px #f2763c!important}
 
-/* Leader thumbnail reuses the same .ava avatar and frame styling as alliance chat. */
-.f-test{box-sizing:border-box;overflow:hidden!important}
-.home-leader-avatar.f-test:before{inset:2px!important;border-radius:8px!important}
-.home-leader-avatar.f-test:after{top:1px!important;right:1px!important;bottom:auto!important;transform:none!important;font-size:13px!important;line-height:1!important}
-.home-leader-avatar.f-test img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+/* Small and player-profile avatars keep the owner's crown inside their bounds. */
+.ava.f-test,.member-profile-avatar.f-test,#ava.f-test{box-sizing:border-box;overflow:hidden!important;position:relative}
+.ava.f-test:before,#ava.f-test:before{inset:2px!important;border-radius:5px!important}
+.member-profile-avatar.f-test:before{inset:3px!important;border-radius:50%!important}
+.ava.f-test:after,#ava.f-test:after{top:1px!important;right:50%!important;bottom:auto!important;transform:translateX(50%)!important;font-size:12px!important;line-height:1!important;z-index:3}
+.member-profile-avatar.f-test:after{top:5px!important;right:50%!important;bottom:auto!important;transform:translateX(50%)!important;font-size:25px!important;line-height:1!important;z-index:3}
 .f-test{--f:#ffd34d;--i:"👑";overflow:visible!important;border:4px solid #ffd34d!important;background:linear-gradient(145deg,#fff3a6,#d99a18 48%,#fff0a0)!important;box-shadow:inset 0 0 0 2px #fff8cc,0 0 0 3px #9a6410,0 0 12px #ffd700,0 0 25px #ffbf00!important;animation:testGoldGlow 1.8s ease-in-out infinite alternate}.f-test:after{content:"👑";top:-22px;right:50%;bottom:auto;transform:translateX(50%);font-size:23px;filter:drop-shadow(0 0 5px #ffd700);text-shadow:0 1px 2px #754400}.fr.f-test{color:#704400!important}.ava.f-test,.face.f-test,#ava.f-test{border-color:#ffd34d!important;box-shadow:inset 0 0 0 2px #fff2a8,0 0 0 3px #9a6410,0 0 14px #ffd700,0 0 28px #ffbf00!important}@keyframes testGoldGlow{from{filter:brightness(.98);box-shadow:inset 0 0 0 2px #fff8cc,0 0 0 3px #9a6410,0 0 10px #ffd700,0 0 19px #ffbf00}to{filter:brightness(1.25);box-shadow:inset 0 0 0 2px #fff,0 0 0 4px #b27b12,0 0 18px #ffe66d,0 0 34px #ffbf00}}
 @keyframes legendGlow{from{filter:brightness(.95);box-shadow:0 0 8px #d9a83b}to{filter:brightness(1.2);box-shadow:0 0 18px #ffdf8a}}
 @keyframes stormPulse{from{filter:brightness(.9)}to{filter:brightness(1.35);box-shadow:0 0 18px #79dfff}}
