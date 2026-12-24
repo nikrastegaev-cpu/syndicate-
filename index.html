@@ -1145,9 +1145,14 @@ const dmPoll=async(body)=>{
     if(lastMessage)lastMessage.scrollIntoView({block:'end',behavior:'auto'});
     box.scrollTop=box.scrollHeight;
   };
+  // Wait for the conversation layout and media to settle before pinning the newest message.
   scrollToLatest();
   requestAnimationFrame(()=>requestAnimationFrame(scrollToLatest));
-  setTimeout(scrollToLatest,80);
+  [80,220,450,800].forEach(delay=>setTimeout(scrollToLatest,delay));
+  box.querySelectorAll('img').forEach(img=>{
+    if(!img.complete)img.addEventListener('load',scrollToLatest,{once:true});
+  });
+  box.addEventListener('load',e=>{if(e.target?.matches?.('img'))scrollToLatest()},true);
   return d;
 };
 let dmVoiceCleanup=()=>{};
