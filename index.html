@@ -122,7 +122,7 @@ body:has(#dm) #chat>.tabs{display:none!important}
 body:has(#dm) #cf{display:none!important}
 #dm{position:fixed;inset:0 0 calc(88px + env(safe-area-inset-bottom,0px));z-index:1;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}
 #dm.dm-protected::after{content:'Личные сообщения скрыты';position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);color:var(--text);font-weight:700;font-size:18px}
-#dmLog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}#dmLog article{margin:0;padding:6px 10px;max-width:85%;align-self:flex-start;flex:none}#dmLog article.me{align-self:flex-end;background:var(--mine)}
+#dmLog{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:6px}#dmLog article{margin:0;padding:6px 10px;max-width:85%;align-self:flex-start;flex:none}#dmLog article.me{align-self:flex-end;background:var(--mine)}
 #dm form{display:flex;gap:6px;margin:0}#dm input{flex:1}#dm form label{display:grid;place-items:center;width:42px;flex:none;font-size:22px;cursor:pointer}#dmStatus:empty{display:none}#dmLog small{font-size:11px}
 #dm{gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#1d5685,#163c70);color:#f4f8ff}
 #dm>button:first-child{align-self:flex-start;border:0;background:#2d79a8;color:#fff;border-radius:12px;padding:8px 14px}
@@ -1318,7 +1318,9 @@ const createGroup=box=>{
   actions.append(cancel,make);modal.append(actions);document.body.append(modal);name.focus();
 };
 const dmPoll=async(body)=>{
-  const w=body||!document.hidden?dmWith:null,d=await dmCall(body,w),before=unread,had=dmTotal();
+  const targetAtStart=dmWith,w=body||!document.hidden?targetAtStart:null,d=await dmCall(body,w);
+  if(targetAtStart!==dmWith)return dmPoll();
+  const before=unread,had=dmTotal();
   unread={...(d.unread||{})};
   if(!w&&d.groups)for(const g of d.groups)unread[g.id]=+g.unread||0;
   let ring=dmReady&&dmTotal()>had;dmReady=true;
@@ -1337,7 +1339,7 @@ const dmPoll=async(body)=>{
   const box=$('#dmLog');if(!box)return;
   if(!dmWith){showDmList(box,d);return}
   if(!same||(!body&&[...box.querySelectorAll('audio,video')].some(x=>!x.paused)))return;
-  const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
+  const key=w+JSON.stringify(list);if(key===dmSeen){requestAnimationFrame(()=>{if(box.isConnected)box.scrollTop=box.scrollHeight});return}dmSeen=key;
   {
     const rows=[];let day='';
     for(const m of [...list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))){
@@ -1368,8 +1370,6 @@ const dmPoll=async(body)=>{
     if(!box.isConnected)return;
     box.style.scrollBehavior='auto';
     box.scrollTop=box.scrollHeight;
-    const lastMessage=box.lastElementChild;
-    if(lastMessage)lastMessage.scrollIntoView({block:'end',behavior:'auto'});
     box.scrollTop=box.scrollHeight;
   };
   // Wait for the conversation layout and media to settle before pinning the newest message.
