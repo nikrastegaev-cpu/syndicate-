@@ -1486,11 +1486,15 @@ const openDmTarget=(target,title,group)=>{
     finally{voiceSend.disabled=false;record.disabled=false}
   };
   const send=async text=>{
-    // Сначала напрямую сохраняем сообщение через RPC, не смешивая отправку с фоновым опросом.
+    // Save the message first. Refreshing the dialog must never prevent push from being attempted.
     const result=await dmCall(text,target);
-    const messageId=result?.list?.[0]?.id;
+    const messageId=(result?.list||[]).find(m=>m.mine)?.id;
     dmSeen='';
-    await dmPoll();
+    try{await dmPoll()}
+    catch(refreshError){
+      console.warn('DM saved; dialog refresh failed:',refreshError);
+      status.textContent='Сообщение отправлено. Не удалось обновить переписку; она обновится при следующем запросе.';
+    }
     if(!messageId)return;
     const payload=group
       ? {code,action:'send',kind:'dm_group',ext:target.slice(6),item_id:messageId}
@@ -1499,8 +1503,19 @@ const openDmTarget=(target,title,group)=>{
       const {data,error}=await db.functions.invoke('push',{body:payload});
       if(error)throw error;
       if(data?.error)throw new Error(data.error);
-      if(!data?.sent)status.textContent='Сообщение отправлено. Push не доставлен: '+(data?.reason||'проверьте подписку получателя');
-    }catch(pushError){status.textContent='Сообщение отправлено, но уведомление не доставлено: '+pushError.message}
+      if(!data?.sent){
+        const reason=data?.reason||'';
+        if(reason==='recipient_has_no_push_subscription'||reason==='group_members_have_no_push_subscriptions')
+          status.textContent='Сообщение отправлено. У получателя не включены push-уведомления.';
+        else if(reason==='no_active_subscriptions')
+          status.textContent='Сообщение отправлено. Сейчас нет устройств с включёнными уведомлениями.';
+        else if(reason!=='already_processed'&&reason!=='no_mention')
+          status.textContent='Сообщение отправлено. Push временно не доставлен.';
+      }
+    }catch(pushError){
+      console.warn('DM saved; push delivery failed:',pushError);
+      status.textContent='Сообщение отправлено. Сервис уведомлений временно недоступен.';
+    }
   };
   f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(v);i.value='';i.focus()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
   file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;file.disabled=true;status.textContent='Загрузка…';
