@@ -777,7 +777,7 @@ const unlock=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();a
 const beep=(...notes)=>{if(!sound||!ac)return;ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)});navigator.vibrate&&navigator.vibrate(80)};
 $('#snd').onclick=()=>{sound=!sound;localStorage.setItem('sound',sound?'on':'off');label();unlock();beep(660,990)};
 let last,missed=0,chatN=0,paintDm=()=>{};
-const mentionsMe=(m,nick)=>Array.from(String(m.body||'').matchAll(/@([\\p{L}\\p{N}_-]{1,24})/gu),x=>x[1].toLocaleLowerCase()).includes(String(nick||'').toLocaleLowerCase());
+const mentionsMe=(m,nick)=>{const tags=Array.from(String(m.body||'').matchAll(/@([\p{L}\p{N}_-]{1,24})/gu),x=>x[1].toLocaleLowerCase());return tags.includes(String(nick||'').toLocaleLowerCase())||tags.includes('все')||tags.includes('all')};
 function notify(d){
   const top=a=>Math.max(0,...a.map(x=>x.id)),now={chat:top(d.chat),news:top(d.news),events:top(d.events)};
   if(last){
@@ -1482,7 +1482,7 @@ let mentionMatches=[],mentionActive=-1,mentionToken=null;
 const hideMentionPicker=()=>{mentionPicker.hidden=true;mentionPicker.replaceChildren();mentionMatches=[];mentionActive=-1;mentionToken=null};
 const refreshMentionPicker=()=>{
   const value=mentionInput.value,caret=mentionInput.selectionStart??value.length,before=value.slice(0,caret);
-  const match=before.match(/(^|\\s)@([\\p{L}\\p{N}_-]*)$/u);
+  const match=before.match(/(^|\s)@([\p{L}\p{N}_-]*)$/u);
   if(!match){hideMentionPicker();return}
   const query=match[2].toLocaleLowerCase();
   const start=caret-match[0].length+match[1].length;
