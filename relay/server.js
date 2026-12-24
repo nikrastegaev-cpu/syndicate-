@@ -32,7 +32,7 @@ app.get("/healthz", (_req, res) => {
   res.set("Cache-Control", "no-store").json({ ok: true, service: "syndicate-relay" });
 });
 
-app.use(express.raw({ type: "*/*", limit: "20mb" }));
+app.use(express.raw({ type: "*/*", limit: "55mb" }));
 
 app.all("*", async (req, res) => {
   if (!ALLOWED_METHODS.has(req.method)) return res.status(405).json({ error: "method_not_allowed" });
