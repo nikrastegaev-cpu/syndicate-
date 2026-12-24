@@ -621,33 +621,6 @@ body:has(#home:not([hidden])) main,body.chat main,
 .f-test{--f:#ffd34d;--i:"👑";overflow:visible!important;border:4px solid #ffd34d!important;background:linear-gradient(145deg,#fff3a6,#d99a18 48%,#fff0a0)!important;box-shadow:0 0 0 3px #9a6410,0 0 12px #ffd700,0 0 25px #ffbf00!important;animation:testGoldGlow 1.8s ease-in-out infinite alternate}.f-test:after{content:"👑";top:-22px;right:50%;bottom:auto;transform:translateX(50%);font-size:23px;filter:drop-shadow(0 0 5px #ffd700);text-shadow:0 1px 2px #754400}.fr.f-test{color:#704400!important}.ava.f-test,.face.f-test,#ava.f-test{border-color:#ffd34d!important;box-shadow:0 0 0 3px #9a6410,0 0 14px #ffd700,0 0 28px #ffbf00!important}@keyframes testGoldGlow{from{filter:brightness(.98);box-shadow:0 0 0 3px #9a6410,0 0 10px #ffd700,0 0 19px #ffbf00}to{filter:brightness(1.25);box-shadow:0 0 0 4px #b27b12,0 0 18px #ffe66d,0 0 34px #ffbf00}}
 @keyframes legendGlow{from{filter:brightness(.95);box-shadow:0 0 8px #d9a83b}to{filter:brightness(1.2);box-shadow:0 0 18px #ffdf8a}}
 @keyframes stormPulse{from{filter:brightness(.9)}to{filter:brightness(1.35);box-shadow:0 0 18px #79dfff}}
-
-/* Gallery artwork layer: keeps the restored frame catalog and thumbnail layout intact. */
-.ava[class*=f-],.face[class*=f-],#ava[class*=f-],.dm-face[class*=f-],.member-profile-avatar[class*=f-],.dm-avatar[class*=f-],.home-leader-avatar[class*=f-],.fr[class*=f-]{position:relative!important;overflow:visible!important;isolation:isolate}
-.ava[class*=f-],.face[class*=f-],#ava[class*=f-],.dm-face[class*=f-],.member-profile-avatar[class*=f-],.dm-avatar[class*=f-],.home-leader-avatar[class*=f-]{border-color:transparent!important;box-shadow:none!important}
-.ava[class*=f-]::before,.face[class*=f-]::before,#ava[class*=f-]::before,.dm-face[class*=f-]::before,.member-profile-avatar[class*=f-]::before,.dm-avatar[class*=f-]::before,.home-leader-avatar[class*=f-]::before,.fr[class*=f-]::before{
- content:""!important;position:absolute!important;inset:-8px!important;z-index:5!important;display:block!important;pointer-events:none!important;
- border:0!important;border-radius:0!important;opacity:1!important;filter:drop-shadow(0 1px 2px #0009)!important;
- background-image:url('./frames/frame-sprite.webp')!important;background-repeat:no-repeat!important;background-size:500% 300%!important
-}
-.frame-item .fr[class*=f-]::before{inset:-5px!important}
-.f-spark::before{background-position:0% 0%!important}
-.f-silver::before{background-position:25% 0%!important}
-.f-gold::before{background-position:50% 0%!important}
-.f-royal::before{background-position:75% 0%!important}
-.f-legend::before{background-position:100% 0%!important}
-.f-neon::before{background-position:0% 50%!important}
-.f-prism::before{background-position:25% 50%!important}
-.f-aurora::before{background-position:50% 50%!important}
-.f-zombie::before,.f-undead::before{background-position:75% 50%!important}
-.f-moon::before{background-position:100% 50%!important}
-.f-frost::before{background-position:0% 100%!important}
-.f-storm::before{background-position:25% 100%!important}
-.f-titan::before{background-position:50% 100%!important}
-.f-test::before{background-position:75% 100%!important}
-.ava[class*=f-]:not(.f-test)::after,.face[class*=f-]:not(.f-test)::after,#ava[class*=f-]:not(.f-test)::after,.dm-face[class*=f-]:not(.f-test)::after,.member-profile-avatar[class*=f-]:not(.f-test)::after,.dm-avatar[class*=f-]:not(.f-test)::after,.home-leader-avatar[class*=f-]:not(.f-test)::after,.fr[class*=f-]:not(.f-test)::after{content:none!important}
-#hLeaderAvatar.ava.f-test::before{content:""!important}
-
 /* Celebratory system messages in the alliance chat */
 #log .msg.system{align-self:center;max-width:96%;width:100%;justify-content:center}
 #log .msg.system .ava{display:none}
