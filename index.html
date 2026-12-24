@@ -781,12 +781,12 @@ const mentionsMe=(m,nick)=>{const tags=Array.from(String(m.body||'').matchAll(/@
 function notify(d){
   const top=a=>Math.max(0,...a.map(x=>x.id)),now={chat:top(d.chat),news:top(d.news),events:top(d.events)};
   if(last){
-    for(const[k,tune]of[['chat',[880]],['news',[523,784]]]){
+    for(const[k,tune]of[['chat',[880]],['news',[523,784]],['events',[659,880]]]){
       const fresh=d[k].filter(x=>x.id>last[k]&&!(k==='chat'&&(x.nick===d.nick||(!mentionsMe(x,d.nick)&&x.nick!=='🏆 СИСТЕМА'))));
       if(!fresh.length)continue;
       beep(...tune);
-      const b=document.querySelector('[data-t='+k+']');
-      if(k!=='news'&&(!b.classList.contains('on')||document.hidden))b.dataset.n=+(b.dataset.n||0)+fresh.length;
+      const badgeTab=k==='events'?'news':k,b=document.querySelector('[data-t='+badgeTab+']');
+      if(b&&(!b.classList.contains('on')||document.hidden)&&(k!=='news'||k==='events'))b.dataset.n=+(b.dataset.n||0)+fresh.length;
       if(document.hidden)document.title='('+(missed+=fresh.length)+') 1st Syndicate';
     }
     for(const k in now)now[k]=Math.max(now[k],last[k]);
