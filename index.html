@@ -630,6 +630,8 @@ body:has(#home:not([hidden])) main,body.chat main,
 #hLeaderAvatar.ava.f-test:before{content:none!important}
 #hLeaderAvatar.ava.f-test{box-shadow:0 0 0 3px #9a6410,0 0 14px #ffd700,0 0 28px #ffbf00!important}
 #hLeaderAvatar.ava.f-test:after{top:-17px!important;right:50%!important;bottom:auto!important;transform:translateX(50%)!important;font-size:17px!important;line-height:1!important;z-index:3}
+/* Private-message avatars: keep the test-frame crown centered above the frame. */
+#dmLog .dm-face.f-test:after{top:-17px!important;right:50%!important;bottom:auto!important;left:auto!important;transform:translateX(50%)!important;font-size:17px!important;line-height:1!important;z-index:3!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
