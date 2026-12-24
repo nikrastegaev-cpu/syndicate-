@@ -647,7 +647,7 @@ function renderVs(d){
   }
   const admin=$('#vsAdmin');admin.hidden=!d.admin;
   if(!d.admin)return;
-  const form=$('#vsEditor'),day=$('#vsEditDay'),chosen=Number(day.value)||(d.vs_today?.weekday)||1;
+  const form=$('#vsEditor'),day=$('#vsEditDay'),chosen=form.dataset.loadedDay?Number(day.value):(Number(d.vs_today?.weekday)||1);
   if(!form.dataset.dirty||form.dataset.loadedDay!==String(chosen)){
     const row=vsScheduleCache.find(x=>Number(x.weekday)===chosen);
     day.value=String(chosen);
