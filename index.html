@@ -1340,7 +1340,11 @@ const dmPoll=async(body)=>{
   if(ring){beep(880,1175);if(document.hidden)document.title='('+(++missed)+') 1st Syndicate'}
   paintDm();
   const box=$('#dmLog');if(!box)return;
-  if(!dmWith){showDmList(box,d);return}
+  if(!dmWith){
+    const panel=box.parentElement;
+    if(panel)for(const child of [...panel.children])if(child!==panel.firstElementChild&&child!==box)child.remove();
+    showDmList(box,d);return
+  }
   if(!same||(!body&&[...box.querySelectorAll('audio,video')].some(x=>!x.paused)))return;
   const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
   {
