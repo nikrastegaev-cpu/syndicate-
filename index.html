@@ -148,7 +148,7 @@ body:has(#dm) #chat>.tabs{display:none!important}
 #dm>.dm-head{order:0;flex:none;min-height:40px;margin-top:0;padding:5px 10px;border:0;border-radius:11px;background:#286b99;box-shadow:inset 0 1px 0 #ffffff35}
 #dm>.dm-head h3{margin:0;font-size:16px;line-height:1.2;color:#f5f7fb;text-shadow:0 1px 1px #173a62}
 #dm>.dm-head small{font-size:10px;line-height:1.15;color:#d4e5f4}
-#dmLog{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px 8px;background:linear-gradient(180deg,#16416d,#12385f);border-radius:18px;scroll-behavior:auto;overflow-anchor:none}
+#dmLog{scroll-behavior:auto!important;overflow-anchor:none!important;flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:12px 8px;background:linear-gradient(180deg,#16416d,#12385f);border-radius:18px;scroll-behavior:auto;overflow-anchor:none}
 #dmLog .dm-day{align-self:stretch;display:flex;align-items:center;gap:10px;margin:8px 0;color:#a9c5dc;font-size:12px;font-weight:700;white-space:nowrap}
 #dmLog .dm-day:before,#dmLog .dm-day:after{content:'';height:1px;flex:1;background:#ffffff35}
 #dmLog .dm-message{display:flex;align-items:flex-end;gap:7px;max-width:94%;align-self:flex-start;background:transparent!important;padding:0!important;margin:0!important;color:#243b5d!important}
@@ -1089,7 +1089,7 @@ const dmPoll=async(body)=>{
   const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
   {
     const rows=[];let day='';
-    for(const m of [...list].reverse()){
+    for(const m of [...list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))){
       const dt=new Date(m.created_at),key=dt.toLocaleDateString(lang,{day:'numeric',month:'long',year:'numeric'});
       if(key!==day){day=key;const sep=el('div',key);sep.className='dm-day';rows.push(sep)}
       const mine=!!m.mine,person=personByNick(m.nick||(mine?data0?.nick:title)),a=el('article');a.className='dm-message'+(mine?' me':'');
@@ -1112,10 +1112,18 @@ const dmPoll=async(body)=>{
     }
     box.replaceChildren(...rows);
   }
-  // Открываем диалог строго на последних сообщениях, без плавной прокрутки от начала.
-  box.style.scrollBehavior='auto';
-  box.scrollTop=box.scrollHeight;
-  requestAnimationFrame(()=>{if(box.isConnected)box.scrollTop=box.scrollHeight});
+  // При каждом обновлении удерживаем низ диалога: последнее сообщение должно быть видно сразу.
+  const scrollToLatest=()=>{
+    if(!box.isConnected)return;
+    box.style.scrollBehavior='auto';
+    box.scrollTop=box.scrollHeight;
+    const lastMessage=box.lastElementChild;
+    if(lastMessage)lastMessage.scrollIntoView({block:'end',behavior:'auto'});
+    box.scrollTop=box.scrollHeight;
+  };
+  scrollToLatest();
+  requestAnimationFrame(()=>requestAnimationFrame(scrollToLatest));
+  setTimeout(scrollToLatest,80);
   return d;
 };
 let dmVoiceCleanup=()=>{};
