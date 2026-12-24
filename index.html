@@ -584,7 +584,7 @@ body:has(#home:not([hidden])) main,body.chat main,
 #profile #frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:12px;background:#1e3d68;border:1px solid #527da8;border-radius:16px}
 .frame-item{min-width:0;display:flex;align-items:center;gap:9px;padding:10px 8px;border:1px solid #527da8;border-radius:14px;background:linear-gradient(145deg,#2c5687,#1d3c66);color:#fff}
 .frame-item .fr{position:relative;flex:0 0 52px;width:52px;height:52px;min-width:52px;padding:0;border-radius:12px;background:#142b4c;color:#fff;font-size:22px;box-shadow:inset 0 0 0 1px #ffffff30}
-.frame-item .fr:disabled{opacity:.85;filter:grayscale(.45)}
+.frame-item .fr:disabled{opacity:.85;filter:grayscale(.45)}.frame-item .fr.locked-frame{border:2px dashed #7894b2;background:linear-gradient(145deg,#172e4d,#0f223c);box-shadow:none;filter:none}
 .frame-item .fr.sel{outline:2px solid #8ce5ff;outline-offset:2px}
 .frame-item .frame-info{min-width:0;display:flex;flex-direction:column;gap:3px}
 .frame-item .frame-info strong{font-size:12px;line-height:1.2;color:#fff}
@@ -845,7 +845,7 @@ function render(d){
   ];
   $('#frames').replaceChildren(...frameCatalog.map(([id,name,goal,icon])=>{
     const open=got.includes(id),selected=frames[d.nick]===id,item=el('div');item.className='frame-item '+(open?'unlocked':'locked');
-    const b=el('button',open?icon:'🔒');b.type='button';b.disabled=!open;b.className='fr f-'+id+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
+    const b=el('button',open?icon:'🔒');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:' locked-frame')+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
     b.onclick=()=>api('frame',{frame:selected?null:id});
     const info=el('div');info.className='frame-info';info.append(el('strong',name),el('small',goal),el('small',open?(selected?'✓ Установлена':'✓ Открыта'):'🔒 Секретная'));
     item.append(b,info);return item;
