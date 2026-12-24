@@ -691,7 +691,7 @@ function themeLabel(){document.documentElement.dataset.theme=theme;document.quer
 document.querySelectorAll('#framesTitle,.tabs button,nav button,form button.main,header small,#avaText,input[placeholder],textarea[placeholder]').forEach(e=>{const a=e.placeholder?'placeholder':'textContent';statics.push([e,a,e[a]])});
 const translate=()=>{statics.forEach(([e,a,k])=>e[a]=t(k));document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';themeLabel()};
 $('#lang').value=lang;translate();
-const shrink=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{let max=1000,q=.75,out;const c=document.createElement('canvas');do{const k=Math.min(1,max/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);max*=.8}while(out.length>390000);URL.revokeObjectURL(u);ok(out)};i.onerror=no;i.src=u});
+const shrink=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{let max=1000,q=.75,out;const c=document.createElement('canvas');do{const k=Math.min(1,max/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);max*=.8}while(out.length>390000);URL.revokeObjectURL(u);ok(out)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Не удалось прочитать изображение'))};i.src=u});
 document.querySelectorAll('.pick').forEach(p=>{const f=p.closest('form');
   '😀 😁 😂 🤣 😊 😉 😘 🥰 😜 🤪 🤗 🤫 😴 🥱 🤯 🥶 🥵 😱 🤬 🤡 👻 💀 🤝 ✌️ 👌 🤙 👀 💯 ⚡ 💣 🏆 👑 🎁 🍻 ☕ 🌙 ☀️ 😍 😎 🤔 😢 😡 👍 👎 👏 🙏 💪 🔥 ❤️ 🎉 ✅ ❌ ⚔️ 🛡️ 🧟 🏕️ 🎯 ⏰ 🚀'.split(' ').forEach(m=>{const b=el('button',m);b.type='button';b.onclick=()=>{const i=f.elements.body;i.setRangeText(m,i.selectionStart,i.selectionEnd,'end');i.focus()};p.append(b)});
   f.querySelector('.emo').onclick=()=>p.hidden=!p.hidden;
@@ -1175,6 +1175,9 @@ const openDmTarget=(target,title,group)=>{
     record.disabled=true;status.textContent='Запрашиваю доступ к микрофону…';
     try{
       voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      // If the user left this dialog while iOS was showing the microphone prompt,
+      // immediately release the newly granted stream instead of recording in a detached panel.
+      if(voiceDisposed||dmWith!==target){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null;record.disabled=false;return}
       const types=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
       const mime=types.find(type=>MediaRecorder.isTypeSupported?.(type))||'';
       voiceRecorder=new MediaRecorder(voiceStream,mime?{mimeType:mime}:undefined);voiceChunks=[];voiceDisposed=false;
