@@ -456,6 +456,21 @@ body,body *{font-family:RubikLocal,Rubik,Arial,sans-serif!important}
 #dm>.dm-navigation>button{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:36px!important;padding:6px 12px!important;border:1px solid #8bdcff!important;border-radius:9px!important;background:#286b99!important;color:#fff!important;font-size:14px!important;font-weight:800!important}
 #dm>.dm-navigation>.dm-back-chat{background:#2588c9!important;border-color:#a6e5ff!important}
 
+/* Prevent iOS compositing blur from the animated parent section.
+   Keep button press transitions and all other app animations intact. */
+body.chat #chat{
+  animation:none!important;
+  transform:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  opacity:1!important;
+  will-change:auto!important;
+}
+body.chat #chat>.tabs{
+  transform:none!important;
+  will-change:auto!important;
+  isolation:isolate!important;
+}
 /* Chat tabs: remove only the visual blur; preserve app and interaction animations. */
 body.chat #chat>.tabs{
   position:relative!important;
