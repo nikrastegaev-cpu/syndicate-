@@ -773,7 +773,7 @@ async function checkDirectRoute(){
   if(routeProbe)return routeProbe;
   routeProbe=(async()=>{
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),4500);
+    const timeout=setTimeout(()=>controller.abort(),1800);
     try{
       await nativeFetch(URL_DB+'/auth/v1/health',{method:'GET',headers:{apikey:KEY},cache:'no-store',signal:controller.signal});
       routeMode='direct';
@@ -789,7 +789,7 @@ async function syndicateFetch(input,init){
   let target;
   try{target=new URL(original,location.href)}catch(_){return nativeFetch(input,init)}
   if(target.origin!==URL_DB)return nativeFetch(input,init);
-  if(!routeCheckedAt||Date.now()-routeCheckedAt>15000)await checkDirectRoute();
+  if(!routeCheckedAt||Date.now()-routeCheckedAt>30000)await checkDirectRoute();
   const usingRelay=routeMode==='relay';
   if(usingRelay)target=new URL(target.pathname+target.search,RELAY_DB);
   const request=input instanceof Request?(usingRelay?new Request(target.href,input):input):target.href;
