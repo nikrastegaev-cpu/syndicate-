@@ -1359,6 +1359,20 @@ const dmPoll=async(body)=>{
       const tm=el('small',dt.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));tm.className='dm-time';bubble.append(tm);
       if(!mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&foreign(m.body)){const translated=el('div');translated.className='dm-tr';translated.hidden=true;const go=el('button','Перевести');go.type='button';go.className='dm-translate';go.title=t('Перевести');go.setAttribute('aria-label',t('Перевести'));go.onclick=()=>{if(!translated.hidden){translated.hidden=true;go.textContent='Перевести';return}go.disabled=true;translateMsg('dm-'+(m.id||m.created_at),m.body,translated).finally(()=>{go.disabled=false;go.textContent='Скрыть'})};bubble.append(go,translated)}
       const reactions=m.reactions||[],reactionBar=el('div');reactionBar.className='dm-reactions';
+      if(mine){
+        const remove=el('button','Удалить');remove.type='button';remove.className='dm-message-delete';remove.title='Удалить своё сообщение';remove.onclick=async e=>{
+          e.stopPropagation();
+          if(!confirm('Удалить это сообщение?'))return;
+          remove.disabled=true;
+          try{
+            const{error}=await db.rpc('dm_message_delete',{p_code:code,p_with:w,p_message:Number(m.id)});
+            if(error)throw error;
+            dmSeen='';await dmPoll();
+          }catch(err){status.textContent='Не удалось удалить сообщение: '+err.message;remove.disabled=false}
+        };
+        reactionBar.append(remove);
+      }
+      
       const totals={};for(const r of reactions){if(!totals[r.emoji])totals[r.emoji]={count:0,mine:false};totals[r.emoji].count++;if(r.code===code)totals[r.emoji].mine=true}
       for(const emoji of Object.keys(totals)){const item=el('button',emoji+' '+totals[emoji].count);item.type='button';item.className='dm-reaction'+(totals[emoji].mine?' my':'');item.title='Изменить реакцию';item.onclick=async()=>{item.disabled=true;try{const{error}=await db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji});if(error)throw error;dmSeen='';await dmPoll()}catch(e){status.textContent='Не удалось поставить реакцию: '+e.message}finally{item.disabled=false}};reactionBar.append(item)}
       const picker=el('div');picker.className='dm-reaction-picker';picker.hidden=true;
