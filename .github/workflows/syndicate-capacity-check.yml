@@ -46,7 +46,7 @@ jobs:
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             const start = performance.now();
             try {
-              const headers = { apikey: key, accept: 'application/json', 'cache-control': 'no-store' };
+              const headers = { apikey: key, authorization: 'Bearer ' + key, accept: 'application/json', 'cache-control': 'no-store' };
               if (route.relay) headers.origin = process.env.APP_ORIGIN;
               const response = await fetch(route.base + path, { method: 'GET', headers, signal: controller.signal, cache: 'no-store' });
               await response.arrayBuffer();
