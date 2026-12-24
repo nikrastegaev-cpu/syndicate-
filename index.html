@@ -49,7 +49,7 @@ nav button[data-n]:after{content:attr(data-n);position:absolute;top:0;right:12%;
 .opts{display:flex;gap:10px;margin:12px 0}.opts>*{flex:1}
 body.chat{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding:0}
 body.chat header{width:100%}body.chat>header{display:none!important}body.chat #chat>.tabs{flex:none;margin-top:0}body.chat #log{flex:1;min-height:0}
-body.chat main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:0 0 calc(156px + env(safe-area-inset-bottom,0px))}
+body.chat main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:0 0 calc(74px + env(safe-area-inset-bottom,0px))}
 body.chat #chat{flex:1;min-height:0;display:flex;flex-direction:column}body.chat #log{flex:1;min-height:0}
 body.chat #people{max-height:25vh;flex:none}
 
@@ -120,7 +120,7 @@ body:has(#dm) #chat>.tabs{display:none!important}
 /* While private messages are open, hide the underlying alliance-chat composer. */
 body:has(#dm) #cf{display:none!important}
 body.chat #cf{flex:none;position:relative;z-index:3;margin-bottom:0}
-#dm{position:fixed;inset:0 0 calc(132px + env(safe-area-inset-bottom,0px));z-index:1;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}
+#dm{position:fixed;inset:0 0 calc(88px + env(safe-area-inset-bottom,0px));z-index:1;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px}
 #dm.dm-protected::after{content:'Личные сообщения скрыты';position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);color:var(--text);font-weight:700;font-size:18px}
 #dmLog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}#dmLog article{margin:0;padding:6px 10px;max-width:85%;align-self:flex-start;flex:none}#dmLog article.me{align-self:flex-end;background:var(--mine)}
 #dm form{display:flex;gap:6px;margin:0}#dm input{flex:1}#dm form label{display:grid;place-items:center;width:42px;flex:none;font-size:22px;cursor:pointer}#dmStatus:empty{display:none}#dmLog small{font-size:11px}
