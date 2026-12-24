@@ -847,7 +847,7 @@ function render(d){
     const open=got.includes(id),selected=frames[d.nick]===id,item=el('div');item.className='frame-item '+(open?'unlocked':'locked');
     const b=el('button',open?icon:'🔒');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:' locked-frame')+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
     b.onclick=()=>api('frame',{frame:selected?null:id});
-    const info=el('div');info.className='frame-info';info.append(el('strong',name),el('small',goal),el('small',open?(selected?'✓ Установлена':'✓ Открыта'):'🔒 Секретная'));
+    const info=el('div');info.className='frame-info';info.append(el('strong',name),el('small',open?goal:'Секретное достижение'),el('small',open?(selected?'✓ Установлена':'✓ Открыта'):'🔒 Секретная'));
     item.append(b,info);return item;
   }));
   latestNews=Math.max(0,...d.news.map(n=>n.id));dot();
