@@ -583,7 +583,7 @@ body.chat #cf .row .main{
 <form id="nf"><input name="title" placeholder="Заголовок новости" required maxlength="100"><textarea name="body" placeholder="Текст" required maxlength="1500" rows="3"></textarea><div><div class="bar"><button type="button" class="emo">😀</button><label>📷<input type="file" name="photo" accept="image/*"></label><small class="fn"></small></div><div class="pick" hidden></div></div><div class="bar"><button class="main">Опубликовать</button><button type="button" id="newsCancelEdit" hidden>Отмена</button></div></form>
 </div></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js" onerror="this.onerror=null;document.write('<script src=&quot;https://unpkg.com/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js&quot;><\/script>')"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" onerror="this.onerror=null;document.write('<script src=&quot;https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js&quot;><\/script>')"></script>
 <script>
 // ВСТАВЬТЕ СЮДА СВОИ ДАННЫЕ ИЗ SUPABASE
 const URL_DB="https://brtrtmszenajmdxzthgn.supabase.co";
@@ -594,11 +594,20 @@ const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;re
 const say=t=>$('#status').textContent=t||'';
 $('.map').append(...Array.from({length:9},()=>el('i')));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  // Close the full-screen DM layer and stop any active microphone before changing tabs.
-  dmVoiceCleanup();$('#dm')?.remove();dmWith=null;dmSeen='';
-  document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);if(x===b)delete x.dataset.n;if(b.dataset.t==='news')seeNews();document.body.classList.toggle('chat',b.dataset.t==='chat');$('#'+x.dataset.t).hidden=x!==b});
-  $('#log').scrollTop=1e9;
-  if(b.dataset.t==='chat')chatN=0;paintDm();
+  // A tab switch must never be blocked by media cleanup or a private-chat refresh.
+  try{if(typeof dmVoiceCleanup==='function')dmVoiceCleanup()}catch(e){}
+  try{$('#dm')?.remove()}catch(e){}
+  try{dmWith=null;dmSeen=''}catch(e){}
+  document.querySelectorAll('nav button').forEach(x=>{
+    x.classList.toggle('on',x===b);
+    if(x===b)delete x.dataset.n;
+    if(x===b&&b.dataset.t==='news')try{seeNews()}catch(e){}
+    document.body.classList.toggle('chat',b.dataset.t==='chat');
+    const section=$('#'+x.dataset.t);
+    if(section)section.hidden=x!==b;
+  });
+  const log=$('#log');if(log)log.scrollTop=1e9;
+  if(b.dataset.t==='chat')try{chatN=0;paintDm()}catch(e){}
 });
 const when=t=>new Date(t).toLocaleString(lang,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 const newsSubtab=tab=>{for(const id of ['newsTab','vsTab','faqTab'])$('#'+id).classList.toggle('on',id===tab);$('#newsList').hidden=tab!=='newsTab';$('#vsPanel').hidden=tab!=='vsTab';$('#faqList').hidden=tab!=='faqTab'};$('#newsTab').onclick=()=>newsSubtab('newsTab');$('#vsTab').onclick=()=>newsSubtab('vsTab');$('#faqTab').onclick=()=>newsSubtab('faqTab');
