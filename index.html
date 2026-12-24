@@ -565,6 +565,16 @@ body.chat #cf .row .main{
 #vsEditor select,#vsEditor input,#vsEditor textarea{width:100%;background:var(--card);color:var(--text)!important;border:2px solid var(--line);font-weight:600}#vsEditor input::placeholder,#vsEditor textarea::placeholder{color:var(--mute)}#vsEditor select{color:var(--text)!important}#pinnedNotice{margin:6px 8px 4px;color:var(--text);font-weight:600}#pinnedNotice .pin-head{display:flex;align-items:center;gap:6px;width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:13px;font-weight:700;box-shadow:none;text-align:left}#pinnedNotice .pin-head .pin-arrow{margin-left:auto}#pinnedNotice .pin-body{margin-top:5px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}#pinnedNotice .pin-body small{display:block;margin-top:5px;color:var(--mute);font-weight:500}#pinnedNotice .pin-actions{display:flex;justify-content:flex-end;margin-top:6px}#pinnedNotice .pin-unpin{padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:12px}
 #vsEditor textarea{resize:vertical;min-height:150px;white-space:pre-wrap}
 #vsAdmin .vs-publish{width:100%;background:#315f8e;color:#fff;border:1px solid #8cc9eb}
+
+/* Unified background only — keep all layout and controls untouched. */
+:root{--bg:#1b315f}
+html,body,body:has(#home:not([hidden])),body.chat,
+body:has(#home:not([hidden])) main,body.chat main,
+#home,#news,#chat,#profile,#adm,
+#log,#dm,#dmLog{
+  background-color:#1b315f!important;
+  background-image:none!important;
+}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
