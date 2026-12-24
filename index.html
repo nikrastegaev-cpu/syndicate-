@@ -1243,12 +1243,12 @@ const rich=text=>{
   return String(text).split(new RegExp('(https?:\\/\\/[^\\s]+|'+mention+')','giu')).map((p,n)=>{
     if(!(n%2))return p;
     if(p[0]==='@')return el('u',p);
-    if(p.startsWith(URL_DB+'/storage/v1/object/public/files/'))return attachment(p);
+    if(p.startsWith(URL_DB+'/storage/v1/object/public/files/')||p.startsWith(RELAY_DB+'/storage/v1/object/public/files/'))return attachment(p);
     const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a;
   });
 };
 const attachment=url=>{
-  const[src,tail]=url.split('#'),ext=src.split('.').pop().toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
+  const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';i.onclick=()=>window.open(src);return i}
   const voiceWebm=/^голосовое сообщение\.webm$/i.test(name);
   if(/^(mp4|mov|webm)$/.test(ext)&&!voiceWebm){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
@@ -1261,7 +1261,7 @@ const upload=async file=>{
   if(error||!data?.path){let m=error?.message||'сервер не дал ссылку для загрузки';try{m+=' ('+error.context.status+': '+(await error.context.text()).slice(0,120)+')'}catch(e){}throw new Error(m)}
   const store=db.storage.from('files'),up=await store.uploadToSignedUrl(data.path,data.token,file,{contentType:file.type||'application/octet-stream'});
   if(up.error)throw up.error;
-  return store.getPublicUrl(data.path).data.publicUrl+'#'+encodeURIComponent([...file.name].slice(-30).join(''));
+  return store.getPublicUrl(data.path).data.publicUrl.replace(URL_DB,RELAY_DB)+'#'+encodeURIComponent([...file.name].slice(-30).join(''));
 };
 let reply=null;const tr={};
 const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.textContent=m?'↩ '+m.nick+': '+m.text.slice(0,60)+'  ✕':''};
