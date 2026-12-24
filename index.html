@@ -175,6 +175,7 @@ body:has(#dm) #cf{display:none!important}
 #dmLog .dm-message.me .dm-bubble{border-radius:13px 13px 4px 13px;background:#fff8df;border-color:#a88ce9}
 #dmLog .dm-time{display:inline-block;margin-left:6px;color:#617b9d;font-size:11px;font-weight:700;white-space:nowrap}
 #dmLog .dm-bubble .dm-time{float:right;padding-top:5px}
+.dm-message-delete{flex:0 0 18px;width:18px;height:18px;min-height:18px;padding:0!important;margin:0 2px 0 0;border:0!important;border-radius:50%;background:transparent!important;color:#9eb4cc!important;font-size:18px!important;font-weight:700;line-height:16px;box-shadow:none!important;opacity:.8;cursor:pointer}.dm-message-delete:active{opacity:1;color:#fff!important}
 .dm-reactions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:1px 3px}.dm-reaction,.dm-reaction-add{min-height:25px;padding:2px 7px;border:1px solid #8eb6d8;border-radius:99px;background:#dcecff;color:#245d87;font-size:12px;line-height:1.2;box-shadow:none}.dm-reaction.my{background:#a9dcff;border-color:#fff;color:#123e65}.dm-reaction-picker{display:flex;gap:3px;padding:3px;background:#e8f4ff;border:1px solid #8eb6d8;border-radius:12px;box-shadow:0 3px 10px #0003}.dm-reaction-picker[hidden]{display:none!important}.dm-reaction-picker button{min-width:30px;padding:3px;border:0;background:transparent;font-size:17px;box-shadow:none}
 .dm-tr{clear:both;display:block;margin-top:8px;padding-top:7px;border-top:1px solid #0002;color:#1d4f8c;white-space:pre-wrap}.dm-tr[hidden]{display:none!important}#dmLog .dm-translate{display:inline-flex;align-items:center;justify-content:center;float:right;margin:3px 0 0 7px;padding:4px 8px;border:1px solid #8eb6d8;border-radius:7px;background:#dcecff;color:#245d87;font-size:12px;font-weight:700;line-height:1.3;box-shadow:none;min-height:27px}
 #dm .dm-group-delete{flex:none;padding:6px 9px;border:1px solid #ef9b9b;border-radius:9px;background:#8b2f48;color:#fff;font-size:12px;font-weight:800;box-shadow:none}#dm .dm-group-delete[hidden]{display:none!important}#dm .dm-sender[title],#dm .dm-face[title],#dm .dm-head h3[title]{cursor:pointer}
@@ -1364,7 +1365,7 @@ const dmPoll=async(body)=>{
       if(!mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&foreign(m.body)){const translated=el('div');translated.className='dm-tr';translated.hidden=true;const go=el('button','Перевести');go.type='button';go.className='dm-translate';go.title=t('Перевести');go.setAttribute('aria-label',t('Перевести'));go.onclick=()=>{if(!translated.hidden){translated.hidden=true;go.textContent='Перевести';return}go.disabled=true;translateMsg('dm-'+(m.id||m.created_at),m.body,translated).finally(()=>{go.disabled=false;go.textContent='Скрыть'})};bubble.append(go,translated)}
       const reactions=m.reactions||[],reactionBar=el('div');reactionBar.className='dm-reactions';
       if(mine){
-        const remove=el('button','Удалить');remove.type='button';remove.className='dm-message-delete';remove.title='Удалить своё сообщение';remove.onclick=async e=>{
+        const remove=el('button','×');remove.type='button';remove.className='dm-message-delete';remove.title='Удалить своё сообщение';remove.onclick=async e=>{
           e.stopPropagation();
           if(!confirm('Удалить это сообщение?'))return;
           remove.disabled=true;
