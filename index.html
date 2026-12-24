@@ -1187,8 +1187,18 @@ const openMemberProfile=async nick=>{
   };
   await refresh();
 };
-const rich=text=>text.split(/(https?:\/\/[^\s]+|@[^\s,!?]+)/).map((p,n)=>{if(!(n%2))return p;if(p[0]==='@')return el('u',p);
-if(p.startsWith(URL_DB+'/storage/v1/object/public/files/'))return attachment(p);const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});
+const rich=text=>{
+  const names=[...new Set([...(data0?.people||[]).map(x=>x.nick),data0?.nick].filter(x=>typeof x==='string'&&x.trim()))].sort((a,b)=>b.length-a.length);
+  const escapeRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\const rich=text=>text.split(/(https?:\/\/[^\s]+|@[^\s,!?]+)/).map((p,n)=>{if(!(n%2))return p;if(p[0]==='@')return el('u',p);
+if(p.startsWith(URL_DB+'/storage/v1/object/public/files/'))return attachment(p);const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a});');
+  const mention=names.length?'@(?:'+names.map(escapeRe).join('|')+'|[\\p{L}\\p{N}_-]+)(?=$|[\\s,!?;:.)])':'@[\\p{L}\\p{N}_-]+';
+  return String(text).split(new RegExp('(https?:\\/\\/[^\\s]+|'+mention+')','giu')).map((p,n)=>{
+    if(!(n%2))return p;
+    if(p[0]==='@')return el('u',p);
+    if(p.startsWith(URL_DB+'/storage/v1/object/public/files/'))return attachment(p);
+    const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a;
+  });
+};
 const attachment=url=>{
   const[src,tail]=url.split('#'),ext=src.split('.').pop().toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';i.onclick=()=>window.open(src);return i}
