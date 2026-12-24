@@ -1562,75 +1562,78 @@ mentionInput.addEventListener('keydown',e=>{
 (()=>{
   const btnPush=$('#push'),btnTest=$('#pushTest'),hint=$('#hint');
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),installed=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  const call=async body=>{const{data,error}=await db.functions.invoke('push',{body:{code,...body}});if(error)throw error;return data};
-  let reg=null,bytes=null,enabled=false,busy=false,initialized=false,unsupported=false;
-  const paint=on=>{
-    enabled=!!on;
-    btnPush.hidden=false;btnPush.disabled=busy||unsupported;
-    btnPush.textContent=enabled?t('Выключить уведомления'):t('Включить уведомления');
-    btnTest.hidden=!enabled;
+  const call=async body=>{
+    const{data,error}=await db.functions.invoke('push',{body:{code,...body}});
+    if(error)throw error;
+    if(data?.error)throw new Error(data.error);
+    return data;
   };
+  let busy=false,regPromise=null;
   const showError=e=>{
     hint.hidden=false;
     hint.textContent=t('Не получилось')+': '+(e?.message||String(e));
   };
-  const prepare=async()=>{
-    if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window)){
-      unsupported=true;btnPush.hidden=true;hint.hidden=false;hint.textContent=t('Этот браузер не поддерживает push-уведомления.');return false;
-    }
-    if(ios&&!installed){
-      unsupported=true;btnPush.hidden=false;btnPush.disabled=true;btnPush.textContent=t('Сначала добавьте на экран домой');
-      hint.hidden=false;hint.textContent=t('На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда.');return false;
-    }
-    reg=await swRegistration;
+  const paint=on=>{
+    btnPush.hidden=false;
+    btnPush.disabled=busy;
+    btnPush.textContent=on?t('Выключить уведомления'):t('Включить уведомления');
+    btnTest.hidden=!on;
+  };
+  const getReg=async()=>{
+    if(!('serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window))
+      throw new Error(t('Этот браузер не поддерживает push-уведомления.'));
+    if(ios&&!installed)
+      throw new Error(t('На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда.'));
+    if(!regPromise)regPromise=swRegistration;
+    const reg=await regPromise;
     if(!reg)throw new Error('Не удалось запустить офлайн-кеш');
-    await navigator.serviceWorker.ready;
-    const result=await call({action:'key'});
-    if(!result?.key)throw new Error('Сервер не вернул ключ уведомлений');
-    const normalized=result.key.replace(/-/g,'+').replace(/_/g,'/');
-    bytes=Uint8Array.from(atob(normalized),c=>c.charCodeAt(0));
-    const current=await reg.pushManager.getSubscription();
-    if(current&&Notification.permission==='granted'){
-      await call({action:'sub',sub:current.toJSON()});
-      paint(true);
-    }else paint(false);
-    initialized=true;
-    hint.hidden=true;
-    return true;
+    return reg;
+  };
+  const readState=async()=>{
+    const reg=await getReg();
+    return {reg,sub:await reg.pushManager.getSubscription()};
   };
   btnPush.type='button';
+  btnPush.hidden=false;
+  btnPush.disabled=false;
+  btnPush.textContent=t('Проверить уведомления');
   btnPush.onclick=async()=>{
-    if(busy||unsupported)return;
+    if(busy)return;
     busy=true;btnPush.disabled=true;
     try{
-      if(!initialized){
-        if(!await prepare())return;
+      const {reg,sub}=await readState();
+      if(sub&&Notification.permission==='granted'){
+        const payload=sub.toJSON();
+        const removed=await sub.unsubscribe();
+        if(!removed)throw new Error('Браузер не отключил подписку');
+        try{await call({action:'unsub',sub:payload})}catch(e){showError(e)}
+        paint(false);
+        say(t('Уведомления выключены.'));
       }else{
-        const current=await reg.pushManager.getSubscription();
-        if(current){
-          await call({action:'unsub',sub:current.toJSON()});
-          const removed=await current.unsubscribe();
-          if(!removed)throw new Error('Браузер не отключил подписку');
-          paint(false);say(t('Уведомления выключены.'));
-        }else{
-          if(Notification.permission!=='granted'){
-            const permission=await Notification.requestPermission();
-            if(permission!=='granted')throw new Error(t('Уведомления запрещены в настройках телефона.'));
-          }
-          const fresh=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
-          try{await call({action:'sub',sub:fresh.toJSON()})}
-          catch(e){await fresh.unsubscribe().catch(()=>{});throw e}
-          paint(true);say(t('Уведомления включены.'));
+        if(sub)await sub.unsubscribe().catch(()=>{});
+        if(Notification.permission!=='granted'){
+          const permission=await Notification.requestPermission();
+          if(permission!=='granted')throw new Error(t('Уведомления запрещены в настройках телефона.'));
         }
+        const result=await call({action:'key'});
+        if(!result?.key)throw new Error('Сервер не вернул ключ уведомлений');
+        const normalized=result.key.replace(/-/g,'+').replace(/_/g,'/');
+        const bytes=Uint8Array.from(atob(normalized),c=>c.charCodeAt(0));
+        const fresh=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes});
+        try{await call({action:'sub',sub:fresh.toJSON()})}
+        catch(e){await fresh.unsubscribe().catch(()=>{});throw e}
+        paint(true);
+        say(t('Уведомления включены.'));
       }
       hint.hidden=true;
     }catch(e){
       showError(e);
-      const actual=reg?await reg.pushManager.getSubscription().catch(()=>null):null;
-      paint(!!actual&&Notification.permission==='granted');
+      try{
+        const {sub}=await readState();
+        paint(!!sub&&Notification.permission==='granted');
+      }catch(_){paint(false)}
     }finally{
-      busy=false;
-      if(!unsupported)btnPush.disabled=false;
+      busy=false;btnPush.disabled=false;
     }
   };
   btnTest.type='button';
@@ -1640,11 +1643,10 @@ mentionInput.addEventListener('keydown',e=>{
       const result=await call({action:'test'});
       if(result?.sent)say('Тест отправлен на '+result.sent+' устройство(а).');
       else say('Тест не доставлен: '+(result?.reason||'нет активной подписки'));
-    }catch(e){say(t('Не получилось')+': '+e.message)}
+    }catch(e){showError(e)}
     finally{btnTest.disabled=false}
   };
-  btnPush.hidden=false;btnPush.disabled=true;btnPush.textContent=t('Подключение уведомлений…');
-  prepare().catch(e=>{initialized=false;btnPush.disabled=false;btnPush.textContent=t('Повторить подключение');showError(e)});
+  readState().then(({sub})=>paint(!!sub&&Notification.permission==='granted')).catch(e=>{paint(false);showError(e)});
 })();
 $('#vsEditDay').onchange=()=>{
   const form=$('#vsEditor'),day=Number($('#vsEditDay').value),row=vsScheduleCache.find(x=>Number(x.weekday)===day);
