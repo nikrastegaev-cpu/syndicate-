@@ -531,6 +531,49 @@ body.chat #chat .tabs button:focus-visible{
   box-shadow:none!important;
 }
 
+/* Compact alliance chat composer on mobile. */
+body.chat #cf{
+  flex:none!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:6px 8px!important;
+  gap:3px!important;
+  display:grid!important;
+}
+body.chat #cf .row{
+  min-height:0!important;
+  height:58px!important;
+  align-items:center!important;
+  gap:6px!important;
+}
+body.chat #cf .row input[name=body]{
+  box-sizing:border-box!important;
+  height:54px!important;
+  min-height:54px!important;
+  max-height:54px!important;
+  padding:0 13px!important;
+  font-size:16px!important;
+  line-height:1.2!important;
+}
+body.chat #cf .row button,
+body.chat #cf .row label{
+  box-sizing:border-box!important;
+  width:42px!important;
+  height:44px!important;
+  min-height:44px!important;
+  flex:0 0 42px!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+}
+body.chat #cf .row .main{
+  width:48px!important;
+  height:48px!important;
+  min-height:48px!important;
+  flex:0 0 48px!important;
+  font-size:21px!important;
+}
+
 /* VS schedule */
 #vsList article{padding:16px;background:linear-gradient(145deg,#e8f5ff,#d9ecff);color:#34445f;border:2px solid #a9d8f4;box-shadow:0 4px 0 #12345d}
 #vsList article h3,#vsAdmin h3{color:#2e5278;font-weight:900;margin-bottom:8px}
