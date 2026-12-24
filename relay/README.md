@@ -1,0 +1,1 @@
+# Syndicate network relay\n\nRestricted reverse proxy for the fixed Supabase project. Only allowlisted Supabase API paths are forwarded. No service-role key is stored here.\n
