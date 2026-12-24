@@ -679,7 +679,7 @@ function notify(d){
   const top=a=>Math.max(0,...a.map(x=>x.id)),now={chat:top(d.chat),news:top(d.news),events:top(d.events)};
   if(last){
     for(const[k,tune]of[['chat',[880]],['news',[523,784]]]){
-      const fresh=d[k].filter(x=>x.id>last[k]&&!(k==='chat'&&(x.nick===d.nick||!mentionsMe(x,d.nick))));
+      const fresh=d[k].filter(x=>x.id>last[k]&&!(k==='chat'&&(x.nick===d.nick||(!mentionsMe(x,d.nick)&&x.nick!=='🏆 СИСТЕМА'))));
       if(!fresh.length)continue;
       beep(...tune);
       const b=document.querySelector('[data-t='+k+']');
@@ -874,7 +874,7 @@ function render(d){
   notify(d);
   {const max=Math.max(0,...d.chat.map(m=>m.id));
   if(!$('#chat').hidden&&!document.hidden){localStorage.setItem('seenChat',max);chatN=0}
-  else chatN=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick&&mentionsMe(m,d.nick)).length;
+  else chatN=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick&&(mentionsMe(m,d.nick)||m.nick==='🏆 СИСТЕМА')).length;
   paintDm()}
   const pinned=d.chat.find(m=>m.pinned);const pinBox=$('#pinnedNotice');if(pinBox){const expanded=pinBox.dataset.pinId===String(pinned?.id)&&pinBox.dataset.expanded==='1';pinBox.hidden=!pinned;pinBox.replaceChildren();if(pinned){pinBox.dataset.pinId=String(pinned.id);pinBox.dataset.expanded=expanded?'1':'0';const weekday=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',weekday:'long'}).format(new Date());const dayName=weekday.charAt(0).toUpperCase()+weekday.slice(1);const head=el('button','Сегодня · VS · '+dayName);head.type='button';head.className='pin-head';const arrow=el('span',expanded?'Свернуть':'Развернуть');arrow.className='pin-arrow';head.append(arrow);head.onclick=()=>{pinBox.dataset.expanded=pinBox.dataset.expanded==='1'?'0':'1';const body=pinBox.querySelector('.pin-body');if(body)body.hidden=pinBox.dataset.expanded!=='1';arrow.textContent=pinBox.dataset.expanded==='1'?'Свернуть':'Развернуть'};const body=el('div');body.className='pin-body';body.hidden=!expanded;body.append(el('div',pinned.body||''),el('small',pinned.nick+' · '+when(pinned.created_at)));if(d.admin){const actions=el('div');actions.className='pin-actions';const unpin=el('button','Открепить');unpin.type='button';unpin.className='pin-unpin';unpin.onclick=()=>{if(confirm('Открепить сообщение?'))api('pin',{id:pinned.id})};actions.append(unpin);body.append(actions)}pinBox.append(head,body)}}
   const preserveChatPlayback=[...document.querySelectorAll('#log audio,#log video')].some(x=>!x.paused);
@@ -918,12 +918,12 @@ function render(d){
     const out=[],date=new Date(m.created_at),key=date.toDateString(),mine=m.nick===d.nick,system=m.nick==='🏆 СИСТЕМА';
     if(key!==day){day=key;prev='';const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';out.push(sep)}
     const a=el('article');a.className=system?'frame-announcement':mine?'me':'';
-    const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',m.nick);
-    row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';
+    const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',system?'🏆 Награды':m.nick);
+    row.className=system?'msg system':mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';who.disabled=system;
     if(!system&&frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
-    if(m.nick==='VS'){const mark=el('span','VS');mark.className='vs-mark';ava.replaceChildren(mark);ava.classList.add('vs-avatar');ava.title='VS'}else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
+    if(system){ava.textContent='🏆'}else if(m.nick==='VS'){const mark=el('span','VS');mark.className='vs-mark';ava.replaceChildren(mark);ava.classList.add('vs-avatar');ava.title='VS'}else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background=m.nick==='VS'?'linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)':'hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
-    const R=(d.ranks||{})[m.nick];if(R)who.prepend(el('em','Р'+R));
+    const R=(d.ranks||{})[m.nick];if(R&&!system)who.prepend(el('em','Р'+R));
     if(!system){ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=()=>{const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)}};
     let body=m.body;const q=body.match(/^↩ (.*)\n/);
     if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
@@ -941,7 +941,7 @@ function render(d){
     const send=emoji=>api('react',{id:m.id,emoji}).catch(()=>{});
     for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){const b=el('button',x.emoji+' '+x.n);b.type='button';if(x.my)b.className='my';b.onclick=()=>send(x.emoji);bar.append(b)}
     for(const e of ['👍','❤️','😂','🔥','😮','😢']){const b=el('button',e);b.type='button';b.onclick=()=>send(e);pick.append(b)}
-    bar.hidden=system||!have;pick.hidden=system||true;col.append(bar,pick)}
+    bar.hidden=system||!have;pick.hidden=true;col.append(bar,pick)}
    row.append(ava,col);out.push(row);return out});
   if(preserveChatPlayback){
     const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
