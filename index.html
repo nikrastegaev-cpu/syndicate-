@@ -1280,7 +1280,8 @@ const syncDmPresence=()=>{
   if(dmPresenceBusy)return;
   const peer=(!document.hidden&&dmWith&&!String(dmWith).startsWith('group:')&&$('#dm'))?dmWith:null;
   dmPresenceBusy=true;
-  db.rpc('dm_presence_set',{p_code:code,p_with:peer})
+  Promise.resolve(db.rpc('dm_presence_set',{p_code:code,p_with:peer}))
+    .then(({error})=>{if(error)console.warn('DM presence update failed:',error)})
     .catch(err=>console.warn('DM presence update failed:',err))
     .finally(()=>{dmPresenceBusy=false});
 };
