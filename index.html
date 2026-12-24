@@ -923,7 +923,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{
     const{data,error}=await supabase.createClient(URL_DB,KEY).rpc('login_camp',{p_nick:n.value,p_password:p.value});
     if(error)throw error;
-    if(data?.ok&&data.code){localStorage.setItem('code',data.code);localStorage.removeItem('lastCode');location.hash=data.code;location.reload();return}
+    if(data?.ok&&data.code){localStorage.setItem('code',data.code);localStorage.removeItem('lastCode');location.hash=data.code;return}
     say(t(data?.error==='login_locked'?'Слишком много попыток. Попробуйте через 15 минут.':'Неверный ник или пароль.'));
   }catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{b.disabled=false}};
   m.replaceChildren(el('h3',t('Вход в Syndicate')),f,el('p',t('Есть приглашение? Вставьте ссылку ниже.')),paste(),$('#status'));
