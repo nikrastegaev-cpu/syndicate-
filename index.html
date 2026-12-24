@@ -389,6 +389,7 @@ body{width:100%;max-width:100%;overflow-x:hidden}
   body nav [data-t=adm]:before{content:"🛡️"}
   body nav [data-t=profile]:before{content:"⚙️"}
   body nav .on{background:#ffffff12!important;color:#fff!important;border-radius:13px!important}
+  body nav .app-credit{position:absolute!important;left:0!important;right:0!important;bottom:calc(env(safe-area-inset-bottom,0px) / 2)!important;display:block!important;margin:0!important;padding:0!important;color:#c5d8ed!important;font-size:10px!important;font-weight:700!important;line-height:12px!important;letter-spacing:.2px!important;text-align:center!important;opacity:.72!important;pointer-events:none!important;white-space:nowrap!important}
   body nav .on:before{
     background:linear-gradient(145deg,#83e4ff,#3288c2)!important;border-color:#b9efff!important;
     box-shadow:inset 0 2px 3px #ffffffaa,inset 0 -4px 0 #205d91,0 3px 0 #102e55!important;
@@ -567,7 +568,7 @@ body.chat #cf .row .main{
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
-<nav><button data-t="home" class="on">Союз</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button></nav>
+<nav><button data-t="home" class="on">Союз</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.0.0</small></nav>
 <p id="status" role="status"></p>
 
 <section id="profile" hidden><form id="pf"><div id="ava"></div><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main">Сохранить</button></form><button type="button" id="installApp" class="main" style="width:100%;margin-top:12px">＋ Добавить на экран домой</button><button type="button" id="theme" style="width:100%;margin-top:12px"></button><h3 id="framesTitle">🏆 Секретные рамки</h3><div id="frames"></div><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button id="push" class="main" style="width:100%;margin-top:12px" hidden></button><button type="button" id="pushTest" style="width:100%;margin-top:8px" hidden>🔔 Отправить тестовое уведомление</button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></section>
