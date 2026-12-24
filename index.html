@@ -773,20 +773,30 @@ let routeMode='direct',routeCheckedAt=0,routeProbe=null;
 async function checkDirectRoute(){
   if(routeProbe)return routeProbe;
   routeProbe=(async()=>{
+    const started=performance.now();
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),600);
+    const timeout=setTimeout(()=>controller.abort(),800);
     try{
-      await nativeFetch(URL_DB+'/auth/v1/health',{method:'GET',headers:{apikey:KEY},cache:'no-store',signal:controller.signal});
+      const response=await nativeFetch(URL_DB+'/auth/v1/health',{method:'GET',headers:{apikey:KEY},cache:'no-store',signal:controller.signal});
+      if(!response.ok)throw new Error('Supabase health '+response.status);
       routeMode='direct';
     }catch(_){routeMode='relay'}
-    finally{clearTimeout(timeout);routeCheckedAt=Date.now();routeProbe=null}
+    finally{
+      clearTimeout(timeout);
+      routeCheckedAt=Date.now();
+      window.__syndicateRouteLastProbeMs=Math.round(performance.now()-started);
+      routeProbe=null;
+    }
     return routeMode;
   })();
   return routeProbe;
 }
 async function syndicateFetch(input,init){
-  let original;
-  try{original=input instanceof Request?input.url:String(input)}catch(_){return nativeFetch(input,init)}
+  let original,method;
+  try{
+    original=input instanceof Request?input.url:String(input);
+    method=String((init&&init.method)||(input instanceof Request?input.method:'GET')).toUpperCase();
+  }catch(_){return nativeFetch(input,init)}
   let target;
   try{target=new URL(original,location.href)}catch(_){return nativeFetch(input,init)}
   if(target.origin!==URL_DB)return nativeFetch(input,init);
@@ -794,10 +804,32 @@ async function syndicateFetch(input,init){
   const usingRelay=routeMode==='relay';
   if(usingRelay)target=new URL(target.pathname+target.search,RELAY_DB);
   const request=input instanceof Request?(usingRelay?new Request(target.href,input):input):target.href;
-  try{return await nativeFetch(request,init)}
-  catch(error){
-    // Do not replay a failed POST: the server may already have processed it.
-    if(!usingRelay){routeMode='relay';routeCheckedAt=Date.now()}
+  const started=performance.now();
+  try{
+    const response=await nativeFetch(request,init);
+    if(!usingRelay&&!response.ok&&response.status>=500){
+      routeMode='relay';routeCheckedAt=Date.now();
+      if(method==='GET'||method==='HEAD'){
+        const fallback=new URL(original,location.href);
+        fallback.hostname=new URL(RELAY_DB).hostname;
+        const retry=await nativeFetch(fallback.href,init);
+        window.__syndicateRouteLastSwitchMs=Math.round(performance.now()-started);
+        return retry;
+      }
+    }
+    return response;
+  }catch(error){
+    if(!usingRelay){
+      routeMode='relay';routeCheckedAt=Date.now();
+      if(method==='GET'||method==='HEAD'){
+        const fallback=new URL(original,location.href);
+        fallback.protocol=new URL(RELAY_DB).protocol;
+        fallback.host=new URL(RELAY_DB).host;
+        const retry=await nativeFetch(fallback.href,init);
+        window.__syndicateRouteLastSwitchMs=Math.round(performance.now()-started);
+        return retry;
+      }
+    }
     throw error;
   }
 }
