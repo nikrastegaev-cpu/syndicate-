@@ -1638,8 +1638,10 @@ mentionInput.addEventListener('keydown',e=>{
         message(t('Уведомления включены.'));
       }
     }catch(err){
+      // Never run the same potentially stalled state check a second time in the error path.
+      // Show the error and release the control immediately; the next tap reads the real state.
       message(t('Не получилось')+': '+(err?.message||String(err)));
-      try{const current=await state();paint(!!current.sub&&Notification.permission==='granted')}catch(_){paint(false)}
+      paint(false);
     }finally{
       busy=false;btnPush.disabled=false;
     }
