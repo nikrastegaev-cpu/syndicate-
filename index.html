@@ -491,6 +491,46 @@ body.chat #chat>.tabs button.on{
   color:#3b6f96!important;
 }
 
+/* iOS Safari: prevent the chat section's entrance animation from rasterizing the tab labels as a blurred layer. */
+body.chat #chat{
+  animation:none!important;
+  -webkit-animation:none!important;
+  transform:none!important;
+  -webkit-transform:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  opacity:1!important;
+  will-change:auto!important;
+}
+body.chat #chat .tabs,
+body.chat #chat .tabs button{
+  transition:none!important;
+  animation:none!important;
+  -webkit-animation:none!important;
+  transform:none!important;
+  -webkit-transform:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  opacity:1!important;
+  text-shadow:none!important;
+  box-shadow:none!important;
+  outline:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+body.chat #chat .tabs button{
+  font-family:RubikLocal,Arial,sans-serif!important;
+  font-weight:900!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+body.chat #chat .tabs button:focus,
+body.chat #chat .tabs button:focus-visible{
+  outline:none!important;
+  box-shadow:none!important;
+}
+
 /* VS schedule */
 #vsList article{padding:16px;background:linear-gradient(145deg,#e8f5ff,#d9ecff);color:#34445f;border:2px solid #a9d8f4;box-shadow:0 4px 0 #12345d}
 #vsList article h3,#vsAdmin h3{color:#2e5278;font-weight:900;margin-bottom:8px}
