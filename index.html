@@ -732,7 +732,7 @@ function render(d){
     const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',m.nick);
     row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';
     if(frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
-    if(m.nick==='VS'){ava.append(photo('https://dl.memuplay.com/new_market/img/com.puzala.vertical.genesis.icon.2024-11-14-03-06-33.png'));ava.style.cursor='default';ava.title='VS — Tiles Survive!'}else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
+    if(m.nick==='VS'){ava.append(photo('https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8e/87/ca/8e87ca59-1196-0231-6c49-f4cba34692c3/FPX_AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/0x0ss-85.png'));ava.style.cursor='default';ava.title='VS — Tiles Survive!'}else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background='hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
     const R=(d.ranks||{})[m.nick];if(R)who.prepend(el('em','Р'+R));
     ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=()=>{const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)};
