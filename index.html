@@ -2121,6 +2121,8 @@ const openDmTarget=(target,title,group)=>{
   let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceFile=null,voiceStarted=0,voiceTimer=null,voiceDisposed=false;
   const clearVoice=()=>{
     if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
+    if(voiceIgnoreClickTimer){clearTimeout(voiceIgnoreClickTimer);voiceIgnoreClickTimer=null}
+    voiceIgnoreClick=false;
     if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
         voiceFile=null;voiceChunks=[];voiceRecorder=null;vx.hidden=true;
     voicePointerDown=false;voiceLocked=false;voiceCancelRequested=false;voiceAutoSend=false;voiceStartPending=false;voiceStartPoint=null;voicePointerId=null;
@@ -2135,7 +2137,7 @@ const openDmTarget=(target,title,group)=>{
     record.innerHTML=icons[mode]||icons.mic;
     record.setAttribute('aria-label',mode==='send'?'Отправить запись':mode==='stop'?'Идёт запись':'Удерживайте для записи');
   };
-  let voicePointerDown=false,voiceLocked=false,voiceCancelRequested=false,voiceAutoSend=false,voiceStartPending=false,voiceStartPoint=null,voicePointerId=null,voiceIgnoreClick=false;
+  let voicePointerDown=false,voiceLocked=false,voiceCancelRequested=false,voiceAutoSend=false,voiceStartPending=false,voiceStartPoint=null,voicePointerId=null,voiceIgnoreClick=false,voiceIgnoreClickTimer=null;
   dmVoiceCleanup=()=>{
     voiceDisposed=true;voicePointerDown=false;voiceLocked=false;voiceCancelRequested=true;
     if(voiceRecorder&&voiceRecorder.state==='recording'){try{voiceRecorder.stop()}catch(e){}}
@@ -2187,7 +2189,15 @@ const openDmTarget=(target,title,group)=>{
   };
   record.addEventListener('pointerdown',e=>{
     if(e.button!==undefined&&e.button!==0)return;
-    if(voiceLocked||record.disabled||voiceStartPending)return;
+    if(voiceLocked){
+      e.preventDefault();voiceLocked=false;voiceAutoSend=true;voiceIgnoreClick=true;
+      if(voiceIgnoreClickTimer)clearTimeout(voiceIgnoreClickTimer);
+      voiceIgnoreClickTimer=setTimeout(()=>{voiceIgnoreClick=false;voiceIgnoreClickTimer=null},350);
+      status.textContent='Отправляю голосовое…';
+      if(voiceRecorder?.state==='recording')voiceRecorder.stop();
+      return;
+    }
+    if(record.disabled||voiceStartPending)return;
     e.preventDefault();voicePointerDown=true;voiceCancelRequested=false;voiceAutoSend=false;
     voicePointerId=e.pointerId;voiceStartPoint={x:e.clientX,y:e.clientY};
     try{record.setPointerCapture(e.pointerId)}catch(err){}
@@ -2199,7 +2209,7 @@ const openDmTarget=(target,title,group)=>{
     if(dx<-72){
       voiceCancelRequested=true;status.textContent='Отпустите, чтобы отменить запись';
     }else if(dy<-72){
-      voiceLocked=true;voicePointerDown=false;voiceIgnoreClick=true;record.classList.add('locked');setMicIcon('send');vx.textContent='✕ Отменить запись';vx.hidden=false;
+      voiceLocked=true;voicePointerDown=false;voiceIgnoreClick=true;if(voiceIgnoreClickTimer)clearTimeout(voiceIgnoreClickTimer);voiceIgnoreClickTimer=setTimeout(()=>{voiceIgnoreClick=false;voiceIgnoreClickTimer=null},350);record.classList.add('locked');setMicIcon('send');vx.textContent='✕ Отменить запись';vx.hidden=false;
       status.textContent='Запись закреплена. Нажмите ✓, чтобы отправить.';
     }
   });
@@ -2224,10 +2234,7 @@ const openDmTarget=(target,title,group)=>{
   record.addEventListener('pointercancel',cancelVoiceGesture);
   record.addEventListener('lostpointercapture',()=>{if(voicePointerDown)cancelVoiceGesture()});
   record.addEventListener('click',()=>{
-    if(voiceIgnoreClick){voiceIgnoreClick=false;return}
-    if(voiceLocked&&voiceRecorder?.state==='recording'){
-      voiceLocked=false;voiceAutoSend=true;voiceRecorder.stop();
-    }
+    if(voiceIgnoreClick){voiceIgnoreClick=false;if(voiceIgnoreClickTimer){clearTimeout(voiceIgnoreClickTimer);voiceIgnoreClickTimer=null}return}
   });
   const sendVoice=async()=>{
     const voice=voiceFile;if(!voice)return;record.disabled=true;vx.hidden=true;status.textContent='Отправляю голосовое…';
