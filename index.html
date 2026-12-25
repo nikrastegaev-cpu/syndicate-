@@ -924,13 +924,43 @@ body:has(#home:not([hidden])) main,body.chat main,
 #profile .profile-nick-row strong{font-size:20px!important}
 #profile .nick-edit{width:30px!important;height:30px!important;min-width:30px!important;font-size:18px!important}
 #profile .profile-game-id{margin:0 auto 2px!important;font-size:12px!important}
+
+/* Message bubble frames — 9-slice: corners stay crisp, edges stretch with text. */
+#profile .message-frames-open{margin-top:8px}
+#messageFramesPage{min-width:0}
+#messageFramesPage .frames-intro{color:#dcecff;line-height:1.35}
+.message-frames-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.message-frame-option{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 7px;border:1px solid #527da8;border-radius:14px;background:#244879;color:#fff}
+.message-frame-option.selected{outline:2px solid #70d7ff;outline-offset:1px;background:#315d8c}
+.message-frame-option img{display:block;width:100%;height:64px;object-fit:contain}
+.message-frame-option strong{font-size:13px;text-align:center}
+.message-frame-preview{margin:12px 0;padding:14px 10px;background:#16365f;border:1px solid #527da8;border-radius:14px}
+.message-frame-preview-label{display:block;margin-bottom:9px;color:#cfe6fa;font-size:12px;font-weight:800}
+.message-frame-sample{max-width:100%;width:max-content;min-width:72%;font-size:14px;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
+#log article.has-message-frame,.dm-bubble.has-message-frame{
+  box-sizing:border-box!important;
+  border:24px solid transparent!important;
+  border-image-source:var(--bubble-frame-image)!important;
+  border-image-slice:85 155 85 155 fill!important;
+  border-image-width:20px 34px 20px 34px!important;
+  border-image-repeat:stretch!important;
+  border-radius:0!important;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  padding:10px 15px!important;
+  min-height:42px;
+}
+#log article.has-message-frame{max-width:100%;overflow:visible!important}
+#log article.has-message-frame time{position:relative}
+#dmLog .dm-bubble.has-message-frame{max-width:100%;color:#283d5d!important}
+@media(max-width:420px){.message-frames-grid{gap:7px}.message-frame-option{padding:8px 5px}.message-frame-option img{height:56px}}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
 <nav><button data-t="home" class="on">Союз</button><button data-t="roster">Участники</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.0.0</small></nav>
 <p id="status" role="status"></p>
 
-<section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><form id="passwordForm"><small id="passwordLabel">Пароль для входа с других устройств</small><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Новый пароль (минимум 8 символов)"><button class="main">Сохранить пароль</button></form><button type="button" id="installApp" class="main" style="width:100%;margin-top:12px">＋ Добавить на экран домой</button><button type="button" id="theme" style="width:100%;margin-top:12px"></button><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button type="button" id="push" class="main" style="width:100%;margin-top:12px" hidden></button><button type="button" id="pushTest" style="width:100%;margin-top:8px" hidden>🔔 Отправить тестовое уведомление</button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">🏆 Секретная коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div></section>
+<section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><form id="passwordForm"><small id="passwordLabel">Пароль для входа с других устройств</small><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Новый пароль (минимум 8 символов)"><button class="main">Сохранить пароль</button></form><button type="button" id="installApp" class="main" style="width:100%;margin-top:12px">＋ Добавить на экран домой</button><button type="button" id="theme" style="width:100%;margin-top:12px"></button><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="openMessageFrames" class="frames-open message-frames-open">💬 Рамки сообщений <span>›</span></button><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button type="button" id="push" class="main" style="width:100%;margin-top:12px" hidden></button><button type="button" id="pushTest" style="width:100%;margin-top:8px" hidden>🔔 Отправить тестовое уведомление</button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">🏆 Секретная коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div><div id="messageFramesPage" hidden><button type="button" id="messageFramesBack" class="frames-back">‹ Назад в профиль</button><h3 id="messageFramesTitle">💬 Рамки сообщений</h3><p class="frames-intro">Выбери оформление пузыря. Оно будет показываться у твоих сообщений в общем и личных чатах.</p><div id="messageFramePreview" class="message-frame-preview"></div><div id="messageFrames" class="message-frames-grid"></div></div></section>
 <section id="home">
 <div class="home-brand"><strong>🌲 СОЮЗ</strong></div>
 <div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div class="home-leader"><div class="ava" id="hLeaderAvatar">👑</div><div><small>Лидер союза</small><strong id="hMe"></strong></div></div><div class="home-stat" id="hMembers"></div><div class="home-stat" id="hOnline"></div></div></div>
@@ -1072,13 +1102,15 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
     document.body.classList.toggle('chat',b.dataset.t==='chat');
     const section=$('#'+x.dataset.t);
     if(section)section.hidden=x!==b;
-    if(b.dataset.t==='profile'){$('#profileHome').hidden=false;$('#framesPage').hidden=true;}
+    if(b.dataset.t==='profile'){$('#profileHome').hidden=false;$('#framesPage').hidden=true;$('#messageFramesPage').hidden=true;}
   });
   const log=$('#log');if(log)log.scrollTop=1e9;
   if(b.dataset.t==='chat')try{chatN=0;paintDm()}catch(e){}
 });
 $('#openFrames').onclick=()=>{$('#profileHome').hidden=true;$('#framesPage').hidden=false;};
 $('#framesBack').onclick=()=>{$('#framesPage').hidden=true;$('#profileHome').hidden=false;};
+$('#openMessageFrames').onclick=()=>{$('#profileHome').hidden=true;$('#framesPage').hidden=true;$('#messageFramesPage').hidden=false;renderMessageFramePicker(data0||{});};
+$('#messageFramesBack').onclick=()=>{$('#messageFramesPage').hidden=true;$('#profileHome').hidden=false;};
 const when=t=>new Date(t).toLocaleString(lang,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 const newsSubtab=tab=>{for(const id of ['newsTab','vsTab','faqTab'])$('#'+id).classList.toggle('on',id===tab);$('#newsList').hidden=tab!=='newsTab';$('#vsPanel').hidden=tab!=='vsTab';$('#faqList').hidden=tab!=='faqTab';$('#nf').hidden=tab!=='newsTab'||$('#nf').dataset.allowed!=='1'};$('#newsTab').onclick=()=>newsSubtab('newsTab');$('#vsTab').onclick=()=>newsSubtab('vsTab');$('#faqTab').onclick=()=>newsSubtab('faqTab');
 
@@ -1300,9 +1332,41 @@ function renderVs(d){
     form.dataset.loadedDay=String(chosen);form.dataset.dirty='';
   }
 }
+
+const messageFrameCatalog=[
+  ['silver_ice','Серебряный лёд'],['gold','Золото'],['crimson','Алый клинок'],
+  ['arcane_violet','Тайная магия'],['frost_blue','Ледяной кристалл'],['emerald','Изумруд'],
+  ['pearl','Жемчужина'],['bloodsteel','Кровавая сталь'],['amethyst','Аметист'],['bronze','Бронза']
+];
+function applyMessageFrame(node,nick){
+  const frame=(data0?.message_frames||{})[nick];
+  if(!node||!frame||!messageFrameCatalog.some(([id])=>id===frame))return;
+  node.classList.add('has-message-frame');
+  node.style.setProperty('--bubble-frame-image',"url('./message-frames/"+frame+".png')");
+}
+function renderMessageFramePicker(d){
+  const current=(d.message_frames||{})[d.nick]||null;
+  const preview=$('#messageFramePreview'),grid=$('#messageFrames');
+  if(!preview||!grid)return;
+  preview.replaceChildren();
+  const label=el('small','Предпросмотр · длинный текст');label.className='message-frame-preview-label';
+  const sample=el('div','Это пример сообщения, которое переносится на несколько строк. Декоративные углы останутся чёткими.');sample.className='message-frame-sample';
+  if(current){sample.classList.add('has-message-frame');sample.style.setProperty('--bubble-frame-image',"url('./message-frames/"+current+".png')")}
+  preview.append(label,sample);
+  const none=el('button','Без рамки');none.type='button';none.className='message-frame-option'+(!current?' selected':'');none.onclick=()=>api('message_frame',{frame:null});
+  const noneText=el('strong','Обычный пузырь');none.append(noneText);
+  grid.replaceChildren(none,...messageFrameCatalog.map(([id,name])=>{
+    const button=el('button');button.type='button';button.className='message-frame-option'+(current===id?' selected':'');
+    const img=el('img');img.src='./message-frames/'+id+'.png';img.alt='';img.loading='lazy';
+    button.append(img,el('strong',name));
+    button.onclick=()=>api('message_frame',{frame:current===id?null:id});
+    return button;
+  }));
+}
+
 function render(d){
   data0=d; // Refresh current member data before private messages are painted.
-  const frames=d.frames||{},got=d.mine||[];
+  const frames=d.frames||{},messageFrames=d.message_frames||{},got=d.mine||[];
   if(earned!==null&&got.length>earned){say(t('Открыта новая рамка!'));beep(660,880,1100,1320)}earned=got.length;
   const frameCatalog=[
     ['spark','Искра','Первое сообщение в общем чате','✨'],
@@ -1342,6 +1406,7 @@ function render(d){
   const mine=(d.people||[]).find(p=>p.nick===d.nick),nickInput=$('#pf [name=nick]');
   if(nickInput.dataset.saved!==d.nick){nickInput.value=nickInput.dataset.saved=d.nick}
   $('#profileNick').textContent=d.nick||'';
+  if(!$('#messageFramesPage').hidden)renderMessageFramePicker(d);
   $('#gameIdDisplay').textContent=d.game_id?'ID: '+d.game_id:'';const nickAvailable=Date.parse(d.nick_change_available_at||'')||0,nickWait=nickAvailable-Date.now();nickInput.readOnly=nickWait>0;nickInput.title=nickWait>0?'Смена имени будет доступна '+new Date(nickAvailable).toLocaleString('ru-RU'):'';$('#editNick').disabled=nickWait>0;$('#editNick').title=nickWait>0?'Смена имени будет доступна '+new Date(nickAvailable).toLocaleString('ru-RU'):'Изменить ник';$('#nickCooldown').textContent=nickWait>0?'Имя можно будет изменить '+new Date(nickAvailable).toLocaleString('ru-RU')+'.':'Имя можно менять один раз в 24 часа.';
   $('#ava').className=frames[d.nick]?'f-'+frames[d.nick]:'';$('#ava').replaceChildren(mine&&mine.avatar?photo(mine.avatar):el('i',[...d.nick][0].toUpperCase()));$('#ava').style.cursor='pointer';$('#ava').onclick=()=>openMemberProfile(d.nick);
   $('#if').hidden=$('#me').hidden=!d.owner;if(!d.owner)$('#link').hidden=true;
@@ -1399,7 +1464,7 @@ function render(d){
   const renderedChat=d.chat.flatMap(m=>{
     const out=[],date=new Date(m.created_at),key=date.toDateString(),mine=m.nick===d.nick,system=m.nick==='🏆 СИСТЕМА';
     if(key!==day){day=key;prev='';const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';out.push(sep)}
-    const a=el('article');a.className=system?'frame-announcement':mine?'me':'';
+    const a=el('article');a.className=system?'frame-announcement':mine?'me':'';if(!system)applyMessageFrame(a,m.nick);
     const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',system?'🏆 Награды':m.nick);
     row.className=system?'msg system':mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';who.disabled=system;
     if(!system&&frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
@@ -1697,7 +1762,7 @@ const dmPoll=async(body)=>{
       if(!mine&&person?.nick){face.style.cursor='pointer';face.title='Открыть профиль';face.onclick=()=>openMemberProfile(person.nick)}
       const body=el('div');body.className='dm-content';
       if(m.nick){const sender=el('div',m.nick);sender.className='dm-sender';if(!mine){sender.style.cursor='pointer';sender.title='Открыть профиль';sender.onclick=()=>openMemberProfile(m.nick)}body.append(sender)}
-      const bubble=el('div');bubble.className='dm-bubble';bubble.append(...rich(m.body));
+      const bubble=el('div');bubble.className='dm-bubble';bubble.append(...rich(m.body));applyMessageFrame(bubble,m.nick||(mine?data0?.nick:title));
       const tm=el('small',dt.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));tm.className='dm-time';bubble.append(tm);
       if(!mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&foreign(m.body)){const translated=el('div');translated.className='dm-tr';translated.hidden=true;const go=el('button','Перевести');go.type='button';go.className='dm-translate';go.title=t('Перевести');go.setAttribute('aria-label',t('Перевести'));go.onclick=()=>{if(!translated.hidden){translated.hidden=true;go.textContent='Перевести';return}go.disabled=true;translateMsg('dm-'+(m.id||m.created_at),m.body,translated).finally(()=>{go.disabled=false;go.textContent='Скрыть'})};bubble.append(go,translated)}
       const reactions=m.reactions||[],reactionBar=el('div');reactionBar.className='dm-reactions';
