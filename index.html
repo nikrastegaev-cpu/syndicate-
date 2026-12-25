@@ -1190,7 +1190,12 @@ const saved=localStorage.getItem('code')||sessionStorage.getItem('code');
 const hash=location.hash.slice(1),joinKey=hash.startsWith('join-')?hash.slice(5):'';
 if(joinKey)localStorage.setItem('pendingJoin',joinKey);
 const activeJoin=joinKey||localStorage.getItem('pendingJoin')||'',code=activeJoin?'':(hash||saved);
-if(code){if(localStorage.getItem('code'))localStorage.setItem('code',code);else if(sessionStorage.getItem('code'))sessionStorage.setItem('code',code);else localStorage.setItem('code',code)}
+if(code){
+  if(localStorage.getItem('code'))localStorage.setItem('code',code);
+  else if(sessionStorage.getItem('code'))sessionStorage.setItem('code',code);
+  else localStorage.setItem('code',code);
+  if(hash&&!joinKey)history.replaceState(null,'',location.pathname+location.search);
+}
 addEventListener('hashchange',()=>location.reload());
 function join(){
   const f=el('form'),g=el('input'),pw=el('input'),remember=el('input'),rememberLabel=el('label'),b=el('button',t('Войти в лагерь'));
