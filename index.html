@@ -1359,6 +1359,7 @@ else{
 const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);
 let earned=null,netError=false,seen='',timer,data0;const cache={},ready={};
 const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
+let vsAvatarCache=null,vsAvatarLoaded=false;
 const api=async(action='load',data={})=>{
   const{data:d,error}=await db.rpc('api',{p_code:code,p_action:action,p_data:data});
   if(error){
@@ -1366,8 +1367,12 @@ const api=async(action='load',data={})=>{
     else if(error.message!=='taken'){netError=true;say(t('Не получилось')+': '+error.message)}
     throw error;
   }
-  const{data:vsAvatar, error:vsAvatarError}=await db.rpc('vs_bot_avatar',{p_code:code});
-  if(!vsAvatarError)d.vs_avatar=vsAvatar;
+  if(!vsAvatarLoaded){
+    const{data:vsAvatar,error:vsAvatarError}=await db.rpc('vs_bot_avatar',{p_code:code});
+    if(!vsAvatarError)vsAvatarCache=vsAvatar;
+    vsAvatarLoaded=true;
+  }
+  d.vs_avatar=vsAvatarCache;
   if(netError){netError=false;say()}render(d);return d;
 };
 const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.dataset.s){b.dataset.s=1;b.textContent=t('Точно?');return}fn()};return b};
@@ -1827,7 +1832,7 @@ $('#cancelNick').onclick=()=>{$('#nickEdit').hidden=true;$('#profileNickRow').hi
 
 $('#pfPhoto').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.main'),input=f.elements.photo,file=input.files[0];if(!file?.size){say('Сначала выберите фотографию.');return}const nick=data0?.nick||$('#pf [name=nick]').dataset.saved||$('#pf [name=nick]').value.trim();if(!nick){say('Не удалось определить ник профиля.');return}b.disabled=true;try{const img=await shrink(file);await api('profile',{nick,img});f.reset();$('#fname').textContent='';say('Фотография профиля обновлена.')}catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{input.value='';$('#fname').textContent='';b.disabled=false}};
 const vsAvatarFile=el('input');vsAvatarFile.type='file';vsAvatarFile.id='vsAvatarFile';vsAvatarFile.accept='image/*';vsAvatarFile.hidden=true;
-vsAvatarFile.onchange=async()=>{const file=vsAvatarFile.files?.[0];if(!file)return;if(data0?.owner!==true){say('Нет доступа к настройке аватара VS.');vsAvatarFile.value='';return}try{const img=await shrink(file);const{error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:img});if(error)throw error;await api();say('Аватар бота VS обновлён.')}catch(err){say('Не удалось изменить аватар VS: '+(err?.message||err))}finally{vsAvatarFile.value=''}};
+vsAvatarFile.onchange=async()=>{const file=vsAvatarFile.files?.[0];if(!file)return;if(data0?.owner!==true){say('Нет доступа к настройке аватара VS.');vsAvatarFile.value='';return}try{const img=await shrink(file);const{data:avatar,error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:img});if(error)throw error;vsAvatarCache=avatar;vsAvatarLoaded=true;await api();say('Аватар бота VS обновлён.')}catch(err){say('Не удалось изменить аватар VS: '+(err?.message||err))}finally{vsAvatarFile.value=''}};
 document.body.append(vsAvatarFile);
 $('#passwordForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button'),current=f.elements.currentPassword.value,password=f.elements.password.value;if(password.length<8){say(t('Пароль должен содержать не менее 8 символов.'));return}b.disabled=true;try{const{error}=await db.rpc('change_camp_password',{p_code:code,p_current_password:current,p_new_password:password});if(error)throw error;f.reset();say('Пароль изменён. Текущий и предыдущий пароли повторно использовать нельзя.')}catch(err){const msg=err?.message||'';say(msg.includes('password_reused')?'Нельзя повторно использовать текущий или предыдущий пароль.':msg.includes('current_password_invalid')?'Текущий пароль указан неверно.':t('Не получилось')+': '+msg)}finally{b.disabled=false}};
 $('#createRecoveryCode').onclick=async()=>{const b=$('#createRecoveryCode');if(!confirm('Создать новый код восстановления? Предыдущий код, если он был, перестанет работать.'))return;b.disabled=true;try{const{data,error}=await db.rpc('create_camp_recovery_code',{p_code:code});if(error)throw error;$('#recoveryCode').textContent=data;$('#recoveryCodeBox').hidden=false;$('#recoveryHelp').textContent='Это код восстановления аккаунта. Скопируйте и сохраните его сейчас в надёжном месте отдельно от пароля. Он показывается только один раз; если потеряете код, создайте новый. Никому его не отправляйте.'}catch(err){say('Не удалось создать код восстановления: '+(err?.message||''))}finally{b.disabled=false}};
