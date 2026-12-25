@@ -2007,21 +2007,37 @@ const dmPoll=async(body)=>{
         document.body.append(overlay);
       };
       const clearDmHold=()=>{if(dmHold){clearTimeout(dmHold);dmHold=null}};
-      let dmStartX=0,dmStartY=0,dmLongPressed=false;
-      bubble.addEventListener('pointerdown',e=>{
-        if(e.button!==undefined&&e.button!==0)return;
+      let dmX0=0,dmY0=0,dmLongPressed=false;
+      // Use the same touch lifecycle as the working public chat.
+      a.ontouchstart=e=>{
+        if(!e.touches.length||e.target.closest('button,a,audio,video,.voice-player'))return;
+        dmX0=e.touches[0].clientX;dmY0=e.touches[0].clientY;dmLongPressed=false;
+        clearDmHold();
+        dmHold=setTimeout(()=>{
+          dmHold=null;dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;
+          showDmMessageMenu();
+          setTimeout(()=>{dmSuppressTap=false},700);
+        },550);
+      };
+      a.ontouchmove=e=>{
+        if(!dmHold||!e.touches.length)return;
+        const t=e.touches[0];
+        if(Math.abs(t.clientX-dmX0)>10||Math.abs(t.clientY-dmY0)>10)clearDmHold();
+      };
+      a.ontouchend=clearDmHold;
+      a.ontouchcancel=clearDmHold;
+      bubble.oncontextmenu=e=>{
         if(e.target.closest('button,a,audio,video,.voice-player'))return;
-        clearDmHold();dmLongPressed=false;dmStartX=e.clientX;dmStartY=e.clientY;
-        dmHold=setTimeout(()=>{dmHold=null;dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;showDmMessageMenu();setTimeout(()=>{dmSuppressTap=false},900)},550);
-      });
-      bubble.addEventListener('pointermove',e=>{
-        if(!dmHold)return;
-        if(Math.hypot(e.clientX-dmStartX,e.clientY-dmStartY)>12)clearDmHold();
-      });
-      bubble.addEventListener('pointerup',clearDmHold);
-      bubble.addEventListener('pointercancel',clearDmHold);
-      bubble.addEventListener('contextmenu',e=>{if(e.target.closest('button,a,audio,video,.voice-player'))return;e.preventDefault();clearDmHold();dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;showDmMessageMenu();setTimeout(()=>{dmSuppressTap=false},900)});
-      bubble.onclick=e=>{if(dmSuppressTap||dmLongPressed){dmSuppressTap=false;dmLongPressed=false;return}if(e.target.closest('a,button,audio,video,.voice-player'))return;picker.hidden=!picker.hidden};
+        e.preventDefault();clearDmHold();dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;
+        showDmMessageMenu();setTimeout(()=>{dmSuppressTap=false},700);
+      };
+      bubble.onclick=e=>{
+        if(dmSuppressTap||dmLongPressed){dmSuppressTap=false;dmLongPressed=false;return}
+        if(e.target.closest('a,button,audio,video,.voice-player'))return;
+        const shouldOpen=picker.hidden;
+        document.querySelectorAll('.dm-reaction-picker').forEach(x=>{x.hidden=true});
+        if(shouldOpen)picker.hidden=false;
+      };
       body.append(bubble,reactionBar);a.append(face,body);rows.push(a);
     }
     box.replaceChildren(...rows);
