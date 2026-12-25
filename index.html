@@ -134,6 +134,9 @@ body:has(#dm) #cf{display:none!important}
 .dm-head h3{flex:1;color:#fff}.dm-head small{color:#c6d9ee}
 .dm-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:0}
 .dm-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 8px;border:0;border-bottom:1px solid #ffffff25;border-radius:0;background:transparent;color:#fff;text-align:left;box-shadow:none}
+.dm-conversation-row{display:flex;align-items:center;gap:5px;width:100%;border-bottom:1px solid #ffffff25}
+.dm-conversation-row>.dm-row{flex:1;min-width:0;border-bottom:0}
+.dm-conversation-delete{flex:0 0 34px;width:34px;height:34px;min-height:34px;padding:0!important;border:1px solid #d88b91!important;border-radius:9px!important;background:#7d3042!important;color:#fff!important;font-size:16px!important;box-shadow:none!important}
 .dm-avatar{width:58px;height:58px;flex:none;border:3px solid #8bdcff;border-radius:13px;overflow:hidden;display:grid;place-items:center;background:#286b9c;font-size:27px;font-weight:900;color:#fff}
 .dm-avatar img{width:100%;height:100%;object-fit:cover}
 .dm-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -1431,6 +1434,11 @@ function renderVs(d){
     feed.append(card);
   }
   const admin=$('#vsAdmin');admin.hidden=!(d.admin||d.owner);
+  let avatarButton=$('#vsAvatarChange');
+  if(d.owner===true){
+    if(!avatarButton){avatarButton=el('button','🖼️ Изменить аватар бота VS');avatarButton.type='button';avatarButton.id='vsAvatarChange';avatarButton.className='vs-publish';avatarButton.onclick=()=>$('#vsAvatarFile')?.click();admin.insertBefore(avatarButton,admin.firstChild.nextSibling)}
+    avatarButton.hidden=false;
+  }else if(avatarButton){avatarButton.hidden=true}
   if(!d.admin)return;
   const form=$('#vsEditor'),day=$('#vsEditDay'),chosen=form.dataset.loadedDay?Number(day.value):(Number(d.vs_today?.weekday)||1);
   if(!form.dataset.dirty||form.dataset.loadedDay!==String(chosen)){
@@ -1849,7 +1857,7 @@ $('#pfPhoto [name=photo]').addEventListener('change',e=>{const input=e.target,fi
   no.onclick=()=>{input.value='';$('#fname').textContent='';d.remove();URL.revokeObjectURL(img.src)};
   ok.onclick=()=>c.toBlob(b=>{if(!b)return;const dt=new DataTransfer();dt.items.add(new File([b],'avatar.jpg',{type:'image/jpeg'}));input.files=dt.files;d.remove();URL.revokeObjectURL(img.src)},'image/jpeg',.85);
   img.onload=()=>{const k=S/Math.min(img.width,img.height);x=(S-img.width*k)/2;y=(S-img.height*k)/2;document.body.append(d);draw()};img.src=URL.createObjectURL(file)});
-let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='';
+let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='',dmHoldInProgress=false;
 const dmTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
 paintDm=()=>{const n=dmTotal(),label=t('Личные')+(n?' ('+n+')':'');
   $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
@@ -1893,7 +1901,20 @@ const showDmList=(box,d)=>{
   ].sort((a,b)=>(b.time?new Date(b.time).getTime():0)-(a.time?new Date(a.time).getTime():0));
   for(const item of items){
     const p=item.kind==='direct'?personByNick(item.title):null;
-    list.append(dmRow(item.title,item.preview,item.time,item.count,p,item.kind==='group',()=>item.kind==='group'?openGroup(item.id,item.title):openDm(item.title)));
+    const row=el('div');row.className='dm-conversation-row';
+    row.append(dmRow(item.title,item.preview,item.time,item.count,p,item.kind==='group',()=>item.kind==='group'?openGroup(item.id,item.title):openDm(item.title)));
+    if(item.kind==='direct'){
+      const remove=el('button','✕');remove.type='button';remove.className='dm-conversation-delete';remove.title='Удалить весь диалог';remove.setAttribute('aria-label','Удалить весь диалог с '+item.title);
+      remove.onclick=async e=>{
+        e.stopPropagation();
+        if(!confirm('Полностью удалить всю переписку с «'+item.title+'» для обоих участников? Это действие нельзя отменить.'))return;
+        remove.disabled=true;
+        try{const{error}=await db.rpc('dm_conversation_delete',{p_code:code,p_with:item.title});if(error)throw error;dmSeen='';await dmPoll();say('Диалог полностью удалён.')}
+        catch(err){remove.disabled=false;say('Не удалось удалить диалог: '+(err?.message||err))}
+      };
+      row.append(remove);
+    }
+    list.append(row);
   }
   const actions=el('div');actions.className='dm-actions';
   const contacts=el('button','👤 Контакты');contacts.type='button';contacts.onclick=()=>showContacts(box);
@@ -1969,6 +1990,7 @@ const dmPoll=async(body)=>{
     showDmList(box,d);return
   }
   if(!same||(!body&&[...box.querySelectorAll('audio,video')].some(x=>!x.paused)))return;
+  if(dmHoldInProgress)return;
   const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
   {
     const rows=[];let day='';
@@ -2022,30 +2044,36 @@ const dmPoll=async(body)=>{
         overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
         document.body.append(overlay);
       };
-      const clearDmHold=()=>{if(dmHold){clearTimeout(dmHold);dmHold=null}};
-      let dmX0=0,dmY0=0,dmLongPressed=false;
-      // Use the same touch lifecycle as the working public chat.
-      a.ontouchstart=e=>{
-        if(!e.touches.length||e.target.closest('button,a,audio,video,.voice-player'))return;
-        dmX0=e.touches[0].clientX;dmY0=e.touches[0].clientY;dmLongPressed=false;
-        clearDmHold();
-        dmHold=setTimeout(()=>{
-          dmHold=null;dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;
-          showDmMessageMenu();
-          setTimeout(()=>{dmSuppressTap=false},700);
-        },550);
+      const clearDmHold=()=>{
+        if(dmHold){clearTimeout(dmHold);dmHold=null}
+        dmHoldInProgress=false;
       };
-      a.ontouchmove=e=>{
-        if(!dmHold||!e.touches.length)return;
+      let dmX0=0,dmY0=0,dmLongPressed=false,dmMenuShown=false;
+      const triggerDmMenu=()=>{
+        if(dmMenuShown)return;
+        dmMenuShown=true;dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;
+        showDmMessageMenu();
+        setTimeout(()=>{dmSuppressTap=false},850);
+      };
+      const startDmHold=e=>{
+        if(e.target.closest('button,a,audio,video,.voice-player'))return;
+        const t=e.touches?.[0];if(!t)return;
+        clearDmHold();dmX0=t.clientX;dmY0=t.clientY;dmLongPressed=false;dmMenuShown=false;
+        dmHoldInProgress=true;
+        dmHold=setTimeout(()=>{dmHold=null;triggerDmMenu()},600);
+      };
+      const moveDmHold=e=>{
+        if(!dmHold||!e.touches?.length)return;
         const t=e.touches[0];
-        if(Math.abs(t.clientX-dmX0)>10||Math.abs(t.clientY-dmY0)>10)clearDmHold();
+        if(Math.abs(t.clientX-dmX0)>24||Math.abs(t.clientY-dmY0)>24)clearDmHold();
       };
-      a.ontouchend=clearDmHold;
-      a.ontouchcancel=clearDmHold;
+      bubble.addEventListener('touchstart',startDmHold,{passive:true});
+      bubble.addEventListener('touchmove',moveDmHold,{passive:true});
+      bubble.addEventListener('touchend',clearDmHold,{passive:true});
+      bubble.addEventListener('touchcancel',clearDmHold,{passive:true});
       bubble.oncontextmenu=e=>{
         if(e.target.closest('button,a,audio,video,.voice-player'))return;
-        e.preventDefault();clearDmHold();dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;
-        showDmMessageMenu();setTimeout(()=>{dmSuppressTap=false},700);
+        e.preventDefault();clearDmHold();triggerDmMenu();
       };
       bubble.onclick=e=>{
         if(dmSuppressTap||dmLongPressed){dmSuppressTap=false;dmLongPressed=false;return}
