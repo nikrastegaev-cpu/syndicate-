@@ -1851,7 +1851,7 @@ vsAvatarFile.onchange=()=>{const file=vsAvatarFile.files?.[0];if(!file)return;if
 document.body.append(vsAvatarFile);
 const openVsAvatarCrop=file=>{
   const url=URL.createObjectURL(file),img=new Image(),overlay=el('div'),canvas=el('canvas'),zoom=el('input'),hint=el('small'),actions=el('div'),cancel=el('button','Отмена'),save=el('button','Сохранить аватар');
-  overlay.id='vsCrop';canvas.width=canvas.height=512;zoom.type='range';zoom.min='1';zoom.max='3';zoom.step='.01';zoom.value='1';
+  overlay.id='vsCrop';canvas.width=canvas.height=512;zoom.type='range';zoom.min='1';zoom.max='3';zoom.step='.01';zoom.value='1';zoom.disabled=true;
   hint.textContent='Перемещай фото пальцем и настрой масштаб ползунком.';
   actions.className='vs-crop-actions';cancel.type=save.type='button';save.className='main';save.disabled=true;
   actions.append(cancel,save);overlay.append(el('h3','Кадрирование VS'),canvas,zoom,hint,actions);
@@ -1868,7 +1868,7 @@ const openVsAvatarCrop=file=>{
   canvas.onpointerup=canvas.onpointercancel=()=>{pointer=null};
   overlay.addEventListener('click',e=>{if(e.target===overlay)finish()});
   save.onclick=async()=>{if(!img.naturalWidth||save.disabled)return;save.disabled=true;cancel.disabled=true;try{const image=canvas.toDataURL('image/jpeg',.88);const{data:avatar,error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:image});if(error)throw error;vsAvatarCache=avatar;vsAvatarLoaded=true;finish();await api();say('Аватар бота VS обновлён.')}catch(err){save.disabled=false;cancel.disabled=false;say('Не удалось изменить аватар VS: '+(err?.message||err))}};
-  img.onload=()=>{base=512/Math.min(img.naturalWidth,img.naturalHeight);w=img.naturalWidth*base;h=img.naturalHeight*base;x=(512-w)/2;y=(512-h)/2;zoom.value='1';save.disabled=false;draw()};
+  img.onload=()=>{base=512/Math.min(img.naturalWidth,img.naturalHeight);w=img.naturalWidth*base;h=img.naturalHeight*base;x=(512-w)/2;y=(512-h)/2;zoom.value='1';zoom.disabled=false;save.disabled=false;draw()};
   img.onerror=()=>{finish();say('Не удалось прочитать изображение')};
   document.body.append(overlay);img.src=url;
 };
