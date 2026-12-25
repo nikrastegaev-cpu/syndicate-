@@ -3937,4 +3937,21 @@ form('#nf','news');$('#newsCancelEdit').onclick=()=>{const f=$('#nf');f.reset();
 const refreshApp=()=>api().catch(showNetworkError);
 refreshApp();timer=setInterval(refreshApp,5000);
 }
-</script></body></html>
+</script>
+<script>
+(()=>{
+  const lockPortrait=()=>{
+    try{
+      const orientation=screen.orientation;
+      if(orientation&&typeof orientation.lock==='function'){
+        const result=orientation.lock('portrait-primary');
+        if(result&&typeof result.catch==='function')result.catch(()=>{});
+      }
+    }catch(_){}
+  };
+  lockPortrait();
+  window.addEventListener('pointerdown',lockPortrait,{once:true,passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(lockPortrait,150),{passive:true});
+})();
+</script>
+</body></html>
