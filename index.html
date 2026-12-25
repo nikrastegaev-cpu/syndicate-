@@ -2185,7 +2185,7 @@ const openDmTarget=(target,title,group)=>{
   if(group)head.append(groupDelete);
   const log=el('div'),status=el('small'),f=el('form'),clip=el('label','📎'),file=el('input'),i=el('input'),b=el('button','➤'),record=el('button');
   log.id='dmLog';status.id='dmStatus';file.type='file';i.type='text';i.autocomplete='off';i.placeholder='Сообщение…';i.maxLength=500;b.type='submit';b.className='main';clip.setAttribute('aria-label','Вложение');clip.append(file);
-  record.type='button';record.className='dm-record';record.title='Удерживайте для записи';record.setAttribute('aria-label','Удерживайте для записи');record.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"></path></svg>';record.hidden=group;
+  record.type='button';record.className='dm-record';record.title='Удерживайте: отпустить — отправить, вверх — закрепить, влево — отменить';record.setAttribute('aria-label','Удерживайте для записи');record.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"></path></svg>';record.hidden=group;
   const preview=el('div');preview.className='dm-voice-preview';preview.hidden=true;
   const previewAudio=el('audio');previewAudio.controls=true;previewAudio.preload='metadata';
   const previewActions=el('div');previewActions.className='dm-voice-actions';
@@ -2220,7 +2220,7 @@ const openDmTarget=(target,title,group)=>{
   const startVoiceRecording=async()=>{
     if(voiceStartPending||voiceRecorder?.state==='recording'||voiceFile)return;
     if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){status.textContent='Запись голоса не поддерживается этим браузером.';voicePointerDown=false;return}
-    voiceStartPending=true;voiceDisposed=false;record.disabled=true;status.textContent='Запрашиваю доступ к микрофону…';
+    voiceStartPending=true;voiceDisposed=false;status.textContent='Запрашиваю доступ к микрофону…';
     try{
       voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
       voiceStartPending=false;
@@ -2264,7 +2264,7 @@ const openDmTarget=(target,title,group)=>{
   };
   record.addEventListener('pointerdown',e=>{
     if(e.button!==undefined&&e.button!==0)return;
-    if(voiceLocked||voiceFile||record.disabled)return;
+    if(voiceLocked||voiceFile||record.disabled||voiceStartPending)return;
     e.preventDefault();voicePointerDown=true;voiceCancelRequested=false;voiceAutoSend=false;
     voicePointerId=e.pointerId;voiceStartPoint={x:e.clientX,y:e.clientY};
     try{record.setPointerCapture(e.pointerId)}catch(err){}
