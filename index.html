@@ -2230,6 +2230,23 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #dm>form>button,#dm>form>label{height:40px!important;min-height:40px!important;border-radius:50%!important}
 @media(max-width:700px){#adm #tools:not([hidden]){padding:13px;margin-top:8px}#profile{padding-top:7px}#profile #profileHome,#profile #settingsPage,#profile #framesPage{padding:14px 12px}.member-profile-card{padding:14px}#dm .dm-row{min-height:70px}}
 
+
+/* Private conversation polish — presentation only; message handlers and media controls stay untouched. */
+#dm:has(> #dmStatus){gap:9px;background:linear-gradient(180deg,#214f78 0%,#183d65 100%);padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#dm:has(> #dmStatus)>.dm-head:not(.dm-navigation){min-height:54px;padding:7px 9px 7px 13px;border:1px solid #ffffff25;border-radius:16px;background:linear-gradient(135deg,#367eaa,#24577f);box-shadow:0 5px 16px #071d3655}
+#dm:has(> #dmStatus)>.dm-head h3{font-size:17px;font-weight:900;letter-spacing:.15px}
+#dm:has(> #dmStatus)>.dm-head small{padding:4px 8px;border:1px solid #ffffff2b;border-radius:99px;background:#ffffff12;font-size:10px}
+#dm:has(> #dmStatus) #dmLog{padding:12px 9px;background:linear-gradient(180deg,#153f6a,#12375e);border:1px solid #ffffff12;border-radius:17px;box-shadow:inset 0 1px 5px #061b3030;overscroll-behavior:contain}
+#dm:has(> #dmStatus) #dmStatus{padding:0 5px;color:#d9eafa;font-size:11px;line-height:1.35}
+#dm:has(> #dmStatus)>form{min-height:62px;gap:8px;padding:8px!important;border:1px solid #8bc6e8;border-radius:19px!important;background:linear-gradient(135deg,#286b99,#20547e)!important;box-shadow:0 5px 16px #071d3655}
+#dm:has(> #dmStatus)>form>input:not([type=file]){height:46px!important;min-height:46px!important;padding:0 15px;border:1px solid #b5d8ee!important;border-radius:23px!important;background:#f4f8fc!important;color:#203d59!important;box-shadow:inset 0 1px 2px #153b5c20;font-size:15px}
+#dm:has(> #dmStatus)>form>input::placeholder{color:#7189a0}
+#dm:has(> #dmStatus)>form>button,#dm:has(> #dmStatus)>form>label{width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px;border:1px solid #9edcff!important;border-radius:50%!important;background:#347eae!important;color:#fff!important;box-shadow:0 3px 0 #17476c!important;font-size:21px!important}
+#dm:has(> #dmStatus)>form>button.main{border-color:#a9e5ff!important;background:linear-gradient(145deg,#65d2fa,#2589d3)!important;box-shadow:0 3px 0 #14558b!important}
+#dm:has(> #dmStatus)>form>.dm-record{border-color:#9edcff!important;background:#1e608e!important}
+#dm:has(> #dmStatus)>form>button:active,#dm:has(> #dmStatus)>form>label:active{transform:scale(.94);box-shadow:none!important}
+@media(max-width:390px){#dm:has(> #dmStatus){padding-left:8px;padding-right:8px}#dm:has(> #dmStatus)>form{gap:6px;padding:7px!important}#dm:has(> #dmStatus)>form>button,#dm:has(> #dmStatus)>form>label{width:40px!important;height:40px!important;min-height:40px!important;flex-basis:40px}#dm:has(> #dmStatus)>form>input:not([type=file]){height:42px!important;min-height:42px!important;padding:0 11px}}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1 id="pageTitle">Союз</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
