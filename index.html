@@ -1978,6 +1978,10 @@ body:has(#home:not([hidden])) .tiles button>span{display:block!important;flex:1 
 #dm form>input:not([type=file]){height:40px!important;min-height:40px!important;padding:0 12px!important}
 #dm form label,#dm form>button,#dm form>.dm-record{width:36px!important;height:36px!important;min-height:36px!important}
 #dm form>.dm-record{padding:5px!important}
+
+/* Make only the DM send and voice-record controls perfectly circular. */
+#dm form>button.main,#dm form>.dm-record{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex:0 0 36px!important;border-radius:50%!important;box-sizing:border-box!important}
+#dm form>.dm-record{padding:5px!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
