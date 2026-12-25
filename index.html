@@ -1737,41 +1737,35 @@ body:has(#home:not([hidden])) .home-stat{
 :is(#log,#dmLog) .msg article:has(.voice-player) .voice-sent-time{color:#d5e6f7!important}
 
 
-/* Restore the proven Telegram-style tails for regular chat bubbles. */
-:is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player)){
+/* Restore stable Telegram-style tails for all chat bubbles. */
+:is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player)),
+:is(#log,#dmLog) .msg:not(.me) article:has(.voice-player) .voice-player{
   border-radius:16px 16px 16px 5px!important;
   overflow:visible!important;
 }
-:is(#log,#dmLog) .msg.me article:not(:has(.voice-player)){
+:is(#log,#dmLog) .msg.me article:not(:has(.voice-player)),
+:is(#log,#dmLog) .msg.me article:has(.voice-player) .voice-player{
   border-radius:16px 16px 5px 16px!important;
   overflow:visible!important;
 }
-:is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player))::after,
-:is(#log,#dmLog) .msg:not(.me) article .voice-player::after{
+:is(#log,#dmLog) .msg article:not(:has(.voice-player))::after,
+:is(#log,#dmLog) .msg article .voice-player::after{
   content:"";
   position:absolute;
   bottom:5px;
-  left:-5px;
   width:10px;
   height:13px;
   background:inherit;
   clip-path:polygon(100% 0,100% 100%,0 100%,38% 66%,0 0);
   pointer-events:none;
 }
-:is(#log,#dmLog) .msg.me article:not(:has(.voice-player))::after{
-  left:auto;
-  right:-5px;
-  transform:scaleX(-1);
+:is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player))::after,
+:is(#log,#dmLog) .msg:not(.me) article .voice-player::after{
+  left:-5px;
+  right:auto;
+  transform:none;
 }
-/* Voice messages get the same attached tail, mirrored for outgoing messages. */
-:is(#log,#dmLog) .msg:not(.me) article:has(.voice-player) .voice-player{
-  border-radius:19px 19px 19px 5px!important;
-  overflow:visible!important;
-}
-:is(#log,#dmLog) .msg.me article:has(.voice-player) .voice-player{
-  border-radius:19px 19px 5px 19px!important;
-  overflow:visible!important;
-}
+:is(#log,#dmLog) .msg.me article:not(:has(.voice-player))::after,
 :is(#log,#dmLog) .msg.me article .voice-player::after{
   left:auto;
   right:-5px;
