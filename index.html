@@ -1741,6 +1741,52 @@ body:has(#home:not([hidden])) .home-stat{
 :is(#log,#dmLog) .msg article:has(.voice-player) .voice-times,
 :is(#log,#dmLog) .msg article:has(.voice-player) .voice-sent-time{color:#d5e6f7!important}
 
+
+/* Telegram-like bubble silhouettes and attached tails for text and voice messages. */
+/* Regular incoming/outgoing message bubbles. */
+:is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player)){
+  border-radius:16px 16px 16px 5px!important;
+  overflow:visible!important;
+}
+:is(#log,#dmLog) .msg.me article:not(:has(.voice-player)){
+  border-radius:16px 16px 5px 16px!important;
+  overflow:visible!important;
+}
+:is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player))::after,
+:is(#log,#dmLog) .msg article .voice-player::after{
+  content:"";
+  position:absolute;
+  bottom:5px;
+  left:-5px;
+  width:10px;
+  height:13px;
+  background:inherit;
+  clip-path:polygon(100% 0,100% 100%,0 100%,38% 66%,0 0);
+  pointer-events:none;
+}
+:is(#log,#dmLog) .msg.me article:not(:has(.voice-player))::after{
+  left:auto;
+  right:-5px;
+  transform:scaleX(-1);
+}
+/* Voice player: Telegram-style rounded bubble with a small attached tail.
+   Keep the existing message-matched colors and play button exactly as they are. */
+:is(#log,#dmLog) .msg:not(.me) article:has(.voice-player) .voice-player{
+  border-radius:16px 16px 16px 5px!important;
+  overflow:visible!important;
+}
+:is(#log,#dmLog) .msg.me article:has(.voice-player) .voice-player{
+  border-radius:16px 16px 5px 16px!important;
+  overflow:visible!important;
+}
+:is(#log,#dmLog) .msg.me article .voice-player::after{
+  left:auto;
+  right:-5px;
+  transform:scaleX(-1);
+}
+/* Keep the edited marker readable. */
+:is(#log,#dmLog) .msg article .edited-label{color:#fff!important;opacity:1!important}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
