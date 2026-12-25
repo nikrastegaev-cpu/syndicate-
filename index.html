@@ -1824,13 +1824,14 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 #dmLog .msg.me{justify-content:flex-end!important}
 #dmLog .msg>.col{grid-area:auto!important;display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-self:auto!important;width:fit-content!important;max-width:88%!important;min-width:0!important;padding:0!important;margin:0!important;gap:0!important}
 #dmLog .msg.me>.col{align-items:flex-end!important}
-/* Telegram-like reaction capsule sits just below the bubble; a tiny lift visually groups it with the message. */
-#dmLog .msg:has(.rc:not(.rp) button){transform:translateY(-2px)!important}
-#dmLog .rc:not(.rp){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:3px;width:max-content;max-width:100%;padding:3px 7px;margin:-2px 0 1px 5px;background:#e8f1fb;border:1px solid #c5d8eb;border-radius:16px;box-shadow:0 2px 5px #06142630}
-#dmLog .msg.me .rc:not(.rp){align-self:flex-end;margin: -2px 5px 1px 0}
-#dmLog .rc:not(.rp)[hidden]{display:none!important}
-#dmLog .rc:not(.rp) button{float:none!important;display:inline-flex!important;align-items:center;justify-content:center;min-width:25px;min-height:23px;padding:1px 4px!important;margin:0!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#24466b!important;font-size:13px!important;font-weight:700!important;line-height:1.2!important;box-shadow:none!important}
-#dmLog .rc:not(.rp) button.my{background:#d2e5f8!important;box-shadow:inset 0 0 0 1px #8fb8df!important}
+/* Telegram-style reaction capsule is embedded inside each message bubble, including voice notes. */
+:is(#log,#dmLog) .msg article .rc:not(.rp){display:inline-flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:3px;width:max-content;max-width:100%;padding:3px 7px!important;margin:4px 0 1px 4px!important;background:#e8f1fb!important;border:1px solid #c5d8eb!important;border-radius:16px!important;box-shadow:0 2px 5px #06142630!important;vertical-align:middle}
+:is(#log,#dmLog) .msg.me article .rc:not(.rp){margin-left:4px!important;margin-right:4px!important}
+:is(#log,#dmLog) .msg article .rc:not(.rp)[hidden]{display:none!important}
+:is(#log,#dmLog) .msg article .rc:not(.rp) button{float:none!important;display:inline-flex!important;align-items:center;justify-content:center;min-width:25px;min-height:23px;padding:1px 4px!important;margin:0!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#24466b!important;font-size:13px!important;font-weight:700!important;line-height:1.2!important;box-shadow:none!important}
+:is(#log,#dmLog) .msg article .rc:not(.rp) button.my{background:#d2e5f8!important;box-shadow:inset 0 0 0 1px #8fb8df!important}
+:is(#log,#dmLog) .msg article .voice-player .rc:not(.rp){grid-column:1/-1;align-self:start;margin:3px 0 0 0!important}
+:is(#log,#dmLog) .msg article:has(.rc:not(.rp) button){transform:translateY(-1px)!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -2457,7 +2458,7 @@ function render(d){
       a.append(pick);
       a.onclick=e=>{
         if(suppressChatTap){suppressChatTap=false;return}
-        if(e.target.closest('a,button,audio,video,.voice-player'))return;
+        if(e.target.closest('a,button,audio,video,.voice-play'))return;
         const shouldOpen=pick.hidden;
         document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});
         if(shouldOpen)pick.hidden=false;
@@ -2901,8 +2902,9 @@ const dmPoll=async(body)=>{
       row.ontouchcancel=resetSwipe;
       a.oncontextmenu=e=>{if(e.target.closest('.rp,.dm-translate'))return;e.preventDefault();openMenu();longPressed=false};
       a.addEventListener('click',e=>{if(suppressTap&&e.target!==a){e.preventDefault();e.stopPropagation()}},true);
-      a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(e.target.closest('a,button,img,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open};
-      col.append(a,bar);row.append(col);rows.push(row);
+      a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(e.target.closest('a,button,img,audio,video,.voice-play'))return;const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open};
+      const voicePlayer=a.querySelector('.voice-player');if(voicePlayer)voicePlayer.append(bar);else a.append(bar);
+      col.append(a);row.append(col);rows.push(row);
     }
     box.replaceChildren(...rows);
   }
