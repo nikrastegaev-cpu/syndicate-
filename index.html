@@ -1004,13 +1004,13 @@ body:has(#home:not([hidden])) main,body.chat main,
 #log .msg article{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 #log .msg article *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 
-/* Public chat: position the nickname independently; never let it size or reshape the bubble. */
-#log .msg{position:relative!important;display:flex!important;align-items:flex-end!important;gap:7px!important;max-width:94%!important;padding-top:17px!important;box-sizing:border-box!important}
-#log .msg>.col{display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:fit-content!important;max-width:calc(100% - 50px)!important;min-width:0!important;position:static!important;padding:0!important;margin:0!important}
+/* Public chat: nickname and bubble are siblings. Neither controls the other's size or position. */
+#log .msg{position:relative!important;display:flex!important;align-items:flex-start!important;gap:8px!important;max-width:92%!important;padding-top:0!important;box-sizing:border-box!important}
+#log .msg>.who{position:absolute!important;top:0!important;left:54px!important;right:auto!important;display:block!important;align-self:auto!important;flex:none!important;width:max-content!important;max-width:calc(100% - 61px)!important;min-height:0!important;line-height:17px!important;padding:0 6px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#log .msg.me>.who{left:auto!important;right:54px!important}
+#log .msg>.col{display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:fit-content!important;max-width:calc(100% - 54px)!important;min-width:0!important;position:relative!important;padding:17px 0 0!important;margin:0!important;box-sizing:border-box!important}
 #log .msg.me>.col{align-items:flex-end!important}
-#log .msg>.col>.who{position:absolute!important;top:0!important;left:54px!important;right:auto!important;display:block!important;align-self:auto!important;flex:none!important;width:max-content!important;max-width:calc(100% - 61px)!important;min-height:0!important;line-height:17px!important;padding:0 6px 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-#log .msg.me>.col>.who{left:auto!important;right:54px!important}
-#log .msg>.ava{align-self:flex-end!important;margin:0!important}
+#log .msg.me>.ava{margin-top:17px!important}
 #log .msg article{display:flow-root!important;flex:none!important;width:fit-content!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;position:relative!important}
 #log .msg article time{display:block!important;float:none!important;clear:both!important;width:max-content!important;max-width:100%!important;margin:4px 0 0 auto!important;text-align:right!important;line-height:1.15!important}
 #log .msg article .voice-player time{position:absolute!important;right:8px!important;bottom:5px!important;margin:0!important}
@@ -1599,7 +1599,7 @@ function render(d){
     if(m.edited_at){const edited=el('small','ред.');edited.className='edited-label';sentAt.append(edited)}
     const voiceBox=a.querySelector('.voice-player');if(voiceBox){sentAt.className='voice-sent-time';voiceBox.append(sentAt)}else a.append(sentAt);
 
-    col.append(who,a);
+    col.append(a);
     // Public-chat reactions: tap the bubble to open the picker; tap an emoji to send.
     {
       const bar=el('div'),pick=el('div');
@@ -1633,7 +1633,7 @@ function render(d){
       bar.hidden=system||!have;
       col.append(bar);
     }
-   row.append(ava,col);out.push(row);return out});
+   row.append(ava,who,col);out.push(row);return out});
   if(preserveChatPlayback){
     const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
     let pendingDay=null;const additions=[];
