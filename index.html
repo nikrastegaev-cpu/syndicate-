@@ -970,6 +970,21 @@ body:has(#home:not([hidden])) main,body.chat main,
 .chat-message-edit-input{width:100%;resize:vertical;min-height:100px;background:#fff;color:#1d2b4f;border:1px solid #a9c4df;border-radius:12px;padding:10px}
 .chat-message-menu-buttons{display:flex;gap:8px}.chat-message-menu-buttons button{flex:1;min-height:42px}
 #log .edited-label{display:inline-block;margin-left:4px;font-size:10px;color:#6d7280;font-style:italic;float:none}
+
+/* Compact message sizing: keep timestamps on their own line instead of letting the float widen short bubbles. */
+#log .msg>.col{width:fit-content;max-width:calc(100% - 54px);min-width:0;position:relative}
+#log .msg article{width:fit-content;max-width:100%;box-sizing:border-box;display:flow-root;position:relative}
+#log .msg article time{display:block;float:none!important;clear:both;width:max-content;max-width:100%;margin:4px 0 0 auto!important;text-align:right;line-height:1.15}
+#log .msg article .voice-player time{position:absolute!important;right:8px!important;bottom:5px!important;margin:0!important}
+/* Small reaction picker anchored above the message bubble. */
+#log .msg article .rp{position:absolute;z-index:30;left:0;bottom:calc(100% + 7px);display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:3px;width:max-content;max-width:min(94vw,300px);padding:5px 7px;margin:0;background:#173c68;border:1px solid #78add4;border-radius:22px;box-shadow:0 5px 16px #0005;white-space:nowrap}
+#log .msg.me article .rp{left:auto;right:0}
+#log .msg article .rp button{float:none!important;display:grid;place-items:center;min-width:30px;height:30px;padding:0 3px;margin:0;border:0;border-radius:50%;background:transparent;color:#fff;font-size:20px;line-height:1}
+#log .msg article .rp button:active{background:#ffffff30}
+#log .msg article .rp[hidden]{display:none!important}
+/* Prevent iOS text selection/callout from competing with the long-press message menu. */
+#log .msg article{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+#log .msg article *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1556,11 +1571,11 @@ function render(d){
     const voiceBox=a.querySelector('.voice-player');if(voiceBox){sentAt.className='voice-sent-time';voiceBox.append(sentAt)}else a.append(sentAt);
 
     col.append(who,a);
-    {const bar=el('div'),pick=el('div'),have=(d.reacts||[]).some(x=>x.id===m.id);bar.className='rc';pick.className='rc';pick.hidden=true;a.onclick=e=>{if(suppressChatTap){suppressChatTap=false;return}if(system||e.target.closest('a,button,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);pick.hidden=!open};pick.classList.add('rp');
+    {const bar=el('div'),pick=el('div'),have=(d.reacts||[]).some(x=>x.id===m.id);bar.className='rc';pick.className='rc rp';pick.hidden=true;a.append(pick);a.onclick=e=>{if(suppressChatTap){suppressChatTap=false;return}if(system||e.target.closest('a,button,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);pick.hidden=!open};
     const send=emoji=>api('react',{id:m.id,emoji}).catch(()=>{});
     for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){const b=el('button',x.emoji+' '+x.n);b.type='button';if(x.my)b.className='my';b.onclick=()=>send(x.emoji);bar.append(b)}
     for(const e of ['👍','❤️','😂','🔥','😮','😢']){const b=el('button',e);b.type='button';b.onclick=()=>send(e);pick.append(b)}
-    bar.hidden=system||!have;pick.hidden=true;col.append(bar,pick)}
+    bar.hidden=system||!have;pick.hidden=true;col.append(bar)}
    row.append(ava,col);out.push(row);return out});
   if(preserveChatPlayback){
     const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
