@@ -1997,7 +1997,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   const log=$('#log');if(log)log.scrollTop=1e9;
   if(b.dataset.t==='chat')try{chatN=0;paintDm()}catch(e){}
 });
-$('#faqBack').onclick=()=>document.querySelector('nav [data-t=home]').click();\n$('#openFrames').onclick=()=>{$('#profileHome').hidden=true;$('#settingsPage').hidden=true;$('#framesPage').hidden=false;};
+$('#faqBack').onclick=()=>document.querySelector('nav [data-t=home]').click();
+$('#openFrames').onclick=()=>{$('#profileHome').hidden=true;$('#settingsPage').hidden=true;$('#framesPage').hidden=false;};
 $('#settingsOpen').onclick=()=>{$('#profileHome').hidden=true;$('#framesPage').hidden=true;$('#settingsPage').hidden=false;};
 $('#settingsBack').onclick=()=>{$('#settingsPage').hidden=true;$('#profileHome').hidden=false;};
 $('#framesBack').onclick=()=>{$('#framesPage').hidden=true;$('#profileHome').hidden=false;$('#settingsPage').hidden=true;};
