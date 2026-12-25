@@ -1606,7 +1606,7 @@ function render(d){
       resetSwipe();
     };
     row.ontouchcancel=resetSwipe;
-    a.oncontextmenu=e=>{e.preventDefault();clearHold();longPressed=true;suppressChatTap=true;showChatMessageMenu();setTimeout(()=>{suppressChatTap=false},700)};
+    a.oncontextmenu=e=>{e.preventDefault();clearHold();longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)};
     if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>{if(!box.hidden){box.hidden=true;return}translateMsg(m.id,body,box)};a.append(box,go)}
     const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
     if(m.edited_at){const edited=el('small','ред.');edited.className='edited-label';sentAt.append(edited)}
