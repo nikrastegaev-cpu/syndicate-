@@ -868,6 +868,19 @@ body:has(#home:not([hidden])) main,body.chat main,
 #dmLog .dm-message.me>.dm-face:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______)[class*="f-"]{margin-left:5px!important;margin-right:9px!important}
 #dmLog .dm-message>.dm-face:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______).f-test{margin-left:13px!important}
 #dmLog .dm-message.me>.dm-face:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______).f-test{margin-left:5px!important;margin-right:13px!important}
+
+/* Final precise sizing and chat-thumbnail alignment. */
+#profile #pf #ava.f-test{
+  width:88px!important;height:88px!important;min-width:88px!important;min-height:88px!important;
+  margin:32px auto 28px!important;transform:none!important;
+}
+#hLeaderAvatar.ava.f-test{
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+}
+.f-test{--k:1.18!important}
+#log .msg>.ava,#dmLog .dm-message>.dm-face{
+  transform:translateY(-6px)!important;
+}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
