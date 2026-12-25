@@ -924,6 +924,10 @@ body:has(#home:not([hidden])) main,body.chat main,
 #profile .profile-nick-row strong{font-size:20px!important}
 #profile .nick-edit{width:30px!important;height:30px!important;min-width:30px!important;font-size:18px!important}
 #profile .profile-game-id{margin:0 auto 2px!important;font-size:12px!important}
+#firstNickGate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:#102b4eeF}
+.first-nick-card{width:min(100%,420px);display:grid;gap:14px;padding:24px;background:#fff;color:#203553;border:2px solid #7ec9f4;border-radius:20px;box-shadow:0 18px 60px #0008}
+.first-nick-card h2{margin:0;text-align:center}.first-nick-card p{margin:0;text-align:center;color:#536b88}
+.remember-row{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 2px}.remember-row input{width:19px;height:19px;accent-color:#2481cc}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1181,43 +1185,53 @@ let latestNews=0;
 const dot=()=>{const fresh=latestNews>+(localStorage.getItem('seenNews')||0),open=!$('#news').hidden&&!document.hidden;if(fresh&&open)return seeNews();document.querySelectorAll('[data-t=news],.tiles [data-tile=news]').forEach(e=>e.classList.toggle('fresh',fresh))};
 const seeNews=()=>{localStorage.setItem('seenNews',latestNews);dot()};
 const swRegistration=('serviceWorker' in navigator)?navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>null):Promise.resolve(null);
+const persistAuth=(token,remember)=>{localStorage.removeItem('code');sessionStorage.removeItem('code');(remember?localStorage:sessionStorage).setItem('code',token);localStorage.removeItem('lastCode')};
+const saved=localStorage.getItem('code')||sessionStorage.getItem('code');
 const hash=location.hash.slice(1),joinKey=hash.startsWith('join-')?hash.slice(5):'';
-const saved=localStorage.getItem('code');
-if(joinKey&&!saved)localStorage.setItem('pendingJoin',joinKey);
-const activeJoin=joinKey||(!saved?localStorage.getItem('pendingJoin')||'':''),code=joinKey?saved:hash||saved;
-if(code){localStorage.setItem('code',code);if(joinKey)history.replaceState(null,'','#'+code)}
+const activeJoin=joinKey||(!saved?localStorage.getItem('pendingJoin')||'':''),code=joinKey?'':(hash||saved);
+if(code){if(localStorage.getItem('code'))localStorage.setItem('code',code);else if(sessionStorage.getItem('code'))sessionStorage.setItem('code',code);else localStorage.setItem('code',code)}
 addEventListener('hashchange',()=>location.reload());
 function join(){
-  const f=el('form'),i=el('input'),g=el('input'),pw=el('input'),b=el('button',t('Войти в лагерь'));
+  const f=el('form'),g=el('input'),pw=el('input'),remember=el('input'),rememberLabel=el('label'),b=el('button',t('Войти в лагерь'));
   const draftKey='joinDraft:'+activeJoin;
   let draft={};try{draft=JSON.parse(localStorage.getItem(draftKey)||'{}')}catch(_){}
-  i.value=draft.nick||'';g.value=draft.gameId||'';
-  const saveDraft=()=>localStorage.setItem(draftKey,JSON.stringify({nick:i.value,gameId:g.value}));
-  i.addEventListener('input',saveDraft);g.addEventListener('input',saveDraft);
-  i.placeholder=t('Ваш ник в игре');i.required=true;i.maxLength=24;
-  g.placeholder=t('Игровой ID (уникальный)');g.required=true;g.minLength=3;g.maxLength=40;g.autocomplete='off';
-  pw.type='password';pw.placeholder=t('Новый пароль (минимум 8 символов)');pw.required=true;pw.minLength=8;pw.maxLength=72;pw.autocomplete='new-password';
-  b.className='main';f.append(i,g,pw,b);
+  g.value=draft.gameId||'';
+  const saveDraft=()=>localStorage.setItem(draftKey,JSON.stringify({gameId:g.value}));
+  g.addEventListener('input',saveDraft);
+  g.placeholder=t('Игровой ID (уникальный)');g.required=true;g.minLength=3;g.maxLength=40;g.autocomplete='username';
+  pw.type='password';pw.placeholder=t('Пароль (минимум 8 символов)');pw.required=true;pw.minLength=8;pw.maxLength=72;pw.autocomplete='new-password';
+  remember.type='checkbox';remember.checked=true;rememberLabel.className='remember-row';rememberLabel.append(remember,el('span',t('Запомнить меня')));
+  b.className='main';f.append(g,pw,rememberLabel,b);
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;
-    const client=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);const{data,error}=await client.rpc('join_camp',{p_join:activeJoin,p_nick:i.value,p_game_id:g.value.trim()});
-    if(error){b.disabled=false;return say(t(error.message==='taken'?'Этот ник уже занят.':error.message==='game_id_taken'?'Этот игровой ID уже зарегистрирован.':error.message==='game_id_required'?'Укажите игровой ID (от 3 до 40 символов).':error.message==='invite'?'Ссылка больше не действует.':'Не получилось'))}
-    const passResult=await client.rpc('set_camp_password',{p_code:data,p_password:pw.value});localStorage.setItem('code',data);localStorage.removeItem(draftKey);localStorage.removeItem('pendingJoin');location.hash=data;if(passResult.error)say(t('Не получилось')+': '+passResult.error.message)};
-  document.querySelector('main').replaceChildren(f,$('#status'));
+    try{
+      const client=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);
+      const provisional='__pending__'+g.value.trim().replace(/[^a-zA-Z0-9_-]/g,'').slice(0,20);
+      const{data,error}=await client.rpc('join_camp',{p_join:activeJoin,p_nick:provisional,p_game_id:g.value.trim()});
+      if(error)throw error;
+      const passResult=await client.rpc('set_camp_password',{p_code:data,p_password:pw.value});
+      if(passResult.error)throw passResult.error;
+      persistAuth(data,remember.checked);localStorage.removeItem(draftKey);localStorage.removeItem('pendingJoin');location.hash=data;
+    }catch(err){
+      const msg=err?.message||'';
+      say(t(msg==='taken'?'Этот ник уже занят.':msg==='game_id_taken'?'Этот игровой ID уже зарегистрирован.':msg==='game_id_required'?'Укажите игровой ID (от 3 до 40 символов).':msg==='invite'?'Ссылка больше не действует.':msg==='password_length'?'Пароль должен содержать не менее 8 символов.':'Не получилось')+(msg&& !['taken','game_id_taken','game_id_required','invite','password_length'].includes(msg)?': '+msg:''));
+    }finally{b.disabled=false}
+  };
+  document.querySelector('main').replaceChildren(el('h3',t('Регистрация в Syndicate')),f,$('#status'));
 }
 const paste=()=>{const i=el('input');i.placeholder=t('Вставьте ссылку-приглашение');i.style.width='100%';i.onchange=()=>{const c=i.value.trim().split('#').pop();if(c)location.hash=c};return i};
 const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main');
-  const f=el('form'),n=el('input'),p=el('input'),b=el('button',t('Войти'));
-  n.placeholder=t('Ваш ник в игре');n.required=true;n.maxLength=24;n.autocomplete='username';
+  const f=el('form'),n=el('input'),p=el('input'),remember=el('input'),rememberLabel=el('label'),b=el('button',t('Войти'));
+  n.placeholder=t('Игровой ID');n.required=true;n.maxLength=40;n.autocomplete='username';
   p.type='password';p.placeholder=t('Пароль');p.required=true;p.autocomplete='current-password';
-  b.className='main';f.append(n,p,b);
+  remember.type='checkbox';remember.checked=true;rememberLabel.className='remember-row';rememberLabel.append(remember,el('span',t('Запомнить меня')));
+  b.className='main';f.append(n,p,rememberLabel,b);
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{
-    const{data,error}=await supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS).rpc('login_camp',{p_nick:n.value,p_password:p.value});
+    const{data,error}=await supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS).rpc('login_camp',{p_game_id:n.value.trim(),p_password:p.value});
     if(error)throw error;
-    if(data?.ok&&data.code){localStorage.setItem('code',data.code);localStorage.removeItem('lastCode');location.hash=data.code;return}
-    say(t(data?.error==='login_locked'?'Слишком много попыток. Попробуйте через 15 минут.':'Неверный ник или пароль.'));
+    if(data?.ok&&data.code){persistAuth(data.code,remember.checked);location.hash=data.code;return}
+    say(t(data?.error==='login_locked'?'Слишком много попыток. Попробуйте через 15 минут.':'Неверный игровой ID или пароль.'));
   }catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{b.disabled=false}};
-  m.replaceChildren(el('h3',t('Вход в Syndicate')),f,el('p',t('Есть приглашение? Вставьте ссылку ниже.')),paste(),$('#status'));
-  const old=localStorage.getItem('lastCode');if(old){const again=el('button','Войти снова');again.type='button';again.className='main';again.style.cssText='width:100%;margin-top:12px';again.onclick=()=>{localStorage.setItem('code',old);location.hash=old;location.reload()};m.append(again)}
+  m.replaceChildren(el('h3',t('Вход в Syndicate')),f,el('p',t('Есть приглашение? Вставьте ссылку ниже.')),paste(),$('#status'))}
 };
 
 if(!code)lock();
@@ -1228,7 +1242,7 @@ const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return
 const api=async(action='load',data={})=>{
   const{data:d,error}=await db.rpc('api',{p_code:code,p_action:action,p_data:data});
   if(error){
-    if(error.message==='invite'){clearInterval(timer);localStorage.removeItem('code');lock()}
+    if(error.message==='invite'){clearInterval(timer);localStorage.removeItem('code');sessionStorage.removeItem('code');lock()}
     else if(error.message!=='taken'){netError=true;say(t('Не получилось')+': '+error.message)}
     throw error;
   }
@@ -1300,7 +1314,19 @@ function renderVs(d){
     form.dataset.loadedDay=String(chosen);form.dataset.dirty='';
   }
 }
+function showFirstNickGate(){
+  if(document.getElementById('firstNickGate'))return;
+  const gate=el('div');gate.id='firstNickGate';
+  const card=el('form');card.className='first-nick-card';
+  card.append(el('h2','Добро пожаловать в Syndicate'),el('p','Придумайте ник. Он будет отображаться в профиле и чатах.'));
+  const input=el('input');input.name='nick';input.placeholder='Ваш ник';input.required=true;input.minLength=2;input.maxLength=24;input.autocomplete='nickname';
+  const submit=el('button','Сохранить ник');submit.className='main';card.append(input,submit);
+  card.onsubmit=async e=>{e.preventDefault();submit.disabled=true;try{await api('profile',{nick:input.value.trim()});}catch(err){say(err?.message==='taken'?'Этот ник уже занят.':'Не удалось сохранить ник: '+(err?.message||''));}finally{submit.disabled=false}};
+  gate.append(card);document.body.append(gate);input.focus();
+}
 function render(d){
+  if(String(d.nick||'').startsWith('__pending__')){showFirstNickGate();return}
+  document.getElementById('firstNickGate')?.remove();
   data0=d; // Refresh current member data before private messages are painted.
   const frames=d.frames||{},got=d.mine||[];
   if(earned!==null&&got.length>earned){say(t('Открыта новая рамка!'));beep(660,880,1100,1320)}earned=got.length;
@@ -1552,7 +1578,7 @@ $('#cancelNick').onclick=()=>{$('#nickEdit').hidden=true;$('#profileNickRow').hi
 
 $('#pfPhoto').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.main'),input=f.elements.photo,file=input.files[0];if(!file?.size){say('Сначала выберите фотографию.');return}const nick=data0?.nick||$('#pf [name=nick]').dataset.saved||$('#pf [name=nick]').value.trim();if(!nick){say('Не удалось определить ник профиля.');return}b.disabled=true;try{const img=await shrink(file);await api('profile',{nick,img});f.reset();$('#fname').textContent='';say('Фотография профиля обновлена.')}catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{input.value='';$('#fname').textContent='';b.disabled=false}};
 $('#passwordForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button'),password=f.elements.password.value;if(password.length<8){say(t('Пароль должен содержать не менее 8 символов.'));return}b.disabled=true;try{const{error}=await db.rpc('set_camp_password',{p_code:code,p_password:password});if(error)throw error;f.reset();say(t('Пароль сохранён. Теперь можно входить с других устройств.'))}catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{b.disabled=false}};
-$('#out').onclick=e=>{const b=e.target;if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно выйти?';return}localStorage.setItem('lastCode',code);localStorage.removeItem('code');history.replaceState(null,'',location.pathname);location.reload()};
+$('#out').onclick=e=>{const b=e.target;if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно выйти?';return}localStorage.removeItem('lastCode');localStorage.removeItem('code');sessionStorage.removeItem('code');history.replaceState(null,'',location.pathname);location.reload()};
 // кадрирование фото
 $('#pfPhoto [name=photo]').addEventListener('change',e=>{const input=e.target,file=input.files[0];if(!file)return;
   const img=new Image(),d=el('div'),c=el('canvas'),z=el('input'),ok=el('button','Готово'),no=el('button','Отмена'),S=600;
