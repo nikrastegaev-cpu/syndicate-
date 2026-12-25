@@ -1028,6 +1028,12 @@ body:has(#home:not([hidden])) main,body.chat main,
 #log .msg.me>.ava:not(#_):not(#__):not(#___)[class*="f-"]{margin:0!important}
 #log .msg article .rp{touch-action:manipulation!important;pointer-events:auto!important}
 #log .msg article .rp button{touch-action:manipulation!important;pointer-events:auto!important}
+
+/* Keep the VS bot avatar square and its automatic message bubble content-sized. */
+#log .msg.vs-bot-message{width:fit-content!important;max-width:92%!important}
+#log .msg.vs-bot-message>.ava{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;aspect-ratio:1/1!important;box-sizing:border-box!important;overflow:hidden!important}
+#log .msg.vs-bot-message>.col{width:max-content!important;max-width:calc(100vw - 100px)!important;justify-self:start!important;align-items:flex-start!important}
+#log .msg.vs-bot-message>.col>article{width:fit-content!important;max-width:100%!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1636,9 +1642,9 @@ function render(d){
       a.onclick=e=>{
         if(suppressChatTap){suppressChatTap=false;return}
         if(e.target.closest('a,button,audio,video,.voice-player'))return;
-        const open=pick.hidden;
-        document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);
-        pick.hidden=!open;
+        const shouldOpen=pick.hidden;
+        document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});
+        if(shouldOpen)pick.hidden=false;
       };
       pick.addEventListener('click',e=>e.stopPropagation());
       const send=async emoji=>{
@@ -1662,6 +1668,7 @@ function render(d){
       bar.hidden=system||!have;
       col.append(bar);
     }
+   if(m.nick==='VS')row.classList.add('vs-bot-message');
    row.append(ava,who,col);out.push(row);return out});
   if(preserveChatPlayback){
     const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
@@ -2000,12 +2007,21 @@ const dmPoll=async(body)=>{
         document.body.append(overlay);
       };
       const clearDmHold=()=>{if(dmHold){clearTimeout(dmHold);dmHold=null}};
-      bubble.addEventListener('touchstart',e=>{if(e.target.closest('button,a,audio,video,.voice-player'))return;dmHold=setTimeout(()=>{dmHold=null;dmSuppressTap=true;picker.hidden=true;showDmMessageMenu();setTimeout(()=>{dmSuppressTap=false},700)},550)},{passive:true});
-      bubble.addEventListener('touchmove',clearDmHold,{passive:true});
-      bubble.addEventListener('touchend',clearDmHold,{passive:true});
-      bubble.addEventListener('touchcancel',clearDmHold,{passive:true});
-      bubble.oncontextmenu=e=>{if(e.target.closest('button,a,audio,video,.voice-player'))return;e.preventDefault();dmSuppressTap=true;picker.hidden=true;showDmMessageMenu()};
-      bubble.onclick=e=>{if(dmSuppressTap){dmSuppressTap=false;return}if(e.target.closest('a,button,audio,video,.voice-player'))return;picker.hidden=!picker.hidden};
+      let dmStartX=0,dmStartY=0,dmLongPressed=false;
+      bubble.addEventListener('pointerdown',e=>{
+        if(e.button!==undefined&&e.button!==0)return;
+        if(e.target.closest('button,a,audio,video,.voice-player'))return;
+        clearDmHold();dmLongPressed=false;dmStartX=e.clientX;dmStartY=e.clientY;
+        dmHold=setTimeout(()=>{dmHold=null;dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;showDmMessageMenu();setTimeout(()=>{dmSuppressTap=false},900)},550);
+      });
+      bubble.addEventListener('pointermove',e=>{
+        if(!dmHold)return;
+        if(Math.hypot(e.clientX-dmStartX,e.clientY-dmStartY)>12)clearDmHold();
+      });
+      bubble.addEventListener('pointerup',clearDmHold);
+      bubble.addEventListener('pointercancel',clearDmHold);
+      bubble.addEventListener('contextmenu',e=>{if(e.target.closest('button,a,audio,video,.voice-player'))return;e.preventDefault();clearDmHold();dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;showDmMessageMenu();setTimeout(()=>{dmSuppressTap=false},900)});
+      bubble.onclick=e=>{if(dmSuppressTap||dmLongPressed){dmSuppressTap=false;dmLongPressed=false;return}if(e.target.closest('a,button,audio,video,.voice-player'))return;picker.hidden=!picker.hidden};
       body.append(bubble,reactionBar);a.append(face,body);rows.push(a);
     }
     box.replaceChildren(...rows);
