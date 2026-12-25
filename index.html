@@ -2047,7 +2047,7 @@ function renderRoster(d){
   for(const person of leaders){
     const card=el('button');card.type='button';card.className='roster-leader';
     const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
-    avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
+    if(person.nick==='VS')applyVsAvatar(avatar,d.vs_avatar||person.avatar);else avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
     const title=el('strong',person.nick),role=el('small','👑 ГЛАВА СОЮЗА');
     card.append(avatar,title,role);card.onclick=()=>openMemberProfile(person.nick);leaderBox.append(card);
   }
@@ -2557,6 +2557,7 @@ const applyVsAvatar=(node,src)=>{node.classList.add('vs-avatar');node.style.back
   const b=el('button');b.type='button';b.className='dm-row';b.onclick=click;
   const av=el('div');av.className='dm-avatar';
   if(group)av.textContent='👥';
+  else if(title==='VS')applyVsAvatar(av,person?.avatar);
   else if(person?.avatar)av.append(photo(person.avatar));
   else av.textContent=[...title][0]?.toUpperCase()||'?';
   if(!group&&person?.frame)av.classList.add('f-'+person.frame);
