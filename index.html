@@ -1046,6 +1046,7 @@ body:has(#home:not([hidden])) main,body.chat main,
 #log .msg.vs-bot-message>.col>article{width:fit-content!important;max-width:100%!important}
 
 #log .ava.vs-avatar img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:5px!important;display:block!important}
+#dmLog article.dm-message{touch-action:pan-y}#dmReply{flex:none;text-align:start;font-size:13px;background:#1b5688;color:#fff}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1887,7 +1888,7 @@ $('#pfPhoto [name=photo]').addEventListener('change',e=>{const input=e.target,fi
   no.onclick=()=>{input.value='';$('#fname').textContent='';d.remove();URL.revokeObjectURL(img.src)};
   ok.onclick=()=>c.toBlob(b=>{if(!b)return;const dt=new DataTransfer();dt.items.add(new File([b],'avatar.jpg',{type:'image/jpeg'}));input.files=dt.files;d.remove();URL.revokeObjectURL(img.src)},'image/jpeg',.85);
   img.onload=()=>{const k=S/Math.min(img.width,img.height);x=(S-img.width*k)/2;y=(S-img.height*k)/2;document.body.append(d);draw()};img.src=URL.createObjectURL(file)});
-let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='',dmHoldInProgress=false;
+let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='',dmHoldInProgress=false,dmReply=null;
 const dmTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
 paintDm=()=>{const n=dmTotal(),label=t('Личные')+(n?' ('+n+')':'');
   $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
@@ -2024,7 +2025,8 @@ const dmPoll=async(body)=>{
   const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
   {
     const rows=[];let day='';
-    for(const m of [...list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))){
+    for(const src of [...list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))){
+      const qm=String(src.body||'').match(/^↩ (.*)\n/),quoteHead=qm?qm[0]:'',m=qm?{...src,body:src.body.slice(quoteHead.length)}:src;
       const dt=new Date(m.created_at),key=dt.toLocaleDateString(lang,{day:'numeric',month:'long',year:'numeric'});
       if(key!==day){day=key;const sep=el('div',key);sep.className='dm-day';rows.push(sep)}
       const mine=!!m.mine,person=personByNick(m.nick||(mine?data0?.nick:title)),a=el('article');a.className='dm-message'+(mine?' me':'');
@@ -2034,7 +2036,7 @@ const dmPoll=async(body)=>{
       if(!mine&&person?.nick){face.style.cursor='pointer';face.title='Открыть профиль';face.onclick=()=>openMemberProfile(person.nick)}
       const body=el('div');body.className='dm-content';
       if(m.nick){const sender=el('div',m.nick);sender.className='dm-sender';if(!mine){sender.style.cursor='pointer';sender.title='Открыть профиль';sender.onclick=()=>openMemberProfile(m.nick)}body.append(sender)}
-      const bubble=el('div');bubble.className='dm-bubble';bubble.append(...rich(m.body));
+      const bubble=el('div');bubble.className='dm-bubble';if(qm){const quote=el('small',qm[1]);quote.className='quote';bubble.append(quote)}bubble.append(...rich(m.body));
       const tm=el('small',dt.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));tm.className='dm-time';if(m.edited_at){const edited=el('small','ред.');edited.className='dm-edited-label';tm.append(edited)}const voiceBox=bubble.querySelector('.voice-player');if(voiceBox){tm.className='voice-sent-time';voiceBox.append(tm)}else bubble.append(tm);
       if(!mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&foreign(m.body)){const translated=el('div');translated.className='dm-tr';translated.hidden=true;const go=el('button','Перевести');go.type='button';go.className='dm-translate';go.title=t('Перевести');go.setAttribute('aria-label',t('Перевести'));go.onclick=()=>{if(!translated.hidden){translated.hidden=true;go.textContent='Перевести';return}go.disabled=true;translateMsg('dm-'+(m.id||m.created_at),m.body,translated).finally(()=>{go.disabled=false;go.textContent='Скрыть'})};bubble.append(go,translated)}
       const reactions=m.reactions||[],reactionBar=el('div');reactionBar.className='dm-reactions';
@@ -2058,11 +2060,11 @@ const dmPoll=async(body)=>{
         const canEdit=mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&!m.body.startsWith('data:');
         if(canEdit)addAction('✎  Редактировать',()=>{
           card.replaceChildren(el('strong','Редактирование сообщения'));
-          const input=el('textarea');input.className='dm-message-edit-input';input.value=m.body;input.maxLength=500;input.rows=4;
+          const input=el('textarea');input.className='dm-message-edit-input';input.value=m.body;input.maxLength=500-quoteHead.length;input.rows=4;
           const actions=el('div');actions.className='dm-message-menu-actions';
           const back=el('button','Отмена');back.type='button';back.onclick=close;
           const save=el('button','Сохранить');save.type='button';save.className='main';
-          save.onclick=async()=>{const value=input.value.trim();if(!value){input.focus();return}save.disabled=true;try{const{error}=await db.rpc('dm_message_edit',{p_code:code,p_with:w,p_message:Number(m.id),p_body:value});if(error)throw error;close();dmSeen='';await dmPoll()}catch(err){save.disabled=false;status.textContent='Не удалось изменить сообщение: '+(err.message||err)}};
+          save.onclick=async()=>{const value=input.value.trim();if(!value){input.focus();return}save.disabled=true;try{const{error}=await db.rpc('dm_message_edit',{p_code:code,p_with:w,p_message:Number(m.id),p_body:(quoteHead+value).slice(0,500)});if(error)throw error;close();dmSeen='';await dmPoll()}catch(err){save.disabled=false;status.textContent='Не удалось изменить сообщение: '+(err.message||err)}};
           actions.append(back,save);card.append(input,actions);input.focus();
         });
         if(mine)addAction('⌫  Удалить сообщение',async e=>{
@@ -2085,27 +2087,35 @@ const dmPoll=async(body)=>{
         showDmMessageMenu();
         setTimeout(()=>{dmSuppressTap=false},700);
       };
-      // Exact touch lifecycle copied from the working public chat message handler.
+      // Свайп — ответ, удержание — меню (как в общем чате).
+      let dmSwiping=false;
+      const dmReset=()=>{clearDmHold();dmSwiping=false;a.style.transition='transform 170ms ease-out';a.style.transform=''};
       a.ontouchstart=e=>{
         if(!e.touches.length)return;
         dmX0=e.touches[0].clientX;dmY0=e.touches[0].clientY;
-        dmLongPressed=false;dmMenuShown=false;
-        if(!bubble.contains(e.target))return;
+        dmLongPressed=false;dmMenuShown=false;dmSwiping=false;a.style.transition='none';
         clearDmHold();dmHoldInProgress=true;
-        dmHold=setTimeout(()=>{
-          dmHold=null;dmHoldInProgress=false;triggerDmMenu();
-        },550);
+        if(bubble.contains(e.target)&&!e.target.closest('button,audio,video,.voice-player'))dmHold=setTimeout(()=>{dmHold=null;dmHoldInProgress=false;triggerDmMenu()},550);
       };
       a.ontouchmove=e=>{
-        if(!e.touches.length)return;
-        const t=e.touches[0];
-        if(Math.abs(t.clientX-dmX0)>10||Math.abs(t.clientY-dmY0)>10)clearDmHold();
+        if(!e.touches.length||dmLongPressed||e.target.closest('audio,video,.voice-player'))return;
+        const dx=e.touches[0].clientX-dmX0,dy=e.touches[0].clientY-dmY0;
+        if((Math.abs(dx)>10||Math.abs(dy)>10)&&dmHold){clearTimeout(dmHold);dmHold=null}
+        if(!dmSwiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)dmSwiping=true;
+        if(dmSwiping){if(e.cancelable)e.preventDefault();a.style.transform='translateX('+Math.max(-48,Math.min(48,dx*.85))+'px)'}
       };
-      a.ontouchend=()=>{
-        clearDmHold();
+      a.ontouchend=e=>{
+        const c=e.changedTouches[0];
+        if(dmSwiping&&!dmLongPressed&&Math.abs(c.clientX-dmX0)>55&&Math.abs(c.clientY-dmY0)<55){
+          const plain=String(m.body||'').trim(),text=/^(https?:|data:)/i.test(plain)?'📎 Вложение':plain;
+          dmReply={nick:m.nick||(mine?data0?.nick:dmWith),text};
+          const bar=$('#dmReply');if(bar){bar.textContent='↩ '+dmReply.nick+': '+text.slice(0,60)+'  ✕';bar.hidden=false}
+          $('#dm form>input:not([type=file])')?.focus();
+        }
         if(dmLongPressed)dmSuppressTap=true;
+        dmReset();
       };
-      a.ontouchcancel=clearDmHold;
+      a.ontouchcancel=dmReset;
       bubble.oncontextmenu=e=>{
         if(e.target.closest('button,a,audio,video,.voice-player'))return;
         e.preventDefault();clearDmHold();triggerDmMenu();
@@ -2164,7 +2174,7 @@ const openDmTarget=(target,title,group)=>{
   const voiceSend=el('button','Отправить голосовое');voiceSend.type='button';voiceSend.className='main';
   const voiceDiscard=el('button','Удалить');voiceDiscard.type='button';
   previewActions.append(voiceSend,voiceDiscard);preview.append(previewAudio,previewActions);
-  f.append(clip,i,record,b);p.append(head,log,status,preview,f);
+  f.append(clip,i,record,b);dmReply=null;const replyBar=el('button');replyBar.type='button';replyBar.id='dmReply';replyBar.hidden=true;replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,status,preview,replyBar,f);
   let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceFile=null,voiceObjectUrl=null,voiceTimer=null,voiceDisposed=false;
   const clearVoice=()=>{
     if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
@@ -2246,7 +2256,7 @@ const openDmTarget=(target,title,group)=>{
       pushNotice('Сообщение отправлено. Сервис уведомлений временно недоступен.');
     }
   };
-  f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(v);i.value='';i.focus()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
+  f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v);dmReply=null;replyBar.hidden=true;i.value='';i.focus()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
   file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;file.disabled=true;status.textContent='Загрузка…';
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
   dmPoll().catch(showNetworkError);
