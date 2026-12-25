@@ -3051,7 +3051,7 @@ const attachment=url=>{
   const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';i.onclick=()=>window.open(src);return i}
   const isVoice=/^голосовое сообщение\.(?:webm|m4a)$/i.test(name);
-  if(/^(mp4|mov|webm)$/.test(ext)&&!voiceWebm){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
+  if(/^(mp4|mov|webm)$/.test(ext)&&!isVoice){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
   if(isVoice){
     const box=el('div');box.className='voice-player';box.setAttribute('role','group');box.setAttribute('aria-label','Голосовое сообщение');
     const audio=el('audio');audio.preload='metadata';audio.playsInline=true;audio.src=src;audio.setAttribute('aria-hidden','true');
