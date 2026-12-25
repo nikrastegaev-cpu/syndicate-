@@ -1891,10 +1891,34 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 @media(min-width:701px){
   body nav{border-radius:22px!important;border:1px solid #78b9e8!important}
 }
+
+/* Compact chat composer; keep existing send, attachment and emoji handlers intact. */
+#cf{gap:2px!important;margin:3px 0 0!important;padding:0 8px 5px!important}
+#cf .row{gap:4px!important;align-items:center!important}
+#cf .row input[name=body]{height:36px!important;min-height:36px!important;padding:7px 11px!important;font-size:15px!important;border-radius:18px!important}
+#cf .row button,#cf .row label{width:34px!important;height:36px!important;min-height:36px!important;font-size:21px!important}
+#cf .row .main{width:36px!important;height:36px!important;border-radius:50%!important;font-size:17px!important}
+#cf .pick{max-height:112px!important;gap:1px!important;padding:2px 0!important}
+#cf .pick button{font-size:22px!important;padding:3px 5px!important;line-height:1.15!important}
+#cf .fn{font-size:11px!important;line-height:1.2!important}
+#cf #reply{padding:4px 8px!important;font-size:12px!important}
+/* Keep the credit separate and centered beneath the floating navigation. */
+body nav .app-credit{display:none!important}
+body>.app-credit{position:fixed!important;z-index:3!important;left:0!important;right:0!important;bottom:calc(3px + env(safe-area-inset-bottom,0px))!important;display:block!important;margin:0!important;padding:0!important;color:#6d8299!important;font-size:9px!important;line-height:11px!important;text-align:center!important;opacity:.82!important;pointer-events:none!important;white-space:nowrap!important}
+@media(max-width:700px){
+  body nav{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;height:76px!important;min-height:76px!important;padding:4px 6px!important}
+  body nav button{min-height:56px!important;height:56px!important}
+  body.chat main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(min-width:701px){
+  body nav{bottom:22px!important}
+  body>.app-credit{bottom:5px!important}
+}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
-<nav><button data-t="home" class="on">Союз</button><button data-t="roster">Участники</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.1.1</small></nav>
+<nav><button data-t="home" class="on">Союз</button><button data-t="roster">Участники</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button></nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.1.1</small>
 <p id="status" role="status"></p>
 
 <section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="settingsOpen" class="frames-open">⚙️ Настройки <span>›</span></button></div><div id="settingsPage" hidden><button type="button" id="settingsBack" class="frames-back">‹ Назад в профиль</button><h3 class="settings-title">Настройки</h3><form id="passwordForm"><small id="passwordLabel">Смена пароля для входа с других устройств</small><input name="currentPassword" type="password" required minlength="8" maxlength="72" autocomplete="current-password" placeholder="Текущий пароль"><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Новый пароль (минимум 8 символов)"><button class="main">Сменить пароль</button></form><div class="recovery-notice"><strong>🔐 Код восстановления аккаунта</strong><small id="recoveryHelp">Создайте и сохраните этот код отдельно от пароля. Он понадобится, если вы забудете пароль и захотите вернуть доступ к аккаунту. Без кода восстановить доступ самостоятельно не получится.</small></div><button type="button" id="createRecoveryCode" style="width:100%;margin-top:8px">Создать код восстановления</button><div id="recoveryCodeBox" hidden><code id="recoveryCode"></code><button type="button" id="copyRecoveryCode">Копировать код</button></div><button type="button" id="installApp" class="main" style="width:100%;margin-top:12px">＋ Добавить на экран домой</button><button type="button" id="theme" style="width:100%;margin-top:12px"></button><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button type="button" id="push" class="main" style="width:100%;margin-top:12px" hidden></button><button type="button" id="pushTest" style="width:100%;margin-top:8px" hidden>🔔 Отправить тестовое уведомление</button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">🏆 Секретная коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div></section>
@@ -2154,7 +2178,7 @@ const translate=()=>{statics.forEach(([e,a,k])=>e[a]=t(k));document.documentElem
 $('#lang').value=lang;translate();
 const shrink=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{let max=1000,q=.75,out;const c=document.createElement('canvas');do{const k=Math.min(1,max/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);max*=.8}while(out.length>390000);URL.revokeObjectURL(u);ok(out)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Не удалось прочитать изображение'))};i.src=u});
 document.querySelectorAll('.pick').forEach(p=>{const f=p.closest('form');
-  '😀 😁 😂 🤣 😊 😉 😘 🥰 😜 🤪 🤗 🤫 😴 🥱 🤯 🥶 🥵 😱 🤬 🤡 👻 💀 🤝 ✌️ 👌 🤙 👀 💯 ⚡ 💣 🏆 👑 🎁 🍻 ☕ 🌙 ☀️ 😍 😎 🤔 😢 😡 👍 👎 👏 🙏 💪 🔥 ❤️ 🎉 ✅ ❌ ⚔️ 🛡️ 🧟 🏕️ 🎯 ⏰ 🚀'.split(' ').forEach(m=>{const b=el('button',m);b.type='button';b.onclick=()=>{const i=f.elements.body;i.setRangeText(m,i.selectionStart,i.selectionEnd,'end');i.focus()};p.append(b)});
+  '😀 😁 😂 🤣 😊 😉 😘 🥰 😍 🥹 🫠 🫶 😚 😙 😗 😋 😛 😝 😜 🤪 🤭 🤗 🤫 🤔 🫡 😎 🤓 🥳 😏 🙃 🙂 😌 😇 🤩 😤 😠 😡 🤬 😭 😢 🥺 😥 😓 😅 😂 😴 🥱 🤯 🥶 🥵 😱 🤡 👻 💀 🤝 ✌️ 👌 🤙 👀 💯 ⚡ 💣 🏆 👑 🎁 🍻 ☕ 🌙 ☀️ 👍 👎 👏 🙏 💪 🔥 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💞 💕 💖 💗 💓 💘 💝 🎉 🎊 ✅ ❌ ⚔️ 🛡️ 🧟 🏕️ 🎯 ⏰ 🚀'.split(' ').forEach(m=>{const b=el('button',m);b.type='button';b.onclick=()=>{const i=f.elements.body;i.setRangeText(m,i.selectionStart,i.selectionEnd,'end');i.focus()};p.append(b)});
   f.querySelector('.emo').onclick=()=>p.hidden=!p.hidden;
   if(f.elements.photo)f.elements.photo.onchange=e=>f.querySelector('.fn').textContent=e.target.files[0]?.name||'';
   f.onreset=()=>{f.querySelector('.fn').textContent='';p.hidden=true};
