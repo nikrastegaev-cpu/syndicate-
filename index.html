@@ -2022,6 +2022,16 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #syndicate-bottom-nav .nav-item.on .nav-glyph>svg{stroke:#ffffff!important;filter:drop-shadow(0 0 3px #8bdcffaa)!important}
 #syndicate-bottom-nav .nav-item{flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important}
 </style>
+
+<style id="syndicate-nav-icons-only">
+/* Icon-only bottom navigation: keep the tap targets and hide captions. */
+#syndicate-bottom-nav .nav-item{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:5px 2px!important}
+#syndicate-bottom-nav .nav-label{display:none!important;visibility:hidden!important;width:0!important;height:0!important;overflow:hidden!important}
+#syndicate-bottom-nav .nav-glyph{display:flex!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;margin:auto!important}
+#syndicate-bottom-nav .nav-glyph>svg{display:block!important;visibility:visible!important;opacity:1!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;stroke:#e8f7ff!important;stroke-width:2!important}
+#syndicate-bottom-nav .nav-glyph:before{display:none!important;content:none!important}
+#syndicate-bottom-nav .nav-item.on .nav-glyph>svg{stroke:#fff!important;filter:drop-shadow(0 0 4px #8bdcffbb)!important}
+</style>
 </head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
