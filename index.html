@@ -2935,7 +2935,7 @@ const openDmTarget=(target,title,group)=>{
   vx.onclick=()=>{if(voiceRecorder?.state==='recording'){voiceLocked=false;voiceCancelRequested=true;voiceRecorder.stop()}else sendVoice()};
   let pushNoticeTimer=0;
   const pushNotice=value=>{status.textContent=value;const notice=++pushNoticeTimer;setTimeout(()=>{if(notice===pushNoticeTimer&&status.textContent===value)status.textContent=''},1000)};
-  const send=async text=>{
+  const send=async text=>{if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
     // Save the message first. Refreshing the dialog must never prevent push from being attempted.
     const result=await dmCall(text,target);
     const messageId=(result?.list||[]).find(m=>m.mine)?.id;
