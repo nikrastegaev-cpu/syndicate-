@@ -1915,8 +1915,8 @@ function render(d){
     row.ontouchmove=e=>{
       if(system||!e.touches.length)return;
       const c=e.touches[0],dx=c.clientX-x0,dy=c.clientY-y0;
-      if(Math.abs(dx)>18||Math.abs(dy)>18)clearHold();
-      if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;
+      if(Math.abs(dx)>10||Math.abs(dy)>10)clearHold();
+      if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15){swiping=true;clearHold()}
       if(swiping){if(e.cancelable)e.preventDefault();dragX=Math.max(-48,Math.min(48,dx*.85));row.style.transform='translateX('+dragX+'px)'}
     };
     row.ontouchend=e=>{
