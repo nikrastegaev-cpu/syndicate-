@@ -117,6 +117,13 @@ body.chat main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #reply{font-size:13px;text-align:start}
 #crop{position:fixed;inset:0;z-index:20;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:20px}
 #crop canvas{width:min(80vw,360px);height:min(80vw,360px);border-radius:50%;touch-action:none}#crop input,#crop button{width:min(80vw,360px)}
+#vsCrop{position:fixed;inset:0;z-index:100;background:#071523f5;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));color:#fff}
+#vsCrop h3{margin:0;color:#fff}
+#vsCrop canvas{width:min(82vw,360px);height:min(82vw,360px);border:2px solid #e8c66c;border-radius:12px;background:#111;touch-action:none}
+#vsCrop input{width:min(82vw,360px);accent-color:#e8c66c}
+#vsCrop small{max-width:360px;text-align:center;color:#d4e4f4}
+.vs-crop-actions{display:flex;gap:10px;width:min(82vw,360px)}
+.vs-crop-actions button{flex:1;min-width:0}
 .rc{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.rc button{font-size:13px;padding:1px 8px;border-radius:99px;background:#2f6391;color:#fff;border:1px solid #5b86ad}.rc button.my{background:#2588e0;border-color:#fff}
 audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 .row button,.row label{width:34px}
@@ -1840,8 +1847,31 @@ $('#cancelNick').onclick=()=>{$('#nickEdit').hidden=true;$('#profileNickRow').hi
 
 $('#pfPhoto').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.main'),input=f.elements.photo,file=input.files[0];if(!file?.size){say('Сначала выберите фотографию.');return}const nick=data0?.nick||$('#pf [name=nick]').dataset.saved||$('#pf [name=nick]').value.trim();if(!nick){say('Не удалось определить ник профиля.');return}b.disabled=true;try{const img=await shrink(file);await api('profile',{nick,img});f.reset();$('#fname').textContent='';say('Фотография профиля обновлена.')}catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{input.value='';$('#fname').textContent='';b.disabled=false}};
 const vsAvatarFile=el('input');vsAvatarFile.type='file';vsAvatarFile.id='vsAvatarFile';vsAvatarFile.accept='image/*';vsAvatarFile.hidden=true;
-vsAvatarFile.onchange=async()=>{const file=vsAvatarFile.files?.[0];if(!file)return;if(data0?.owner!==true){say('Нет доступа к настройке аватара VS.');vsAvatarFile.value='';return}try{const img=await shrink(file);const{data:avatar,error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:img});if(error)throw error;vsAvatarCache=avatar;vsAvatarLoaded=true;await api();say('Аватар бота VS обновлён.')}catch(err){say('Не удалось изменить аватар VS: '+(err?.message||err))}finally{vsAvatarFile.value=''}};
+vsAvatarFile.onchange=()=>{const file=vsAvatarFile.files?.[0];if(!file)return;if(data0?.owner!==true){say('Нет доступа к настройке аватара VS.');vsAvatarFile.value='';return}openVsAvatarCrop(file)};
 document.body.append(vsAvatarFile);
+const openVsAvatarCrop=file=>{
+  const url=URL.createObjectURL(file),img=new Image(),overlay=el('div'),canvas=el('canvas'),zoom=el('input'),hint=el('small'),actions=el('div'),cancel=el('button','Отмена'),save=el('button','Сохранить аватар');
+  overlay.id='vsCrop';canvas.width=canvas.height=512;zoom.type='range';zoom.min='1';zoom.max='3';zoom.step='.01';zoom.value='1';
+  hint.textContent='Перемещай фото пальцем и настрой масштаб ползунком.';
+  actions.className='vs-crop-actions';cancel.type=save.type='button';save.className='main';save.disabled=true;
+  actions.append(cancel,save);overlay.append(el('h3','Кадрирование VS'),canvas,zoom,hint,actions);
+  let x=0,y=0,w=0,h=0,base=1,pointer=null,closed=false;
+  const ctx=canvas.getContext('2d');
+  const clamp=()=>{x=Math.min(0,Math.max(512-w,x));y=Math.min(0,Math.max(512-h,y))};
+  const draw=()=>{if(!img.naturalWidth)return;clamp();ctx.clearRect(0,0,512,512);ctx.fillStyle='#111';ctx.fillRect(0,0,512,512);ctx.drawImage(img,x,y,w,h)};
+  const finish=()=>{if(closed)return;closed=true;overlay.remove();URL.revokeObjectURL(url);vsAvatarFile.value=''};
+  cancel.onclick=finish;
+  zoom.oninput=()=>{const next=base*Number(zoom.value),ratio=next/w;x=256-(256-x)*ratio;y=256-(256-y)*ratio;w=img.naturalWidth*next;h=img.naturalHeight*next;draw()};
+  canvas.style.touchAction='none';
+  canvas.onpointerdown=e=>{if(!img.naturalWidth)return;pointer={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(!pointer||pointer.id!==e.pointerId)return;const k=512/canvas.getBoundingClientRect().width;x+=(e.clientX-pointer.x)*k;y+=(e.clientY-pointer.y)*k;pointer.x=e.clientX;pointer.y=e.clientY;draw()};
+  canvas.onpointerup=canvas.onpointercancel=()=>{pointer=null};
+  overlay.addEventListener('click',e=>{if(e.target===overlay)finish()});
+  save.onclick=async()=>{if(!img.naturalWidth||save.disabled)return;save.disabled=true;cancel.disabled=true;try{const image=canvas.toDataURL('image/jpeg',.88);const{data:avatar,error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:image});if(error)throw error;vsAvatarCache=avatar;vsAvatarLoaded=true;finish();await api();say('Аватар бота VS обновлён.')}catch(err){save.disabled=false;cancel.disabled=false;say('Не удалось изменить аватар VS: '+(err?.message||err))}};
+  img.onload=()=>{base=512/Math.min(img.naturalWidth,img.naturalHeight);w=img.naturalWidth*base;h=img.naturalHeight*base;x=(512-w)/2;y=(512-h)/2;zoom.value='1';save.disabled=false;draw()};
+  img.onerror=()=>{finish();say('Не удалось прочитать изображение')};
+  document.body.append(overlay);img.src=url;
+};
 $('#passwordForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button'),current=f.elements.currentPassword.value,password=f.elements.password.value;if(password.length<8){say(t('Пароль должен содержать не менее 8 символов.'));return}b.disabled=true;try{const{error}=await db.rpc('change_camp_password',{p_code:code,p_current_password:current,p_new_password:password});if(error)throw error;f.reset();say('Пароль изменён. Текущий и предыдущий пароли повторно использовать нельзя.')}catch(err){const msg=err?.message||'';say(msg.includes('password_reused')?'Нельзя повторно использовать текущий или предыдущий пароль.':msg.includes('current_password_invalid')?'Текущий пароль указан неверно.':t('Не получилось')+': '+msg)}finally{b.disabled=false}};
 $('#createRecoveryCode').onclick=async()=>{const b=$('#createRecoveryCode');if(!confirm('Создать новый код восстановления? Предыдущий код, если он был, перестанет работать.'))return;b.disabled=true;try{const{data,error}=await db.rpc('create_camp_recovery_code',{p_code:code});if(error)throw error;$('#recoveryCode').textContent=data;$('#recoveryCodeBox').hidden=false;$('#recoveryHelp').textContent='Это код восстановления аккаунта. Скопируйте и сохраните его сейчас в надёжном месте отдельно от пароля. Он показывается только один раз; если потеряете код, создайте новый. Никому его не отправляйте.'}catch(err){say('Не удалось создать код восстановления: '+(err?.message||''))}finally{b.disabled=false}};
 $('#copyRecoveryCode').onclick=()=>{const value=$('#recoveryCode').textContent;navigator.clipboard?.writeText(value).then(()=>say('Код скопирован. Сохраните его в надёжном месте.'),()=>prompt('Скопируйте код восстановления:',value))};
@@ -2053,24 +2083,24 @@ const dmPoll=async(body)=>{
         if(dmMenuShown)return;
         dmMenuShown=true;dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;
         showDmMessageMenu();
-        setTimeout(()=>{dmSuppressTap=false},850);
+        setTimeout(()=>{dmSuppressTap=false},900);
       };
       const startDmHold=e=>{
-        if(e.target.closest('button,a,audio,video,.voice-player'))return;
-        const t=e.touches?.[0];if(!t)return;
-        clearDmHold();dmX0=t.clientX;dmY0=t.clientY;dmLongPressed=false;dmMenuShown=false;
+        if(e.target.closest('button,a,audio,video,.voice-player')||(e.pointerType==='mouse'&&e.button!==0))return;
+        clearDmHold();dmX0=e.clientX;dmY0=e.clientY;dmLongPressed=false;dmMenuShown=false;
         dmHoldInProgress=true;
-        dmHold=setTimeout(()=>{dmHold=null;triggerDmMenu()},600);
+        dmHold=setTimeout(()=>{dmHold=null;dmHoldInProgress=false;triggerDmMenu()},500);
       };
       const moveDmHold=e=>{
-        if(!dmHold||!e.touches?.length)return;
-        const t=e.touches[0];
-        if(Math.abs(t.clientX-dmX0)>24||Math.abs(t.clientY-dmY0)>24)clearDmHold();
+        if(!dmHold)return;
+        if(Math.abs(e.clientX-dmX0)>18||Math.abs(e.clientY-dmY0)>18)clearDmHold();
       };
-      bubble.addEventListener('touchstart',startDmHold,{passive:true});
-      bubble.addEventListener('touchmove',moveDmHold,{passive:true});
-      bubble.addEventListener('touchend',clearDmHold,{passive:true});
-      bubble.addEventListener('touchcancel',clearDmHold,{passive:true});
+      bubble.style.touchAction='pan-y';bubble.style.webkitUserSelect='none';bubble.style.userSelect='none';bubble.style.webkitTouchCallout='none';
+      bubble.addEventListener('pointerdown',startDmHold);
+      bubble.addEventListener('pointermove',moveDmHold);
+      bubble.addEventListener('pointerup',clearDmHold);
+      bubble.addEventListener('pointercancel',clearDmHold);
+      bubble.addEventListener('pointerleave',clearDmHold);
       bubble.oncontextmenu=e=>{
         if(e.target.closest('button,a,audio,video,.voice-player'))return;
         e.preventDefault();clearDmHold();triggerDmMenu();
