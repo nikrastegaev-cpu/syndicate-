@@ -14,8 +14,8 @@ create or replace function public.sync_chat_pin_snapshot()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 begin
   if tg_op = 'DELETE' then
     if old.pinned and not exists(select 1 from public.chat where pinned and id<>old.id) then
