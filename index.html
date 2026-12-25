@@ -736,8 +736,6 @@ body:has(#home:not([hidden])) main,body.chat main,
 /* Final owner test-frame alignment: round thumbnails everywhere, artwork sits outside the photo. */
 #profile #pf #ava.f-test,.member-profile-avatar.f-test,.ava.f-test,.face.f-test,
 .dm-face.f-test,.dm-avatar.f-test,.home-leader-avatar.f-test{
-  width:auto!important;
-  height:auto!important;
   aspect-ratio:1/1!important;
   border-radius:50%!important;
   overflow:visible!important;
@@ -755,8 +753,8 @@ body:has(#home:not([hidden])) main,body.chat main,
 .face.f-test:before,.dm-face.f-test:before,.dm-avatar.f-test:before,
 .home-leader-avatar.f-test:before{
   content:""!important;display:block!important;position:absolute!important;
-  left:-15%!important;top:-18%!important;width:130%!important;height:136%!important;
-  inset:auto!important;transform:none!important;
+  inset:auto!important;left:-15%!important;top:-18%!important;
+  width:130%!important;height:136%!important;transform:none!important;
   background-image:url("./assets/graphic-frames/test-purple-gold.png")!important;
   background-position:center!important;background-repeat:no-repeat!important;
   background-size:100% 100%!important;
