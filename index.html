@@ -1342,7 +1342,7 @@ function applyMessageFrame(node,nick){
   const frame=(data0?.message_frames||{})[nick];
   if(!node||!frame||!messageFrameCatalog.some(([id])=>id===frame))return;
   node.classList.add('has-message-frame');
-  node.style.setProperty('--bubble-frame-image',"url('./message-frames/"+frame+".png')");
+  node.style.setProperty('--bubble-frame-image',"url('./message-frames/"+frame+".svg')");
 }
 function renderMessageFramePicker(d){
   const current=(d.message_frames||{})[d.nick]||null;
@@ -1351,13 +1351,13 @@ function renderMessageFramePicker(d){
   preview.replaceChildren();
   const label=el('small','Предпросмотр · длинный текст');label.className='message-frame-preview-label';
   const sample=el('div','Это пример сообщения, которое переносится на несколько строк. Декоративные углы останутся чёткими.');sample.className='message-frame-sample';
-  if(current){sample.classList.add('has-message-frame');sample.style.setProperty('--bubble-frame-image',"url('./message-frames/"+current+".png')")}
+  if(current){sample.classList.add('has-message-frame');sample.style.setProperty('--bubble-frame-image',"url('./message-frames/"+current+".svg')")}
   preview.append(label,sample);
   const none=el('button','Без рамки');none.type='button';none.className='message-frame-option'+(!current?' selected':'');none.onclick=()=>api('message_frame',{frame:null});
   const noneText=el('strong','Обычный пузырь');none.append(noneText);
   grid.replaceChildren(none,...messageFrameCatalog.map(([id,name])=>{
     const button=el('button');button.type='button';button.className='message-frame-option'+(current===id?' selected':'');
-    const img=el('img');img.src='./message-frames/'+id+'.png';img.alt='';img.loading='lazy';
+    const img=el('img');img.src='./message-frames/'+id+'.svg';img.alt='';img.loading='lazy';
     button.append(img,el('strong',name));
     button.onclick=()=>api('message_frame',{frame:current===id?null:id});
     return button;
