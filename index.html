@@ -1212,7 +1212,7 @@ body:has(#home:not([hidden])) .home-stat{
 .recovery-notice strong{font-size:14px}
 .recovery-notice small{line-height:1.45;opacity:.85}
 /* Voice message player rebuilt as a compact Telegram-style bubble. */
-.voice-player{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:28px 13px;align-items:center;column-gap:8px;row-gap:1px;width:min(224px,70vw);min-width:176px;box-sizing:border-box;padding:7px 9px 6px;border:0;border-radius:16px;background:#24466b;color:#f5f8ff;white-space:normal;overflow:visible}
+.voice-player{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:28px 13px;align-items:center;column-gap:8px;row-gap:1px;width:min(224px,70vw);min-width:176px;box-sizing:border-box;padding:7px 9px 6px;border:0;border-radius:19px;background:#24466b;color:#f5f8ff;white-space:normal;overflow:visible}
 .voice-player audio{display:none!important}
 .voice-play{grid-column:1;grid-row:1/3;width:34px;height:34px;min-width:34px;padding:0;border:1px solid #d9efff;border-radius:50%;background:linear-gradient(145deg,#70c2ff,#318edb);color:#fff;line-height:1;box-shadow:0 2px 4px #174b7a55,inset 0 1px 1px #ffffff66;display:grid;place-items:center;position:relative}
 .voice-play::before{content:'';width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:10px solid #fff;transform:translateX(1px)}
@@ -1737,17 +1737,46 @@ body:has(#home:not([hidden])) .home-stat{
 :is(#log,#dmLog) .msg article:has(.voice-player) .voice-sent-time{color:#d5e6f7!important}
 
 
-/* Telegram-style chat bubbles and attached tails. */
-:is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player)){border-radius:16px 16px 16px 5px!important;overflow:visible!important}
-:is(#log,#dmLog) .msg.me article:not(:has(.voice-player)){border-radius:16px 16px 5px 16px!important;overflow:visible!important}
+/* Restore the proven Telegram-style tails for regular chat bubbles. */
+:is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player)){
+  border-radius:16px 16px 16px 5px!important;
+  overflow:visible!important;
+}
+:is(#log,#dmLog) .msg.me article:not(:has(.voice-player)){
+  border-radius:16px 16px 5px 16px!important;
+  overflow:visible!important;
+}
 :is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player))::after,
-:is(#log,#dmLog) .msg:not(.me) article .voice-player::after{content:"";position:absolute;left:-5px;bottom:6px;width:10px;height:13px;background:inherit;clip-path:polygon(100% 0,100% 100%,0 100%,38% 66%,0 0);pointer-events:none}
-:is(#log,#dmLog) .msg.me article:not(:has(.voice-player))::after,
-:is(#log,#dmLog) .msg.me article .voice-player::after{content:"";position:absolute;right:-5px;bottom:6px;left:auto;width:10px;height:13px;background:inherit;clip-path:polygon(100% 0,100% 100%,0 100%,38% 66%,0 0);transform:scaleX(-1);pointer-events:none}
-:is(#log,#dmLog) .msg:not(.me) article:has(.voice-player) .voice-player{border-radius:16px 16px 16px 5px!important;background:#24466b!important;color:#f5f8ff!important;overflow:visible!important}
-:is(#log,#dmLog) .msg.me article:has(.voice-player) .voice-player{border-radius:16px 16px 5px 16px!important;background:#2879c7!important;color:#fff!important;overflow:visible!important}
-:is(#log,#dmLog) .msg.me article:has(.voice-player) .voice-times,
-:is(#log,#dmLog) .msg.me article:has(.voice-player) .voice-sent-time{color:#e0efff!important}
+:is(#log,#dmLog) .msg:not(.me) article .voice-player::after{
+  content:"";
+  position:absolute;
+  bottom:5px;
+  left:-5px;
+  width:10px;
+  height:13px;
+  background:inherit;
+  clip-path:polygon(100% 0,100% 100%,0 100%,38% 66%,0 0);
+  pointer-events:none;
+}
+:is(#log,#dmLog) .msg.me article:not(:has(.voice-player))::after{
+  left:auto;
+  right:-5px;
+  transform:scaleX(-1);
+}
+/* Voice messages get the same attached tail, mirrored for outgoing messages. */
+:is(#log,#dmLog) .msg:not(.me) article:has(.voice-player) .voice-player{
+  border-radius:19px 19px 19px 5px!important;
+  overflow:visible!important;
+}
+:is(#log,#dmLog) .msg.me article:has(.voice-player) .voice-player{
+  border-radius:19px 19px 5px 19px!important;
+  overflow:visible!important;
+}
+:is(#log,#dmLog) .msg.me article .voice-player::after{
+  left:auto;
+  right:-5px;
+  transform:scaleX(-1);
+}
 :is(#log,#dmLog) .msg article .edited-label{color:#fff!important;opacity:1!important}
 
 </style></head><body>
