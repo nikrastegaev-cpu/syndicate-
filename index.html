@@ -2086,7 +2086,84 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #roster .roster-entry[hidden],#roster .roster-rank[hidden],#roster .roster-leaders[hidden]{display:none!important}
 @media(max-width:390px){#roster .roster-tools{grid-template-columns:minmax(0,1fr) 126px}#roster .roster-tools select{width:126px;font-size:11px;padding-inline:8px}}
 </style>
-</head><body>
+<style id="syndicate-roster-news-vs-refresh-20261226">
+/* Alliance directory: clean compact hierarchy; preserve circular avatar/frame system. */
+#roster{padding-bottom:24px}
+#roster .roster-heading{margin:8px 0 14px}
+#roster .roster-heading h2{font-size:23px;letter-spacing:-.025em}
+#roster .roster-heading p{color:#c6d9ee}
+#roster .roster-overview>div{border:1px solid #6c9ac5;background:linear-gradient(145deg,#285584,#1c3e68);box-shadow:inset 0 1px 0 #ffffff20,0 4px 10px #081a3530}
+#roster .roster-tools input,#roster .roster-tools select{background:#203f68;border:1px solid #527da8;color:#f5f9ff;box-shadow:inset 0 1px 0 #ffffff12}
+#roster .roster-tools input::placeholder{color:#b6cbe0}
+#roster .roster-leaders{width:100%;margin:0 auto 15px}
+#roster .roster-leader{width:min(100%,320px);gap:6px;padding:14px 14px 13px;border:1px solid #d5ae65;border-radius:17px;background:linear-gradient(145deg,#315d8c,#1b365e);box-shadow:inset 0 1px 0 #ffffff25,0 6px 15px #071a3455}
+#roster .roster-leader .roster-avatar{width:68px;height:68px;flex-basis:68px}
+#roster .roster-leader strong{font-size:16px;line-height:1.2}
+#roster .roster-leader small{font-size:10px;letter-spacing:.07em}
+#roster .roster-rank{border:1px solid #527da8;border-radius:13px;background:linear-gradient(145deg,#234773,#1b365e);box-shadow:0 3px 9px #071a3528}
+#roster .roster-rank summary{min-height:48px;padding:12px 14px;color:#f4f8ff}
+#roster .roster-rank summary>span{font-size:14px;font-weight:900;letter-spacing:.04em}
+#roster .roster-rank summary small{color:#c3d8ed;font-size:11px}
+#roster .roster-rank summary:after{color:#a9c8e5}
+#roster .roster-list{padding:0 12px 7px}
+#roster .roster-person{gap:12px;min-height:65px;padding:8px 5px;border-top:1px solid #ffffff18;color:#f3f7fc}
+#roster .roster-person:active{background:#ffffff0b}
+#roster .roster-avatar{flex-basis:48px;width:48px;height:48px}
+#roster .roster-person-info{gap:4px}
+#roster .roster-person-info strong{font-size:14px;font-weight:750;line-height:1.25}
+#roster .roster-person-info small{font-size:11px;color:#b9cbe0}
+#roster .roster-person-info small i{font-style:normal;font-size:9px}
+#roster .roster-person-info .roster-online{color:#7ce6a2!important}
+#roster .roster-person-info .roster-offline{color:#a9b8c9!important}
+#roster .roster-empty{padding:18px 12px;border:1px dashed #668bb1;border-radius:13px;color:#c5d8eb;text-align:center}
+/* News feed: readable publication cards, distinct reaction and discussion areas. */
+#news .news-tabs{padding:6px;gap:7px;background:#19365d;border:1px solid #527da8;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff12}
+#news .news-tabs button{min-height:42px;border-radius:10px;background:linear-gradient(145deg,#376f9f,#28527f);border:1px solid #6797c0;box-shadow:0 2px 0 #153455;font-size:13px}
+#news .news-tabs button.on{background:linear-gradient(180deg,#f0f8ff,#cfe7fa);color:#244f78;border-color:#e0f2ff;box-shadow:inset 0 1px 2px #fff,0 2px 0 #153455}
+#newsList{gap:13px}
+#newsList article{padding:42px 14px 14px!important;border:1px solid #527da8!important;border-radius:16px!important;background:linear-gradient(155deg,#254a75,#1b365d)!important;color:#f2f7fc!important;box-shadow:0 5px 13px #071a3540,inset 0 1px 0 #ffffff14!important}
+#newsList article h3{margin:0 0 9px;color:#f7fbff!important;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+#newsList article p{margin:0 0 10px;color:#d4e3f2!important;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#newsList article>img{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:11px;margin:10px 0}
+#newsList article>small{display:block;margin:8px 0;color:#a9c1d9;font-size:10px}
+#newsList article .news-edit-icon{top:9px!important;right:44px!important;background:#315b85!important;border-color:#6e9bc3!important;color:#f4f9ff!important}
+#newsList article .news-delete-icon{top:9px!important;right:9px!important;background:#633f50!important;border-color:#a66a7b!important;color:#fff!important}
+#newsList .news-reactions{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 3px}
+#newsList .news-reactions button{min-height:32px;padding:4px 9px;border:1px solid #5b83aa;border-radius:18px;background:#19385f;color:#e8f3fc;font-size:12px;box-shadow:none}
+#newsList .news-reactions button.my{background:#d6edff;color:#214c74;border-color:#a9d8f4}
+#newsList .news-comments{margin-top:12px;padding-top:10px;border-top:1px solid #ffffff25}
+#newsList .news-comments>strong{display:block;margin-bottom:6px;color:#e8f3fc;font-size:12px}
+#newsList .news-comment{padding:7px 0;border-bottom:1px solid #ffffff12;color:#d3e2f0;font-size:12px;line-height:1.4}
+#newsList .news-comment b{display:inline;color:#fff;font-size:12px}
+#newsList .news-comment small{color:#9fb8d1;font-size:10px}
+#newsList .news-comment-form{gap:7px;margin-top:10px}
+#newsList .news-comment-form input{min-width:0;height:39px;padding:0 11px;border:1px solid #638bb2;border-radius:10px;background:#142e50;color:#fff;font-size:12px}
+#newsList .news-comment-form input::placeholder{color:#a9bfd5}
+#newsList .news-comment-form button{min-height:39px;padding:0 12px;border:1px solid #7eb8e5;border-radius:10px;background:#326d9e;color:#fff;font-size:12px;box-shadow:0 2px 0 #173e65}
+#nf.news-composer{margin:12px 0;padding:13px;border:1px solid #527da8;border-radius:15px;background:#1d3b63;box-shadow:0 4px 12px #071a3530}
+#nf input,#nf textarea{width:100%;border:1px solid #638bb2;border-radius:10px;background:#142e50;color:#f5f9ff}
+#nf input::placeholder,#nf textarea::placeholder{color:#a9bfd5}
+#nf .bar{gap:8px}
+/* VS: one clear daily schedule card; keep schedule editor and publishing actions intact. */
+#vsList{display:flex;flex-direction:column;gap:12px}
+#vsList article{position:relative;padding:18px 16px 16px!important;border:1px solid #6b9bc4!important;border-radius:17px!important;background:linear-gradient(150deg,#2c5683,#1b365e)!important;color:#f4f8fc!important;box-shadow:0 6px 15px #071a3540,inset 0 1px 0 #ffffff20!important}
+#vsList article:before{content:"РАСПИСАНИЕ VS";display:inline-flex;align-items:center;margin-bottom:10px;padding:5px 9px;border:1px solid #85b7df;border-radius:20px;background:#17365b;color:#bfe4ff;font-size:9px;font-weight:900;letter-spacing:.12em}
+#vsList article h3{margin:0 0 10px!important;color:#fff!important;font-size:19px;line-height:1.25;letter-spacing:-.02em}
+#vsList article p{margin:0;color:#d9e8f6!important;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+#vsList article small{display:block;margin-top:14px;padding-top:10px;border-top:1px solid #ffffff25;color:#a9c4dd;font-size:10px;line-height:1.4}
+#vsAdmin{margin-top:14px!important;padding:15px!important;border:1px solid #648fb7!important;border-radius:16px!important;background:linear-gradient(150deg,#234875,#19365e)!important;box-shadow:0 5px 13px #071a3540!important}
+#vsAdmin>h3{margin:0 0 12px!important;color:#f5f9ff!important;font-size:15px!important}
+#vsEditor{gap:10px!important}
+#vsEditor select,#vsEditor input,#vsEditor textarea{min-height:42px;padding:10px 12px;border:1px solid #648fb7!important;border-radius:10px!important;background:#142e50!important;color:#f5f9ff!important;font-size:13px}
+#vsEditor textarea{min-height:130px;resize:vertical}
+#vsEditor button,#vsAdmin .vs-publish{min-height:43px;border:1px solid #83b9e2;border-radius:11px;background:linear-gradient(145deg,#3b80b3,#285a89);color:#fff;font-weight:800;box-shadow:0 3px 0 #15395f}
+#vsAdmin .vs-publish{margin-top:9px;padding:10px 12px}
+@media(max-width:420px){
+ #newsList article{padding-left:12px!important;padding-right:12px!important}
+ #newsList .news-comment-form input{font-size:11px}
+ #vsList article{padding:16px 13px!important}
+}
+</style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
 <nav id="syndicate-bottom-nav" aria-label="Основная навигация">
