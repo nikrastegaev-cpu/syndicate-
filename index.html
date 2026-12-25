@@ -803,8 +803,12 @@ async function syndicateFetch(input,init){
   let target;
   try{target=new URL(original,location.href)}catch(_){return nativeFetch(input,init)}
   if(target.origin!==URL_DB)return nativeFetch(input,init);
-  if(!routeCheckedAt||Date.now()-routeCheckedAt>30000)await checkDirectRoute();
-  const usingRelay=routeMode==='relay';
+  // Push management calls (VAPID key, subscribe/unsubscribe, test and send)
+  // always use the relay. This avoids losing POST requests during a direct/relay
+  // switch; the browser's actual Web Push delivery remains in sw.js.
+  const isPushEndpoint=target.pathname==='/functions/v1/push';
+  if(!isPushEndpoint&&(!routeCheckedAt||Date.now()-routeCheckedAt>30000))await checkDirectRoute();
+  const usingRelay=isPushEndpoint||routeMode==='relay';
   if(usingRelay)target=new URL(target.pathname+target.search,RELAY_DB);
   const request=input instanceof Request?(usingRelay?new Request(target.href,input):input):target.href;
   const started=performance.now();
