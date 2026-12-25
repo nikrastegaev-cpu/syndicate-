@@ -1477,7 +1477,7 @@ function render(d){
     a.append(el('br'));
     if(d.owner){const sel=el('select');for(const n of [4,3,2,1]){const o=el('option','Р'+n);o.value=n;sel.append(o)}sel.value=(d.ranks||{})[m.nick]||1;sel.onchange=()=>api('rank',{id:m.nick,rank:+sel.value}).catch(()=>{});a.append(sel,' ')}
     if(d.owner)a.append(btn(t('Передать главу'),()=>api('transfer',{id:m.nick}),true));
-    if(!m.admin)a.append(btn(t('Исключить'),()=>api('kick',{id:m.nick}),true));
+    if(!m.admin)a.append(btn(t('Исключить'),()=>{if(confirm('Исключить игрока «'+m.nick+'»? Его профиль, сообщения, личные переписки, реакции, лайки, фотографии и остальные данные будут удалены без возможности восстановления.'))api('kick',{id:m.nick})}));
     return a}));
 }
 const openMemberProfile=async nick=>{
