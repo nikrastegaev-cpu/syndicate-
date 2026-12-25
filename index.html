@@ -1477,7 +1477,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
     if(file?.size){v.img=await shrink(file);if(action==='chat'&&!v.body.trim())v.body='📷'}
     const d=await api(requestAction,prep(v));
     if(['chat','event'].includes(action)||(action==='news'&&!editing))db.functions.invoke('push',{body:{code,action:'send',kind:action}}).catch(()=>{});
-    f.reset();delete f.dataset.editId;
+    const keepNick=action==='profile'?f.elements.nick?.value:null;f.reset();if(action==='profile'&&f.elements.nick)f.elements.nick.value=keepNick||'';delete f.dataset.editId;
     if(action==='news'){button.textContent='Опубликовать';$('#newsCancelEdit').hidden=true}
     say(action==='chat'?'':t('Готово.'));
     if(action==='chat')$('#log').scrollTop=1e9;
@@ -1490,7 +1490,7 @@ $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);tr
 $('#toNews').onclick=()=>document.querySelector('[data-t=news]').click();
 $('#chatTab').onclick=()=>{if($('#dm'))closeDmPanel();document.querySelectorAll('#chat>.tabs button').forEach(b=>b.classList.toggle('on',b.id==='chatTab'));};
 form('#pf','profile');
-$('#pfPhoto').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.main'),input=f.elements.photo,file=input.files[0];if(!file?.size){say('Сначала выберите фотографию.');return}const nick=data0?.nick||$('#pf [name=nick]').dataset.saved||$('#pf [name=nick]').value.trim();if(!nick){say('Не удалось определить ник профиля.');return}b.disabled=true;try{const img=await shrink(file);await api('profile',{nick,img});f.reset();$('#fname').textContent='';say('Фотография профиля обновлена.')}catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{input.value='';b.disabled=false}};
+$('#pfPhoto').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.main'),input=f.elements.photo,file=input.files[0];if(!file?.size){say('Сначала выберите фотографию.');return}const nick=data0?.nick||$('#pf [name=nick]').dataset.saved||$('#pf [name=nick]').value.trim();if(!nick){say('Не удалось определить ник профиля.');return}b.disabled=true;try{const img=await shrink(file);await api('profile',{nick,img});f.reset();$('#fname').textContent='';say('Фотография профиля обновлена.')}catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{input.value='';$('#fname').textContent='';b.disabled=false}};
 $('#passwordForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button'),password=f.elements.password.value;if(password.length<8){say(t('Пароль должен содержать не менее 8 символов.'));return}b.disabled=true;try{const{error}=await db.rpc('set_camp_password',{p_code:code,p_password:password});if(error)throw error;f.reset();say(t('Пароль сохранён. Теперь можно входить с других устройств.'))}catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{b.disabled=false}};
 $('#out').onclick=e=>{const b=e.target;if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно выйти?';return}localStorage.setItem('lastCode',code);localStorage.removeItem('code');history.replaceState(null,'',location.pathname);location.reload()};
 // кадрирование фото
