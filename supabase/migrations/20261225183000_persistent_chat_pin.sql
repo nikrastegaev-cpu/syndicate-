@@ -18,30 +18,24 @@ set search_path = public
 as $$
 begin
   if tg_op = 'DELETE' then
-    if old.pinned then
+    if old.pinned and not exists(select 1 from public.chat where pinned and id<>old.id) then
+      delete from public.chat_pin;
       insert into public.chat_pin(id,nick,body,created_at,poll)
-      values(old.id,old.nick,old.body,old.created_at,old.poll)
-      on conflict(id) do update set
-        nick=excluded.nick, body=excluded.body,
-        created_at=excluded.created_at, poll=excluded.poll;
+      values(old.id,old.nick,old.body,old.created_at,old.poll);
     end if;
     return old;
   elsif tg_op = 'INSERT' then
     if new.pinned then
+      delete from public.chat_pin;
       insert into public.chat_pin(id,nick,body,created_at,poll)
-      values(new.id,new.nick,new.body,new.created_at,new.poll)
-      on conflict(id) do update set
-        nick=excluded.nick, body=excluded.body,
-        created_at=excluded.created_at, poll=excluded.poll;
+      values(new.id,new.nick,new.body,new.created_at,new.poll);
     end if;
     return new;
   elsif tg_op = 'UPDATE' then
     if new.pinned then
+      delete from public.chat_pin;
       insert into public.chat_pin(id,nick,body,created_at,poll)
-      values(new.id,new.nick,new.body,new.created_at,new.poll)
-      on conflict(id) do update set
-        nick=excluded.nick, body=excluded.body,
-        created_at=excluded.created_at, poll=excluded.poll;
+      values(new.id,new.nick,new.body,new.created_at,new.poll);
     else
       delete from public.chat_pin where id=old.id;
     end if;
