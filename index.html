@@ -1872,7 +1872,7 @@ function render(d){
         const actions=el('div');actions.className='chat-message-menu-buttons';
         const save=el('button','Сохранить');save.type='button';save.className='main';
         const back=el('button','Отмена');back.type='button';back.onclick=close;
-        save.onclick=async()=>{const value=input.value.trim();if(!value){input.focus();return}save.disabled=true;try{await api('edit_chat',{id:m.id,body:(value+((String(m.body||'').match(bfMark)||[])[0]||'')).slice(0,500)});close()}catch(err){save.disabled=false;say('Не удалось изменить сообщение: '+(err?.message||err))}};
+        save.onclick=async()=>{const value=input.value.trim();if(!value){input.focus();return}save.disabled=true;try{await api('edit_chat',{id:m.id,body:value.slice(0,500)});close()}catch(err){save.disabled=false;say('Не удалось изменить сообщение: '+(err?.message||err))}};
         actions.append(back,save);card.append(input,actions);input.focus();
       };
       card.append(edit);
@@ -2328,7 +2328,7 @@ const dmPoll=async(body)=>{
   {
     const rows=[];let day='';
     for(const src of [...list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))){
-      const qm=String(src.body||'').match(/^↩ (.*)\n/),quoteHead=qm?qm[0]:'',bm=String(src.body||'').match(bfMark),mark=bm?bm[0]:'',m=qm||bm?{...src,body:src.body.slice(quoteHead.length,src.body.length-mark.length)}:src;
+      const qm=String(src.body||'').match(/^↩ (.*)\n/),quoteHead=qm?qm[0]:'',m=qm?{...src,body:src.body.slice(quoteHead.length)}:src;
       const date=new Date(m.created_at),dayKey=date.toDateString(),mine=!!m.mine,text=String(m.body||'');
       if(dayKey!==day){day=dayKey;const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';rows.push(sep)}
       const nick=String(m.nick||(mine?data0?.nick:(String(w).startsWith('group:')?'':w))||'?'),person=personByNick(nick);
