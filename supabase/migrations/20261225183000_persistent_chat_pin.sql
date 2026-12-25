@@ -15,7 +15,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $pin$
 begin
   if tg_op = 'DELETE' then
     if old.pinned and not exists(select 1 from public.chat where pinned and id<>old.id) then
@@ -43,7 +43,7 @@ begin
   end if;
   return null;
 end;
-$$;
+$pin$;
 
 drop trigger if exists chat_pin_snapshot_sync on public.chat;
 create trigger chat_pin_snapshot_sync
