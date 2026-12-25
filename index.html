@@ -1979,7 +1979,8 @@ const $=s=>document.querySelector(s);
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 const say=t=>$('#status').textContent=t||'';
 $('.map').append(...Array.from({length:9},()=>el('i')));
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{\n  $('#faq').hidden=true;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  $('#faq').hidden=true;
   // A tab switch must never be blocked by media cleanup or a private-chat refresh.
   try{if(typeof dmVoiceCleanup==='function')dmVoiceCleanup()}catch(e){}
   try{$('#dm')?.remove()}catch(e){}
