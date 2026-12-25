@@ -1600,7 +1600,39 @@ function render(d){
     const voiceBox=a.querySelector('.voice-player');if(voiceBox){sentAt.className='voice-sent-time';voiceBox.append(sentAt)}else a.append(sentAt);
 
     col.append(who,a);
-    
+    // Public-chat reactions: tap the bubble to open the picker; tap an emoji to send.
+    {
+      const bar=el('div'),pick=el('div');
+      const have=(d.reacts||[]).some(x=>x.id===m.id);
+      bar.className='rc';pick.className='rc rp';pick.hidden=true;
+      a.append(pick);
+      a.onclick=e=>{
+        if(e.target.closest('a,button,audio,video,.voice-player'))return;
+        const open=pick.hidden;
+        document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);
+        pick.hidden=!open;
+      };
+      const send=async emoji=>{
+        try{
+          await api('react',{id:m.id,emoji});
+        }catch(error){
+          say('Не удалось поставить реакцию: '+(error?.message||error));
+        }
+      };
+      for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){
+        const button=el('button',x.emoji+' '+x.n);button.type='button';
+        if(x.my)button.className='my';
+        button.onclick=e=>{e.stopPropagation();send(x.emoji)};
+        bar.append(button);
+      }
+      for(const emoji of ['👍','❤️','😂','🔥','😮','😢']){
+        const button=el('button',emoji);button.type='button';
+        button.onclick=e=>{e.stopPropagation();pick.hidden=true;send(emoji)};
+        pick.append(button);
+      }
+      bar.hidden=system||!have;
+      col.append(bar);
+    }
    row.append(ava,col);out.push(row);return out});
   if(preserveChatPlayback){
     const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
