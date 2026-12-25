@@ -1014,6 +1014,20 @@ body:has(#home:not([hidden])) main,body.chat main,
 #log .msg article{display:flow-root!important;flex:none!important;width:fit-content!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;position:relative!important}
 #log .msg article time{display:block!important;float:none!important;clear:both!important;width:max-content!important;max-width:100%!important;margin:4px 0 0 auto!important;text-align:right!important;line-height:1.15!important}
 #log .msg article .voice-player time{position:absolute!important;right:8px!important;bottom:5px!important;margin:0!important}
+
+/* Stable public-chat layout: nickname and bubble occupy separate grid rows. */
+#log .msg{display:grid!important;grid-template-columns:max-content minmax(0,1fr)!important;grid-template-rows:auto auto!important;grid-template-areas:"ava who" "ava col"!important;align-items:start!important;column-gap:8px!important;row-gap:2px!important;width:fit-content!important;max-width:92%!important;min-width:0!important;padding:0!important;box-sizing:border-box!important}
+#log .msg.me{grid-template-columns:minmax(0,1fr) max-content!important;grid-template-areas:"who ava" "col ava"!important;flex-direction:initial!important}
+#log .msg>.ava{grid-area:ava!important;position:relative!important;align-self:start!important;justify-self:start!important;margin:0!important;min-width:0!important}
+#log .msg>.who{grid-area:who!important;position:static!important;inset:auto!important;display:block!important;justify-self:start!important;align-self:start!important;width:max-content!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0 6px!important;line-height:17px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-sizing:border-box!important}
+#log .msg.me>.who{justify-self:end!important}
+#log .msg>.col{grid-area:col!important;display:flex!important;position:static!important;flex-direction:column!important;align-items:flex-start!important;justify-self:stretch!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:0!important;margin:0!important;gap:3px!important;box-sizing:border-box!important}
+#log .msg.me>.col{align-items:flex-end!important}
+#log .msg article{width:fit-content!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#log .msg>.ava:not(#_):not(#__):not(#___)[class*="f-"]{margin:0!important}
+#log .msg.me>.ava:not(#_):not(#__):not(#___)[class*="f-"]{margin:0!important}
+#log .msg article .rp{touch-action:manipulation!important;pointer-events:auto!important}
+#log .msg article .rp button{touch-action:manipulation!important;pointer-events:auto!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1626,6 +1640,7 @@ function render(d){
         document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);
         pick.hidden=!open;
       };
+      pick.addEventListener('click',e=>e.stopPropagation());
       const send=async emoji=>{
         try{
           await api('react',{id:m.id,emoji});
