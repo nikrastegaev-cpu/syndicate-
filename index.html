@@ -2257,6 +2257,45 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #log,#log *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none!important}
 #log .msg{touch-action:pan-y!important}
 #log .msg article,#log .msg article *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+
+/* Final DM composer sizing: compact panel and true circular action buttons. */
+#dm:has(> #dmStatus)>form{
+  min-height:0!important;height:auto!important;gap:5px!important;
+  padding:5px 7px!important;margin:0 0 8px!important;
+  border-radius:15px!important;box-sizing:border-box!important;
+}
+#dm:has(> #dmStatus)>form>input:not([type=file]){
+  flex:1 1 0!important;min-width:0!important;
+  height:36px!important;min-height:36px!important;
+  padding:0 11px!important;border-radius:18px!important;font-size:14px!important;
+}
+#dm:has(> #dmStatus)>form>button,
+#dm:has(> #dmStatus)>form>label,
+#dm:has(> #dmStatus)>form>.dm-record,
+#dm:has(> #dmStatus)>form>.dm-emoji{
+  width:34px!important;height:34px!important;min-width:34px!important;
+  min-height:34px!important;max-width:34px!important;max-height:34px!important;
+  flex:0 0 34px!important;border-radius:50%!important;
+  padding:0!important;box-sizing:border-box!important;
+  display:grid!important;place-items:center!important;
+}
+#dm:has(> #dmStatus)>form>.dm-emoji{
+  border:1px solid #9edcff!important;
+  background:linear-gradient(145deg,#65d2fa,#2589d3)!important;
+  color:#fff!important;box-shadow:0 3px 0 #14558b!important;
+  font-size:19px!important;line-height:1!important;
+}
+#dm:has(> #dmStatus)>form>.dm-record{padding:4px!important}
+#dm:has(> #dmStatus)>form>.dm-record svg{width:18px!important;height:18px!important}
+#dm:has(> #dmStatus)>form>button.main{border-radius:50%!important}
+@media(max-width:390px){
+  #dm:has(> #dmStatus)>form{gap:4px!important;padding:4px 5px!important}
+  #dm:has(> #dmStatus)>form>button,
+  #dm:has(> #dmStatus)>form>label,
+  #dm:has(> #dmStatus)>form>.dm-record,
+  #dm:has(> #dmStatus)>form>.dm-emoji{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex-basis:32px!important}
+  #dm:has(> #dmStatus)>form>input:not([type=file]){height:34px!important;min-height:34px!important;padding:0 9px!important}
+}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1 id="pageTitle">Союз</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
