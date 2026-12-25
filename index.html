@@ -1004,13 +1004,13 @@ body:has(#home:not([hidden])) main,body.chat main,
 #log .msg article{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 #log .msg article *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 
-/* Public chat: position the nickname independently; never let it size or reshape the bubble. */
-#log .msg{position:relative!important;display:flex!important;align-items:flex-end!important;gap:7px!important;max-width:94%!important;padding-top:17px!important;box-sizing:border-box!important}
-#log .msg>.col{display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:fit-content!important;max-width:calc(100% - 50px)!important;min-width:0!important;position:static!important;padding:0!important;margin:0!important}
+/* Public chat: nickname and bubble are siblings. Neither controls the other's size or position. */
+#log .msg{position:relative!important;display:flex!important;align-items:flex-start!important;gap:8px!important;max-width:92%!important;padding-top:0!important;box-sizing:border-box!important}
+#log .msg>.who{position:absolute!important;top:0!important;left:54px!important;right:auto!important;display:block!important;align-self:auto!important;flex:none!important;width:max-content!important;max-width:calc(100% - 61px)!important;min-height:0!important;line-height:17px!important;padding:0 6px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#log .msg.me>.who{left:auto!important;right:54px!important}
+#log .msg>.col{display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:fit-content!important;max-width:calc(100% - 54px)!important;min-width:0!important;position:relative!important;padding:17px 0 0!important;margin:0!important;box-sizing:border-box!important}
 #log .msg.me>.col{align-items:flex-end!important}
-#log .msg>.col>.who{position:absolute!important;top:0!important;left:54px!important;right:auto!important;display:block!important;align-self:auto!important;flex:none!important;width:max-content!important;max-width:calc(100% - 61px)!important;min-height:0!important;line-height:17px!important;padding:0 6px 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-#log .msg.me>.col>.who{left:auto!important;right:54px!important}
-#log .msg>.ava{align-self:flex-end!important;margin:0!important}
+#log .msg.me>.ava{margin-top:17px!important}
 #log .msg article{display:flow-root!important;flex:none!important;width:fit-content!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;position:relative!important}
 #log .msg article time{display:block!important;float:none!important;clear:both!important;width:max-content!important;max-width:100%!important;margin:4px 0 0 auto!important;text-align:right!important;line-height:1.15!important}
 #log .msg article .voice-player time{position:absolute!important;right:8px!important;bottom:5px!important;margin:0!important}
@@ -1572,11 +1572,33 @@ function render(d){
     const canDelete=mine||admin;
     const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}};
     const resetSwipe=()=>{clearHold();row.style.transition='transform 170ms ease-out';row.style.transform='translateX(0)';swiping=false;dragX=0};
+    const showChatMessageMenu=()=>{
+      document.querySelector('.dm-message-menu')?.remove();
+      const overlay=el('div');overlay.className='dm-message-menu';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+      const card=el('div');card.className='dm-message-menu-card';card.append(el('strong','Действия с сообщением'));
+      const close=()=>overlay.remove();
+      const copy=el('button','⧉  Копировать сообщение');copy.type='button';
+      copy.onclick=async()=>{
+        const value=String(m.body||'');if(!value)return;
+        try{
+          if(!navigator.clipboard?.writeText)throw new Error('clipboard');
+          await navigator.clipboard.writeText(value);close();say('Сообщение скопировано');
+        }catch(_){
+          const area=el('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();
+          const ok=document.execCommand('copy');area.remove();
+          if(ok){close();say('Сообщение скопировано')}else say('Не удалось скопировать сообщение');
+        }
+      };
+      card.append(copy);
+      const cancel=el('button','Отмена');cancel.type='button';cancel.onclick=close;card.append(cancel);
+      overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+      document.body.append(overlay);
+    };
     row.ontouchstart=e=>{
       if(system||!e.touches.length)return;
       x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;dragX=0;row.style.transition='none';
       if(!a.contains(e.target))return;
-
+      holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu();setTimeout(()=>{suppressChatTap=false},700)},550);
     };
     row.ontouchmove=e=>{
       if(system||!e.touches.length)return;
@@ -1593,13 +1615,13 @@ function render(d){
       resetSwipe();
     };
     row.ontouchcancel=resetSwipe;
-    a.oncontextmenu=e=>{e.preventDefault()};
+    a.oncontextmenu=e=>{e.preventDefault();clearHold();longPressed=true;suppressChatTap=true;showChatMessageMenu();setTimeout(()=>{suppressChatTap=false},700)};
     if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>{if(!box.hidden){box.hidden=true;return}translateMsg(m.id,body,box)};a.append(box,go)}
     const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
     if(m.edited_at){const edited=el('small','ред.');edited.className='edited-label';sentAt.append(edited)}
     const voiceBox=a.querySelector('.voice-player');if(voiceBox){sentAt.className='voice-sent-time';voiceBox.append(sentAt)}else a.append(sentAt);
 
-    col.append(who,a);
+    col.append(a);
     // Public-chat reactions: tap the bubble to open the picker; tap an emoji to send.
     {
       const bar=el('div'),pick=el('div');
@@ -1607,6 +1629,7 @@ function render(d){
       bar.className='rc';pick.className='rc rp';pick.hidden=true;
       a.append(pick);
       a.onclick=e=>{
+        if(suppressChatTap){suppressChatTap=false;return}
         if(e.target.closest('a,button,audio,video,.voice-player'))return;
         const open=pick.hidden;
         document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);
@@ -1633,7 +1656,7 @@ function render(d){
       bar.hidden=system||!have;
       col.append(bar);
     }
-   row.append(ava,col);out.push(row);return out});
+   row.append(ava,who,col);out.push(row);return out});
   if(preserveChatPlayback){
     const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
     let pendingDay=null;const additions=[];
