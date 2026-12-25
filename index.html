@@ -2068,9 +2068,9 @@ const dmPoll=async(body)=>{
       bubble.append(picker);bubble.title='Нажмите для реакции · удерживайте для действий';bubble.style.cursor='pointer';
       let dmHold=null,dmSuppressTap=false;
       const showDmMessageMenu=()=>{
-        document.querySelector('.dm-message-menu')?.remove();
-        const overlay=el('div');overlay.className='dm-message-menu';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
-        const card=el('div');card.className='dm-message-menu-card';card.append(el('strong','Действия с сообщением'));
+        document.querySelector('.chat-message-menu')?.remove();
+        const overlay=el('div');overlay.className='chat-message-menu';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+        const card=el('div');card.className='chat-message-menu-card';card.append(el('strong','Действия с сообщением'));
         const close=()=>overlay.remove();
         const addAction=(label,handler,cls)=>{const button=el('button',label);button.type='button';if(cls)button.className=cls;button.onclick=handler;card.append(button);return button};
         addAction('⧉  Копировать сообщение',async()=>{
@@ -2081,8 +2081,8 @@ const dmPoll=async(body)=>{
         const canEdit=mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&!m.body.startsWith('data:');
         if(canEdit)addAction('✎  Редактировать',()=>{
           card.replaceChildren(el('strong','Редактирование сообщения'));
-          const input=el('textarea');input.className='dm-message-edit-input';input.value=m.body;input.maxLength=500-quoteHead.length;input.rows=4;
-          const actions=el('div');actions.className='dm-message-menu-actions';
+          const input=el('textarea');input.className='chat-message-edit-input';input.value=m.body;input.maxLength=500-quoteHead.length;input.rows=4;
+          const actions=el('div');actions.className='chat-message-menu-buttons';
           const back=el('button','Отмена');back.type='button';back.onclick=close;
           const save=el('button','Сохранить');save.type='button';save.className='main';
           save.onclick=async()=>{const value=input.value.trim();if(!value){input.focus();return}save.disabled=true;try{const{error}=await db.rpc('dm_message_edit',{p_code:code,p_with:w,p_message:Number(m.id),p_body:(quoteHead+value).slice(0,500)});if(error)throw error;close();dmSeen='';await dmPoll()}catch(err){save.disabled=false;status.textContent='Не удалось изменить сообщение: '+(err.message||err)}};
@@ -2092,7 +2092,7 @@ const dmPoll=async(body)=>{
           const button=e.currentTarget;if(!confirm('Удалить это сообщение?'))return;button.disabled=true;
           try{const{error}=await db.rpc('dm_message_delete',{p_code:code,p_with:w,p_message:Number(m.id)});if(error)throw error;close();dmSeen='';await dmPoll()}
           catch(err){button.disabled=false;status.textContent='Не удалось удалить сообщение: '+err.message}
-        },'dm-delete');
+        },'chat-message-menu-delete');
         addAction('Отмена',close);
         overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
         document.body.append(overlay);
@@ -2114,14 +2114,15 @@ const dmPoll=async(body)=>{
       a.ontouchstart=e=>{
         if(!e.touches.length)return;
         dmX0=e.touches[0].clientX;dmY0=e.touches[0].clientY;
-        dmLongPressed=false;dmMenuShown=false;dmSwiping=false;a.style.transition='none';
+        dmLongPressed=false;dmMenuShown=false;dmSwiping=false;dmSuppressTap=false;a.style.transition='none';
         clearDmHold();
-        if(bubble.contains(e.target)&&!e.target.closest('button,audio,video,.voice-player')){dmHoldInProgress=true;dmHold=setTimeout(()=>{dmHold=null;dmHoldInProgress=false;triggerDmMenu()},500)}
+        if(bubble.contains(e.target)&&!e.target.closest('.dm-translate,.dm-reaction-picker')){dmHoldInProgress=true;dmHold=setTimeout(()=>{dmHold=null;dmHoldInProgress=false;triggerDmMenu()},500)}
       };
       a.ontouchmove=e=>{
-        if(!e.touches.length||dmLongPressed||e.target.closest('audio,video,.voice-player'))return;
+        if(!e.touches.length||dmLongPressed)return;
         const dx=e.touches[0].clientX-dmX0,dy=e.touches[0].clientY-dmY0;
         if((Math.abs(dx)>18||Math.abs(dy)>18)&&dmHold)clearDmHold();
+        if(e.target.closest('audio,video,.voice-wave'))return;
         if(!dmSwiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)dmSwiping=true;
         if(dmSwiping){if(e.cancelable)e.preventDefault();a.style.transform='translateX('+Math.max(-48,Math.min(48,dx*.85))+'px)'}
       };
@@ -2138,9 +2139,10 @@ const dmPoll=async(body)=>{
       };
       a.ontouchcancel=dmReset;
       bubble.oncontextmenu=e=>{
-        if(e.target.closest('button,a,audio,video,.voice-player'))return;
+        if(e.target.closest('.dm-translate,.dm-reaction-picker'))return;
         e.preventDefault();clearDmHold();triggerDmMenu();
       };
+      bubble.addEventListener('click',e=>{if(dmSuppressTap&&e.target!==bubble){e.preventDefault();e.stopPropagation()}},true);
       bubble.onclick=e=>{
         if(dmSuppressTap||dmLongPressed){dmSuppressTap=false;dmLongPressed=false;return}
         if(e.target.closest('a,button,audio,video,.voice-player'))return;
