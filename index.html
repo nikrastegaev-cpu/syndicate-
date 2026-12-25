@@ -1525,6 +1525,19 @@ function render(d){
     const card=el('div');card.className='chat-message-menu-card';
     const title=el('strong','Действия с сообщением');card.append(title);
     const close=()=>overlay.remove();
+    const copy=el('button','⧉  Копировать сообщение');copy.type='button';
+    copy.onclick=async()=>{
+      const value=String(body||'');if(!value)return;
+      try{
+        if(!navigator.clipboard?.writeText)throw new Error('clipboard');
+        await navigator.clipboard.writeText(value);close();say('Сообщение скопировано');
+      }catch(_){
+        const area=el('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();
+        const ok=document.execCommand('copy');area.remove();
+        if(ok){close();say('Сообщение скопировано')}else say('Не удалось скопировать сообщение');
+      }
+    };
+    card.append(copy);
     const cancel=el('button','Отмена');cancel.type='button';cancel.onclick=close;
     if(canEdit){
       const edit=el('button','✎  Редактировать');edit.type='button';edit.className='chat-message-menu-action';
@@ -1572,33 +1585,11 @@ function render(d){
     const canDelete=mine||admin;
     const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}};
     const resetSwipe=()=>{clearHold();row.style.transition='transform 170ms ease-out';row.style.transform='translateX(0)';swiping=false;dragX=0};
-    const showChatMessageMenu=()=>{
-      document.querySelector('.dm-message-menu')?.remove();
-      const overlay=el('div');overlay.className='dm-message-menu';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
-      const card=el('div');card.className='dm-message-menu-card';card.append(el('strong','Действия с сообщением'));
-      const close=()=>overlay.remove();
-      const copy=el('button','⧉  Копировать сообщение');copy.type='button';
-      copy.onclick=async()=>{
-        const value=String(m.body||'');if(!value)return;
-        try{
-          if(!navigator.clipboard?.writeText)throw new Error('clipboard');
-          await navigator.clipboard.writeText(value);close();say('Сообщение скопировано');
-        }catch(_){
-          const area=el('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();
-          const ok=document.execCommand('copy');area.remove();
-          if(ok){close();say('Сообщение скопировано')}else say('Не удалось скопировать сообщение');
-        }
-      };
-      card.append(copy);
-      const cancel=el('button','Отмена');cancel.type='button';cancel.onclick=close;card.append(cancel);
-      overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
-      document.body.append(overlay);
-    };
     row.ontouchstart=e=>{
       if(system||!e.touches.length)return;
       x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;dragX=0;row.style.transition='none';
       if(!a.contains(e.target))return;
-      holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu();setTimeout(()=>{suppressChatTap=false},700)},550);
+      holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)},550);
     };
     row.ontouchmove=e=>{
       if(system||!e.touches.length)return;
@@ -1615,7 +1606,7 @@ function render(d){
       resetSwipe();
     };
     row.ontouchcancel=resetSwipe;
-    a.oncontextmenu=e=>{e.preventDefault();clearHold();longPressed=true;suppressChatTap=true;showChatMessageMenu();setTimeout(()=>{suppressChatTap=false},700)};
+    a.oncontextmenu=e=>{e.preventDefault();clearHold();longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)};
     if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>{if(!box.hidden){box.hidden=true;return}translateMsg(m.id,body,box)};a.append(box,go)}
     const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
     if(m.edited_at){const edited=el('small','ред.');edited.className='edited-label';sentAt.append(edited)}
