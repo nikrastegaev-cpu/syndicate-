@@ -2537,7 +2537,7 @@ const syncDmPresence=()=>{
 document.addEventListener('visibilitychange',syncDmPresence);
 const personByNick=nick=>(data0?.people||[]).find(p=>p.nick===nick);
 const fmtDmTime=value=>value?new Date(value).toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Новый чат';
-const dmPreview=value=>String(value||'').replace(/\r/g,'').split('\n').map(line=>line.trim()).find(Boolean)?.replace(/^⚔️\s*/u,'').slice(0,100)||'';
+const dmPreview=value=>String(value||'').replace(/\r/g,'').replace(/\\n/g,'\n').split('\n').map(line=>line.trim()).find(Boolean)?.replace(/^⚔️\s*/u,'').slice(0,100)||'';
 const dmRow=(title,preview,time,count,person,group,click)=>{
   const b=el('button');b.type='button';b.className='dm-row';b.onclick=click;
   const av=el('div');av.className='dm-avatar';
