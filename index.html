@@ -1741,6 +1741,29 @@ body:has(#home:not([hidden])) .home-stat{
 :is(#log,#dmLog) .msg article:has(.voice-player) .voice-times,
 :is(#log,#dmLog) .msg article:has(.voice-player) .voice-sent-time{color:#d5e6f7!important}
 
+
+/* Telegram-style bubble tails for all chat messages; preserve bubble colors and play control. */
+:is(#log,#dmLog) .msg article:not(:has(.voice-player))::after,
+:is(#log,#dmLog) .msg article .voice-player::after{
+  content:"";
+  position:absolute;
+  bottom:1px;
+  left:-5px;
+  width:11px;
+  height:13px;
+  background:#24466b;
+  clip-path:polygon(0 0,100% 0,100% 100%,62% 100%,0 38%);
+  pointer-events:none;
+}
+:is(#log,#dmLog) .msg.me article:not(:has(.voice-player))::after,
+:is(#log,#dmLog) .msg.me article .voice-player::after{
+  left:auto;
+  right:-5px;
+  background:#2879c7;
+  transform:scaleX(-1);
+}
+:is(#log,#dmLog) .msg article .voice-player{overflow:visible!important}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
