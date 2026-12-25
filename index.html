@@ -1524,7 +1524,7 @@ function render(d){
     const only=m.img&&body==='📷';
     if(!only){const text=el('span');text.append(...rich(body));if(!m.img&&/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(body))text.className='big';a.append(text)}
     let x0=0,y0=0,swiping=false,dragX=0,holdTimer=null,longPressed=false,suppressChatTap=false;
-    const canEdit=mine&&!m.img&&!m.poll&&!/^https?:\\/\\//i.test(body);
+    const canEdit=mine&&!m.img&&!m.poll&&!/^https?:\/\//i.test(body);
     const canDelete=mine||admin;
     const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}};
     const resetSwipe=()=>{clearHold();row.style.transition='transform 170ms ease-out';row.style.transform='translateX(0)';swiping=false;dragX=0};
