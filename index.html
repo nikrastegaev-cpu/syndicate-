@@ -1967,6 +1967,11 @@ body main>.app-credit{position:fixed!important;z-index:3!important;left:0!import
   #dm .dm-emoji-picker{grid-template-columns:repeat(8,minmax(0,1fr));max-height:92px!important}
 }
 
+
+/* Union home tiles: text-only labels, centered in each card. */
+body:has(#home:not([hidden])) .tiles button{justify-content:center!important;text-align:center!important}
+body:has(#home:not([hidden])) .tiles button>i{display:none!important}
+body:has(#home:not([hidden])) .tiles button>span{display:block!important;flex:1 1 100%!important;width:100%!important;text-align:center!important;margin:0 auto!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
