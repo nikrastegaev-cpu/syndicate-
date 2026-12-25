@@ -1700,6 +1700,14 @@ body:has(#home:not([hidden])) .home-stat{
 .vs-avatar>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
 .vs-avatar .vs-mark{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-weight:900;color:#fff;letter-spacing:.04em;background:linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)}
 
+/* Voice player: remove the blue message rectangle behind the player; keep the player itself unchanged. */
+:is(#log,#dmLog) .msg article:has(.voice-player){
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+}
 /* Instagram-style message islands: clean filled bubbles, no outlines. */
 :is(#log,#dmLog) .msg article{
   border:0!important;
