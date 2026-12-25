@@ -1676,7 +1676,7 @@ body:has(#home:not([hidden])) .home-stat{
 .member-profile-avatar>img{width:100%!important;height:100%!important;object-fit:cover!important}
 .member-profile-avatar.f-test:after{top:-17px!important;font-size:17px!important}
 /* Lower only the nickname in the participant list a few pixels. */
-#rosterList .roster-person-info>strong{transform:translateY(11px)!important}
+#rosterList .roster-person-info>strong.is-current-user{transform:translateY(11px)!important}
 /* Voice messages are only a little lighter than the main chat background. */
 .voice-player{background:color-mix(in srgb,var(--chat) 84%,#fff 16%)!important}
 
@@ -2072,7 +2072,8 @@ function renderRoster(d){
       const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
       if(person.nick==='VS')applyVsAvatar(avatar,d.vs_avatar||person.avatar);else avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
       const info=el('span');info.className='roster-person-info';
-      info.append(el('strong',person.nick),el('small',(person.online?'● В сети':'Не в сети')+' · Р'+rank));
+      const nickname=el('strong',person.nick);if(person.nick===d.nick)nickname.classList.add('is-current-user');
+      info.append(nickname,el('small',(person.online?'● В сети':'Не в сети')+' · Р'+rank));
       info.lastChild.className=person.online?'roster-online':'roster-offline';
       row.append(avatar,info);row.onclick=()=>openMemberProfile(person.nick);list.append(row);
     }
