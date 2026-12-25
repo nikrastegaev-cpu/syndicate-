@@ -2296,6 +2296,20 @@ body nav button:active .nav-icon{transform:scale(.92)}
   #dm:has(> #dmStatus)>form>.dm-emoji{width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;max-width:32px!important;max-height:32px!important;flex-basis:32px!important}
   #dm:has(> #dmStatus)>form>input:not([type=file]){height:34px!important;min-height:34px!important;padding:0 9px!important}
 }
+
+/* Voice playback speed: keep it visible beside the elapsed time, with a lighter chip. */
+.voice-player .voice-times{display:flex!important;align-items:center!important;gap:7px!important}
+.voice-player .voice-speed,
+.voice-player.playing .voice-speed{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;min-width:29px!important;height:18px!important;min-height:18px!important;
+  margin:0!important;padding:0 7px!important;border:1px solid #c9e8ff80!important;
+  border-radius:10px!important;background:#b9e2ff38!important;
+  color:#eaf7ff!important;font-size:10px!important;font-weight:800!important;
+  line-height:1!important;box-shadow:none!important;white-space:nowrap!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.voice-player .voice-speed:active{background:#d9f0ff66!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1 id="pageTitle">Союз</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
