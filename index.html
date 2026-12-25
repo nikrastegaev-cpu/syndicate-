@@ -834,6 +834,14 @@ body:has(#home:not([hidden])) main,body.chat main,
 #log .msg.me>.ava:not(#_):not(#__):not(#___)[class*="f-"]{margin:28px 0 16px 5px!important}
 #dmLog .dm-face:not(#_):not(#__):not(#___)[class*="f-"]{margin:14px 5px 16px 0!important}
 #dmLog .dm-message.me>.dm-face:not(#_):not(#__):not(#___)[class*="f-"]{margin:14px 0 16px 5px!important}
+
+/* fix: chats scroll only up and down */
+#log,#dmLog{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;overscroll-behavior:contain!important;padding-left:20px!important;padding-right:20px!important}
+#log .msg,#dmLog .dm-message{touch-action:pan-y}
+/* fix: framed photo in profile had zero height */
+#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]{display:block!important;width:116px!important;height:116px!important;min-height:116px!important;flex:none!important;align-self:center!important;margin:56px auto 56px!important}
+/* fix: frame nameplate covered the member name */
+.roster-avatar:not(#_):not(#__):not(#___):not(#____)[class*="f-"]{margin-top:28px!important;margin-bottom:40px!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
