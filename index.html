@@ -220,7 +220,7 @@ audio,video{display:block;width:240px;max-width:100%;margin:4px 0}
 .dm-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 8px;border:0;border-bottom:1px solid #ffffff25;border-radius:0;background:transparent;color:#fff;text-align:left;box-shadow:none}
 .dm-conversation-row{display:flex;align-items:center;gap:5px;width:100%;border-bottom:1px solid #ffffff25}
 .dm-conversation-row>.dm-row{flex:1;min-width:0;border-bottom:0}
-.dm-conversation-delete{flex:0 0 34px;width:34px;height:34px;min-height:34px;padding:0!important;border:1px solid #d88b91!important;border-radius:9px!important;background:#7d3042!important;color:#fff!important;font-size:16px!important;box-shadow:none!important}
+
 .dm-avatar{width:58px;height:58px;flex:none;border:3px solid #8bdcff;border-radius:13px;overflow:hidden;display:grid;place-items:center;background:#286b9c;font-size:27px;font-weight:900;color:#fff}
 .dm-avatar img{width:100%;height:100%;object-fit:cover}
 .dm-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -982,7 +982,12 @@ body:has(#home:not([hidden])) .home-stat{
 :is(#log,#dmLog) .msg article .rp button{float:none!important;display:grid;place-items:center;min-width:30px;height:30px;padding:0 3px;margin:0;border:0;border-radius:50%;background:transparent;color:#fff;font-size:20px;line-height:1}
 :is(#log,#dmLog) .msg article .rp button:active{background:#ffffff30}
 :is(#log,#dmLog) .msg article .rp[hidden]{display:none!important}
-/* Prevent iOS text selection/callout from competing with the long-press message menu. */:is(#log,#dmLog) .msg article{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+/* Prevent iOS text selection/callout from competing with the long-press message menu. */
+/* Private messages: disable native selection/callout on the whole message row, while keeping vertical scrolling and custom reply swipes. */
+#dmLog,#dmLog *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none!important}
+#dmLog .msg{touch-action:pan-y!important}
+#dm .dm-list .dm-row{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;touch-action:pan-y!important}
+:is(#log,#dmLog) .msg article{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 :is(#log,#dmLog) .msg article *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 /* Public chat: nickname and bubble are siblings. Neither controls the other's size or position. */:is(#log,#dmLog) .msg{position:relative!important;display:flex!important;align-items:flex-start!important;gap:8px!important;max-width:92%!important;padding-top:0!important;box-sizing:border-box!important}
 :is(#log,#dmLog) .msg>.who{position:absolute!important;top:0!important;left:54px!important;right:auto!important;display:block!important;align-self:auto!important;flex:none!important;width:max-content!important;max-width:calc(100% - 61px)!important;min-height:0!important;line-height:17px!important;padding:0 6px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
@@ -1917,18 +1922,39 @@ const showDmList=(box,d)=>{
   for(const item of items){
     const p=item.kind==='direct'?personByNick(item.title):null;
     const row=el('div');row.className='dm-conversation-row';
-    row.append(dmRow(item.title,item.preview,item.time,item.count,p,item.kind==='group',()=>item.kind==='group'?openGroup(item.id,item.title):openDm(item.title)));
+    const conversation=dmRow(item.title,item.preview,item.time,item.count,p,item.kind==='group',()=>item.kind==='group'?openGroup(item.id,item.title):openDm(item.title));
     if(item.kind==='direct'){
-      const remove=el('button','✕');remove.type='button';remove.className='dm-conversation-delete';remove.title='Удалить весь диалог';remove.setAttribute('aria-label','Удалить весь диалог с '+item.title);
-      remove.onclick=async e=>{
-        e.stopPropagation();
+      conversation.title='Удерживайте, чтобы удалить переписку';
+      let holdTimer=null,holdX=0,holdY=0,suppressConversationClick=false;
+      const clearConversationHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}};
+      const deleteConversation=async()=>{
         if(!confirm('Полностью удалить всю переписку с «'+item.title+'» для обоих участников? Это действие нельзя отменить.'))return;
-        remove.disabled=true;
+        conversation.disabled=true;
         try{const{error}=await db.rpc('dm_conversation_delete',{p_code:code,p_with:item.title});if(error)throw error;dmSeen='';await dmPoll();say('Диалог полностью удалён.')}
-        catch(err){remove.disabled=false;say('Не удалось удалить диалог: '+(err?.message||err))}
+        catch(err){conversation.disabled=false;say('Не удалось удалить диалог: '+(err?.message||err))}
       };
-      row.append(remove);
+      const triggerConversationDelete=()=>{
+        clearConversationHold();suppressConversationClick=true;deleteConversation();
+      };
+      conversation.addEventListener('pointerdown',e=>{
+        if(e.button!==undefined&&e.button!==0)return;
+        holdX=e.clientX;holdY=e.clientY;suppressConversationClick=false;clearConversationHold();
+        holdTimer=setTimeout(triggerConversationDelete,650);
+      });
+      conversation.addEventListener('pointermove',e=>{
+        if(Math.abs(e.clientX-holdX)>14||Math.abs(e.clientY-holdY)>14)clearConversationHold();
+      });
+      conversation.addEventListener('pointerup',clearConversationHold);
+      conversation.addEventListener('pointercancel',clearConversationHold);
+      conversation.addEventListener('click',e=>{
+        if(!suppressConversationClick)return;
+        e.preventDefault();e.stopImmediatePropagation();suppressConversationClick=false;
+      },true);
+      conversation.addEventListener('contextmenu',e=>{
+        e.preventDefault();triggerConversationDelete();
+      });
     }
+    row.append(conversation);
     list.append(row);
   }
   const actions=el('div');actions.className='dm-actions';
@@ -2146,9 +2172,14 @@ const openDmTarget=(target,title,group)=>{
   const startVoiceRecording=async()=>{
     if(voiceStartPending||voiceRecorder?.state==='recording'||record.disabled)return;
     if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){status.textContent='Запись голоса не поддерживается этим браузером.';voicePointerDown=false;return}
-    voiceStartPending=true;voiceDisposed=false;status.textContent='Запрашиваю доступ к микрофону…';
+    const hasLiveAudioStream=!!voiceStream&&voiceStream.getAudioTracks().some(track=>track.readyState==='live');
+    voiceStartPending=true;voiceDisposed=false;status.textContent=hasLiveAudioStream?'Подготовка записи…':'Запрашиваю доступ к микрофону…';
     try{
-      voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(!hasLiveAudioStream){
+        if(voiceStream)voiceStream.getTracks().forEach(track=>track.stop());
+        voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      }
+      voiceStream.getAudioTracks().forEach(track=>track.enabled=true);
       voiceStartPending=false;
       // Do not start a recording if the user released the button while the iOS permission prompt was open.
       if(voiceDisposed||dmWith!==target||!voicePointerDown){
@@ -2162,7 +2193,7 @@ const openDmTarget=(target,title,group)=>{
       voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
       voiceRecorder.onstop=()=>{
         if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
-        if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
+        if(voiceStream)voiceStream.getAudioTracks().forEach(track=>track.enabled=false);
         record.disabled=false;record.classList.remove('recording','locked');setMicIcon('mic');vx.hidden=true;voiceLocked=false;
         if(voiceDisposed)return;
         if(voiceCancelRequested){
@@ -2182,7 +2213,7 @@ const openDmTarget=(target,title,group)=>{
       voiceTimer=setTimeout(()=>{if(voiceRecorder?.state==='recording'){voiceAutoSend=true;voiceRecorder.stop()}},120000);
     }catch(err){
       voiceStartPending=false;
-      if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
+      if(voiceStream)voiceStream.getAudioTracks().forEach(track=>track.enabled=false);
       record.disabled=false;voicePointerDown=false;
       status.textContent=err?.name==='NotAllowedError'?'Нет доступа к микрофону. Разрешите его для сайта в настройках Safari.':'Не удалось начать запись: '+(err?.message||err);
     }
