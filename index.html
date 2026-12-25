@@ -81,6 +81,7 @@ nav{background:var(--top);border-top:2px solid var(--line)}nav button{font-size:
 .col{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.me .col{align-items:flex-end}
 .who{border:0;background:none;color:#c3d3e8;padding:0 0 3px;font-size:13px;border-radius:0}.who em{font-style:normal;font-size:10px;background:#a5532c;color:#ffd9a0;border-radius:99px;padding:1px 7px;margin-inline-end:5px}
 #log article,#log article.me{max-width:100%;align-self:inherit;background:#f6f5e1;color:#2f3440;border:3px solid #3f7fd0;border-radius:10px;margin:0}
+#log article:has(.chat-message-delete){position:relative}#log .chat-message-delete{position:absolute;top:3px;right:4px;float:none;width:18px;height:18px;min-width:18px;min-height:18px;padding:0!important;margin:0!important;display:grid;place-items:center;line-height:18px;z-index:2}
 #log article.me{border-color:#a45ad8}#log u{text-decoration:none;color:#4f74c9}
 #log time,#log article button{color:#6d7280}
 #cf{background:#2f6391;margin:0;padding:8px 6px}.row input[name=body]{border-radius:8px;background:#1f4a78;color:#fff;border-color:#5b86ad}.row input::placeholder{color:#c3d3e8}
@@ -1488,7 +1489,7 @@ function render(d){
     if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>{if(!box.hidden){box.hidden=true;return}translateMsg(m.id,body,box)};a.append(box,go)}
     const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
     const voiceBox=a.querySelector('.voice-player');if(voiceBox){sentAt.className='voice-sent-time';voiceBox.append(sentAt)}else a.append(sentAt);
-    if((d.ranks||{})[d.nick]>=4){const x=btn('✕',()=>api('del_chat',{id:m.id}),true);x.title=t('Удалить');a.append(x)}
+    if((d.ranks||{})[d.nick]>=4){const x=btn('✕',()=>api('del_chat',{id:m.id}),true);x.className='chat-message-delete';x.title=t('Удалить');a.append(x)}
     col.append(who,a);
     {const bar=el('div'),pick=el('div'),have=(d.reacts||[]).some(x=>x.id===m.id);bar.className='rc';pick.className='rc';pick.hidden=true;a.onclick=e=>{if(system||e.target.closest('a,button,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);pick.hidden=!open};pick.classList.add('rp');
     const send=emoji=>api('react',{id:m.id,emoji}).catch(()=>{});
