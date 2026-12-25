@@ -1659,6 +1659,17 @@ body:has(#home:not([hidden])) .home-stat{
   margin:0!important;align-self:center!important;transform:none!important;
 }
 
+</style><style id="syndicate-layout-fixes-20261225">
+/* Participant avatars: circular crop and centered frame artwork. */
+#rosterList .roster-person{align-items:center!important}
+#rosterList .roster-avatar{display:grid!important;place-items:center!important;flex:0 0 50px!important;width:50px!important;height:50px!important;aspect-ratio:1/1!important;border-radius:50%!important;overflow:visible!important}
+#rosterList .roster-avatar>img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:50%!important}
+#rosterList .roster-leader .roster-avatar{flex-basis:76px!important;width:76px!important;height:76px!important;border-radius:50%!important;margin-inline:auto!important}
+/* Slightly enlarge the profile avatar without changing the chat miniatures. */
+#profile #pf #ava{display:grid!important;place-items:center!important;width:124px!important;height:124px!important;margin:10px auto 12px!important}
+#profile #pf #ava>img,#profile #pf #ava>i{width:112px!important;height:112px!important;border-radius:50%!important;object-fit:cover!important}
+/* Voice messages are only a little lighter than the main chat background. */
+.voice-player{background:color-mix(in srgb,var(--chat) 84%,#fff 16%)!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1983,6 +1994,8 @@ const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);
 let earned=null,netError=false,seen='',timer,data0;const cache={},ready={};
 const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
 let vsAvatarCache=null,vsAvatarLoaded=false;
+let vsDeliveryDay='',vsDeliveryBusy=false,vsDeliveryLastTry=0;
+const maybeDeliverVsBroadcast=()=>{const chat=$('#chat');if(!chat||chat.hidden||document.getElementById('dm'))return;const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if(vsDeliveryDay===day||vsDeliveryBusy||Date.now()-vsDeliveryLastTry<30000)return;vsDeliveryBusy=true;vsDeliveryLastTry=Date.now();db.rpc('vs_deliver_pending',{p_code:code}).then(({data,error})=>{if(error)throw error;if(data?.status==='delivered'||data?.status==='already_sent')vsDeliveryDay=day}).catch(err=>{console.warn('VS private delivery:',err?.message||err)}).finally(()=>{vsDeliveryBusy=false})};
 const api=async(action='load',data={})=>{
   const{data:d,error}=await db.rpc('api',{p_code:code,p_action:action,p_data:data});
   if(error){
@@ -1996,7 +2009,7 @@ const api=async(action='load',data={})=>{
     vsAvatarLoaded=true;
   }
   d.vs_avatar=vsAvatarCache;
-  if(netError){netError=false;say()}render(d);return d;
+  if(netError){netError=false;say()}render(d);maybeDeliverVsBroadcast();return d;
 };
 const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.dataset.s){b.dataset.s=1;b.textContent=t('Точно?');return}fn()};return b};
 const vsDays=[['Понедельник',1],['Вторник',2],['Среда',3],['Четверг',4],['Пятница',5],['Суббота',6]];
@@ -2230,7 +2243,7 @@ function render(d){
     if(!system&&frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
     if(system){ava.textContent='🏆'}else if(m.nick==='VS'){
       ava.classList.add('vs-avatar');ava.title=d.owner?'Изменить аватар VS':'VS';
-      if(d.vs_avatar)ava.append(photo(d.vs_avatar));
+      if(d.vs_avatar){const botPhoto=el('img');botPhoto.alt='';botPhoto.src=d.vs_avatar;ava.append(botPhoto)}
       else{const mark=el('span','VS');mark.className='vs-mark';ava.replaceChildren(mark)}
     }else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background=m.nick==='VS'?'linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)':'hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
@@ -2480,7 +2493,7 @@ const openVsAvatarCrop=file=>{
   canvas.onpointermove=e=>{if(!pointer||pointer.id!==e.pointerId)return;const k=512/canvas.getBoundingClientRect().width;x+=(e.clientX-pointer.x)*k;y+=(e.clientY-pointer.y)*k;pointer.x=e.clientX;pointer.y=e.clientY;draw()};
   canvas.onpointerup=canvas.onpointercancel=()=>{pointer=null};
   overlay.addEventListener('click',e=>{if(e.target===overlay)finish()});
-  save.onclick=async()=>{if(!img.naturalWidth||save.disabled)return;save.disabled=true;cancel.disabled=true;try{const image=canvas.toDataURL('image/jpeg',.88);const{data:avatar,error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:image});if(error)throw error;vsAvatarCache=avatar;vsAvatarLoaded=true;finish();await api();say('Аватар бота VS обновлён.')}catch(err){save.disabled=false;cancel.disabled=false;say('Не удалось изменить аватар VS: '+(err?.message||err))}};
+  save.onclick=async()=>{if(!img.naturalWidth||save.disabled)return;save.disabled=true;cancel.disabled=true;try{const image=canvas.toDataURL('image/jpeg',.88);const{error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:image});if(error)throw error;const{data:storedAvatar,error:readError}=await db.rpc('vs_bot_avatar',{p_code:code});if(readError)throw readError;if(!storedAvatar)throw new Error('Аватар не найден после сохранения');vsAvatarCache=storedAvatar;vsAvatarLoaded=true;finish();await api();say('Аватар бота VS обновлён.')}catch(err){save.disabled=false;cancel.disabled=false;say('Не удалось изменить аватар VS: '+(err?.message||err))}};
   img.onload=()=>{base=512/Math.min(img.naturalWidth,img.naturalHeight);w=img.naturalWidth*base;h=img.naturalHeight*base;x=(512-w)/2;y=(512-h)/2;zoom.value='1';zoom.disabled=false;save.disabled=false;draw()};
   img.onerror=()=>{finish();say('Не удалось прочитать изображение')};
   document.body.append(overlay);img.src=url;
