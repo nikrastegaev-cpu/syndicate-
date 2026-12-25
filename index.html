@@ -73,8 +73,11 @@ nav{background:var(--top);border-top:2px solid var(--line)}nav button{font-size:
 .flag{width:112px;height:auto;align-self:flex-start;padding:0;border:0;background:none;clip-path:none}
 .tabs{display:flex;padding:6px 8px;gap:4px;background:#2f6391;filter:none!important;backdrop-filter:none!important;opacity:1!important}.tabs button{flex:1;border:0;background:#3f77a6;color:#fff;font-weight:900;padding:8px;filter:none!important;backdrop-filter:none!important;opacity:1!important}.tabs .on{background:#e2f4fb;color:#3b6f96}
 #log{background:linear-gradient(#1d4486,#16336b)}
-.msg{display:flex;align-items:flex-start;gap:8px;align-self:flex-start;max-width:92%;margin:6px 0;flex:none}.msg.me{align-self:flex-end;flex-direction:row-reverse}
-/* Align the owner's avatar with the message bubble, below the nickname line. */
+.msg{position:relative;display:flex;align-items:flex-start;gap:8px;align-self:flex-start;max-width:92%;margin:6px 0;flex:none}.msg.me{align-self:flex-end;flex-direction:row-reverse}
+/* Keep nicknames anchored to the row, not to the variable-width bubble. */
+#log .msg>.col{padding-top:17px}
+#log .msg>.col>.who{position:absolute;top:0;left:54px;right:auto;align-self:auto}
+#log .msg.me>.col>.who{left:auto;right:54px}
 #log .msg.me>.ava{margin-top:17px}
 .ava{width:46px;height:46px;min-height:46px;box-sizing:border-box;align-self:flex-start;flex:0 0 46px;border:3px solid #ffd257;border-radius:8px;display:grid;place-items:center;overflow:hidden;color:#fff;font-weight:900}.ava img{width:100%;height:100%;object-fit:cover;margin:0;border-radius:0}
 .ava.vs-avatar{display:grid!important;place-items:center!important;text-align:center!important;padding:0!important;line-height:1!important;white-space:nowrap!important;border:3px solid #f3c45b;border-radius:9px;color:#fff;font-family:Impact,'Arial Black',sans-serif!important;font-size:20px!important;font-style:italic;letter-spacing:-1px!important;text-shadow:2px 2px 0 #4b0711,-1px -1px 0 #ffcc70,0 0 9px rgba(255,190,70,.8);box-shadow:inset 0 0 0 2px #64101b,0 0 7px rgba(215,45,55,.55)}
@@ -1562,7 +1565,7 @@ function render(d){
       if(system||!e.touches.length)return;
       x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;dragX=0;row.style.transition='none';
       if(!a.contains(e.target))return;
-      if(canEdit||canDelete)holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},900)},550);
+
     };
     row.ontouchmove=e=>{
       if(system||!e.touches.length)return;
@@ -1579,18 +1582,14 @@ function render(d){
       resetSwipe();
     };
     row.ontouchcancel=resetSwipe;
-    a.oncontextmenu=e=>{if(!system&&(canEdit||canDelete)){e.preventDefault();showChatMessageMenu(m,body,canEdit,canDelete)}};
+    a.oncontextmenu=e=>{e.preventDefault()};
     if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>{if(!box.hidden){box.hidden=true;return}translateMsg(m.id,body,box)};a.append(box,go)}
     const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
     if(m.edited_at){const edited=el('small','ред.');edited.className='edited-label';sentAt.append(edited)}
     const voiceBox=a.querySelector('.voice-player');if(voiceBox){sentAt.className='voice-sent-time';voiceBox.append(sentAt)}else a.append(sentAt);
 
     col.append(who,a);
-    {const bar=el('div'),pick=el('div'),have=(d.reacts||[]).some(x=>x.id===m.id);bar.className='rc';pick.className='rc rp';pick.hidden=true;a.append(pick);a.onclick=e=>{if(suppressChatTap){suppressChatTap=false;return}if(system||e.target.closest('a,button,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);pick.hidden=!open};
-    const send=emoji=>api('react',{id:m.id,emoji}).catch(()=>{});
-    for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){const b=el('button',x.emoji+' '+x.n);b.type='button';if(x.my)b.className='my';b.onclick=()=>send(x.emoji);bar.append(b)}
-    for(const e of ['👍','❤️','😂','🔥','😮','😢']){const b=el('button',e);b.type='button';b.onclick=()=>send(e);pick.append(b)}
-    bar.hidden=system||!have;pick.hidden=true;col.append(bar)}
+    
    row.append(ava,col);out.push(row);return out});
   if(preserveChatPlayback){
     const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
