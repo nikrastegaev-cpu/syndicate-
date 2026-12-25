@@ -987,6 +987,7 @@ body:has(#home:not([hidden])) main,body.chat main,
 /* Compact message sizing: keep timestamps on their own line instead of letting the float widen short bubbles. */
 #log .msg>.col{width:fit-content;max-width:calc(100% - 54px);min-width:0;position:relative}
 #log .msg>.col>.who{align-self:flex-start!important}
+#log .msg.me>.col>.who{align-self:flex-end!important}
 #log .msg article{width:fit-content;max-width:100%;box-sizing:border-box;display:flow-root;position:relative}
 #log .msg article time{display:block;float:none!important;clear:both;width:max-content;max-width:100%;margin:4px 0 0 auto!important;text-align:right;line-height:1.15}
 #log .msg article .voice-player time{position:absolute!important;right:8px!important;bottom:5px!important;margin:0!important}
