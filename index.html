@@ -2843,8 +2843,8 @@ const attachment=url=>{
     const audio=el('audio');audio.preload='metadata';audio.playsInline=true;audio.src=src;audio.setAttribute('aria-hidden','true');
     const cover=el('div','♫');cover.className='music-track-cover';cover.setAttribute('aria-hidden','true');
     const info=el('div');info.className='music-track-info';
-    const base=name.replace(/\\.[^.]+$/,'');
-    const parts=base.split(/\\s+[—–-]\\s+/,2);
+    const base=name.replace(/\.[^.]+$/,'');
+    const parts=base.split(/\s+[—–-]\s+/,2);
     const title=el('div',parts.length>1?parts[1]:base);title.className='music-track-title';title.title=title.textContent;
     const artist=el('div',parts.length>1?parts[0]:'Аудиофайл');artist.className='music-track-artist';
     info.append(title,artist);
