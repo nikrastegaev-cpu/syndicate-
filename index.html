@@ -1661,7 +1661,7 @@ body:has(#home:not([hidden])) .home-stat{
 
 
 /* Profile avatar: slightly larger framed miniature, keeping the same circular crop. */
-#profile #pf #ava[class*="f-"]{
+#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]{
   width:112px!important;height:112px!important;min-height:112px!important;
   margin:18px auto 16px!important;align-self:center!important;
 }
