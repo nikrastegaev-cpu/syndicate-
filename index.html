@@ -1809,6 +1809,13 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 /* Аватарки внизу, у хвостика */
 :is(#log,#dmLog) .msg>.ava:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8){align-self:flex-end!important;margin-top:0!important;margin-bottom:0!important}
 :is(#log,#dmLog) .msg>.ava:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[class*="f-"]{margin-bottom:6px!important}
+/* Убрать синий прямоугольник под плеером */
+:is(#log,#dmLog) .msg.msg.msg article:has(.voice-player){background:transparent!important;padding:0!important;box-shadow:none!important}
+/* Реакции внутри пузыря */
+:is(#log,#dmLog) .msg article .rc:not(.rp){margin:4px 0 2px;justify-content:flex-start;grid-column:1/-1}
+:is(#log,#dmLog) .msg article .rc:not(.rp):empty{display:none}
+:is(#log,#dmLog) .msg article .voice-player:has(.rc:not(.rp) button){grid-template-rows:24px 16px auto}
+:is(#log,#dmLog) .msg article .voice-player .rc:not(.rp){padding-right:44px}
 /* Ник главы ближе к подписи */
 #rosterList .roster-leader strong,#roster .roster-leader strong{margin:10px 0 -5px!important}
 </style></head><body>
@@ -2462,7 +2469,7 @@ function render(d){
         pick.append(button);
       }
       bar.hidden=system||!have;
-      col.append(bar);
+      const vb=a.querySelector('.voice-player');if(vb)vb.append(bar);else a.insertBefore(bar,a.querySelector(':scope>time'));
     }
    if(m.nick==='VS')row.classList.add('vs-bot-message');
    row.append(ava,who,col);out.push(row);return out});
@@ -2887,7 +2894,7 @@ const dmPoll=async(body)=>{
       a.oncontextmenu=e=>{if(e.target.closest('.rp,.dm-translate'))return;e.preventDefault();openMenu();longPressed=false};
       a.addEventListener('click',e=>{if(suppressTap&&e.target!==a){e.preventDefault();e.stopPropagation()}},true);
       a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(e.target.closest('a,button,img,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open};
-      col.append(a,bar);row.append(ava,who,col);rows.push(row);
+      col.append(a);const vb=a.querySelector('.voice-player');if(vb)vb.append(bar);else a.insertBefore(bar,a.querySelector(':scope>time'));row.append(ava,who,col);rows.push(row);
     }
     box.replaceChildren(...rows);
   }
