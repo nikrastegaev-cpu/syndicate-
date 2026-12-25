@@ -1780,6 +1780,30 @@ body:has(#home:not([hidden])) .home-stat{
 }
 :is(#log,#dmLog) .msg article .edited-label{color:#fff!important;opacity:1!important}
 
+</style><style id="fix-tails-voice-leader">
+/* Хвостики */
+:is(#log,#dmLog) .msg:not(.system):not(.me) article:not(:has(.voice-player)),
+:is(#log,#dmLog) .msg:not(.me) article .voice-player{border-radius:18px 18px 18px 0!important}
+:is(#log,#dmLog) .msg.me article:not(:has(.voice-player)),
+:is(#log,#dmLog) .msg.me article .voice-player{border-radius:18px 18px 0 18px!important}
+:is(#log,#dmLog) .msg article:not(:has(.voice-player))::after,
+:is(#log,#dmLog) .msg article .voice-player::after{bottom:0!important;width:9px!important;height:17px!important;clip-path:none!important;
+-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 17'%3E%3Cpath d='M9 0C9 8 6 13.500 .800 15.500C-.300 16 0 17 1 17H9Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 17'%3E%3Cpath d='M9 0C9 8 6 13.500 .800 15.500C-.300 16 0 17 1 17H9Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+:is(#log,#dmLog) .msg:not(.me) article:not(:has(.voice-player))::after,
+:is(#log,#dmLog) .msg:not(.me) article .voice-player::after{left:-8.5px!important}
+:is(#log,#dmLog) .msg.me article:not(:has(.voice-player))::after,
+:is(#log,#dmLog) .msg.me article .voice-player::after{right:-8.5px!important}
+:is(#log,#dmLog) .msg.system article::after{content:none!important}
+/* Голосовые как в Telegram: цвета и кнопка прежние */
+:is(#log,#dmLog) .msg article .voice-player{width:min(248px,68vw)!important;grid-template-rows:24px 16px}
+:is(#log,#dmLog) .msg article .voice-wave{height:24px;align-items:flex-end;gap:1.5px;padding:0}
+:is(#log,#dmLog) .msg article .voice-wave i{flex:1 1 0!important;width:auto!important;min-width:1px!important;max-width:3px!important;transform:none!important}
+.voice-times{gap:6px}
+.voice-player .voice-speed{display:none;min-height:0;margin:0;padding:0 6px;height:15px;line-height:15px;font-size:10px;font-weight:700;border:0;border-radius:8px;background:#ffffff2e;color:#fff;box-shadow:none}
+.voice-player.playing .voice-speed{display:block}
+/* Ник главы ближе к подписи */
+#rosterList .roster-leader strong,#roster .roster-leader strong{margin:10px 0 -5px!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -2522,16 +2546,22 @@ const attachment=url=>{
     const audio=el('audio');audio.preload='metadata';audio.playsInline=true;audio.src=src;audio.setAttribute('aria-hidden','true');
     const play=el('button');play.type='button';play.className='voice-play';play.setAttribute('aria-label','Воспроизвести голосовое сообщение');
     const wave=el('div');wave.className='voice-wave';wave.setAttribute('role','slider');wave.setAttribute('aria-label','Позиция воспроизведения');wave.setAttribute('aria-valuemin','0');wave.setAttribute('aria-valuemax','100');wave.setAttribute('aria-valuenow','0');wave.tabIndex=0;
-    const bars=[8,13,18,11,22,15,27,19,12,24,31,17,10,20,28,14,23,34,18,12,26,16,30,21,11,25,17,32,14,22,29,12,19,27,15,23,10,18,26,13,20,9];
-    bars.forEach(h=>{const bar=el('i');bar.style.height=h+'px';wave.append(bar)});
+    let seed=[...src].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);for(let i=0;i<38;i++){seed=(seed*1103515245+12345)>>>0;const bar=el('i');bar.style.height=(3+((seed>>>16)%20)*(0.55+0.45*Math.abs(Math.sin(i/5))))+'px';wave.append(bar)}
     const times=el('div');times.className='voice-times';const remaining=el('span','--:--');times.append(remaining);
     box.append(audio,play,wave,times);
     const fmt=n=>{if(!Number.isFinite(n)||n<0)return'0:00';const m=Math.floor(n/60),sec=Math.floor(n%60);return m+':'+String(sec).padStart(2,'0')};
-    const update=()=>{const p=audio.duration?audio.currentTime/audio.duration:0;const all=[...wave.children];all.forEach((bar,i)=>bar.classList.toggle('played',i<Math.round(p*all.length)));remaining.textContent=Number.isFinite(audio.duration)?fmt(Math.max(0,audio.duration-audio.currentTime)):'--:--';wave.setAttribute('aria-valuenow',String(Math.round(p*100)))};
+    const update=()=>{const p=audio.duration?audio.currentTime/audio.duration:0;const all=[...wave.children];all.forEach((bar,i)=>bar.classList.toggle('played',i<Math.round(p*all.length)));remaining.textContent=Number.isFinite(audio.duration)?fmt(audio.currentTime>0&&audio.currentTime<audio.duration?audio.currentTime:audio.duration):'--:--';wave.setAttribute('aria-valuenow',String(Math.round(p*100)))};
     play.onclick=e=>{e.stopPropagation();if(audio.paused){audio.play().catch(()=>{});}else audio.pause()};
     audio.addEventListener('play',()=>{box.classList.add('playing');play.setAttribute('aria-label','Пауза')});
     audio.addEventListener('pause',()=>{box.classList.remove('playing');play.setAttribute('aria-label','Воспроизвести голосовое сообщение')});
-    audio.addEventListener('loadedmetadata',update);
+    let fixing=false;audio.addEventListener('loadedmetadata',()=>{if(audio.duration===Infinity){fixing=true;audio.currentTime=1e101}else update()});
+    audio.addEventListener('durationchange',()=>{if(fixing&&Number.isFinite(audio.duration)){fixing=false;audio.currentTime=0}update()});
+    const speed=el('button','1×');speed.type='button';speed.className='voice-speed';speed.setAttribute('aria-label','Скорость');times.append(speed);
+    speed.onclick=e=>{e.stopPropagation();const r=audio.playbackRate===1?1.5:audio.playbackRate===1.5?2:1;audio.playbackRate=audio.defaultPlaybackRate=r;speed.textContent=r+'×'};
+    audio.addEventListener('play',()=>{document.querySelectorAll('.voice-player audio').forEach(o=>{if(o!==audio)o.pause()})});
+    wave.addEventListener('pointerdown',e=>{e.stopPropagation();wave.setPointerCapture(e.pointerId);seek(e)});
+    wave.addEventListener('pointermove',e=>{if(wave.hasPointerCapture(e.pointerId))seek(e)});
+    wave.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
     audio.addEventListener('timeupdate',update);audio.addEventListener('ended',()=>{audio.currentTime=0;update()});
     const seek=e=>{const rect=wave.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));if(Number.isFinite(audio.duration))audio.currentTime=ratio*audio.duration;update()};
     wave.addEventListener('click',e=>{e.stopPropagation();seek(e)});
