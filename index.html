@@ -1676,7 +1676,7 @@ body:has(#home:not([hidden])) .home-stat{
 .member-profile-avatar>img{width:100%!important;height:100%!important;object-fit:cover!important}
 .member-profile-avatar.f-test:after{top:-17px!important;font-size:17px!important}
 /* Lower only the nickname in the participant list a few pixels. */
-#rosterList .roster-person-info>strong{transform:translateY(5px)!important}
+#rosterList .roster-person-info>strong{transform:translateY(7px)!important}
 /* Voice messages are only a little lighter than the main chat background. */
 .voice-player{background:color-mix(in srgb,var(--chat) 84%,#fff 16%)!important}
 
@@ -2047,7 +2047,7 @@ function renderRoster(d){
   for(const person of leaders){
     const card=el('button');card.type='button';card.className='roster-leader';
     const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
-    avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
+    if(person.nick==='VS')applyVsAvatar(avatar,d.vs_avatar||person.avatar);else avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
     const title=el('strong',person.nick),role=el('small','👑 ГЛАВА СОЮЗА');
     card.append(avatar,title,role);card.onclick=()=>openMemberProfile(person.nick);leaderBox.append(card);
   }
@@ -2061,7 +2061,7 @@ function renderRoster(d){
     for(const person of members){
       const row=el('button');row.type='button';row.className='roster-person';
       const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
-      avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
+      if(person.nick==='VS')applyVsAvatar(avatar,d.vs_avatar||person.avatar);else avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
       const info=el('span');info.className='roster-person-info';
       info.append(el('strong',person.nick),el('small',(person.online?'● В сети':'Не в сети')+' · Р'+rank));
       info.lastChild.className=person.online?'roster-online':'roster-offline';
@@ -2552,11 +2552,12 @@ const syncDmPresence=()=>{
 document.addEventListener('visibilitychange',syncDmPresence);
 const personByNick=nick=>(data0?.people||[]).find(p=>p.nick===nick);
 const fmtDmTime=value=>value?new Date(value).toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Новый чат';
-const dmPreview=value=>String(value||'').replace(/\r/g,'').replace(/\\n/g,'\n').split('\n').map(line=>line.trim()).find(Boolean)?.replace(/^⚔️\s*/u,'').slice(0,100)||'';
-const dmRow=(title,preview,time,count,person,group,click)=>{
+const dmPreview=value=>{const raw=String(value||'').trim();let decoded=raw;try{decoded=decodeURIComponent(raw)}catch(_){}if(/голосовое сообщение\.(?:webm|m4a)(?:$|[?#])/i.test(decoded))return'🎤 Голосовое сообщение';return raw.replace(/\r/g,'').replace(/\\n/g,'\n').split('\n').map(line=>line.trim()).find(Boolean)?.replace(/^⚔️\s*/u,'').slice(0,100)||''};
+const applyVsAvatar=(node,src)=>{node.classList.add('vs-avatar');node.style.background='linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)';if(src){const img=el('img');img.alt='VS';img.src=src;node.replaceChildren(img)}else{const mark=el('span','VS');mark.className='vs-mark';node.replaceChildren(mark)}return node}; const dmRow=(title,preview,time,count,person,group,click)=>{
   const b=el('button');b.type='button';b.className='dm-row';b.onclick=click;
   const av=el('div');av.className='dm-avatar';
   if(group)av.textContent='👥';
+  else if(title==='VS')applyVsAvatar(av,person?.avatar);
   else if(person?.avatar)av.append(photo(person.avatar));
   else av.textContent=[...title][0]?.toUpperCase()||'?';
   if(!group&&person?.frame)av.classList.add('f-'+person.frame);
@@ -2800,7 +2801,7 @@ const openDmTarget=(target,title,group)=>{
   log.id='dmLog';status.id='dmStatus';file.type='file';i.type='text';i.autocomplete='off';i.placeholder='Сообщение…';i.maxLength=500;b.type='submit';b.className='main';clip.setAttribute('aria-label','Вложение');clip.append(file);
   record.type='button';record.className='dm-record';record.title='Удерживайте: отпустить — отправить, вверх — закрепить, влево — отменить';record.setAttribute('aria-label','Удерживайте для записи');record.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"></path></svg>';record.hidden=group;
   const vx=el('button');vx.type='button';vx.className='dm-voice-extra';vx.hidden=true;
-  f.append(clip,i,record,b);dmReply=null;const replyBar=el('button');replyBar.type='button';replyBar.id='dmReply';replyBar.hidden=true;replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,status,vx,replyBar,f);
+  f.append(clip,i,record,b);if(target==='VS'){f.hidden=true;status.textContent='Бот VS · личные сообщения отключены'}dmReply=null;const replyBar=el('button');replyBar.type='button';replyBar.id='dmReply';replyBar.hidden=true;replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,status,vx,replyBar,f);
   let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceFile=null,voiceStarted=0,voiceTimer=null,voiceDisposed=false;
   const stopVoiceStream=()=>{if(voiceStream){voiceStream.getTracks().forEach(track=>{try{track.stop()}catch(_){}});voiceStream=null}};
   const clearVoice=()=>{
@@ -2934,7 +2935,7 @@ const openDmTarget=(target,title,group)=>{
   vx.onclick=()=>{if(voiceRecorder?.state==='recording'){voiceLocked=false;voiceCancelRequested=true;voiceRecorder.stop()}else sendVoice()};
   let pushNoticeTimer=0;
   const pushNotice=value=>{status.textContent=value;const notice=++pushNoticeTimer;setTimeout(()=>{if(notice===pushNoticeTimer&&status.textContent===value)status.textContent=''},1000)};
-  const send=async text=>{
+  const send=async text=>{if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
     // Save the message first. Refreshing the dialog must never prevent push from being attempted.
     const result=await dmCall(text,target);
     const messageId=(result?.list||[]).find(m=>m.mine)?.id;
@@ -2966,8 +2967,8 @@ const openDmTarget=(target,title,group)=>{
       pushNotice('Сообщение отправлено. Сервис уведомлений временно недоступен.');
     }
   };
-  f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v);dmReply=null;replyBar.hidden=true;i.value='';i.focus()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
-  file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;file.disabled=true;status.textContent='Загрузка…';
+  f.onsubmit=async e=>{e.preventDefault();if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v);dmReply=null;replyBar.hidden=true;i.value='';i.focus()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
+  file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;if(target==='VS'){status.textContent='Боту VS нельзя отправлять файлы.';return}file.disabled=true;status.textContent='Загрузка…';
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
   dmPoll().catch(showNetworkError);
 };
@@ -3154,3 +3155,12 @@ const refreshApp=()=>api().catch(showNetworkError);
 refreshApp();timer=setInterval(refreshApp,5000);
 }
 </script></body></html>
+
+/* Voice play control: lighter blue button with a crisp white play triangle. */
+.voice-play{background:linear-gradient(145deg,#70c2ff,#318edb)!important;border-color:#d9efff!important}
+.voice-play::before{border-left-color:#fff!important;filter:none!important}
+.voice-player.playing .voice-play{background:linear-gradient(145deg,#4caaff,#2479c7)!important}
+/* VS bot avatar uses the same badge and artwork treatment in chat, DMs and roster. */
+.vs-avatar{border-radius:50%!important;overflow:hidden!important;isolation:isolate!important}
+.vs-avatar>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+.vs-avatar .vs-mark{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;font-weight:900;color:#fff;letter-spacing:.04em;background:linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)}
