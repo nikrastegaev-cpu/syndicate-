@@ -2380,14 +2380,44 @@ const dmPoll=async(body)=>{
       let holdTimer=null,x0=0,y0=0,swiping=false,longPressed=false,suppressTap=false;
       const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}dmHoldInProgress=false};
       const resetSwipe=()=>{clearHold();row.style.transition='transform 170ms ease-out';row.style.transform='';swiping=false};
-      const openMenu=()=>{clearHold();if(longPressed)return;longPressed=true;suppressTap=true;pick.hidden=true;showDmMessageMenu();setTimeout(()=>{suppressTap=false},700)};
-      row.ontouchstart=e=>{if(!e.touches.length)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;suppressTap=false;row.style.transition='none';clearHold();if(!a.contains(e.target)||e.target.closest('.rp,.dm-translate'))return;dmHoldInProgress=true;holdTimer=setTimeout(openMenu,500)};
-      row.ontouchmove=e=>{if(!e.touches.length||longPressed)return;const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;if(Math.abs(dx)>18||Math.abs(dy)>18)clearHold();if(e.target.closest('.voice-wave,video'))return;if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;if(swiping){if(e.cancelable)e.preventDefault();row.style.transform='translateX('+Math.max(-48,Math.min(48,dx*.85))+'px)'}};
-      row.ontouchend=e=>{const c=e.changedTouches[0];if(swiping&&!longPressed&&Math.abs(c.clientX-x0)>55&&Math.abs(c.clientY-y0)<55){const plain=text.trim();dmReply={nick,text:/^(https?:|data:)/i.test(plain)?'📎 Вложение':plain};const rb=$('#dmReply');if(rb){rb.textContent='↩ '+nick+': '+dmReply.text.slice(0,60)+'  ✕';rb.hidden=false}$('#dm form>input:not([type=file])')?.focus()}if(longPressed)suppressTap=true;resetSwipe()};
+      const openMenu=()=>{clearHold();if(longPressed)return;longPressed=true;suppressTap=true;pick.hidden=true;showDmMessageMenu()};
+      row.ontouchstart=e=>{
+        if(!e.touches.length||!a.contains(e.target)||e.target.closest('.rp,.dm-translate,.voice-player,button,audio,video'))return;
+        x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;suppressTap=false;row.style.transition='none';
+        clearHold();dmHoldInProgress=true;holdTimer=setTimeout(openMenu,500);
+      };
+      row.ontouchmove=e=>{
+        if(!e.touches.length||longPressed)return;
+        const c=e.touches[0],dx=c.clientX-x0,dy=c.clientY-y0;
+        if(Math.abs(dx)>10||Math.abs(dy)>10)clearHold();
+        if(e.target.closest('.voice-player,video,audio'))return;
+        if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;
+        if(swiping){if(e.cancelable)e.preventDefault();row.style.transform='translateX('+Math.max(-48,Math.min(48,dx*.85))+'px)'}
+      };
+      row.ontouchend=e=>{
+        clearHold();
+        if(longPressed){suppressTap=true;resetSwipe();return}
+        if(swiping&&e.changedTouches.length){
+          const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;
+          if(Math.abs(dx)>55&&Math.abs(dy)<55){
+            const plain=String(m.body||'').trim();
+            dmReply={nick,text:/^(https?:|data:)/i.test(plain)?'📎 Вложение':plain};
+            const rb=$('#dmReply');if(rb){rb.textContent='↩ '+nick+': '+dmReply.text.slice(0,60)+'  ✕';rb.hidden=false}
+            $('#dm form>input:not([type=file])')?.focus();
+          }
+        }
+        resetSwipe();
+      };
       row.ontouchcancel=resetSwipe;
-      a.oncontextmenu=e=>{if(e.target.closest('.rp,.dm-translate'))return;e.preventDefault();openMenu();longPressed=false};
-      a.addEventListener('click',e=>{if(suppressTap&&e.target!==a){e.preventDefault();e.stopPropagation()}},true);
-      a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(e.target.closest('a,button,img,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open};
+      a.oncontextmenu=e=>{
+        if(e.target.closest('.rp,.dm-translate,.voice-player,button,audio,video'))return;
+        e.preventDefault();clearHold();openMenu();suppressTap=true;
+      };
+      a.onclick=e=>{
+        if(suppressTap||longPressed){e.preventDefault();e.stopPropagation();suppressTap=false;longPressed=false;return}
+        if(e.target.closest('a,button,img,audio,video,.voice-player'))return;
+        const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open;
+      };
       col.append(a,bar);row.append(ava,who,col);rows.push(row);
     }
     box.replaceChildren(...rows);
