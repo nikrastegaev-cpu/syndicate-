@@ -1840,6 +1840,57 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 :is(#log,#dmLog) .msg article .rc:not(.rp) button.my{background:#d2e5f8!important;box-shadow:inset 0 0 0 1px #8fb8df!important}
 :is(#log,#dmLog) .msg article .voice-player .rc:not(.rp){grid-column:1/-1;align-self:start;margin:3px 0 0 0!important}
 :is(#log,#dmLog) .msg article:has(.rc:not(.rp) button){transform:translateY(-1px)!important}
+
+/* Refined floating bottom navigation dock */
+@media(max-width:700px){
+  body nav{
+    left:10px!important;right:10px!important;bottom:calc(7px + env(safe-area-inset-bottom,0px))!important;
+    width:auto!important;max-width:620px!important;height:88px!important;min-height:88px!important;
+    margin:0 auto!important;padding:5px 6px 21px!important;box-sizing:border-box!important;
+    display:flex!important;align-items:center!important;justify-content:space-around!important;gap:3px!important;
+    border:1px solid #78b9e8!important;border-radius:23px!important;
+    background:linear-gradient(155deg,#285f8cF2 0%,#173b66F5 68%,#102d50F8 100%)!important;
+    box-shadow:0 10px 28px #061a36a8,inset 0 1px 0 #ffffff35!important;
+    -webkit-backdrop-filter:blur(16px) saturate(135%)!important;backdrop-filter:blur(16px) saturate(135%)!important;
+  }
+  body nav button{
+    flex:1 1 0!important;min-width:0!important;min-height:57px!important;height:57px!important;
+    padding:3px 1px!important;gap:3px!important;border:1px solid transparent!important;border-radius:15px!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+    color:#d5e9fb!important;font-size:10px!important;font-weight:750!important;line-height:1!important;
+    text-shadow:none!important;background:transparent!important;box-shadow:none!important;
+    transition:background .18s ease,border-color .18s ease,transform .18s ease!important;
+  }
+  body nav button:before{
+    width:35px!important;height:33px!important;border:0!important;border-radius:11px!important;
+    display:grid!important;place-items:center!important;margin:0 auto!important;
+    background:transparent!important;box-shadow:none!important;font-size:23px!important;line-height:1!important;
+  }
+  body nav [data-t=home]:before{content:"🌲"}
+  body nav [data-t=roster]:before{content:"👥"}
+  body nav [data-t=news]:before{content:"📰"}
+  body nav [data-t=chat]:before{content:"💬"}
+  body nav [data-t=adm]:before{content:"🛡️"}
+  body nav [data-t=profile]:before{content:"👤"}
+  body nav button.on{
+    color:#fff!important;border-color:#a9e3ff88!important;
+    background:linear-gradient(180deg,#ffffff22,#ffffff0d)!important;
+    box-shadow:inset 0 1px 0 #ffffff30,0 3px 10px #061a3640!important;
+  }
+  body nav button.on:before{
+    border:0!important;background:radial-gradient(circle at 35% 20%,#b7edff66,#4da8df20 72%)!important;
+    box-shadow:0 0 15px #8bdcff35!important;
+  }
+  body nav .app-credit{
+    bottom:5px!important;color:#c5def2!important;font-size:9px!important;line-height:10px!important;
+    letter-spacing:.25px!important;opacity:.68!important;
+  }
+  body:not(.chat){padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))!important}
+  body.chat main{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(min-width:701px){
+  body nav{border-radius:22px!important;border:1px solid #78b9e8!important}
+}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1885,6 +1936,14 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 <h4>🛠️ Доступ и помощь</h4>
 <details><summary>Как вступить в 1st Syndicate?</summary><p>Вход доступен по приглашению. Попросите ссылку у главы альянса или администратора.</p></details>
 <details><summary>Что делать, если не отправляется сообщение или вложение?</summary><p>Проверьте интернет-соединение и повторите попытку. Для голосовых проверьте разрешение микрофона, а для push — разрешения браузера и iOS. Если ошибка повторяется, отправьте администратору скриншот и текст ошибки.</p></details>
+
+<h4>✨ Новые возможности и удобство</h4>
+<details><summary>Как открыть реакции и как их закрыть?</summary><p>В общем чате и личных сообщениях нажмите на свободную область внутри сообщения. Панель с эмодзи появится поверх переписки. Чтобы закрыть её, нажмите в любую область приложения за пределами панели. Нажатие внутри самой панели не закрывает её — можно спокойно выбрать реакцию.</p></details>
+<details><summary>Как поставить реакцию, если в сообщении есть вложение?</summary><p>Нажимайте на свободное место пузыря рядом с вложением. Нажатие непосредственно на фотографию, видео, ссылку или элемент управления вложением выполняет своё обычное действие и не открывает реакции.</p></details>
+<details><summary>Можно ли реагировать на голосовые в общем чате и личке?</summary><p>Да. Реакции доступны и на голосовых сообщениях. Нажмите на свободную область плеера, не попадая по кнопке Play, звуковой волне или переключателю скорости: эти элементы сохраняют управление воспроизведением и перемоткой.</p></details>
+<details><summary>Где отображаются реакции?</summary><p>Реакции находятся внутри пузыря сообщения в нижней части, рядом со временем отправки. В личных сообщениях они оформлены так же, как в общем чате.</p></details>
+<details><summary>Как быстро ответить на сообщение?</summary><p>Используйте действие ответа или проведите по сообщению свайпом. В ответе сохраняется упоминание автора исходного сообщения, чтобы было понятно, кому вы отвечаете.</p></details>
+<details><summary>Как вернуться из FAQ?</summary><p>Нажмите «Назад в союз» вверху страницы FAQ. Сам справочник также открывается отдельной плиткой в разделе «Союз» и больше не находится среди новостных публикаций.</p></details>
 </article></div></section>
 <section id="roster" hidden><div class="roster-heading"><h2>Участники союза</h2><p>Состав и ранги альянса</p></div><div id="rosterList"></div></section>
 <section id="news" hidden><div class="tabs news-tabs"><button type="button" id="newsTab" class="on">Новости</button><button type="button" id="vsTab">VS</button></div><div id="newsList"></div><form id="nf" class="news-composer" hidden><input name="title" placeholder="Заголовок новости" required maxlength="100"><textarea name="body" placeholder="Текст" required maxlength="1500" rows="3"></textarea><div><div class="bar"><button type="button" class="emo">😀</button><label>📷<input type="file" name="photo" accept="image/*"></label><small class="fn"></small></div><div class="pick" hidden></div></div><div class="bar"><button class="main">Опубликовать</button><button type="button" id="newsCancelEdit" hidden>Отмена</button></div></form><div id="vsPanel" hidden><div id="vsList"></div><section id="vsAdmin" hidden><h3>⚙️ Редактирование расписания VS</h3><form id="vsEditor"><select id="vsEditDay" aria-label="День недели"><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option></select><input id="vsEditTitle" maxlength="100" placeholder="Заголовок" required><textarea id="vsEditBody" rows="8" maxlength="5000" placeholder="Текст расписания" required></textarea><button class="main" type="submit">Сохранить расписание</button></form><button type="button" id="vsPublishNow" class="vs-publish">Опубликовать выбранный день в чате и закрепить</button></section></div></section>
