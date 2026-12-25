@@ -1320,6 +1320,17 @@ body:has(#home:not([hidden])) .home-stat{
 [data-bf] time,[data-bf] .dm-time,[data-bf] .quote,[data-bf] .edited-label{color:#c3d3e8!important}
 #log [data-bf] .tr,#dmLog [data-bf] .dm-tr,#log [data-bf] a{color:#9bdfff!important}
 
+
+/* Final avatar shape: all chat/profile/leader thumbnails are circular.
+   The wrapper remains overflow-visible so decorative frames can sit outside the photo. */
+.ava,.ava.vs-avatar,#hLeaderAvatar.ava{
+  aspect-ratio:1/1!important;
+  border-radius:50%!important;
+}
+.ava>img,.ava.vs-avatar>img,#hLeaderAvatar.ava>img{
+  border-radius:50%!important;
+  object-fit:cover!important;
+}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
