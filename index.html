@@ -1725,6 +1725,22 @@ body:has(#home:not([hidden])) .home-stat{
 :is(#log,#dmLog) .msg article time{color:#c6d7e9!important}
 :is(#log,#dmLog) .msg.me article time{color:#e0efff!important}
 
+/* Voice player body follows the same incoming/outgoing message colors; play button stays untouched. */
+:is(#log,#dmLog) .msg article:has(.voice-player) .voice-player{
+  background:#24466b!important;
+  color:#f5f8ff!important;
+  border-color:#24466b!important;
+}
+:is(#log,#dmLog) .msg.me article:has(.voice-player) .voice-player{
+  background:#2879c7!important;
+  color:#fff!important;
+  border-color:#2879c7!important;
+}
+:is(#log,#dmLog) .msg article:has(.voice-player) .voice-wave i{background:#a9c8e8!important}
+:is(#log,#dmLog) .msg article:has(.voice-player) .voice-wave i.played{background:#fff!important}
+:is(#log,#dmLog) .msg article:has(.voice-player) .voice-times,
+:is(#log,#dmLog) .msg article:has(.voice-player) .voice-sent-time{color:#d5e6f7!important}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
