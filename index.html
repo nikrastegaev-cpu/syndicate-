@@ -81,7 +81,7 @@ nav{background:var(--top);border-top:2px solid var(--line)}nav button{font-size:
 .col{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.me .col{align-items:flex-end}
 .who{border:0;background:none;color:#c3d3e8;padding:0 0 3px;font-size:13px;border-radius:0}.who em{font-style:normal;font-size:10px;background:#a5532c;color:#ffd9a0;border-radius:99px;padding:1px 7px;margin-inline-end:5px}
 #log article,#log article.me{max-width:100%;align-self:inherit;background:#f6f5e1;color:#2f3440;border:3px solid #3f7fd0;border-radius:10px;margin:0}
-#log article:has(.chat-message-delete){position:relative}#log .chat-message-delete{position:absolute;top:3px;right:4px;float:none;width:18px;height:18px;min-width:18px;min-height:18px;padding:0!important;margin:0!important;display:grid;place-items:center;line-height:18px;z-index:2}
+
 #log article.me{border-color:#a45ad8}#log u{text-decoration:none;color:#4f74c9}
 #log time,#log article button{color:#6d7280}
 #cf{background:#2f6391;margin:0;padding:8px 6px}.row input[name=body]{border-radius:8px;background:#1f4a78;color:#fff;border-color:#5b86ad}.row input::placeholder{color:#c3d3e8}
@@ -960,6 +960,16 @@ body:has(#home:not([hidden])) main,body.chat main,
 .voice-sent-time{position:absolute;right:8px;bottom:5px;margin:0!important;padding:0!important;float:none!important;color:#6482a5;font-size:9px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;}
 #log .msg:has(.voice-player) .voice-player,
 #dmLog .dm-message:has(.voice-player) .voice-player{margin-top:14px!important}
+
+/* Long-press actions for the author's own chat messages. */
+.chat-message-menu{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:#07132699;backdrop-filter:blur(4px)}
+.chat-message-menu-card{width:min(100%,440px);display:flex;flex-direction:column;gap:9px;padding:16px;background:#f4f7fc;color:#1d2b4f;border:1px solid #9bb9d8;border-radius:20px;box-shadow:0 12px 40px #0006}
+.chat-message-menu-card>strong{font-size:15px;margin:0 0 3px}
+.chat-message-menu-card>button{width:100%;min-height:44px;text-align:left;border-radius:12px;padding:10px 13px;background:#e4edf8;border:1px solid #c0d3e8;color:#24466b}
+.chat-message-menu-card>button.chat-message-menu-delete{background:#fff0ef;border-color:#efb6b2;color:#b52f35}
+.chat-message-edit-input{width:100%;resize:vertical;min-height:100px;background:#fff;color:#1d2b4f;border:1px solid #a9c4df;border-radius:12px;padding:10px}
+.chat-message-menu-buttons{display:flex;gap:8px}.chat-message-menu-buttons button{flex:1;min-height:42px}
+#log .edited-label{display:inline-block;margin-left:4px;font-size:10px;color:#6d7280;font-style:italic;float:none}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1465,6 +1475,36 @@ function render(d){
   }));
   if(!d.news.length)$('#newsList').textContent=t('Новостей пока нет.');
   renderVs(d);
+  const showChatMessageMenu=(m,body,canEdit,canDelete)=>{
+    document.querySelector('.chat-message-menu')?.remove();
+    const overlay=el('div');overlay.className='chat-message-menu';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+    const card=el('div');card.className='chat-message-menu-card';
+    const title=el('strong','Действия с сообщением');card.append(title);
+    const close=()=>overlay.remove();
+    const cancel=el('button','Отмена');cancel.type='button';cancel.onclick=close;
+    if(canEdit){
+      const edit=el('button','✎  Редактировать');edit.type='button';edit.className='chat-message-menu-action';
+      edit.onclick=()=>{
+        card.replaceChildren(el('strong','Редактирование сообщения'));
+        const input=el('textarea');input.value=body;input.maxLength=500;input.rows=4;input.className='chat-message-edit-input';
+        const actions=el('div');actions.className='chat-message-menu-buttons';
+        const save=el('button','Сохранить');save.type='button';save.className='main';
+        const back=el('button','Отмена');back.type='button';back.onclick=close;
+        save.onclick=async()=>{const value=input.value.trim();if(!value){input.focus();return}save.disabled=true;try{await api('edit_chat',{id:m.id,body:value});close()}catch(err){save.disabled=false;say('Не удалось изменить сообщение: '+(err?.message||err))}};
+        actions.append(back,save);card.append(input,actions);input.focus();
+      };
+      card.append(edit);
+    }
+    if(canDelete){
+      const remove=el('button','⌫  Удалить сообщение');remove.type='button';remove.className='chat-message-menu-delete';
+      remove.onclick=async()=>{if(!confirm('Удалить это сообщение?'))return;remove.disabled=true;try{await api('delete_chat',{id:m.id});close()}catch(err){remove.disabled=false;say('Не удалось удалить сообщение: '+(err?.message||err))}};
+      card.append(remove);
+    }
+    card.append(cancel);overlay.append(card);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+    document.addEventListener('keydown',function onKey(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',onKey)}},{once:true});
+    document.body.append(overlay);
+  };
   const log=$('#log'),bottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
   let day='',prev='';
   const renderedChat=d.chat.flatMap(m=>{
@@ -1483,15 +1523,39 @@ function render(d){
     if(m.img)a.append(photo(m.img));
     const only=m.img&&body==='📷';
     if(!only){const text=el('span');text.append(...rich(body));if(!m.img&&/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(body))text.className='big';a.append(text)}
-    let x0=0,y0=0,swiping=false,dragX=0;const resetSwipe=()=>{row.style.transition='transform 170ms ease-out';row.style.transform='translateX(0)';swiping=false;dragX=0};row.ontouchstart=e=>{if(system||!e.touches.length)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;dragX=0;row.style.transition='none'};
-    row.ontouchmove=e=>{if(system||!e.touches.length)return;const c=e.touches[0],dx=c.clientX-x0,dy=c.clientY-y0;if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;if(swiping){if(e.cancelable)e.preventDefault();dragX=Math.max(-48,Math.min(48,dx*.85));row.style.transform='translateX('+dragX+'px)'}};
-    row.ontouchend=e=>{if(system)return;const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;if(swiping&&Math.abs(dx)>55&&Math.abs(dy)<55){setReply({nick:m.nick,text:only?'📷':body});$('#cf [name=body]').focus()}resetSwipe()};row.ontouchcancel=resetSwipe;
+    let x0=0,y0=0,swiping=false,dragX=0,holdTimer=null,longPressed=false,suppressChatTap=false;
+    const canEdit=mine&&!m.img&&!m.poll&&!/^https?:\\/\\//i.test(body);
+    const canDelete=mine||admin;
+    const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}};
+    const resetSwipe=()=>{clearHold();row.style.transition='transform 170ms ease-out';row.style.transform='translateX(0)';swiping=false;dragX=0};
+    row.ontouchstart=e=>{
+      if(system||!e.touches.length)return;
+      x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;dragX=0;row.style.transition='none';
+      if(canEdit||canDelete)holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},900)},550);
+    };
+    row.ontouchmove=e=>{
+      if(system||!e.touches.length)return;
+      const c=e.touches[0],dx=c.clientX-x0,dy=c.clientY-y0;
+      if(Math.abs(dx)>10||Math.abs(dy)>10)clearHold();
+      if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;
+      if(swiping){if(e.cancelable)e.preventDefault();dragX=Math.max(-48,Math.min(48,dx*.85));row.style.transform='translateX('+dragX+'px)'}
+    };
+    row.ontouchend=e=>{
+      clearHold();if(system)return;
+      if(longPressed){resetSwipe();return}
+      const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;
+      if(swiping&&Math.abs(dx)>55&&Math.abs(dy)<55){setReply({nick:m.nick,text:only?'📷':body});$('#cf [name=body]').focus()}
+      resetSwipe();
+    };
+    row.ontouchcancel=resetSwipe;
+    a.oncontextmenu=e=>{if(!system&&(canEdit||canDelete)){e.preventDefault();showChatMessageMenu(m,body,canEdit,canDelete)}};
     if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>{if(!box.hidden){box.hidden=true;return}translateMsg(m.id,body,box)};a.append(box,go)}
     const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
+    if(m.edited_at){const edited=el('small','ред.');edited.className='edited-label';sentAt.append(edited)}
     const voiceBox=a.querySelector('.voice-player');if(voiceBox){sentAt.className='voice-sent-time';voiceBox.append(sentAt)}else a.append(sentAt);
-    if((d.ranks||{})[d.nick]>=4){const x=btn('✕',()=>api('del_chat',{id:m.id}),true);x.className='chat-message-delete';x.title=t('Удалить');a.append(x)}
+
     col.append(who,a);
-    {const bar=el('div'),pick=el('div'),have=(d.reacts||[]).some(x=>x.id===m.id);bar.className='rc';pick.className='rc';pick.hidden=true;a.onclick=e=>{if(system||e.target.closest('a,button,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);pick.hidden=!open};pick.classList.add('rp');
+    {const bar=el('div'),pick=el('div'),have=(d.reacts||[]).some(x=>x.id===m.id);bar.className='rc';pick.className='rc';pick.hidden=true;a.onclick=e=>{if(suppressChatTap){suppressChatTap=false;return}if(system||e.target.closest('a,button,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);pick.hidden=!open};pick.classList.add('rp');
     const send=emoji=>api('react',{id:m.id,emoji}).catch(()=>{});
     for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){const b=el('button',x.emoji+' '+x.n);b.type='button';if(x.my)b.className='my';b.onclick=()=>send(x.emoji);bar.append(b)}
     for(const e of ['👍','❤️','😂','🔥','😮','😢']){const b=el('button',e);b.type='button';b.onclick=()=>send(e);pick.append(b)}
