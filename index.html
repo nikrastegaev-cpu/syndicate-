@@ -851,6 +851,10 @@ body:has(#home:not([hidden])) main,body.chat main,
 /* leader card: name sits right under the nameplate */
 .roster-leader .roster-avatar:not(#_):not(#__):not(#___):not(#____):not(#_____)[class*="f-"]{margin-top:8px!important;margin-bottom:17px!important}
 .roster-leader .roster-avatar.f-test:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______){margin-top:12px!important;margin-bottom:24px!important}
+/* photo fills the hole of the frame, the artwork covers its edge */
+:is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________)[class*="f-"]:not(.f-test)>img{left:1%!important;top:1%!important;width:98%!important;height:98%!important}
+:is(.member-profile-avatar,#ava):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________)[class*="f-"]:not(.f-test)>img{left:0%!important;top:0%!important;width:100%!important;height:100%!important}
+:is(#log .msg>.ava,#dmLog .dm-face):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________)[class*="f-"]:not(.f-test)>img{left:-4.5%!important;top:-4.5%!important;width:109%!important;height:109%!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
