@@ -2297,7 +2297,7 @@ const t=k=>{if(lang==='ru')return k;const i=['de','bg','ar'].indexOf(lang);retur
 label();const statics=[];
 let theme=localStorage.getItem('theme')||'dark';
 function themeLabel(){document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#1b2f5e':'#dcecff';$('#theme').textContent=t(theme==='dark'?'☀️ Светлая тема':'🌙 Тёмная тема')}
-document.querySelectorAll('#framesTitle,.tabs button,nav button,form button.main,header small,#avaText,#passwordLabel,input[placeholder],textarea[placeholder]').forEach(e=>{const a=e.placeholder?'placeholder':'textContent';statics.push([e,a,e[a]])});
+document.querySelectorAll('#framesTitle,.tabs button,nav button .nav-label,form button.main,header small,#avaText,#passwordLabel,input[placeholder],textarea[placeholder]').forEach(e=>{const a=e.placeholder?'placeholder':'textContent';statics.push([e,a,e[a]])});
 const translate=()=>{statics.forEach(([e,a,k])=>e[a]=t(k));document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';themeLabel()};
 $('#lang').value=lang;translate();
 const shrink=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{let max=1000,q=.75,out;const c=document.createElement('canvas');do{const k=Math.min(1,max/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);max*=.8}while(out.length>390000);URL.revokeObjectURL(u);ok(out)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Не удалось прочитать изображение'))};i.src=u});
