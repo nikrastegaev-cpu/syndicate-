@@ -1888,28 +1888,52 @@ const dmPoll=async(body)=>{
       const body=el('div');body.className='dm-content';
       if(m.nick){const sender=el('div',m.nick);sender.className='dm-sender';if(!mine){sender.style.cursor='pointer';sender.title='Открыть профиль';sender.onclick=()=>openMemberProfile(m.nick)}body.append(sender)}
       const bubble=el('div');bubble.className='dm-bubble';bubble.append(...rich(m.body));
-      const tm=el('small',dt.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));tm.className='dm-time';const voiceBox=bubble.querySelector('.voice-player');if(voiceBox){tm.className='voice-sent-time';voiceBox.append(tm)}else bubble.append(tm);
+      const tm=el('small',dt.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));tm.className='dm-time';if(m.edited_at){const edited=el('small','ред.');edited.className='dm-edited-label';tm.append(edited)}const voiceBox=bubble.querySelector('.voice-player');if(voiceBox){tm.className='voice-sent-time';voiceBox.append(tm)}else bubble.append(tm);
       if(!mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&foreign(m.body)){const translated=el('div');translated.className='dm-tr';translated.hidden=true;const go=el('button','Перевести');go.type='button';go.className='dm-translate';go.title=t('Перевести');go.setAttribute('aria-label',t('Перевести'));go.onclick=()=>{if(!translated.hidden){translated.hidden=true;go.textContent='Перевести';return}go.disabled=true;translateMsg('dm-'+(m.id||m.created_at),m.body,translated).finally(()=>{go.disabled=false;go.textContent='Скрыть'})};bubble.append(go,translated)}
       const reactions=m.reactions||[],reactionBar=el('div');reactionBar.className='dm-reactions';
-      if(mine){
-        const remove=el('button','×');remove.type='button';remove.className='dm-message-delete';remove.title='Удалить своё сообщение';remove.onclick=async e=>{
-          e.stopPropagation();
-          if(!confirm('Удалить это сообщение?'))return;
-          remove.disabled=true;
-          try{
-            const{error}=await db.rpc('dm_message_delete',{p_code:code,p_with:w,p_message:Number(m.id)});
-            if(error)throw error;
-            dmSeen='';await dmPoll();
-          }catch(err){status.textContent='Не удалось удалить сообщение: '+err.message;remove.disabled=false}
-        };
-        reactionBar.append(remove);
-      }
-      
       const totals={};for(const r of reactions){if(!totals[r.emoji])totals[r.emoji]={count:0,mine:false};totals[r.emoji].count++;if(r.code===code)totals[r.emoji].mine=true}
       for(const emoji of Object.keys(totals)){const item=el('button',emoji+' '+totals[emoji].count);item.type='button';item.className='dm-reaction'+(totals[emoji].mine?' my':'');item.title='Изменить реакцию';item.onclick=async()=>{item.disabled=true;try{const{error}=await db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji});if(error)throw error;dmSeen='';await dmPoll()}catch(e){status.textContent='Не удалось поставить реакцию: '+e.message}finally{item.disabled=false}};reactionBar.append(item)}
       const picker=el('div');picker.className='dm-reaction-picker';picker.hidden=true;
-      for(const emoji of ['👍','❤️','😂','🔥','😮','😢']){const choice=el('button',emoji);choice.type='button';choice.onclick=async()=>{picker.hidden=true;choice.disabled=true;try{const{error}=await db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji});if(error)throw error;dmSeen='';await dmPoll()}catch(e){status.textContent='Не удалось поставить реакцию: '+e.message}finally{choice.disabled=false}};picker.append(choice)}
-      bubble.title='Нажмите, чтобы поставить реакцию';bubble.style.cursor='pointer';bubble.onclick=e=>{if(e.target.closest('a,button'))return;picker.hidden=!picker.hidden};
+      for(const emoji of ['👍','❤️','😂','🔥','😮','😢']){const choice=el('button',emoji);choice.type='button';choice.onclick=async e=>{e.stopPropagation();picker.hidden=true;choice.disabled=true;try{const{error}=await db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji});if(error)throw error;dmSeen='';await dmPoll()}catch(e){status.textContent='Не удалось поставить реакцию: '+e.message}finally{choice.disabled=false}};picker.append(choice)}
+      bubble.append(picker);bubble.title='Нажмите для реакции · удерживайте для действий';bubble.style.cursor='pointer';
+      let dmHold=null,dmSuppressTap=false;
+      const showDmMessageMenu=()=>{
+        document.querySelector('.dm-message-menu')?.remove();
+        const overlay=el('div');overlay.className='dm-message-menu';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+        const card=el('div');card.className='dm-message-menu-card';card.append(el('strong','Действия с сообщением'));
+        const close=()=>overlay.remove();
+        const addAction=(label,handler,cls)=>{const button=el('button',label);button.type='button';if(cls)button.className=cls;button.onclick=handler;card.append(button);return button};
+        addAction('⧉  Копировать сообщение',async()=>{
+          const value=String(m.body||'');if(!value)return;
+          try{if(!navigator.clipboard?.writeText)throw new Error('clipboard');await navigator.clipboard.writeText(value);close();status.textContent='Сообщение скопировано'}
+          catch(_){const area=el('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(ok){close();status.textContent='Сообщение скопировано'}else status.textContent='Не удалось скопировать сообщение'}
+        });
+        const canEdit=mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&!m.body.startsWith('data:');
+        if(canEdit)addAction('✎  Редактировать',()=>{
+          card.replaceChildren(el('strong','Редактирование сообщения'));
+          const input=el('textarea');input.className='dm-message-edit-input';input.value=m.body;input.maxLength=500;input.rows=4;
+          const actions=el('div');actions.className='dm-message-menu-actions';
+          const back=el('button','Отмена');back.type='button';back.onclick=close;
+          const save=el('button','Сохранить');save.type='button';save.className='main';
+          save.onclick=async()=>{const value=input.value.trim();if(!value){input.focus();return}save.disabled=true;try{const{error}=await db.rpc('dm_message_edit',{p_code:code,p_with:w,p_message:Number(m.id),p_body:value});if(error)throw error;close();dmSeen='';await dmPoll()}catch(err){save.disabled=false;status.textContent='Не удалось изменить сообщение: '+(err.message||err)}};
+          actions.append(back,save);card.append(input,actions);input.focus();
+        });
+        if(mine)addAction('⌫  Удалить сообщение',async e=>{
+          const button=e.currentTarget;if(!confirm('Удалить это сообщение?'))return;button.disabled=true;
+          try{const{error}=await db.rpc('dm_message_delete',{p_code:code,p_with:w,p_message:Number(m.id)});if(error)throw error;close();dmSeen='';await dmPoll()}
+          catch(err){button.disabled=false;status.textContent='Не удалось удалить сообщение: '+err.message}
+        },'dm-delete');
+        addAction('Отмена',close);
+        overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+        document.body.append(overlay);
+      };
+      const clearDmHold=()=>{if(dmHold){clearTimeout(dmHold);dmHold=null}};
+      bubble.addEventListener('touchstart',e=>{if(e.target.closest('button,a,audio,video,.voice-player'))return;dmHold=setTimeout(()=>{dmHold=null;dmSuppressTap=true;picker.hidden=true;showDmMessageMenu();setTimeout(()=>{dmSuppressTap=false},700)},550)},{passive:true});
+      bubble.addEventListener('touchmove',clearDmHold,{passive:true});
+      bubble.addEventListener('touchend',clearDmHold,{passive:true});
+      bubble.addEventListener('touchcancel',clearDmHold,{passive:true});
+      bubble.oncontextmenu=e=>{if(e.target.closest('button,a,audio,video,.voice-player'))return;e.preventDefault();dmSuppressTap=true;picker.hidden=true;showDmMessageMenu()};
+      bubble.onclick=e=>{if(dmSuppressTap){dmSuppressTap=false;return}if(e.target.closest('a,button,audio,video,.voice-player'))return;picker.hidden=!picker.hidden};
       reactionBar.append(picker);body.append(bubble,reactionBar);a.append(face,body);rows.push(a);
     }
     box.replaceChildren(...rows);
