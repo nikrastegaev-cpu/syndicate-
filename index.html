@@ -2317,13 +2317,10 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #syndicate-splash:after{width:105vmin;height:105vmin;border-color:#9bd5ff12;animation-direction:reverse;animation-duration:22s}
 #syndicate-splash.is-gone{opacity:0;visibility:hidden;pointer-events:none}
 .splash-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:min(340px,88vw);text-align:center;animation:splash-arrive 1s cubic-bezier(.2,.8,.2,1) both}
-.splash-emblem{position:relative;display:grid;place-items:center;width:116px;height:132px;margin-bottom:27px;filter:drop-shadow(0 12px 28px #42aaff55)}
-.splash-emblem svg{width:100%;height:100%;overflow:visible}
-.splash-emblem .splash-shield{fill:url(#splashGold);stroke:#ffe7a2;stroke-width:1.6}
-.splash-emblem .splash-mark{fill:none;stroke:#17375c;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.splash-emblem .splash-star{fill:#fff0bd;transform-origin:50% 50%;animation:splash-star 3.2s ease-in-out infinite}
-.splash-emblem:after{content:"";position:absolute;inset:-9px;border:1px solid #a9d8ff55;border-radius:48% 48% 44% 44%;transform:rotate(0deg);animation:splash-halo 5s ease-in-out infinite}
-.splash-title{font-size:clamp(25px,7vw,32px);font-weight:900;letter-spacing:.19em;text-indent:.19em;line-height:1.1;text-shadow:0 3px 20px #69baff55}
+.splash-emblem{position:relative;display:grid;place-items:center;width:clamp(150px,43vw,190px);height:clamp(112px,32vw,145px);margin-bottom:25px;filter:drop-shadow(0 12px 28px #42aaff66);animation:splash-flag-float 4s ease-in-out infinite}
+.splash-emblem img{display:block;width:100%;height:100%;object-fit:contain}
+.splash-emblem:after{content:"";position:absolute;inset:-12px;border:1px solid #a9d8ff55;border-radius:22px;transform:rotate(0deg);animation:splash-halo 5s ease-in-out infinite;pointer-events:none}
+.splash-title{font-size:clamp(24px,7vw,32px);font-weight:900;letter-spacing:.13em;text-indent:.13em;line-height:1.1;text-shadow:0 3px 20px #69baff66}
 .splash-subtitle{margin-top:11px;color:#a9c5e3;font-size:10px;font-weight:700;letter-spacing:.34em;text-indent:.34em;text-transform:uppercase}
 .splash-loading{width:156px;height:3px;margin-top:42px;overflow:hidden;border-radius:9px;background:#ffffff20}
 .splash-loading:after{content:"";display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#65baff,#f5d58a,#65baff);box-shadow:0 0 12px #65baffaa;animation:splash-progress 1.5s ease-in-out infinite}
@@ -2331,24 +2328,19 @@ body nav button:active .nav-icon{transform:scale(.92)}
 @keyframes splash-arrive{from{opacity:0;transform:translateY(17px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes splash-orbit{to{transform:rotate(360deg)}}
 @keyframes splash-halo{0%,100%{transform:scale(.97) rotate(-5deg);opacity:.45}50%{transform:scale(1.04) rotate(5deg);opacity:1}}
-@keyframes splash-star{0%,100%{opacity:.65;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
+@keyframes splash-flag-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.025)}}
 @keyframes splash-progress{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
-@media(prefers-reduced-motion:reduce){#syndicate-splash:before,#syndicate-splash:after,.splash-content,.splash-emblem:after,.splash-emblem .splash-star,.splash-loading:after{animation:none!important}.splash-loading:after{width:100%}}
+@media(prefers-reduced-motion:reduce){#syndicate-splash:before,#syndicate-splash:after,.splash-content,.splash-emblem:after,.splash-loading:after{animation:none!important}.splash-loading:after{width:100%}}
 </style></head><body>
-<div id="syndicate-splash" role="status" aria-label="Загрузка Syndicate">
+<div id="syndicate-splash" role="status" aria-label="Loading 1st Syndicate">
   <div class="splash-content">
-    <div class="splash-emblem" aria-hidden="true">
-      <svg viewBox="0 0 120 136" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="splashGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#d9a94f"/><stop offset="1" stop-color="#9b692b"/></linearGradient></defs>
-        <path class="splash-shield" d="M60 5 108 22v36c0 34-19 57-48 72C31 115 12 92 12 58V22L60 5Z"/>
-        <path class="splash-mark" d="M31 40 60 19l29 21M39 39v43h42V39M51 82V56h18v26M28 94h64"/>
-        <path class="splash-star" d="m60 29 3.4 7 7.7 1.1-5.6 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.6-5.4 7.7-1.1Z"/>
-      </svg>
+    <div class="splash-emblem">
+      <img src="flag.png" alt="1st Syndicate flag">
     </div>
-    <div class="splash-title">SYNDICATE</div>
-    <div class="splash-subtitle">United as one</div>
+    <div class="splash-title">1ST SYNDICATE</div>
+    <div class="splash-subtitle">UNITED AS ONE</div>
     <div class="splash-loading" aria-hidden="true"></div>
-    <div class="splash-caption">Подготавливаем лагерь…</div>
+    <div class="splash-caption">LOADING SYNDICATE…</div>
   </div>
 </div>
 <script>
