@@ -928,7 +928,22 @@ body:has(#home:not([hidden])) main,body.chat main,
 .first-nick-card{width:min(100%,420px);display:grid;gap:14px;padding:24px;background:#fff;color:#203553;border:2px solid #7ec9f4;border-radius:20px;box-shadow:0 18px 60px #0008}
 .first-nick-card h2{margin:0;text-align:center}.first-nick-card p{margin:0;text-align:center;color:#536b88}
 .remember-row{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 2px}.remember-row input{width:19px;height:19px;accent-color:#2481cc}
-.recovery-notice{margin-top:12px;padding:12px;border:1px solid var(--line,#52647d);border-radius:12px;display:grid;gap:6px}.recovery-notice strong{font-size:14px}.recovery-notice small{line-height:1.45;opacity:.85}</style></head><body>
+.recovery-notice{margin-top:12px;padding:12px;border:1px solid var(--line,#52647d);border-radius:12px;display:grid;gap:6px}.recovery-notice strong{font-size:14px}.recovery-notice small{line-height:1.45;opacity:.85}
+/* Telegram-style voice message player */
+.voice-player{display:grid;grid-template-columns:42px minmax(110px,1fr);grid-template-rows:34px 18px;align-items:center;column-gap:10px;row-gap:2px;width:min(270px,72vw);min-width:190px;padding:8px 10px 6px;border-radius:13px;background:#dcecff;color:#245d87;white-space:normal;overflow:hidden}
+.voice-player audio{display:none!important}
+.voice-play{grid-row:1/3;grid-column:1;width:42px;height:42px;min-width:42px;padding:0;border:0;border-radius:50%;background:#2588e0;color:#fff;font-size:17px;line-height:1;box-shadow:0 2px 5px #174b7a55;display:grid;place-items:center}
+.voice-wave{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:2px;height:34px;min-width:0;cursor:pointer;touch-action:pan-y;outline:none}
+.voice-wave i{display:block;flex:1;min-width:2px;max-width:4px;border-radius:3px;background:#8ba9c8;opacity:.9;transition:background .12s}
+.voice-wave i.played{background:#2387d7;opacity:1}
+.voice-times{grid-column:2;grid-row:2;display:flex;justify-content:space-between;align-items:center;color:#6482a5;font-size:10px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.voice-player.playing .voice-play{background:#176eb7}
+#log .voice-player{border:0;border-radius:12px;background:#dcecff;box-shadow:none;padding:7px 10px 5px}
+#log article.me .voice-player{background:#d4f7ff}
+#dmLog .dm-bubble .voice-player{margin:0}
+#dmLog .dm-message.me .voice-player{background:#d4f7ff}
+.voice-wave:focus-visible{outline:2px solid #2588e0;outline-offset:3px;border-radius:5px}
+</style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
 <nav><button data-t="home" class="on">Союз</button><button data-t="roster">Участники</button><button data-t="news">Новости</button><button data-t="chat">Чат</button><button data-t="adm" hidden>Штаб</button><button data-t="profile">Профиль</button><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.0.0</small></nav>
@@ -1458,7 +1473,7 @@ function render(d){
     a.append(el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})));
     if((d.ranks||{})[d.nick]>=4){const x=btn('✕',()=>api('del_chat',{id:m.id}),true);x.title=t('Удалить');a.append(x)}
     col.append(who,a);
-    {const bar=el('div'),pick=el('div'),have=(d.reacts||[]).some(x=>x.id===m.id);bar.className='rc';pick.className='rc';pick.hidden=true;a.onclick=e=>{if(system||e.target.closest('a,button,audio,video'))return;const open=pick.hidden;document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);pick.hidden=!open};pick.classList.add('rp');
+    {const bar=el('div'),pick=el('div'),have=(d.reacts||[]).some(x=>x.id===m.id);bar.className='rc';pick.className='rc';pick.hidden=true;a.onclick=e=>{if(system||e.target.closest('a,button,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);pick.hidden=!open};pick.classList.add('rp');
     const send=emoji=>api('react',{id:m.id,emoji}).catch(()=>{});
     for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){const b=el('button',x.emoji+' '+x.n);b.type='button';if(x.my)b.className='my';b.onclick=()=>send(x.emoji);bar.append(b)}
     for(const e of ['👍','❤️','😂','🔥','😮','😢']){const b=el('button',e);b.type='button';b.onclick=()=>send(e);pick.append(b)}
@@ -1544,9 +1559,31 @@ const rich=text=>{
 const attachment=url=>{
   const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';i.onclick=()=>window.open(src);return i}
-  const voiceWebm=/^голосовое сообщение\.webm$/i.test(name);
+  const isVoice=/^голосовое сообщение\.(?:webm|m4a)$/i.test(name);
   if(/^(mp4|mov|webm)$/.test(ext)&&!voiceWebm){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
-  if(voiceWebm||/^(mp3|m4a|aac|wav|ogg|flac)$/.test(ext)){const v=el('audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
+  if(isVoice){
+    const box=el('div');box.className='voice-player';box.setAttribute('role','group');box.setAttribute('aria-label','Голосовое сообщение');
+    const audio=el('audio');audio.preload='metadata';audio.playsInline=true;audio.src=src;audio.setAttribute('aria-hidden','true');
+    const play=el('button','▶');play.type='button';play.className='voice-play';play.setAttribute('aria-label','Воспроизвести голосовое сообщение');
+    const wave=el('div');wave.className='voice-wave';wave.setAttribute('role','slider');wave.setAttribute('aria-label','Позиция воспроизведения');wave.setAttribute('aria-valuemin','0');wave.setAttribute('aria-valuemax','100');wave.setAttribute('aria-valuenow','0');wave.tabIndex=0;
+    const bars=[8,13,18,11,22,15,27,19,12,24,31,17,10,20,28,14,23,34,18,12,26,16,30,21,11,25,17,32,14,22,29,12,19,27,15,23,10,18,26,13,20,9];
+    bars.forEach(h=>{const bar=el('i');bar.style.height=h+'px';wave.append(bar)});
+    const times=el('div');times.className='voice-times';const current=el('span','0:00'),duration=el('span','0:00');times.append(current,duration);
+    box.append(audio,play,wave,times);
+    const fmt=n=>{if(!Number.isFinite(n)||n<0)return'0:00';const m=Math.floor(n/60),sec=Math.floor(n%60);return m+':'+String(sec).padStart(2,'0')};
+    const update=()=>{const p=audio.duration?audio.currentTime/audio.duration:0;const all=[...wave.children];all.forEach((bar,i)=>bar.classList.toggle('played',i<Math.round(p*all.length)));current.textContent=fmt(audio.currentTime);wave.setAttribute('aria-valuenow',String(Math.round(p*100)))};
+    play.onclick=e=>{e.stopPropagation();if(audio.paused){audio.play().catch(()=>{});}else audio.pause()};
+    audio.addEventListener('play',()=>{box.classList.add('playing');play.textContent='Ⅱ';play.setAttribute('aria-label','Пауза')});
+    audio.addEventListener('pause',()=>{box.classList.remove('playing');play.textContent='▶';play.setAttribute('aria-label','Воспроизвести голосовое сообщение')});
+    audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.duration);update()});
+    audio.addEventListener('timeupdate',update);audio.addEventListener('ended',()=>{audio.currentTime=0;update()});
+    const seek=e=>{const rect=wave.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));if(Number.isFinite(audio.duration))audio.currentTime=ratio*audio.duration;update()};
+    wave.addEventListener('click',e=>{e.stopPropagation();seek(e)});
+    wave.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(Number.isFinite(audio.duration))audio.currentTime=Math.max(0,Math.min(audio.duration,audio.currentTime+(e.key==='ArrowRight'?5:-5)));update()}});
+    box.addEventListener('click',e=>e.stopPropagation());
+    return box;
+  }
+  if(/^(mp3|m4a|aac|wav|ogg|flac)$/.test(ext)){const v=el('audio');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
   const a=el('a','📎 '+name);a.href=src;a.target='_blank';a.rel='noopener noreferrer';return a};
 const upload=async file=>{
   if(file.size>52428800)throw new Error('файл больше 50 МБ');
