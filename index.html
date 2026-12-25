@@ -1629,6 +1629,7 @@ function render(d){
       bar.className='rc';pick.className='rc rp';pick.hidden=true;
       a.append(pick);
       a.onclick=e=>{
+        if(suppressChatTap){suppressChatTap=false;return}
         if(e.target.closest('a,button,audio,video,.voice-player'))return;
         const open=pick.hidden;
         document.querySelectorAll('#log .rp').forEach(x=>x.hidden=true);
