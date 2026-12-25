@@ -2199,9 +2199,9 @@ const openDmTarget=(target,title,group)=>{
     if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
     if(voiceObjectUrl){URL.revokeObjectURL(voiceObjectUrl);voiceObjectUrl=null}
     voiceFile=null;voiceChunks=[];voiceRecorder=null;previewAudio.removeAttribute('src');previewAudio.load();preview.hidden=true;
-    record.textContent='🎙';record.classList.remove('recording');record.disabled=false;
-  };
-  dmVoiceCleanup=()=>{voiceDisposed=true;if(voiceRecorder&&voiceRecorder.state==='recording'){try{voiceRecorder.stop()}catch(e){}}clearVoice()};
+    voicePointerDown=false;voiceLocked=false;voiceCancelRequested=false;voiceAutoSend=false;voiceStartPending=false;voiceStartPoint=null;voicePointerId=null;
+    record.classList.remove('recording','locked');record.disabled=false;setMicIcon('mic');
+  };  dmVoiceCleanup=()=>{voiceDisposed=true;if(voiceRecorder&&voiceRecorder.state==='recording'){try{voiceRecorder.stop()}catch(e){}}clearVoice()};
   const setMicIcon=mode=>{
     const icons={
       mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"></path></svg>',
@@ -2212,14 +2212,6 @@ const openDmTarget=(target,title,group)=>{
     record.setAttribute('aria-label',mode==='send'?'Отправить запись':mode==='stop'?'Идёт запись':'Удерживайте для записи');
   };
   let voicePointerDown=false,voiceLocked=false,voiceCancelRequested=false,voiceAutoSend=false,voiceStartPending=false,voiceStartPoint=null,voicePointerId=null,voiceIgnoreClick=false;
-  const clearVoice=()=>{
-    if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
-    if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
-    if(voiceObjectUrl){URL.revokeObjectURL(voiceObjectUrl);voiceObjectUrl=null}
-    voiceFile=null;voiceChunks=[];voiceRecorder=null;previewAudio.removeAttribute('src');previewAudio.load();preview.hidden=true;
-    voicePointerDown=false;voiceLocked=false;voiceCancelRequested=false;voiceAutoSend=false;voiceStartPending=false;voiceStartPoint=null;voicePointerId=null;
-    record.classList.remove('recording','locked');record.disabled=false;setMicIcon('mic');
-  };
   dmVoiceCleanup=()=>{
     voiceDisposed=true;voicePointerDown=false;voiceLocked=false;voiceCancelRequested=true;
     if(voiceRecorder&&voiceRecorder.state==='recording'){try{voiceRecorder.stop()}catch(e){}}
