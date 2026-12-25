@@ -1188,7 +1188,8 @@ const swRegistration=('serviceWorker' in navigator)?navigator.serviceWorker.regi
 const persistAuth=(token,remember)=>{localStorage.removeItem('code');sessionStorage.removeItem('code');(remember?localStorage:sessionStorage).setItem('code',token);localStorage.removeItem('lastCode')};
 const saved=localStorage.getItem('code')||sessionStorage.getItem('code');
 const hash=location.hash.slice(1),joinKey=hash.startsWith('join-')?hash.slice(5):'';
-const activeJoin=joinKey||(!saved?localStorage.getItem('pendingJoin')||'':''),code=joinKey?'':(hash||saved);
+if(joinKey)localStorage.setItem('pendingJoin',joinKey);
+const activeJoin=joinKey||localStorage.getItem('pendingJoin')||'',code=activeJoin?'':(hash||saved);
 if(code){if(localStorage.getItem('code'))localStorage.setItem('code',code);else if(sessionStorage.getItem('code'))sessionStorage.setItem('code',code);else localStorage.setItem('code',code)}
 addEventListener('hashchange',()=>location.reload());
 function join(){
