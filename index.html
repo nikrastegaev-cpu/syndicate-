@@ -1211,7 +1211,7 @@ body:has(#home:not([hidden])) .home-stat{
 .recovery-notice{margin-top:12px;padding:12px;border:1px solid var(--line,#52647d);border-radius:12px;display:grid;gap:6px}
 .recovery-notice strong{font-size:14px}
 .recovery-notice small{line-height:1.45;opacity:.85}
-/* Telegram-style voice message player */.voice-player{position:relative;display:grid;grid-template-columns:36px minmax(100px,1fr);grid-template-rows:27px 14px;align-items:center;column-gap:8px;row-gap:1px;width:min(220px,68vw);min-width:170px;padding:6px 8px 5px;border:1px solid color-mix(in srgb,var(--chat) 65%,var(--text) 35%);border-radius:12px;background:color-mix(in srgb,var(--chat) 88%,#fff 12%);color:var(--text);white-space:normal;overflow:hidden;box-sizing:border-box}
+/* Telegram-style voice message player */.voice-player{position:relative;display:grid;grid-template-columns:36px minmax(100px,1fr);grid-template-rows:27px 14px;align-items:center;column-gap:8px;row-gap:1px;width:min(220px,68vw);min-width:170px;padding:6px 8px 5px;border:1px solid color-mix(in srgb,var(--chat) 65%,var(--text) 35%);border-radius:12px;background:color-mix(in srgb,var(--chat) 84%,#fff 16%);color:var(--text);white-space:normal;overflow:hidden;box-sizing:border-box}
 .voice-player audio{display:none!important}
 .voice-play{grid-row:1/3;grid-column:1;width:34px;height:34px;min-width:34px;padding:0;border:1px solid #ffffffaa;border-radius:50%;background:linear-gradient(145deg,#43a5f4,#1769b4);color:#fff;line-height:1;box-shadow:0 2px 4px #174b7a55,inset 0 1px 1px #ffffff66;display:grid;place-items:center;position:relative}
 .voice-play::before{content:'';width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:10px solid #fff;transform:translateX(1px)}
@@ -1222,8 +1222,8 @@ body:has(#home:not([hidden])) .home-stat{
 .voice-times{grid-column:2;grid-row:2;display:flex;justify-content:space-between;align-items:center;color:#6482a5;font-size:9px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .voice-player.playing .voice-play{background:linear-gradient(145deg,#2588d9,#12548e)}
 /* The voice player is the message bubble itself, not a card nested inside a chat bubble. */:is(#log,#dmLog) article:has(.voice-player),:is(#log,#dmLog) article.me:has(.voice-player){padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
-:is(#log,#dmLog) article:has(.voice-player) .voice-player{background:color-mix(in srgb,var(--chat) 88%,#fff 12%)}
-:is(#log,#dmLog) article.me:has(.voice-player) .voice-player{background:color-mix(in srgb,var(--chat) 88%,#fff 12%)}
+:is(#log,#dmLog) article:has(.voice-player) .voice-player{background:color-mix(in srgb,var(--chat) 84%,#fff 16%)}
+:is(#log,#dmLog) article.me:has(.voice-player) .voice-player{background:color-mix(in srgb,var(--chat) 84%,#fff 16%)}
 .voice-wave:focus-visible{outline:2px solid #2588e0;outline-offset:3px;border-radius:5px}
 /* Voice messages: sit a little lower beside the thumbnail; keep the waveform subtle and centered. */:is(#log,#dmLog) .msg:has(.voice-player) .voice-player{margin-top:8px!important}
 .voice-wave{width:100%;justify-content:center!important;gap:2px!important;padding-inline:5px}
@@ -1657,6 +1657,37 @@ body:has(#home:not([hidden])) .home-stat{
 #roster .roster-person .roster-avatar[class*="f-"],
 #roster .roster-leader .roster-avatar[class*="f-"]{
   margin:0!important;align-self:center!important;transform:none!important;
+}
+
+
+/* Profile avatar: slightly larger framed miniature, keeping the same circular crop. */
+#profile #pf #ava[class*="f-"]{
+  width:112px!important;height:112px!important;min-height:112px!important;
+  margin:18px auto 16px!important;align-self:center!important;
+}
+/* Participant thumbnails and their artwork share one centered circular anchor. */
+#roster .roster-person,#roster .roster-leader{
+  display:flex!important;align-items:center!important;
+}
+#roster .roster-avatar{
+  position:relative!important;display:block!important;align-self:center!important;
+  flex:0 0 46px!important;width:46px!important;height:46px!important;
+  min-width:46px!important;min-height:46px!important;margin:0!important;
+  padding:0!important;transform:none!important;border-radius:50%!important;
+  overflow:visible!important;isolation:isolate!important;
+}
+#roster .roster-leader .roster-avatar{
+  flex-basis:76px!important;width:76px!important;height:76px!important;
+  min-width:76px!important;min-height:76px!important;
+}
+#roster .roster-avatar>img{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  max-width:none!important;max-height:none!important;margin:0!important;
+  border:0!important;border-radius:50%!important;object-fit:cover!important;z-index:1!important;
+}
+#roster .roster-avatar[class*="f-"]::before{
+  inset:-12%!important;width:auto!important;height:auto!important;margin:0!important;
+  background:transparent var(--frame-art) center/contain no-repeat!important;
 }
 
 </style></head><body>
@@ -2230,7 +2261,7 @@ function render(d){
     if(!system&&frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
     if(system){ava.textContent='🏆'}else if(m.nick==='VS'){
       ava.classList.add('vs-avatar');ava.title=d.owner?'Изменить аватар VS':'VS';
-      if(d.vs_avatar)ava.append(photo(d.vs_avatar));
+      if(d.vs_avatar){const botPhoto=el('img');botPhoto.alt='';botPhoto.src=d.vs_avatar;ava.append(botPhoto)}
       else{const mark=el('span','VS');mark.className='vs-mark';ava.replaceChildren(mark)}
     }else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background=m.nick==='VS'?'linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)':'hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
@@ -2480,7 +2511,7 @@ const openVsAvatarCrop=file=>{
   canvas.onpointermove=e=>{if(!pointer||pointer.id!==e.pointerId)return;const k=512/canvas.getBoundingClientRect().width;x+=(e.clientX-pointer.x)*k;y+=(e.clientY-pointer.y)*k;pointer.x=e.clientX;pointer.y=e.clientY;draw()};
   canvas.onpointerup=canvas.onpointercancel=()=>{pointer=null};
   overlay.addEventListener('click',e=>{if(e.target===overlay)finish()});
-  save.onclick=async()=>{if(!img.naturalWidth||save.disabled)return;save.disabled=true;cancel.disabled=true;try{const image=canvas.toDataURL('image/jpeg',.88);const{data:avatar,error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:image});if(error)throw error;vsAvatarCache=avatar;vsAvatarLoaded=true;finish();await api();say('Аватар бота VS обновлён.')}catch(err){save.disabled=false;cancel.disabled=false;say('Не удалось изменить аватар VS: '+(err?.message||err))}};
+  save.onclick=async()=>{if(!img.naturalWidth||save.disabled)return;save.disabled=true;cancel.disabled=true;try{const image=canvas.toDataURL('image/jpeg',.88);const{data:avatar,error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:image});if(error)throw error;const{data:confirmed,error:readError}=await db.rpc('vs_bot_avatar',{p_code:code});if(readError)throw readError;if(typeof confirmed!=='string'||!confirmed.startsWith('data:image/'))throw new Error('Сохранение аватара не подтвердилось');vsAvatarCache=confirmed;vsAvatarLoaded=true;finish();await api();say('Аватар бота VS обновлён.')}catch(err){save.disabled=false;cancel.disabled=false;say('Не удалось изменить аватар VS: '+(err?.message||err))}};
   img.onload=()=>{base=512/Math.min(img.naturalWidth,img.naturalHeight);w=img.naturalWidth*base;h=img.naturalHeight*base;x=(512-w)/2;y=(512-h)/2;zoom.value='1';zoom.disabled=false;save.disabled=false;draw()};
   img.onerror=()=>{finish();say('Не удалось прочитать изображение')};
   document.body.append(overlay);img.src=url;
