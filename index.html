@@ -2008,7 +2008,7 @@ const showDmList=(box,d)=>{
         e.preventDefault();triggerConversationDelete();
       });
     }
-    }
+    row.append(conversation);
     list.append(row);
   }
   const actions=el('div');actions.className='dm-actions';
