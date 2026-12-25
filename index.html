@@ -2466,7 +2466,10 @@ function render(d){
       a.append(pick);
       a.onclick=e=>{
         if(suppressChatTap){suppressChatTap=false;return}
-        if(e.target.closest('a,button,audio,video,.voice-play'))return;
+        if(reactionPickerDismissedOnPointerDown)return;
+        // Attachments and their playback/seek controls keep their native click behavior.
+        // Reactions open only from the unused bubble area around the attachment.
+        if(e.target.closest('a,button,img,audio,video,.voice-play,.voice-wave,.voice-speed'))return;
         const shouldOpen=pick.hidden;
         document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});
         if(shouldOpen)pick.hidden=false;
@@ -2914,7 +2917,7 @@ const dmPoll=async(body)=>{
       row.ontouchcancel=resetSwipe;
       a.oncontextmenu=e=>{if(e.target.closest('.rp,.dm-translate'))return;e.preventDefault();openMenu();longPressed=false};
       a.addEventListener('click',e=>{if(suppressTap&&e.target!==a){e.preventDefault();e.stopPropagation()}},true);
-      a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(e.target.closest('a,button,img,audio,video,.voice-play'))return;const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open};
+      a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(reactionPickerDismissedOnPointerDown)return;if(e.target.closest('a,button,img,audio,video,.voice-play,.voice-wave,.voice-speed'))return;const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open};
       const voicePlayer=a.querySelector('.voice-player');
       const footer=el('div');footer.className='msg-footer';footer.append(bar,sentAt);
       if(voicePlayer){
@@ -2941,6 +2944,13 @@ const dmPoll=async(body)=>{
   });
   return d;
 };
+let reactionPickerDismissedOnPointerDown=false;
+document.addEventListener('pointerdown',e=>{
+  const openPicker=[...document.querySelectorAll('.rp')].some(p=>!p.hidden);
+  reactionPickerDismissedOnPointerDown=openPicker&&!e.target.closest('.rp');
+  if(reactionPickerDismissedOnPointerDown)document.querySelectorAll('.rp').forEach(p=>{p.hidden=true});
+},true);
+document.addEventListener('click',()=>{reactionPickerDismissedOnPointerDown=false});
 let dmVoiceCleanup=()=>{};
 const closeDmPanel=()=>{
   dmVoiceCleanup();
