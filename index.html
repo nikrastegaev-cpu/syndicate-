@@ -2865,7 +2865,8 @@ const attachment=url=>{
     const seek=e=>{const rect=progress.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));if(Number.isFinite(audio.duration))audio.currentTime=ratio*audio.duration;update()};
     progress.addEventListener('click',e=>{e.stopPropagation();seek(e)});
     progress.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(Number.isFinite(audio.duration))audio.currentTime=Math.max(0,Math.min(audio.duration,audio.currentTime+(e.key==='ArrowRight'?5:-5)));update()}});
-    box.addEventListener('click',e=>e.stopPropagation());
+    // Let taps on the non-control parts of the music card bubble to the message reaction handler.
+    // Play and seek controls already stop propagation in their own handlers.
     update();return box;
   }
   const a=el('a','📎 '+name);a.href=src;a.target='_blank';a.rel='noopener noreferrer';return a};
