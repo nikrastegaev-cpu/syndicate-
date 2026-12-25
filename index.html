@@ -2033,18 +2033,20 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #syndicate-bottom-nav .nav-item.on .nav-glyph>svg{stroke:#fff!important;filter:drop-shadow(0 0 4px #8bdcffbb)!important}
 </style>
 <style id="syndicate-telegram-music-player">
-.music-track-player{display:grid!important;grid-template-columns:46px minmax(0,1fr) 36px!important;grid-template-rows:auto 4px auto!important;align-items:center!important;gap:7px 10px!important;width:min(280px,74vw)!important;max-width:100%!important;min-width:0!important;padding:8px 10px!important;border-radius:16px!important;background:rgba(5,18,34,.18)!important;box-sizing:border-box!important;color:inherit!important}
+.music-track-player{display:grid!important;grid-template-columns:38px minmax(0,1fr) 30px!important;grid-template-rows:auto 3px auto!important;align-items:center!important;gap:5px 8px!important;width:min(228px,68vw)!important;max-width:100%!important;min-width:0!important;padding:6px 8px!important;border-radius:14px!important;background:rgba(5,18,34,.18)!important;box-sizing:border-box!important;color:inherit!important}
 .music-track-player audio{display:none!important}
-.music-track-cover{grid-column:1;grid-row:1;width:46px;height:46px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,#315b83,#172d4c);color:#eaf6ff;font-size:27px;font-weight:700;box-shadow:inset 0 0 0 1px #ffffff20}
+.music-track-cover{grid-column:1;grid-row:1;width:38px;height:38px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(145deg,#315b83,#172d4c);color:#eaf6ff;font-size:22px;font-weight:700;box-shadow:inset 0 0 0 1px #ffffff20}
 .music-track-info{grid-column:2;grid-row:1;min-width:0;overflow:hidden}
-.music-track-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:750;line-height:18px;color:inherit}
-.music-track-artist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:15px;opacity:.72}
-.music-track-play{grid-column:3;grid-row:1;display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:#eaf5ff!important;color:#1b4770!important;font-size:15px!important;font-weight:900!important;line-height:1!important;box-shadow:none!important}
+.music-track-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:750;line-height:16px;color:inherit}
+.music-track-artist{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:13px;opacity:.72}
+.music-track-play{grid-column:3;grid-row:1;position:relative;display:grid!important;place-items:center!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:#eaf5ff!important;color:#1b4770!important;box-shadow:none!important}
+.music-track-play::before{content:"";display:block;width:0;height:0;margin-left:2px;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid #1b4770}
 .music-track-player.playing .music-track-play{background:#d6edff!important}
-.music-track-progress{grid-column:1/-1;grid-row:2;position:relative;height:4px;min-height:4px;border-radius:8px;background:#ffffff45;overflow:hidden;cursor:pointer;touch-action:pan-y}
+.music-track-player.playing .music-track-play::before{width:9px;height:12px;margin-left:0;border:0;background:linear-gradient(to right,#1b4770 0 3px,transparent 3px 6px,#1b4770 6px 9px);clip-path:none}
+.music-track-progress{grid-column:1/-1;grid-row:2;position:relative;height:3px;min-height:3px;border-radius:8px;background:#ffffff45;overflow:hidden;cursor:pointer;touch-action:pan-y}
 .music-track-progress i{display:block;width:0;height:100%;border-radius:8px;background:#d9efff}
-.music-track-times{grid-column:1/-1;grid-row:3;display:flex;justify-content:space-between;align-items:center;font-size:10px;line-height:12px;font-variant-numeric:tabular-nums;opacity:.78}
-:is(#log,#dmLog) .msg article .music-track-player{max-width:min(280px,74vw)!important}
+.music-track-times{grid-column:1/-1;grid-row:3;display:flex;justify-content:space-between;align-items:center;font-size:9px;line-height:11px;font-variant-numeric:tabular-nums;opacity:.78}
+:is(#log,#dmLog) .msg article .music-track-player{max-width:min(228px,68vw)!important}
 </style>
 </head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
@@ -2848,7 +2850,7 @@ const attachment=url=>{
     const title=el('div',parts.length>1?parts[1]:base);title.className='music-track-title';title.title=title.textContent;
     const artist=el('div',parts.length>1?parts[0]:'Аудиофайл');artist.className='music-track-artist';
     info.append(title,artist);
-    const play=el('button','▶');play.type='button';play.className='music-track-play';play.setAttribute('aria-label','Воспроизвести');
+    const play=el('button');play.type='button';play.className='music-track-play';play.setAttribute('aria-label','Воспроизвести');
     const progress=el('div');progress.className='music-track-progress';progress.setAttribute('role','slider');progress.setAttribute('aria-label','Позиция воспроизведения');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','100');progress.setAttribute('aria-valuenow','0');progress.tabIndex=0;
     const fill=el('i');progress.append(fill);
     const times=el('div');times.className='music-track-times';const current=el('span','0:00'),total=el('span','--:--');times.append(current,total);
@@ -2856,8 +2858,8 @@ const attachment=url=>{
     const fmt=n=>Number.isFinite(n)&&n>=0?Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0'):'--:--';
     const update=()=>{const ratio=audio.duration>0?audio.currentTime/audio.duration:0;fill.style.width=(Math.max(0,Math.min(1,ratio))*100)+'%';current.textContent=fmt(audio.currentTime);total.textContent=fmt(audio.duration);progress.setAttribute('aria-valuenow',String(Math.round(ratio*100)))};
     play.onclick=e=>{e.stopPropagation();if(audio.paused)audio.play().catch(()=>{});else audio.pause()};
-    audio.addEventListener('play',()=>{box.classList.add('playing');play.textContent='Ⅱ';play.setAttribute('aria-label','Пауза');document.querySelectorAll('.music-track-player audio').forEach(other=>{if(other!==audio)other.pause()})});
-    audio.addEventListener('pause',()=>{box.classList.remove('playing');play.textContent='▶';play.setAttribute('aria-label','Воспроизвести')});
+    audio.addEventListener('play',()=>{box.classList.add('playing');play.setAttribute('aria-label','Пауза');document.querySelectorAll('.music-track-player audio').forEach(other=>{if(other!==audio)other.pause()})});
+    audio.addEventListener('pause',()=>{box.classList.remove('playing');play.setAttribute('aria-label','Воспроизвести')});
     audio.addEventListener('loadedmetadata',update);audio.addEventListener('durationchange',update);audio.addEventListener('timeupdate',update);
     audio.addEventListener('ended',()=>{audio.currentTime=0;update()});
     const seek=e=>{const rect=progress.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));if(Number.isFinite(audio.duration))audio.currentTime=ratio*audio.duration;update()};
