@@ -1003,6 +1003,17 @@ body:has(#home:not([hidden])) main,body.chat main,
 /* Prevent iOS text selection/callout from competing with the long-press message menu. */
 #log .msg article{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 #log .msg article *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+
+/* Public chat: use the proven private-message layout geometry for compact messages. */
+#log .msg{display:flex!important;align-items:flex-end!important;gap:7px!important;max-width:94%!important}
+#log .msg>.col{display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:auto!important;max-width:calc(100% - 50px)!important;min-width:0!important;position:relative!important;padding-top:0!important}
+#log .msg.me>.col{align-items:flex-end!important}
+#log .msg>.col>.who{position:static!important;display:block!important;align-self:flex-start!important;flex:none!important;min-height:0!important;line-height:1.2!important;padding:0 6px 2px!important}
+#log .msg.me>.col>.who{align-self:flex-end!important}
+#log .msg>.ava{align-self:flex-end!important}
+#log .msg article{display:flow-root!important;flex:none!important;width:fit-content!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;position:relative!important}
+#log .msg article time{display:block!important;float:none!important;clear:both!important;width:max-content!important;max-width:100%!important;margin:4px 0 0 auto!important;text-align:right!important;line-height:1.15!important}
+#log .msg article .voice-player time{position:absolute!important;right:8px!important;bottom:5px!important;margin:0!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
