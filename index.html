@@ -1189,7 +1189,9 @@ const persistAuth=(token,remember)=>{localStorage.removeItem('code');sessionStor
 const saved=localStorage.getItem('code')||sessionStorage.getItem('code');
 const hash=location.hash.slice(1),joinKey=hash.startsWith('join-')?hash.slice(5):'';
 if(joinKey)localStorage.setItem('pendingJoin',joinKey);
-const activeJoin=joinKey||localStorage.getItem('pendingJoin')||'',code=activeJoin?'':(hash||saved);
+// A direct account token must take precedence over a stale unfinished invite saved on this device.
+if(hash&&!joinKey){localStorage.removeItem('pendingJoin');}
+const activeJoin=joinKey||(hash?'':(localStorage.getItem('pendingJoin')||'')),code=activeJoin?'':(hash||saved);
 if(code){
   if(localStorage.getItem('code'))localStorage.setItem('code',code);
   else if(sessionStorage.getItem('code'))sessionStorage.setItem('code',code);
