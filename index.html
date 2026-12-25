@@ -913,6 +913,17 @@ body:has(#home:not([hidden])) main,body.chat main,
 #profile #nickEdit{display:grid;gap:10px}#profile #nickEdit[hidden]{display:none!important}
 #profile .nick-edit-actions{display:grid;grid-template-columns:1fr auto;gap:9px}
 #profile .nick-edit-actions button[type=button]{padding:10px 14px}
+
+/* Compact profile card only: reduce frame footprint and excess vertical whitespace. */
+#profile #pf,#profile #pfPhoto{gap:8px!important;padding:12px!important;margin:8px 0!important}
+#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]{
+  width:100px!important;height:100px!important;min-height:100px!important;
+  margin:16px auto 12px!important;
+}
+#profile .profile-nick-row{min-height:34px!important;margin:0 0 4px!important;gap:7px!important}
+#profile .profile-nick-row strong{font-size:20px!important}
+#profile .nick-edit{width:30px!important;height:30px!important;min-width:30px!important;font-size:18px!important}
+#profile .profile-game-id{margin:0 auto 2px!important;font-size:12px!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
