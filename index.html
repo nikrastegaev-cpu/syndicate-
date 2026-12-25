@@ -1665,12 +1665,14 @@ body:has(#home:not([hidden])) .home-stat{
 #rosterList .roster-avatar{display:grid!important;place-items:center!important;flex:0 0 50px!important;width:50px!important;height:50px!important;aspect-ratio:1/1!important;border-radius:50%!important;overflow:visible!important}
 #rosterList .roster-avatar>img{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:50%!important}
 #rosterList .roster-leader .roster-avatar{flex-basis:76px!important;width:76px!important;height:76px!important;border-radius:50%!important;margin-inline:auto!important}
-/* Slightly enlarge the profile avatar without changing the chat miniatures. */
-#profile #pf #ava{display:grid!important;place-items:center!important;width:124px!important;height:124px!important;margin:10px auto 12px!important}
-#profile #pf #ava>img,#profile #pf #ava>i{width:112px!important;height:112px!important;border-radius:50%!important;object-fit:cover!important}
-/* Override legacy test-frame scaling and earlier compact sizing for every framed profile avatar. */
-#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]{display:grid!important;place-items:center!important;width:124px!important;height:124px!important;min-width:124px!important;min-height:124px!important;margin:10px auto 12px!important;align-self:center!important;transform:none!important;transform-origin:center center!important}
-#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]>img,#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]>i{width:112px!important;height:112px!important;border-radius:50%!important;object-fit:cover!important}
+/* Keep the profile avatar only slightly larger than the original 104px photo. */
+#profile #pf #ava{display:grid!important;place-items:center!important;width:112px!important;height:112px!important;margin:8px auto 10px!important}
+#profile #pf #ava>img,#profile #pf #ava>i{width:104px!important;height:104px!important;border-radius:50%!important;object-fit:cover!important}
+/* Match the framed profile avatar to the same restrained size. */
+#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]{display:grid!important;place-items:center!important;width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;margin:8px auto 10px!important;align-self:center!important;transform:none!important;transform-origin:center center!important}
+#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]>img,#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]>i{width:104px!important;height:104px!important;border-radius:50%!important;object-fit:cover!important}
+/* Lower only the nickname in the participant list a few pixels. */
+#rosterList .roster-person-info>strong{transform:translateY(3px)!important}
 /* Voice messages are only a little lighter than the main chat background. */
 .voice-player{background:color-mix(in srgb,var(--chat) 84%,#fff 16%)!important}
 </style></head><body>
