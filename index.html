@@ -1668,6 +1668,9 @@ body:has(#home:not([hidden])) .home-stat{
 /* Slightly enlarge the profile avatar without changing the chat miniatures. */
 #profile #pf #ava{display:grid!important;place-items:center!important;width:124px!important;height:124px!important;margin:10px auto 12px!important}
 #profile #pf #ava>img,#profile #pf #ava>i{width:112px!important;height:112px!important;border-radius:50%!important;object-fit:cover!important}
+/* Override legacy test-frame scaling and earlier compact sizing for every framed profile avatar. */
+#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]{display:grid!important;place-items:center!important;width:124px!important;height:124px!important;min-width:124px!important;min-height:124px!important;margin:10px auto 12px!important;align-self:center!important;transform:none!important;transform-origin:center center!important}
+#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]>img,#profile #pf #ava:not(#_):not(#__):not(#___):not(#____)[class*="f-"]>i{width:112px!important;height:112px!important;border-radius:50%!important;object-fit:cover!important}
 /* Voice messages are only a little lighter than the main chat background. */
 .voice-player{background:color-mix(in srgb,var(--chat) 84%,#fff 16%)!important}
 </style></head><body>
