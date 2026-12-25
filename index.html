@@ -2090,7 +2090,7 @@ let reply=null;const tr={};
 const bfMark=/\u2063([\uFE00-\uFE09])$/;
 const bfGet=()=>{try{return localStorage.getItem('bubbleFrame')}catch(e){return null}};
 const bfAdd=v=>{const n=bfGet();return n===null||n===''||/^(https?:|data:)\S*$/.test(v)?v:v.slice(0,497)+'\u2063'+String.fromCharCode(0xFE00+Number(n))};
-{const names=['Бронза','Жемчуг','Серебряный лёд','Мороз','Изумруд','Аметист','Тайная магия','Багрянец','Кровавая сталь','Золото'],box=el('div');box.id='bfBox';box.append(el('h3','Рамки сообщений'));['Без рамки',...names].forEach((name,i)=>{const b=el('button'),s=el('span',name);b.type='button';if(i){s.className='bf-demo';s.dataset.bf=i-1}b.append(s);const val=i?String(i-1):'';if((bfGet()||'')===val)b.className='sel';b.onclick=()=>{try{localStorage.setItem('bubbleFrame',val)}catch(e){}box.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b))};box.append(b)});$('#profile').append(box)}
+
 const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.textContent=m?'↩ '+m.nick+': '+m.text.slice(0,60)+'  ✕':''};
 $('#reply').onclick=()=>setReply(null);
 const foreign=x=>(['ru','uk','bg'].includes(lang)?/[a-z\u0600-\u06ff\u3040-\u9fff]{2}/i:/[\u0400-\u04ff\u0600-\u06ff\u3040-\u9fff]{2}/).test(x.replace(/https?:\S+|@\S+/g,''));
