@@ -2382,7 +2382,16 @@ const CLIENT_OPTIONS={global:{fetch:syndicateFetch}};
 
 const $=s=>document.querySelector(s);
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
-const say=t=>$('#status').textContent=t||'';
+let statusMessageTimer=0,statusMessageToken=0;
+const say=t=>{
+  const status=$('#status');if(!status)return;
+  clearTimeout(statusMessageTimer);
+  const token=++statusMessageToken;
+  status.textContent=t||'';
+  if(t)statusMessageTimer=setTimeout(()=>{
+    if(token===statusMessageToken&&status.textContent===t)status.textContent='';
+  },5000);
+};
 const setPageTitle=title=>{const h=$('#pageTitle');if(h)h.textContent=title||'Союз'};
 $('.map').append(...Array.from({length:9},()=>el('i')));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
