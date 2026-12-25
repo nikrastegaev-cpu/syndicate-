@@ -2061,7 +2061,7 @@ function renderRoster(d){
     for(const person of members){
       const row=el('button');row.type='button';row.className='roster-person';
       const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
-      avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
+      if(person.nick==='VS')applyVsAvatar(avatar,d.vs_avatar||person.avatar);else avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
       const info=el('span');info.className='roster-person-info';
       info.append(el('strong',person.nick),el('small',(person.online?'● В сети':'Не в сети')+' · Р'+rank));
       info.lastChild.className=person.online?'roster-online':'roster-offline';
