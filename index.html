@@ -1679,6 +1679,17 @@ body:has(#home:not([hidden])) .home-stat{
 #rosterList .roster-person-info>strong{transform:translateY(3px)!important}
 /* Voice messages are only a little lighter than the main chat background. */
 .voice-player{background:color-mix(in srgb,var(--chat) 84%,#fff 16%)!important}
+
+/* Circular avatar miniatures across profile, chat, DMs and participant lists. Keep frame artwork outside the circular photo. */
+:is(#profile #pf #ava,.ava,.face,.dm-face,.dm-avatar,.member-profile-avatar,.home-leader-avatar,.roster-avatar){
+  aspect-ratio:1/1!important;border-radius:50%!important;overflow:visible!important;
+}
+:is(#profile #pf #ava,.ava,.face,.dm-face,.dm-avatar,.member-profile-avatar,.home-leader-avatar,.roster-avatar)>img{
+  width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;
+}
+/* Move the profile nickname slightly down toward the game ID without resizing the avatar. */
+#profile .profile-nick-row{transform:translateY(3px)!important;margin-bottom:0!important}
+#profile .profile-game-id{margin-top:-3px!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
