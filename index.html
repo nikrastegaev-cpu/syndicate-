@@ -1233,10 +1233,12 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
   p.type='password';p.placeholder=t('Пароль');p.required=true;p.autocomplete='current-password';
   remember.type='checkbox';remember.checked=true;rememberLabel.className='remember-row';rememberLabel.append(remember,el('span',t('Запомнить меня')));
   b.className='main';f.append(n,p,rememberLabel,b);
+  let remembered={};try{remembered=JSON.parse(localStorage.getItem('lastAccount')||'{}')}catch(_){}
+  if(remembered.gameId){const quick=el('button',`Войти как ${remembered.nick||remembered.gameId}?`);quick.type='button';quick.className='secondary';quick.onclick=()=>{n.value=remembered.gameId;p.focus()};f.append(quick)}
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{
     const{data,error}=await supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS).rpc('login_camp',{p_game_id:n.value.trim(),p_password:p.value});
     if(error)throw error;
-    if(data?.ok&&data.code){persistAuth(data.code,remember.checked);location.hash=data.code;return}
+    if(data?.ok&&data.code){if(remember.checked)localStorage.setItem('lastLoginId',n.value.trim());persistAuth(data.code,remember.checked);location.hash=data.code;return}
     say(t(data?.error==='login_locked'?'Слишком много попыток. Попробуйте через 15 минут.':'Неверный игровой ID или пароль.'));
   }catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{b.disabled=false}};
   m.replaceChildren(el('h3',t('Вход в Syndicate')),f,el('p',t('Есть приглашение? Вставьте ссылку ниже.')),paste(),$('#status'));
@@ -1376,6 +1378,7 @@ function render(d){
   const mine=(d.people||[]).find(p=>p.nick===d.nick),nickInput=$('#pf [name=nick]');
   if(nickInput.dataset.saved!==d.nick){nickInput.value=nickInput.dataset.saved=d.nick}
   $('#profileNick').textContent=d.nick||'';
+  if(d.game_id)localStorage.setItem('lastAccount',JSON.stringify({gameId:String(d.game_id),nick:String(d.nick||'')}));
   $('#gameIdDisplay').textContent=d.game_id?'ID: '+d.game_id:'';const nickAvailable=Date.parse(d.nick_change_available_at||'')||0,nickWait=nickAvailable-Date.now();nickInput.readOnly=nickWait>0;nickInput.title=nickWait>0?'Смена имени будет доступна '+new Date(nickAvailable).toLocaleString('ru-RU'):'';$('#editNick').disabled=nickWait>0;$('#editNick').title=nickWait>0?'Смена имени будет доступна '+new Date(nickAvailable).toLocaleString('ru-RU'):'Изменить ник';$('#nickCooldown').textContent=nickWait>0?'Имя можно будет изменить '+new Date(nickAvailable).toLocaleString('ru-RU')+'.':'Имя можно менять один раз в 24 часа.';
   $('#ava').className=frames[d.nick]?'f-'+frames[d.nick]:'';$('#ava').replaceChildren(mine&&mine.avatar?photo(mine.avatar):el('i',[...d.nick][0].toUpperCase()));$('#ava').style.cursor='pointer';$('#ava').onclick=()=>openMemberProfile(d.nick);
   $('#if').hidden=$('#me').hidden=!d.owner;if(!d.owner)$('#link').hidden=true;
