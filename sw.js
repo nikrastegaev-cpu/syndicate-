@@ -1,4 +1,4 @@
-const CACHE='syndicate-shell-v134';;
+const CACHE='syndicate-shell-v135';;
 const SHELL=['./','./index.html','./manifest.json','./flag.png','./syndicate-icon-180.png','./fonts/Rubik-Variable.ttf'];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
