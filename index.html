@@ -1806,6 +1806,9 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 :is(#log,#dmLog) .msg:not(.me) article .voice-player{border-radius:27px 27px 27px 0!important;padding:9px 16px 8px 10px!important}
 :is(#log,#dmLog) .msg.me article .voice-player{border-radius:27px 27px 0 27px!important;padding:9px 16px 8px 10px!important}
 :is(#log,#dmLog) .msg article .voice-player time{right:16px!important;bottom:9px!important}
+/* Аватарки внизу, у хвостика */
+:is(#log,#dmLog) .msg>.ava:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8){align-self:flex-end!important;margin-top:0!important;margin-bottom:0!important}
+:is(#log,#dmLog) .msg>.ava:not(#z0):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[class*="f-"]{margin-bottom:6px!important}
 /* Ник главы ближе к подписи */
 #rosterList .roster-leader strong,#roster .roster-leader strong{margin:10px 0 -5px!important}
 </style></head><body>
