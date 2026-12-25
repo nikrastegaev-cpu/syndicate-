@@ -1231,7 +1231,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
     if(data?.ok&&data.code){persistAuth(data.code,remember.checked);location.hash=data.code;return}
     say(t(data?.error==='login_locked'?'Слишком много попыток. Попробуйте через 15 минут.':'Неверный игровой ID или пароль.'));
   }catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{b.disabled=false}};
-  m.replaceChildren(el('h3',t('Вход в Syndicate')),f,el('p',t('Есть приглашение? Вставьте ссылку ниже.')),paste(),$('#status'))}
+  m.replaceChildren(el('h3',t('Вход в Syndicate')),f,el('p',t('Есть приглашение? Вставьте ссылку ниже.')),paste(),$('#status'));
 };
 
 if(!code)lock();
