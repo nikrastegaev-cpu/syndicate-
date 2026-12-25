@@ -1034,6 +1034,8 @@ body:has(#home:not([hidden])) main,body.chat main,
 #log .msg.vs-bot-message>.ava{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px!important;aspect-ratio:1/1!important;box-sizing:border-box!important;overflow:hidden!important}
 #log .msg.vs-bot-message>.col{width:max-content!important;max-width:calc(100vw - 100px)!important;justify-self:start!important;align-items:flex-start!important}
 #log .msg.vs-bot-message>.col>article{width:fit-content!important;max-width:100%!important}
+
+#log .ava.vs-avatar img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:5px!important;display:block!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1364,6 +1366,8 @@ const api=async(action='load',data={})=>{
     else if(error.message!=='taken'){netError=true;say(t('Не получилось')+': '+error.message)}
     throw error;
   }
+  const{data:vsAvatar, error:vsAvatarError}=await db.rpc('vs_bot_avatar',{p_code:code});
+  if(!vsAvatarError)d.vs_avatar=vsAvatar;
   if(netError){netError=false;say()}render(d);return d;
 };
 const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.dataset.s){b.dataset.s=1;b.textContent=t('Точно?');return}fn()};return b};
@@ -1591,10 +1595,14 @@ function render(d){
     const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',system?'🏆 Награды':m.nick);
     row.className=system?'msg system':mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';who.disabled=system;
     if(!system&&frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
-    if(system){ava.textContent='🏆'}else if(m.nick==='VS'){const mark=el('span','VS');mark.className='vs-mark';ava.replaceChildren(mark);ava.classList.add('vs-avatar');ava.title='VS'}else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
+    if(system){ava.textContent='🏆'}else if(m.nick==='VS'){
+      ava.classList.add('vs-avatar');ava.title=d.owner?'Изменить аватар VS':'VS';
+      if(d.vs_avatar)ava.append(photo(d.vs_avatar));
+      else{const mark=el('span','VS');mark.className='vs-mark';ava.replaceChildren(mark)}
+    }else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background=m.nick==='VS'?'linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)':'hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
     const R=(d.ranks||{})[m.nick];if(R&&!system)who.prepend(el('em','Р'+R));
-    if(!system){ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=()=>{const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)}};
+    if(!system){ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);if(m.nick==='VS'&&d.owner===true){ava.title='Изменить аватар VS';ava.onclick=()=>$('#vsAvatarFile')?.click()}who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=()=>{const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)}};
     let body=m.body;const q=body.match(/^↩ (.*)\n/);
     if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
     if(m.img)a.append(photo(m.img));
@@ -1818,6 +1826,9 @@ $('#editNick').onclick=()=>{if($('#editNick').disabled)return;$('#profileNickRow
 $('#cancelNick').onclick=()=>{$('#nickEdit').hidden=true;$('#profileNickRow').hidden=false};
 
 $('#pfPhoto').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button.main'),input=f.elements.photo,file=input.files[0];if(!file?.size){say('Сначала выберите фотографию.');return}const nick=data0?.nick||$('#pf [name=nick]').dataset.saved||$('#pf [name=nick]').value.trim();if(!nick){say('Не удалось определить ник профиля.');return}b.disabled=true;try{const img=await shrink(file);await api('profile',{nick,img});f.reset();$('#fname').textContent='';say('Фотография профиля обновлена.')}catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{input.value='';$('#fname').textContent='';b.disabled=false}};
+const vsAvatarFile=el('input');vsAvatarFile.type='file';vsAvatarFile.id='vsAvatarFile';vsAvatarFile.accept='image/*';vsAvatarFile.hidden=true;
+vsAvatarFile.onchange=async()=>{const file=vsAvatarFile.files?.[0];if(!file)return;if(data0?.owner!==true){say('Нет доступа к настройке аватара VS.');vsAvatarFile.value='';return}try{const img=await shrink(file);const{error}=await db.rpc('vs_bot_avatar',{p_code:code,p_img:img});if(error)throw error;await api();say('Аватар бота VS обновлён.')}catch(err){say('Не удалось изменить аватар VS: '+(err?.message||err))}finally{vsAvatarFile.value=''}};
+document.body.append(vsAvatarFile);
 $('#passwordForm').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button'),current=f.elements.currentPassword.value,password=f.elements.password.value;if(password.length<8){say(t('Пароль должен содержать не менее 8 символов.'));return}b.disabled=true;try{const{error}=await db.rpc('change_camp_password',{p_code:code,p_current_password:current,p_new_password:password});if(error)throw error;f.reset();say('Пароль изменён. Текущий и предыдущий пароли повторно использовать нельзя.')}catch(err){const msg=err?.message||'';say(msg.includes('password_reused')?'Нельзя повторно использовать текущий или предыдущий пароль.':msg.includes('current_password_invalid')?'Текущий пароль указан неверно.':t('Не получилось')+': '+msg)}finally{b.disabled=false}};
 $('#createRecoveryCode').onclick=async()=>{const b=$('#createRecoveryCode');if(!confirm('Создать новый код восстановления? Предыдущий код, если он был, перестанет работать.'))return;b.disabled=true;try{const{data,error}=await db.rpc('create_camp_recovery_code',{p_code:code});if(error)throw error;$('#recoveryCode').textContent=data;$('#recoveryCodeBox').hidden=false;$('#recoveryHelp').textContent='Это код восстановления аккаунта. Скопируйте и сохраните его сейчас в надёжном месте отдельно от пароля. Он показывается только один раз; если потеряете код, создайте новый. Никому его не отправляйте.'}catch(err){say('Не удалось создать код восстановления: '+(err?.message||''))}finally{b.disabled=false}};
 $('#copyRecoveryCode').onclick=()=>{const value=$('#recoveryCode').textContent;navigator.clipboard?.writeText(value).then(()=>say('Код скопирован. Сохраните его в надёжном месте.'),()=>prompt('Скопируйте код восстановления:',value))};
