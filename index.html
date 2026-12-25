@@ -708,6 +708,30 @@ body:has(#home:not([hidden])) main,body.chat main,
 .fr.f-test{width:72px!important;height:72px!important;min-width:72px!important;
   padding:0!important;font-size:0!important;color:transparent!important;
   border:0!important;background:transparent!important;box-shadow:none!important}
+
+/* Square avatar thumbnails for the owner test frame; remove legacy CSS glow. */
+#profile #pf #ava.f-test,.member-profile-avatar.f-test,.ava.f-test,.face.f-test,
+.dm-face.f-test,.dm-avatar.f-test,.home-leader-avatar.f-test{
+  border-radius:10px!important;
+  box-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+#profile #pf #ava.f-test>img,.member-profile-avatar.f-test>img,.ava.f-test>img,
+.face.f-test>img,.dm-face.f-test>img,.dm-avatar.f-test>img,.home-leader-avatar.f-test>img{
+  border-radius:8px!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+.fr.f-test{
+  border-radius:10px!important;
+  box-shadow:none!important;
+  filter:none!important;
+  animation:none!important;
+}
+.fr.f-test:before{
+  inset:-9%!important;
+}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
