@@ -1529,8 +1529,9 @@ function render(d){
     const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}};
     const resetSwipe=()=>{clearHold();row.style.transition='transform 170ms ease-out';row.style.transform='translateX(0)';swiping=false;dragX=0};
     row.ontouchstart=e=>{
-      if(system||!e.touches.length||!a.contains(e.target))return;
+      if(system||!e.touches.length)return;
       x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;dragX=0;row.style.transition='none';
+      if(!a.contains(e.target))return;
       if(canEdit||canDelete)holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},900)},550);
     };
     row.ontouchmove=e=>{
