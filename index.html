@@ -1818,6 +1818,19 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 :is(#log,#dmLog) .msg article .voice-player .rc:not(.rp){padding-right:44px}
 /* Ник главы ближе к подписи */
 #rosterList .roster-leader strong,#roster .roster-leader strong{margin:10px 0 -5px!important}
+
+/* Private conversations: messages only, no per-message avatar or nickname. Keep the dialog header untouched. */
+#dmLog .msg{display:flex!important;grid-template:none!important;grid-template-areas:none!important;align-items:flex-start!important;justify-content:flex-start!important;width:100%!important;max-width:100%!important;min-width:0!important;gap:0!important;padding:0!important}
+#dmLog .msg.me{justify-content:flex-end!important}
+#dmLog .msg>.col{grid-area:auto!important;display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-self:auto!important;width:fit-content!important;max-width:88%!important;min-width:0!important;padding:0!important;margin:0!important;gap:0!important}
+#dmLog .msg.me>.col{align-items:flex-end!important}
+/* Telegram-like reaction capsule sits just below the bubble; a tiny lift visually groups it with the message. */
+#dmLog .msg:has(.rc:not(.rp) button){transform:translateY(-2px)!important}
+#dmLog .rc:not(.rp){display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:3px;width:max-content;max-width:100%;padding:3px 7px;margin:-2px 0 1px 5px;background:#e8f1fb;border:1px solid #c5d8eb;border-radius:16px;box-shadow:0 2px 5px #06142630}
+#dmLog .msg.me .rc:not(.rp){align-self:flex-end;margin: -2px 5px 1px 0}
+#dmLog .rc:not(.rp)[hidden]{display:none!important}
+#dmLog .rc:not(.rp) button{float:none!important;display:inline-flex!important;align-items:center;justify-content:center;min-width:25px;min-height:23px;padding:1px 4px!important;margin:0!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#24466b!important;font-size:13px!important;font-weight:700!important;line-height:1.2!important;box-shadow:none!important}
+#dmLog .rc:not(.rp) button.my{background:#d2e5f8!important;box-shadow:inset 0 0 0 1px #8fb8df!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -2832,14 +2845,9 @@ const dmPoll=async(body)=>{
       const qm=String(src.body||'').match(/^↩ (.*)\n/),quoteHead=qm?qm[0]:'',m=qm?{...src,body:src.body.slice(quoteHead.length)}:src;
       const date=new Date(m.created_at),dayKey=date.toDateString(),mine=!!m.mine,text=String(m.body||'');
       if(dayKey!==day){day=dayKey;const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';rows.push(sep)}
-      const nick=String(m.nick||(mine?data0?.nick:(String(w).startsWith('group:')?'':w))||'?'),person=personByNick(nick);
-      const a=el('article'),row=el('div'),col=el('div'),ava=el('div'),who=el('button',nick);
-      a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';
-      const frame=data0?.frames?.[nick]||person?.frame;if(frame)ava.classList.add('f-'+frame);
-      ava.append(person?.avatar?photo(person.avatar):[...nick][0].toUpperCase());
-      ava.style.background='hsl('+[...nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
-      const R=data0?.ranks?.[nick];if(R)who.prepend(el('em','Р'+R));
-      ava.style.cursor=who.style.cursor='pointer';ava.onclick=who.onclick=()=>openMemberProfile(nick);
+      const nick=String(m.nick||(mine?data0?.nick:(String(w).startsWith('group:')?'':w))||'?');
+      const a=el('article'),row=el('div'),col=el('div');
+      a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';
       if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e)}
       const content=el('span');content.append(...rich(text));if(/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(text))content.className='big';a.append(content);
       if(!mine&&text.trim()&&!/^https?:\/\//i.test(text.trim())&&foreign(text)){const tbox=el('span'),go=el('button','⇄');tbox.className='tr';tbox.hidden=true;go.type='button';go.className='dm-translate';go.onclick=()=>{if(!tbox.hidden){tbox.hidden=true;return}translateMsg('dm-'+m.id,text,tbox)};a.append(tbox,go)}
@@ -2894,7 +2902,7 @@ const dmPoll=async(body)=>{
       a.oncontextmenu=e=>{if(e.target.closest('.rp,.dm-translate'))return;e.preventDefault();openMenu();longPressed=false};
       a.addEventListener('click',e=>{if(suppressTap&&e.target!==a){e.preventDefault();e.stopPropagation()}},true);
       a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(e.target.closest('a,button,img,audio,video,.voice-player'))return;const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open};
-      col.append(a);const vb=a.querySelector('.voice-player');if(vb)vb.append(bar);else a.insertBefore(bar,a.querySelector(':scope>time'));row.append(ava,who,col);rows.push(row);
+      col.append(a,bar);row.append(col);rows.push(row);
     }
     box.replaceChildren(...rows);
   }
