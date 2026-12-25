@@ -1915,6 +1915,57 @@ body main>.app-credit{position:fixed!important;z-index:3!important;left:0!import
   body main>.app-credit{bottom:5px!important}
 }
 
+
+/* Refined Alliance landing screen: stronger hierarchy without changing its content or navigation. */
+@media(max-width:700px){
+  body:has(#home:not([hidden])) .home-brand{margin:5px 0 12px!important;padding:0 4px 8px!important;border-bottom:1px solid #6f9bc455!important}
+  body:has(#home:not([hidden])) .home-brand strong{font-size:25px!important;letter-spacing:1px!important;text-shadow:0 2px 0 #10294f,0 0 14px #70caff55!important}
+  body:has(#home:not([hidden])) .hero{position:relative!important;gap:10px!important;margin:0 0 12px!important;padding:10px!important;border:1px solid #6da9d466!important;border-radius:18px!important;background:linear-gradient(135deg,#294e7e 0%,#1d3c6b 65%,#18345f 100%)!important;box-shadow:0 7px 18px #061a3580,inset 0 1px 0 #ffffff20!important}
+  body:has(#home:not([hidden])) .flag{width:29%!important;max-width:118px!important;filter:drop-shadow(0 6px 5px #071a3dbb)!important}
+  body:has(#home:not([hidden])) .stats{flex:1!important;min-width:0!important;background:linear-gradient(145deg,#345d8d,#203e6c)!important;border:1px solid #83b9df55!important;border-radius:13px!important;box-shadow:inset 0 1px 0 #ffffff18,0 3px 8px #081d3d44!important}
+  body:has(#home:not([hidden])) .home-leader-avatar{border:2px solid #9edfff!important;box-shadow:0 2px 7px #071b3d77!important}
+  body:has(#home:not([hidden])) .home-stat{padding-top:4px!important;border-top:1px solid #ffffff18!important}
+  body:has(#home:not([hidden])) #hNews{position:relative!important;overflow:hidden!important;border:1px solid #9bd4f0!important;border-left:4px solid #48b8ed!important;border-radius:14px!important;background:linear-gradient(145deg,#eff8ff,#d8ecff)!important;box-shadow:0 5px 12px #071a3555!important}
+  body:has(#home:not([hidden])) #hNews h3{display:flex!important;align-items:center!important;gap:6px!important}
+  body:has(#home:not([hidden])) .tiles{gap:9px!important;margin:10px 0 14px!important}
+  body:has(#home:not([hidden])) .tiles button{min-height:68px!important;border:1px solid #8bdcff!important;border-radius:14px!important;background:linear-gradient(145deg,#3b9ed0,#286da9)!important;box-shadow:0 4px 0 #143e6c,inset 0 1px 0 #ffffff55!important;text-shadow:0 1px 2px #143e6c!important;transition:transform .12s ease,filter .12s ease!important}
+  body:has(#home:not([hidden])) .tiles button:active{transform:translateY(2px)!important;filter:brightness(1.08)!important;box-shadow:0 2px 0 #143e6c!important}
+  body:has(#home:not([hidden])) .tiles i{width:36px!important;font-size:28px!important;filter:drop-shadow(0 2px 2px #143e6c88)!important}
+  body:has(#home:not([hidden])) .tiles span{font-size:13px!important;font-weight:900!important;letter-spacing:.1px!important}
+}
+@media(min-width:701px){
+  body:has(#home:not([hidden])) main{max-width:900px!important}
+  body:has(#home:not([hidden])) .home-brand{padding-bottom:12px!important;border-bottom:1px solid #6f9bc455!important}
+  body:has(#home:not([hidden])) .hero{gap:22px!important;padding:18px!important;border:1px solid #6da9d466!important;border-radius:22px!important;background:linear-gradient(135deg,#294e7e,#18345f)!important;box-shadow:0 8px 22px #061a3580!important}
+  body:has(#home:not([hidden])) .flag{width:160px!important;max-width:160px!important;filter:drop-shadow(0 7px 6px #071a3dbb)!important}
+  body:has(#home:not([hidden])) .stats{flex:1!important;border:1px solid #83b9df55!important;background:linear-gradient(145deg,#345d8d,#203e6c)!important}
+  body:has(#home:not([hidden])) .tiles button{min-height:92px!important;border-radius:17px!important;background:linear-gradient(145deg,#3b9ed0,#286da9)!important;box-shadow:0 5px 0 #143e6c,inset 0 1px 0 #ffffff55!important}
+}
+/* Both chat composers share a shorter Telegram-like footprint. */
+#cf{gap:1px!important;margin:2px 0 0!important;padding:1px 8px 3px!important}
+#cf .row{gap:3px!important}
+#cf .row input[name=body]{height:32px!important;min-height:32px!important;padding:5px 11px!important;border-radius:17px!important}
+#cf .row button,#cf .row label{width:32px!important;height:32px!important;min-height:32px!important;font-size:20px!important}
+#cf .row .main{width:32px!important;height:32px!important;font-size:16px!important}
+#cf .pick{max-height:100px!important}
+#dm form{min-height:0!important;gap:5px!important;padding:4px 7px!important;border-radius:15px!important}
+#dm form label{width:32px!important;height:32px!important;display:grid!important;place-items:center!important;font-size:21px!important;flex:none!important}
+#dm form>input:not([type=file]){height:32px!important;min-height:32px!important;padding:0 10px!important;border-radius:17px!important;font-size:15px!important;flex:1 1 0!important}
+#dm form>button{width:32px!important;height:32px!important;min-height:32px!important;border-radius:50%!important;font-size:17px!important;padding:0!important}
+#dm form>.dm-record{width:32px!important;height:32px!important;min-height:32px!important;border-radius:50%!important;padding:4px!important}
+#dm form>.dm-record svg{width:18px!important;height:18px!important}
+#dm form>.dm-emoji{background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;font-size:20px!important}
+#dm .dm-emoji-picker{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;max-height:104px;overflow:auto;padding:5px 7px;background:#1c4774;border:1px solid #6da9d4;border-radius:13px}
+#dm .dm-emoji-picker[hidden]{display:none!important}
+#dm .dm-emoji-picker button{min-width:0;min-height:30px;padding:2px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:21px;line-height:1}
+#dm .dm-emoji-picker button:active{background:#ffffff25}
+@media(max-width:700px){
+  #dm form{gap:3px!important;padding:3px 6px!important}
+  #dm form label,#dm form>button,#dm form>.dm-record{width:31px!important;height:31px!important;min-height:31px!important}
+  #dm form>input:not([type=file]){height:31px!important;min-height:31px!important}
+  #dm .dm-emoji-picker{grid-template-columns:repeat(8,minmax(0,1fr));max-height:92px!important}
+}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -3066,7 +3117,12 @@ const openDmTarget=(target,title,group)=>{
   log.id='dmLog';status.id='dmStatus';file.type='file';i.type='text';i.autocomplete='off';i.placeholder='Сообщение…';i.maxLength=500;b.type='submit';b.className='main';clip.setAttribute('aria-label','Вложение');clip.append(file);
   record.type='button';record.className='dm-record';record.title='Удерживайте: отпустить — отправить, вверх — закрепить, влево — отменить';record.setAttribute('aria-label','Удерживайте для записи');record.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"></path></svg>';record.hidden=group;
   const vx=el('button');vx.type='button';vx.className='dm-voice-extra';vx.hidden=true;
-  f.append(clip,i,record,b);if(target==='VS'){f.hidden=true;status.textContent='Бот VS · личные сообщения отключены'}dmReply=null;const replyBar=el('button');replyBar.type='button';replyBar.id='dmReply';replyBar.hidden=true;replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,status,vx,replyBar,f);
+  const emojiButton=el('button','😀');emojiButton.type='button';emojiButton.className='dm-emoji';emojiButton.setAttribute('aria-label','Смайлики');
+  const emojiPicker=el('div');emojiPicker.className='dm-emoji-picker';emojiPicker.hidden=true;
+  const dmEmojiSet='😀 😁 😂 🤣 😊 😉 😘 🥰 😍 🥹 🫠 🫶 😚 😙 😗 😋 😛 😝 😜 🤪 🤭 🤗 🤫 🤔 🫡 😎 🤓 🥳 😏 🙃 🙂 😌 😇 🤩 😤 😠 😡 🤬 😭 😢 🥺 😥 😓 😅 😴 🥱 🤯 🥶 🥵 😱 🤡 👻 💀 🤝 ✌️ 👌 🤙 👀 💯 ⚡ 🏆 👑 🎁 👍 👎 👏 🙏 💪 🔥 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💞 💕 💖 💗 💓 💘 💝 🎉 🎊 ✅ ❌ ⚔️ 🛡️ 🚀'.split(' ');
+  dmEmojiSet.forEach(value=>{const option=el('button',value);option.type='button';option.onclick=()=>{const start=i.selectionStart??i.value.length,end=i.selectionEnd??start;i.setRangeText(value,start,end,'end');i.focus();emojiPicker.hidden=true};emojiPicker.append(option)});
+  emojiButton.onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;if(!emojiPicker.hidden)i.focus()};
+  f.append(clip,i,emojiButton,record,b);if(target==='VS'){f.hidden=true;status.textContent='Бот VS · личные сообщения отключены'}dmReply=null;const replyBar=el('button');replyBar.type='button';replyBar.id='dmReply';replyBar.hidden=true;replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,emojiPicker,status,vx,replyBar,f);
   let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceFile=null,voiceStarted=0,voiceTimer=null,voiceDisposed=false;
   const stopVoiceStream=()=>{if(voiceStream){voiceStream.getTracks().forEach(track=>{try{track.stop()}catch(_){}});voiceStream=null}};
   const clearVoice=()=>{
