@@ -2164,7 +2164,7 @@ body nav button:active .nav-icon{transform:scale(.92)}
  #vsList article{padding:16px 13px!important}
 }
 </style></head><body>
-<header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
+<header><div class="map" aria-hidden="true"></div><h1 id="pageTitle">Союз</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
 <nav id="syndicate-bottom-nav" aria-label="Основная навигация">
 <button type="button" class="nav-item on" data-t="home" aria-label="Союз"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M4 14.5 16 4l12 10.5"/><path d="M7 13v15h18V13M13 28V18h6v10"/></svg></span><span class="nav-label">Союз</span></button>
@@ -2316,9 +2316,11 @@ const CLIENT_OPTIONS={global:{fetch:syndicateFetch}};
 const $=s=>document.querySelector(s);
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 const say=t=>$('#status').textContent=t||'';
+const setPageTitle=title=>{const h=$('#pageTitle');if(h)h.textContent=title||'Союз'};
 $('.map').append(...Array.from({length:9},()=>el('i')));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   $('#faq').hidden=true;
+  setPageTitle(({home:'Союз',roster:'Участники',news:$('#vsTab')?.classList.contains('on')?'VS':'Новости',chat:'Чат',adm:'Штаб',profile:'Профиль'})[b.dataset.t]||'Союз');
   // A tab switch must never be blocked by media cleanup or a private-chat refresh.
   try{if(typeof dmVoiceCleanup==='function')dmVoiceCleanup()}catch(e){}
   try{$('#dm')?.remove()}catch(e){}
@@ -2341,7 +2343,7 @@ $('#settingsOpen').onclick=()=>{$('#profileHome').hidden=true;$('#framesPage').h
 $('#settingsBack').onclick=()=>{$('#settingsPage').hidden=true;$('#profileHome').hidden=false;};
 $('#framesBack').onclick=()=>{$('#framesPage').hidden=true;$('#profileHome').hidden=false;$('#settingsPage').hidden=true;};
 const when=t=>new Date(t).toLocaleString(lang,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-const newsSubtab=tab=>{for(const id of ['newsTab','vsTab'])$('#'+id).classList.toggle('on',id===tab);$('#newsList').hidden=tab!=='newsTab';$('#vsPanel').hidden=tab!=='vsTab';$('#nf').hidden=tab!=='newsTab'||$('#nf').dataset.allowed!=='1'};$('#newsTab').onclick=()=>newsSubtab('newsTab');$('#vsTab').onclick=()=>newsSubtab('vsTab');
+const newsSubtab=tab=>{for(const id of ['newsTab','vsTab'])$('#'+id).classList.toggle('on',id===tab);setPageTitle(tab==='vsTab'?'VS':'Новости');$('#newsList').hidden=tab!=='newsTab';$('#vsPanel').hidden=tab!=='vsTab';$('#nf').hidden=tab!=='newsTab'||$('#nf').dataset.allowed!=='1'};$('#newsTab').onclick=()=>newsSubtab('newsTab');$('#vsTab').onclick=()=>newsSubtab('vsTab');
 
 
 let ac,sound=localStorage.getItem('sound')!=='off';
@@ -2675,7 +2677,7 @@ function render(d){
   $('#hOnline').textContent='💬 '+t('В сети')+': '+all.filter(p=>p.online).length;
   renderRoster(d);
   $('#hNews').replaceChildren(...(d.news[0]?[el('h3',d.news[0].title),el('p',d.news[0].body.slice(0,140))]:[el('p',t('Новостей пока нет.'))]));
-  $('.tiles').replaceChildren(...[['roster','👥','Участники'],['news','📋','Новости'],['faq','❓','FAQ'],['chat','💬','Чат'],['profile','🪪','Профиль'],['dm','✉️','Личные'],['adm','🛡️','Штаб']].filter(x=>x[0]!=='adm'||d.admin).map(([id,icon,name])=>{const b=el('button'),i=el('i',icon);b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>{if(id==='dm'){dmList();return}if(id==='faq'){document.querySelectorAll('main>section').forEach(x=>x.hidden=true);$('#faq').hidden=false;document.body.classList.remove('chat');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));return}document.querySelector('[data-t='+id+']').click()};return b}));
+  $('.tiles').replaceChildren(...[['roster','👥','Участники'],['news','📋','Новости'],['faq','❓','FAQ'],['chat','💬','Чат'],['profile','🪪','Профиль'],['dm','✉️','Личные'],['adm','🛡️','Штаб']].filter(x=>x[0]!=='adm'||d.admin).map(([id,icon,name])=>{const b=el('button'),i=el('i',icon);b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>{if(id==='dm'){dmList();return}if(id==='faq'){document.querySelectorAll('main>section').forEach(x=>x.hidden=true);$('#faq').hidden=false;setPageTitle('FAQ');document.body.classList.remove('chat');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));return}document.querySelector('[data-t='+id+']').click()};return b}));
   dot();
   const mine=(d.people||[]).find(p=>p.nick===d.nick),nickInput=$('#pf [name=nick]');
   if(nickInput.dataset.saved!==d.nick){nickInput.value=nickInput.dataset.saved=d.nick}
@@ -3051,7 +3053,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
 $('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);themeLabel()};
 $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);translate();label();seen='';data0&&render(data0)};
 $('#toNews').onclick=()=>document.querySelector('[data-t=news]').click();
-$('#chatTab').onclick=()=>{if($('#dm'))closeDmPanel();document.querySelectorAll('#chat>.tabs button').forEach(b=>b.classList.toggle('on',b.id==='chatTab'));};
+$('#chatTab').onclick=()=>{if($('#dm'))closeDmPanel();document.querySelectorAll('#chat>.tabs button').forEach(b=>b.classList.toggle('on',b.id==='chatTab'));setPageTitle('Чат')};
 form('#pf','profile');
 $('#editNick').onclick=()=>{if($('#editNick').disabled)return;$('#profileNickRow').hidden=true;$('#nickEdit').hidden=false;const input=$('#pf [name=nick]');input.value=data0?.nick||input.dataset.saved||'';input.focus()};
 $('#cancelNick').onclick=()=>{$('#nickEdit').hidden=true;$('#profileNickRow').hidden=false};
@@ -3354,12 +3356,14 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('click',()=>{reactionPickerDismissedOnPointerDown=false});
 let dmVoiceCleanup=()=>{};
 const closeDmPanel=()=>{
+  setPageTitle('Чат');
   dmVoiceCleanup();
   $('#dm')?.remove();
   dmWith=null;dmSeen='';listSeen='';
   dmPoll().catch(showNetworkError);
 };
 const panel=title=>{
+  setPageTitle(title==='Личные сообщения'?'Личные':title);
   dmVoiceCleanup();$('#dm')?.remove();const p=el('div'),head=el('div'),x=el('button','← '+title),back=el('button','Чат');
   p.id='dm';head.className='dm-head dm-navigation';
   x.type='button';x.onclick=()=>{if(dmWith){dmVoiceCleanup();dmWith=null;dmSeen='';lastIn=null;dmPoll().catch(showNetworkError);return}const chatTab=document.querySelector('nav button[data-t="chat"]');if(chatTab)chatTab.click();else closeDmPanel()};
@@ -3555,7 +3559,7 @@ const openDmTarget=(target,title,group)=>{
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
   dmPoll().catch(showNetworkError);
 };
-const dmList=()=>{dmWith=null;dmSeen='';listSeen='';const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);dmPoll().catch(showNetworkError)};
+const dmList=()=>{dmWith=null;dmSeen='';listSeen='';setPageTitle('Личные');const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);dmPoll().catch(showNetworkError)};
 $('#dmTab').onclick=dmList;
 const showNetworkError=e=>{const message=e?.message||'сервер не отвечает';const target=$('#dmStatus');if(target)target.textContent='Нет связи с сервером. Проверьте мобильную сеть или DNS. ('+message+')';else say('Нет связи с сервером. Проверьте сеть или DNS. ('+message+')')};
 const pollDm=()=>dmPoll().catch(showNetworkError);
