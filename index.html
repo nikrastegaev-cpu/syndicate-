@@ -2946,7 +2946,7 @@ function render(d){
         if(suppressChatTap){suppressChatTap=false;return}
         if(reactionPickerDismissedOnPointerDown)return;
         // Attachments and their playback/seek controls keep their native click behavior.
-        // Reactions open only from the unused bubble area around the attachment.
+        // Reactions open from unused bubble space and the video surface (not its control strip).
         const video=e.target.closest('video');
         if(e.target.closest('a,button,img,audio,.voice-play,.voice-wave,.voice-speed'))return;
         // Keep the native control strip usable; taps on the video surface can open reactions.
