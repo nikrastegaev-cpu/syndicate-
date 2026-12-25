@@ -1004,14 +1004,13 @@ body:has(#home:not([hidden])) main,body.chat main,
 #log .msg article{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 #log .msg article *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 
-/* Public chat: keep the nickname in normal flow directly above its own bubble. */
-#log .msg{position:relative!important;display:flex!important;align-items:flex-end!important;gap:7px!important;max-width:94%!important}
-#log .msg>.col{display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:fit-content!important;max-width:calc(100% - 50px)!important;min-width:0!important;position:relative!important;padding-top:0!important}
+/* Public chat: position the nickname independently; never let it size or reshape the bubble. */
+#log .msg{position:relative!important;display:flex!important;align-items:flex-end!important;gap:7px!important;max-width:94%!important;padding-top:17px!important;box-sizing:border-box!important}
+#log .msg>.col{display:flex!important;flex:0 1 auto!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;width:fit-content!important;max-width:calc(100% - 50px)!important;min-width:0!important;position:static!important;padding:0!important;margin:0!important}
 #log .msg.me>.col{align-items:flex-end!important}
-#log .msg>.col>.who{position:static!important;top:auto!important;left:auto!important;right:auto!important;display:block!important;align-self:flex-start!important;flex:none!important;width:max-content!important;max-width:100%!important;min-height:0!important;line-height:1.2!important;padding:0 6px 2px!important;white-space:nowrap!important}
-#log .msg.me>.col>.who{align-self:flex-end!important}
-#log .msg>.ava{align-self:flex-end!important}
-#log .msg.me>.ava{margin-top:0!important}
+#log .msg>.col>.who{position:absolute!important;top:0!important;left:54px!important;right:auto!important;display:block!important;align-self:auto!important;flex:none!important;width:max-content!important;max-width:calc(100% - 61px)!important;min-height:0!important;line-height:17px!important;padding:0 6px 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#log .msg.me>.col>.who{left:auto!important;right:54px!important}
+#log .msg>.ava{align-self:flex-end!important;margin:0!important}
 #log .msg article{display:flow-root!important;flex:none!important;width:fit-content!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;position:relative!important}
 #log .msg article time{display:block!important;float:none!important;clear:both!important;width:max-content!important;max-width:100%!important;margin:4px 0 0 auto!important;text-align:right!important;line-height:1.15!important}
 #log .msg article .voice-player time{position:absolute!important;right:8px!important;bottom:5px!important;margin:0!important}
