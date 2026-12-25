@@ -897,6 +897,14 @@ body:has(#home:not([hidden])) main,body.chat main,
     font-size:15px!important;line-height:1.3!important;gap:8px!important;
   }
 }
+
+/* General chat only: lift framed thumbnails so rank/name sits level with them. */
+#log .msg>.ava:not(#_):not(#__):not(#___)[class*="f-"]{
+  margin-top:4px!important;
+}
+#log .msg.me>.ava:not(#_):not(#__):not(#___)[class*="f-"]{
+  margin-top:4px!important;
+}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
