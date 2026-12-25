@@ -710,6 +710,40 @@ body:has(#home:not([hidden])) main,body.chat main,
 
 /* The test frame reuses the gold gallery ring; its original crown remains above it. */
 .f-test::before{background-position:50% 0%!important}
+
+/* Individual gallery artwork — each frame is a separate transparent SVG asset. */
+.ava[class*=f-],.face[class*=f-],.fr[class*=f-],#ava[class*=f-],.dm-face[class*=f-],.member-profile-avatar[class*=f-],.dm-avatar[class*=f-],.home-leader-avatar[class*=f-]{
+  position:relative!important;overflow:visible!important;isolation:isolate!important;
+  border:0!important;outline:0!important;box-shadow:none!important;background-clip:padding-box!important;
+}
+.ava[class*=f-]::before,.face[class*=f-]::before,.fr[class*=f-]::before,#ava[class*=f-]::before,.dm-face[class*=f-]::before,.member-profile-avatar[class*=f-]::before,.dm-avatar[class*=f-]::before,.home-leader-avatar[class*=f-]::before,
+#profile #pf #ava.f-test::before{
+  content:""!important;display:block!important;position:absolute!important;inset:-12%!important;
+  border:0!important;border-radius:0!important;background-color:transparent!important;
+  background-image:var(--frame-art)!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;
+  box-shadow:none!important;opacity:1!important;pointer-events:none!important;z-index:3!important;
+}
+.ava[class*=f-] img,.face[class*=f-] img,#ava[class*=f-] img,.dm-face[class*=f-] img,.member-profile-avatar[class*=f-] img,.dm-avatar[class*=f-] img,.home-leader-avatar[class*=f-] img{
+  position:relative;z-index:1;
+}
+.fr[class*=f-]{background:transparent!important;color:transparent!important;box-shadow:none!important;border:0!important;overflow:visible!important}
+.fr[class*=f-]::before{inset:-8%!important}
+.f-spark{--frame-art:url('assets/graphic-frames/spark.svg')}
+.f-silver{--frame-art:url('assets/graphic-frames/silver.svg')}
+.f-gold{--frame-art:url('assets/graphic-frames/gold.svg')}
+.f-royal{--frame-art:url('assets/graphic-frames/royal.svg')}
+.f-legend{--frame-art:url('assets/graphic-frames/legend.svg')}
+.f-neon{--frame-art:url('assets/graphic-frames/neon.svg')}
+.f-prism{--frame-art:url('assets/graphic-frames/prism.svg')}
+.f-aurora{--frame-art:url('assets/graphic-frames/aurora.svg')}
+.f-zombie{--frame-art:url('assets/graphic-frames/zombie.svg')}
+.f-undead{--frame-art:url('assets/graphic-frames/undead.svg')}
+.f-moon{--frame-art:url('assets/graphic-frames/moon.svg')}
+.f-frost{--frame-art:url('assets/graphic-frames/frost.svg')}
+.f-storm{--frame-art:url('assets/graphic-frames/storm.svg')}
+.f-titan{--frame-art:url('assets/graphic-frames/titan.svg')}
+.f-test{--frame-art:url('assets/graphic-frames/test.svg')}
+
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
