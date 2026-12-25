@@ -2048,6 +2048,44 @@ body nav button:active .nav-icon{transform:scale(.92)}
 .music-track-times{grid-column:1/-1;grid-row:3;display:flex;justify-content:space-between;align-items:center;font-size:9px;line-height:11px;font-variant-numeric:tabular-nums;opacity:.78}
 :is(#log,#dmLog) .msg article .music-track-player{max-width:min(228px,68vw)!important}
 </style>
+
+<style id="roster-directory-refresh-20261226">
+/* Alliance directory refresh: live search, presence filter and compact member rows. */
+#roster{padding:4px 0 24px}
+#roster .roster-heading{margin:6px 0 12px}
+#roster .roster-heading h2{font-size:23px;letter-spacing:-.02em}
+#roster .roster-overview{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
+#roster .roster-overview>div{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 13px;border:1px solid #ffffff24;border-radius:13px;background:linear-gradient(145deg,#285584,#1c3e68);color:#fff}
+#roster .roster-overview strong{font-size:22px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+#roster .roster-overview small{font-size:9px;line-height:1.15;letter-spacing:.08em;color:#c5def3;font-weight:800}
+#roster .roster-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 13px}
+#roster .roster-tools input,#roster .roster-tools select{height:43px;min-width:0;padding:0 12px;border:1px solid #ffffff35;border-radius:12px;background:#244b76;color:#fff;font-size:13px;box-shadow:none}
+#roster .roster-tools input::placeholder{color:#c3d8eb}
+#roster .roster-tools select{max-width:145px;padding-right:25px}
+#roster .roster-leaders{margin:0 0 14px;gap:8px}
+#roster .roster-leader{width:100%;min-height:0;padding:12px 14px;border:1px solid #e6c46c;border-radius:16px;gap:5px;box-shadow:0 4px 12px #071a3438}
+#roster .roster-leader .roster-avatar{width:64px!important;height:64px!important;flex-basis:64px!important}
+#roster .roster-leader strong{font-size:16px;line-height:1.2}
+#roster .roster-leader>small{font-size:10px}
+#roster .roster-leader .roster-leader-status{font-size:10px;letter-spacing:.04em}
+#roster .roster-groups{gap:8px}
+#roster .roster-rank{border:1px solid #ffffff2c;border-radius:14px;background:linear-gradient(145deg,#244b76,#1d3d65);box-shadow:0 3px 10px #071a3425}
+#roster .roster-rank summary{min-height:48px;padding:11px 14px;color:#f4f8ff;font-size:14px}
+#roster .roster-rank summary small{color:#c3d8eb;font-size:11px}
+#roster .roster-rank summary:after{color:#b8d5ee}
+#roster .roster-list{padding:0 10px 5px}
+#roster .roster-person{min-height:62px;padding:7px 3px;gap:11px;border-top:1px solid #ffffff20;color:#fff}
+#roster .roster-person:active{background:#ffffff0d}
+#roster .roster-avatar{width:46px!important;height:46px!important;flex-basis:46px!important}
+#roster .roster-person-info{gap:4px}
+#roster .roster-person-info strong{font-size:14px;line-height:1.2;color:#f5f8ff}
+#roster .roster-person-info small{display:flex;align-items:center;gap:5px;font-size:11px}
+#roster .roster-online{color:#65e69a!important}
+#roster .roster-offline{color:#a9bdd2!important}
+#roster .roster-empty{padding:18px 12px;text-align:center;color:#c3d8eb;font-size:13px}
+#roster .roster-entry[hidden],#roster .roster-rank[hidden],#roster .roster-leaders[hidden]{display:none!important}
+@media(max-width:390px){#roster .roster-tools{grid-template-columns:minmax(0,1fr) 126px}#roster .roster-tools select{width:126px;font-size:11px;padding-inline:8px}}
+</style>
 </head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -2109,7 +2147,7 @@ body nav button:active .nav-icon{transform:scale(.92)}
 <details><summary>Как быстро ответить на сообщение?</summary><p>Используйте действие ответа или проведите по сообщению свайпом. В ответе сохраняется упоминание автора исходного сообщения, чтобы было понятно, кому вы отвечаете.</p></details>
 <details><summary>Как вернуться из FAQ?</summary><p>Нажмите «Назад в союз» вверху страницы FAQ. Сам справочник также открывается отдельной плиткой в разделе «Союз» и больше не находится среди новостных публикаций.</p></details>
 </article></div></section>
-<section id="roster" hidden><div class="roster-heading"><h2>Участники союза</h2><p>Состав и ранги альянса</p></div><div id="rosterList"></div></section>
+<section id="roster" hidden><div class="roster-heading"><h2>Участники союза</h2><p>Состав и ранги альянса</p></div><div class="roster-overview"><div><strong id="rosterTotal">0</strong><small>УЧАСТНИКОВ</small></div><div><strong id="rosterOnline">0</strong><small>В СЕТИ</small></div></div><div class="roster-tools"><input id="rosterSearch" type="search" placeholder="Найти участника…" autocomplete="off" aria-label="Поиск участника"><select id="rosterPresence" aria-label="Фильтр по статусу"><option value="all">Все участники</option><option value="online">Только в сети</option><option value="offline">Не в сети</option></select></div><div id="rosterList"></div><p id="rosterEmpty" hidden class="roster-empty">Никого не найдено. Измени запрос или фильтр.</p></section>
 <section id="news" hidden><div class="tabs news-tabs"><button type="button" id="newsTab" class="on">Новости</button><button type="button" id="vsTab">VS</button></div><div id="newsList"></div><form id="nf" class="news-composer" hidden><input name="title" placeholder="Заголовок новости" required maxlength="100"><textarea name="body" placeholder="Текст" required maxlength="1500" rows="3"></textarea><div><div class="bar"><button type="button" class="emo">😀</button><label>📷<input type="file" name="photo" accept="image/*"></label><small class="fn"></small></div><div class="pick" hidden></div></div><div class="bar"><button class="main">Опубликовать</button><button type="button" id="newsCancelEdit" hidden>Отмена</button></div></form><div id="vsPanel" hidden><div id="vsList"></div><section id="vsAdmin" hidden><h3>⚙️ Редактирование расписания VS</h3><form id="vsEditor"><select id="vsEditDay" aria-label="День недели"><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option></select><input id="vsEditTitle" maxlength="100" placeholder="Заголовок" required><textarea id="vsEditBody" rows="8" maxlength="5000" placeholder="Текст расписания" required></textarea><button class="main" type="submit">Сохранить расписание</button></form><button type="button" id="vsPublishNow" class="vs-publish">Опубликовать выбранный день в чате и закрепить</button></section></div></section>
 <section id="chat" hidden><div class="tabs"><button type="button" class="on" id="chatTab">Чат</button><button type="button" id="toNews">Объявления</button><button type="button" id="dmTab">Личные</button></div><div id="pinnedNotice" hidden></div><div id="log"></div><form id="cf"><div class="pick" hidden></div><small class="fn"></small><button type="button" id="reply" hidden></button><div class="row"><input name="body" placeholder="Сообщение союзникам" maxlength="500" autocomplete="off"><button type="button" class="emo" aria-label="Emoji">😀</button><label aria-label="Прикрепить файл">📎<input type="file" id="clip"></label><button class="main" aria-label="Send">➤</button></div></form></section>
 <section id="adm" hidden>
@@ -2415,7 +2453,12 @@ let vsScheduleCache=[];
 
 function renderRoster(d){
   const root=$('#rosterList');if(!root)return;
-  // Preserve expanded rank groups when the regular data refresh redraws the roster.
+  const search=$('#rosterSearch'),presence=$('#rosterPresence');
+  if(search&&!search.dataset.bound){
+    search.dataset.bound='1';search.addEventListener('input',()=>filterRoster());
+    presence?.addEventListener('change',()=>filterRoster());
+  }
+  // Preserve expanded rank groups and search/filter state during five-second refreshes.
   const expanded=new Set([...root.querySelectorAll('.roster-rank[open]')].map(section=>section.dataset.rank));
   const people=Array.isArray(d.people)?d.people:[];
   const ranks=d.ranks||{},frames=d.frames||{};
@@ -2423,11 +2466,13 @@ function renderRoster(d){
   const leaders=ranked.filter(p=>p.rank===5).sort((a,b)=>a.nick.localeCompare(b.nick,'ru'));
   const leaderBox=el('div');leaderBox.className='roster-leaders';
   for(const person of leaders){
-    const card=el('button');card.type='button';card.className='roster-leader';
+    const card=el('button');card.type='button';card.className='roster-leader roster-entry';
+    card.dataset.nick=person.nick;card.dataset.online=person.online?'1':'0';
     const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
     if(person.nick==='VS')applyVsAvatar(avatar,d.vs_avatar||person.avatar);else avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
     const title=el('strong',person.nick),role=el('small','👑 ГЛАВА СОЮЗА');
-    card.append(avatar,title,role);card.onclick=()=>openMemberProfile(person.nick);leaderBox.append(card);
+    const status=el('small',person.online?'● В СЕТИ':'○ НЕ В СЕТИ');status.className='roster-leader-status '+(person.online?'roster-online':'roster-offline');
+    card.append(avatar,title,role,status);card.onclick=()=>openMemberProfile(person.nick);leaderBox.append(card);
   }
   if(!leaders.length)leaderBox.append(el('p','Глава союза пока не отображается.'));
   const groups=el('div');groups.className='roster-groups';
@@ -2437,21 +2482,44 @@ function renderRoster(d){
     const summary=el('summary');summary.append(el('span','Р'+rank),el('small',members.length+' '+(members.length===1?'участник':members.length>=2&&members.length<=4?'участника':'участников')));
     const list=el('div');list.className='roster-list';
     for(const person of members){
-      const row=el('button');row.type='button';row.className='roster-person';
+      const row=el('button');row.type='button';row.className='roster-person roster-entry';
+      row.dataset.nick=person.nick;row.dataset.online=person.online?'1':'0';
       const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
       if(person.nick==='VS')applyVsAvatar(avatar,d.vs_avatar||person.avatar);else avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
       const info=el('span');info.className='roster-person-info';
       const nickname=el('strong',person.nick);if(person.nick===d.nick)nickname.classList.add('is-current-user');
-      info.append(nickname,el('small',(person.online?'● В сети':'Не в сети')+' · Р'+rank));
-      info.lastChild.className=person.online?'roster-online':'roster-offline';
+      const meta=el('small');meta.className=person.online?'roster-online':'roster-offline';
+      meta.append(el('i',person.online?'●':'○'),document.createTextNode(person.online?' В сети':' Не в сети'));
+      info.append(nickname,meta);
       row.append(avatar,info);row.onclick=()=>openMemberProfile(person.nick);list.append(row);
     }
     if(!members.length)list.append(el('small','Пока нет участников этого ранга.'));
     section.append(summary,list);groups.append(section);
   }
   root.replaceChildren(leaderBox,groups);
+  const online=ranked.filter(p=>p.online).length;
+  $('#rosterTotal').textContent=String(ranked.length);
+  $('#rosterOnline').textContent=String(online);
+  filterRoster();
 }
-
+function filterRoster(){
+  const root=$('#rosterList');if(!root)return;
+  const query=($('#rosterSearch')?.value||'').trim().toLocaleLowerCase('ru');
+  const mode=$('#rosterPresence')?.value||'all';
+  let visible=0;
+  root.querySelectorAll('.roster-entry').forEach(row=>{
+    const matchesName=(row.dataset.nick||'').toLocaleLowerCase('ru').includes(query);
+    const matchesPresence=mode==='all'||(mode==='online'?row.dataset.online==='1':row.dataset.online!=='1');
+    const show=matchesName&&matchesPresence;row.hidden=!show;if(show)visible++;
+  });
+  root.querySelectorAll('.roster-rank').forEach(section=>{
+    const hasVisible=[...section.querySelectorAll('.roster-entry')].some(row=>!row.hidden);
+    section.hidden=!hasVisible;
+  });
+  const leaders=root.querySelector('.roster-leaders');
+  if(leaders)leaders.hidden=!([...leaders.querySelectorAll('.roster-entry')].some(row=>!row.hidden)||!leaders.querySelector('.roster-entry'));
+  $('#rosterEmpty').hidden=visible>0;
+}
 function renderVs(d){
   vsScheduleCache=Array.isArray(d.vs_schedule)?d.vs_schedule:[];
   const feed=$('#vsList');feed.replaceChildren();
