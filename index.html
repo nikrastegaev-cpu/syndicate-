@@ -953,6 +953,11 @@ body:has(#home:not([hidden])) main,body.chat main,
 #dmLog .dm-message:has(.voice-player) .voice-player{margin-top:8px!important}
 .voice-wave{width:100%;justify-content:center!important;gap:2px!important;padding-inline:5px}
 .voice-wave i{transform:scaleY(.72);transform-origin:center}
+
+/* Countdown sits in the former elapsed-time position; lower the whole player a little more. */
+.voice-times{justify-content:flex-start!important}
+#log .msg:has(.voice-player) .voice-player,
+#dmLog .dm-message:has(.voice-player) .voice-player{margin-top:14px!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1578,14 +1583,14 @@ const attachment=url=>{
     const wave=el('div');wave.className='voice-wave';wave.setAttribute('role','slider');wave.setAttribute('aria-label','Позиция воспроизведения');wave.setAttribute('aria-valuemin','0');wave.setAttribute('aria-valuemax','100');wave.setAttribute('aria-valuenow','0');wave.tabIndex=0;
     const bars=[8,13,18,11,22,15,27,19,12,24,31,17,10,20,28,14,23,34,18,12,26,16,30,21,11,25,17,32,14,22,29,12,19,27,15,23,10,18,26,13,20,9];
     bars.forEach(h=>{const bar=el('i');bar.style.height=h+'px';wave.append(bar)});
-    const times=el('div');times.className='voice-times';const current=el('span','0:00'),duration=el('span','0:00');times.append(current,duration);
+    const times=el('div');times.className='voice-times';const remaining=el('span','--:--');times.append(remaining);
     box.append(audio,play,wave,times);
     const fmt=n=>{if(!Number.isFinite(n)||n<0)return'0:00';const m=Math.floor(n/60),sec=Math.floor(n%60);return m+':'+String(sec).padStart(2,'0')};
-    const update=()=>{const p=audio.duration?audio.currentTime/audio.duration:0;const all=[...wave.children];all.forEach((bar,i)=>bar.classList.toggle('played',i<Math.round(p*all.length)));current.textContent=fmt(audio.currentTime);wave.setAttribute('aria-valuenow',String(Math.round(p*100)))};
+    const update=()=>{const p=audio.duration?audio.currentTime/audio.duration:0;const all=[...wave.children];all.forEach((bar,i)=>bar.classList.toggle('played',i<Math.round(p*all.length)));remaining.textContent=Number.isFinite(audio.duration)?fmt(Math.max(0,audio.duration-audio.currentTime)):'--:--';wave.setAttribute('aria-valuenow',String(Math.round(p*100)))};
     play.onclick=e=>{e.stopPropagation();if(audio.paused){audio.play().catch(()=>{});}else audio.pause()};
     audio.addEventListener('play',()=>{box.classList.add('playing');play.setAttribute('aria-label','Пауза')});
     audio.addEventListener('pause',()=>{box.classList.remove('playing');play.setAttribute('aria-label','Воспроизвести голосовое сообщение')});
-    audio.addEventListener('loadedmetadata',()=>{duration.textContent=fmt(audio.duration);update()});
+    audio.addEventListener('loadedmetadata',update);
     audio.addEventListener('timeupdate',update);audio.addEventListener('ended',()=>{audio.currentTime=0;update()});
     const seek=e=>{const rect=wave.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));if(Number.isFinite(audio.duration))audio.currentTime=ratio*audio.duration;update()};
     wave.addEventListener('click',e=>{e.stopPropagation();seek(e)});
