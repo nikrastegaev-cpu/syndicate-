@@ -1802,6 +1802,10 @@ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='
 .voice-times{gap:6px}
 .voice-player .voice-speed{display:none;min-height:0;margin:0;padding:0 6px;height:15px;line-height:15px;font-size:10px;font-weight:700;border:0;border-radius:8px;background:#ffffff2e;color:#fff;box-shadow:none}
 .voice-player.playing .voice-speed{display:block}
+/* Округлая форма голосового */
+:is(#log,#dmLog) .msg:not(.me) article .voice-player{border-radius:27px 27px 27px 0!important;padding:9px 16px 8px 10px!important}
+:is(#log,#dmLog) .msg.me article .voice-player{border-radius:27px 27px 0 27px!important;padding:9px 16px 8px 10px!important}
+:is(#log,#dmLog) .msg article .voice-player time{right:16px!important;bottom:9px!important}
 /* Ник главы ближе к подписи */
 #rosterList .roster-leader strong,#roster .roster-leader strong{margin:10px 0 -5px!important}
 </style></head><body>
