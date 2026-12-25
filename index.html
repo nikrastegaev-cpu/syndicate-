@@ -1047,6 +1047,24 @@ body:has(#home:not([hidden])) main,body.chat main,
 
 #log .ava.vs-avatar img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;border-radius:5px!important;display:block!important}
 #dmLog article.dm-message{touch-action:pan-y}#dmReply{flex:none;text-align:start;font-size:13px;background:#1b5688;color:#fff}
+
+/* Telegram-like voice recording control and reliable touch-and-hold on messages. */
+#dm>form>.dm-record{
+  flex:0 0 42px!important;width:42px!important;height:42px!important;min-height:42px!important;
+  border:1px solid #8bdcff!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#58c8ef,#247bb5)!important;color:#fff!important;
+  box-shadow:0 3px 0 #123b62,inset 0 1px 0 #ffffff80!important;
+  padding:0!important;touch-action:none!important;-webkit-tap-highlight-color:transparent;
+}
+#dm>form>.dm-record svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#dm>form>.dm-record.recording{background:linear-gradient(145deg,#f36b76,#b52e42)!important;border-color:#ffc0c7!important}
+#dm>form>.dm-record.locked{background:linear-gradient(145deg,#57d99a,#15945e)!important;border-color:#b4ffda!important}
+#log .msg,#dmLog article.dm-message{
+  -webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;
+  -webkit-tap-highlight-color:transparent;
+}
+#log .msg{touch-action:pan-y}
+#dmLog article.dm-message{touch-action:pan-y}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1>1st Syndicate</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
@@ -1638,12 +1656,12 @@ function render(d){
       if(system||!e.touches.length)return;
       x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;dragX=0;row.style.transition='none';
       if(!a.contains(e.target))return;
-      holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)},550);
+      holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)},500);
     };
     row.ontouchmove=e=>{
       if(system||!e.touches.length)return;
       const c=e.touches[0],dx=c.clientX-x0,dy=c.clientY-y0;
-      if(Math.abs(dx)>10||Math.abs(dy)>10)clearHold();
+      if(Math.abs(dx)>18||Math.abs(dy)>18)clearHold();
       if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;
       if(swiping){if(e.cancelable)e.preventDefault();dragX=Math.max(-48,Math.min(48,dx*.85));row.style.transform='translateX('+dragX+'px)'}
     };
@@ -2094,13 +2112,13 @@ const dmPoll=async(body)=>{
         if(!e.touches.length)return;
         dmX0=e.touches[0].clientX;dmY0=e.touches[0].clientY;
         dmLongPressed=false;dmMenuShown=false;dmSwiping=false;a.style.transition='none';
-        clearDmHold();dmHoldInProgress=true;
-        if(bubble.contains(e.target)&&!e.target.closest('button,audio,video,.voice-player'))dmHold=setTimeout(()=>{dmHold=null;dmHoldInProgress=false;triggerDmMenu()},550);
+        clearDmHold();
+        if(bubble.contains(e.target)&&!e.target.closest('button,audio,video,.voice-player')){dmHoldInProgress=true;dmHold=setTimeout(()=>{dmHold=null;dmHoldInProgress=false;triggerDmMenu()},500)}
       };
       a.ontouchmove=e=>{
         if(!e.touches.length||dmLongPressed||e.target.closest('audio,video,.voice-player'))return;
         const dx=e.touches[0].clientX-dmX0,dy=e.touches[0].clientY-dmY0;
-        if((Math.abs(dx)>10||Math.abs(dy)>10)&&dmHold){clearTimeout(dmHold);dmHold=null}
+        if((Math.abs(dx)>18||Math.abs(dy)>18)&&dmHold)clearDmHold();
         if(!dmSwiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)dmSwiping=true;
         if(dmSwiping){if(e.cancelable)e.preventDefault();a.style.transform='translateX('+Math.max(-48,Math.min(48,dx*.85))+'px)'}
       };
@@ -2165,9 +2183,9 @@ const openDmTarget=(target,title,group)=>{
   const groupDelete=el('button','Удалить группу');groupDelete.type='button';groupDelete.id='dmDeleteGroup';groupDelete.className='dm-group-delete';groupDelete.hidden=true;
   groupDelete.onclick=async()=>{if(!confirm('Удалить группу и всю историю сообщений для всех участников?'))return;groupDelete.disabled=true;try{const{error}=await db.rpc('dm_group_delete',{p_code:code,p_group:target.slice(6)});if(error)throw error;p.remove();dmWith=null;dmSeen='';await dmPoll()}catch(e){say('Не удалось удалить группу: '+e.message);groupDelete.disabled=false}};
   if(group)head.append(groupDelete);
-  const log=el('div'),status=el('small'),f=el('form'),clip=el('label','📎'),file=el('input'),i=el('input'),b=el('button','➤'),record=el('button','🎙');
+  const log=el('div'),status=el('small'),f=el('form'),clip=el('label','📎'),file=el('input'),i=el('input'),b=el('button','➤'),record=el('button');
   log.id='dmLog';status.id='dmStatus';file.type='file';i.type='text';i.autocomplete='off';i.placeholder='Сообщение…';i.maxLength=500;b.type='submit';b.className='main';clip.setAttribute('aria-label','Вложение');clip.append(file);
-  record.type='button';record.className='dm-record';record.title='Записать голосовое сообщение';record.setAttribute('aria-label','Записать голосовое сообщение');record.hidden=group;
+  record.type='button';record.className='dm-record';record.title='Удерживайте для записи';record.setAttribute('aria-label','Удерживайте для записи');record.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"></path></svg>';record.hidden=group;
   const preview=el('div');preview.className='dm-voice-preview';preview.hidden=true;
   const previewAudio=el('audio');previewAudio.controls=true;previewAudio.preload='metadata';
   const previewActions=el('div');previewActions.className='dm-voice-actions';
@@ -2184,16 +2202,42 @@ const openDmTarget=(target,title,group)=>{
     record.textContent='🎙';record.classList.remove('recording');record.disabled=false;
   };
   dmVoiceCleanup=()=>{voiceDisposed=true;if(voiceRecorder&&voiceRecorder.state==='recording'){try{voiceRecorder.stop()}catch(e){}}clearVoice()};
-  record.onclick=async()=>{
-    if(voiceRecorder&&voiceRecorder.state==='recording'){voiceRecorder.stop();return}
-    if(voiceFile){status.textContent='Сначала отправьте или удалите готовую запись.';return}
-    if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){status.textContent='Запись голоса не поддерживается этим браузером.';return}
-    record.disabled=true;status.textContent='Запрашиваю доступ к микрофону…';
+  const setMicIcon=mode=>{
+    const icons={
+      mic:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"></path></svg>',
+      stop:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"></rect></svg>',
+      send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>'
+    };
+    record.innerHTML=icons[mode]||icons.mic;
+    record.setAttribute('aria-label',mode==='send'?'Отправить запись':mode==='stop'?'Идёт запись':'Удерживайте для записи');
+  };
+  let voicePointerDown=false,voiceLocked=false,voiceCancelRequested=false,voiceAutoSend=false,voiceStartPending=false,voiceStartPoint=null,voicePointerId=null,voiceIgnoreClick=false;
+  const clearVoice=()=>{
+    if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
+    if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
+    if(voiceObjectUrl){URL.revokeObjectURL(voiceObjectUrl);voiceObjectUrl=null}
+    voiceFile=null;voiceChunks=[];voiceRecorder=null;previewAudio.removeAttribute('src');previewAudio.load();preview.hidden=true;
+    voicePointerDown=false;voiceLocked=false;voiceCancelRequested=false;voiceAutoSend=false;voiceStartPending=false;voiceStartPoint=null;voicePointerId=null;
+    record.classList.remove('recording','locked');record.disabled=false;setMicIcon('mic');
+  };
+  dmVoiceCleanup=()=>{
+    voiceDisposed=true;voicePointerDown=false;voiceLocked=false;voiceCancelRequested=true;
+    if(voiceRecorder&&voiceRecorder.state==='recording'){try{voiceRecorder.stop()}catch(e){}}
+    clearVoice();
+  };
+  const startVoiceRecording=async()=>{
+    if(voiceStartPending||voiceRecorder?.state==='recording'||voiceFile)return;
+    if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){status.textContent='Запись голоса не поддерживается этим браузером.';voicePointerDown=false;return}
+    voiceStartPending=true;voiceDisposed=false;record.disabled=true;status.textContent='Запрашиваю доступ к микрофону…';
     try{
       voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});
-      // If the user left this dialog while iOS was showing the microphone prompt,
-      // immediately release the newly granted stream instead of recording in a detached panel.
-      if(voiceDisposed||dmWith!==target){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null;record.disabled=false;return}
+      voiceStartPending=false;
+      // Do not start a recording if the user released the button while the iOS permission prompt was open.
+      if(voiceDisposed||dmWith!==target||!voicePointerDown){
+        voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null;record.disabled=false;
+        if(!voiceDisposed)status.textContent='Удерживайте микрофон, чтобы записать голосовое.';
+        return;
+      }
       const types=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
       const mime=types.find(type=>MediaRecorder.isTypeSupported?.(type))||'';
       voiceRecorder=new MediaRecorder(voiceStream,mime?{mimeType:mime}:undefined);voiceChunks=[];voiceDisposed=false;
@@ -2201,20 +2245,75 @@ const openDmTarget=(target,title,group)=>{
       voiceRecorder.onstop=()=>{
         if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
         if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
-        record.textContent='🎙';record.classList.remove('recording');record.disabled=false;
+        record.disabled=false;record.classList.remove('recording','locked');setMicIcon('mic');
         if(voiceDisposed)return;
-        if(!voiceChunks.length){status.textContent='Не удалось получить аудиозапись.';voiceRecorder=null;return}
+        if(voiceCancelRequested){
+          voiceCancelRequested=false;voiceAutoSend=false;voiceChunks=[];voiceRecorder=null;
+          status.textContent='Запись отменена.';return;
+        }
+        if(!voiceChunks.length){voiceAutoSend=false;status.textContent='Не удалось получить аудиозапись.';voiceRecorder=null;return}
         const type=voiceRecorder?.mimeType||voiceChunks[0].type||'audio/webm';
         const ext=type.includes('mp4')?'m4a':'webm';
         voiceFile=new File(voiceChunks,'Голосовое сообщение.'+ext,{type});
         voiceObjectUrl=URL.createObjectURL(voiceFile);previewAudio.src=voiceObjectUrl;preview.hidden=false;
-        status.textContent='Запись готова. Прослушайте её перед отправкой.';
+        const sendNow=voiceAutoSend;voiceAutoSend=false;
+        status.textContent=sendNow?'Отправляю голосовое…':'Запись готова. Прослушайте её перед отправкой.';
+        if(sendNow)setTimeout(()=>{if(voiceFile&&dmWith===target)voiceSend.click()},0);
       };
-      voiceRecorder.start();record.disabled=false;record.textContent='■';record.classList.add('recording');
-      status.textContent='Идёт запись… Нажмите ■, чтобы закончить.';
-      voiceTimer=setTimeout(()=>{if(voiceRecorder?.state==='recording')voiceRecorder.stop()},120000);
-    }catch(err){if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}record.disabled=false;status.textContent=err?.name==='NotAllowedError'?'Нет доступа к микрофону. Разрешите его для сайта в настройках Safari.':'Не удалось начать запись: '+(err?.message||err)}
+      voiceRecorder.start();record.disabled=false;record.classList.add('recording');setMicIcon('stop');
+      status.textContent='Запись… отпустите, чтобы отправить · влево — отмена · вверх — закрепить';
+      voiceTimer=setTimeout(()=>{if(voiceRecorder?.state==='recording'){voiceAutoSend=true;voiceRecorder.stop()}},120000);
+    }catch(err){
+      voiceStartPending=false;
+      if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}
+      record.disabled=false;voicePointerDown=false;
+      status.textContent=err?.name==='NotAllowedError'?'Нет доступа к микрофону. Разрешите его для сайта в настройках Safari.':'Не удалось начать запись: '+(err?.message||err);
+    }
   };
+  record.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined&&e.button!==0)return;
+    if(voiceLocked||voiceFile||record.disabled)return;
+    e.preventDefault();voicePointerDown=true;voiceCancelRequested=false;voiceAutoSend=false;
+    voicePointerId=e.pointerId;voiceStartPoint={x:e.clientX,y:e.clientY};
+    try{record.setPointerCapture(e.pointerId)}catch(err){}
+    startVoiceRecording();
+  });
+  record.addEventListener('pointermove',e=>{
+    if(!voicePointerDown||e.pointerId!==voicePointerId||!voiceStartPoint)return;
+    const dx=e.clientX-voiceStartPoint.x,dy=e.clientY-voiceStartPoint.y;
+    if(dx<-72){
+      voiceCancelRequested=true;status.textContent='Отпустите, чтобы отменить запись';
+    }else if(dy<-72){
+      voiceLocked=true;voicePointerDown=false;voiceIgnoreClick=true;record.classList.add('locked');setMicIcon('send');
+      status.textContent='Запись закреплена. Нажмите ✓, чтобы отправить, или продолжайте запись.';
+    }
+  });
+  record.addEventListener('pointerup',e=>{
+    if(e.pointerId!==voicePointerId)return;
+    if(voiceLocked){voicePointerId=null;return}
+    if(!voicePointerDown)return;
+    voicePointerDown=false;voicePointerId=null;
+    if(voiceCancelRequested){
+      voiceAutoSend=false;
+      if(voiceRecorder?.state==='recording')voiceRecorder.stop();
+      else if(!voiceStartPending){voiceCancelRequested=false;status.textContent='Запись отменена.'}
+      return;
+    }
+    if(voiceRecorder?.state==='recording'){voiceAutoSend=true;voiceRecorder.stop()}
+  });
+  const cancelVoiceGesture=()=>{
+    if(!voicePointerDown&&!voiceStartPending)return;
+    voicePointerDown=false;voicePointerId=null;voiceCancelRequested=true;voiceAutoSend=false;
+    if(voiceRecorder?.state==='recording')voiceRecorder.stop();
+  };
+  record.addEventListener('pointercancel',cancelVoiceGesture);
+  record.addEventListener('lostpointercapture',()=>{if(voicePointerDown)cancelVoiceGesture()});
+  record.addEventListener('click',()=>{
+    if(voiceIgnoreClick){voiceIgnoreClick=false;return}
+    if(voiceLocked&&voiceRecorder?.state==='recording'){
+      voiceLocked=false;voiceAutoSend=true;voiceRecorder.stop();
+    }
+  });
   voiceDiscard.onclick=()=>{clearVoice();status.textContent='Запись удалена.'};
   voiceSend.onclick=async()=>{
     if(!voiceFile||voiceSend.disabled)return;voiceSend.disabled=true;record.disabled=true;status.textContent='Загружаю голосовое сообщение…';
