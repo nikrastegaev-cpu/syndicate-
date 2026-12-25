@@ -1,5 +1,5 @@
-const CACHE='syndicate-shell-v132';;
-const SHELL=['./','./index.html','./manifest.json','./flag.png','./flag-180.png','./flag-512.png','./fonts/Rubik-Variable.ttf'];
+const CACHE='syndicate-shell-v133';;
+const SHELL=['./','./index.html','./manifest.json','./flag.png','./syndicate-icon-180.png','./syndicate-icon-192.png','./syndicate-icon-512.png','./fonts/Rubik-Variable.ttf'];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
@@ -40,5 +40,5 @@ self.addEventListener('fetch',event=>{
     }catch(_){if(cached)return cached;throw _}
   })());
 });
-self.addEventListener('push',e=>{const d=e.data?e.data.json():{};e.waitUntil(self.registration.showNotification(d.title||'1st Syndicate',{body:d.body||'',icon:'flag-512.png',tag:d.tag,renotify:!!d.tag}))});
+self.addEventListener('push',e=>{const d=e.data?e.data.json():{};e.waitUntil(self.registration.showNotification(d.title||'1st Syndicate',{body:d.body||'',icon:'syndicate-icon-512.png',tag:d.tag,renotify:!!d.tag}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(w=>w.length?w[0].focus():clients.openWindow('./')))});
