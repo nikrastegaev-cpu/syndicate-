@@ -2083,24 +2083,29 @@ const dmPoll=async(body)=>{
         if(dmMenuShown)return;
         dmMenuShown=true;dmLongPressed=true;dmSuppressTap=true;picker.hidden=true;
         showDmMessageMenu();
-        setTimeout(()=>{dmSuppressTap=false},900);
+        setTimeout(()=>{dmSuppressTap=false},700);
       };
-      const startDmHold=e=>{
-        if(e.target.closest('button,a,audio,video,.voice-player')||(e.pointerType==='mouse'&&e.button!==0))return;
-        clearDmHold();dmX0=e.clientX;dmY0=e.clientY;dmLongPressed=false;dmMenuShown=false;
-        dmHoldInProgress=true;
-        dmHold=setTimeout(()=>{dmHold=null;dmHoldInProgress=false;triggerDmMenu()},500);
+      // Exact touch lifecycle copied from the working public chat message handler.
+      a.ontouchstart=e=>{
+        if(!e.touches.length)return;
+        dmX0=e.touches[0].clientX;dmY0=e.touches[0].clientY;
+        dmLongPressed=false;dmMenuShown=false;
+        if(!bubble.contains(e.target))return;
+        clearDmHold();dmHoldInProgress=true;
+        dmHold=setTimeout(()=>{
+          dmHold=null;dmHoldInProgress=false;triggerDmMenu();
+        },550);
       };
-      const moveDmHold=e=>{
-        if(!dmHold)return;
-        if(Math.abs(e.clientX-dmX0)>18||Math.abs(e.clientY-dmY0)>18)clearDmHold();
+      a.ontouchmove=e=>{
+        if(!e.touches.length)return;
+        const t=e.touches[0];
+        if(Math.abs(t.clientX-dmX0)>10||Math.abs(t.clientY-dmY0)>10)clearDmHold();
       };
-      bubble.style.touchAction='pan-y';bubble.style.webkitUserSelect='none';bubble.style.userSelect='none';bubble.style.webkitTouchCallout='none';
-      bubble.addEventListener('pointerdown',startDmHold);
-      bubble.addEventListener('pointermove',moveDmHold);
-      bubble.addEventListener('pointerup',clearDmHold);
-      bubble.addEventListener('pointercancel',clearDmHold);
-      bubble.addEventListener('pointerleave',clearDmHold);
+      a.ontouchend=()=>{
+        clearDmHold();
+        if(dmLongPressed)dmSuppressTap=true;
+      };
+      a.ontouchcancel=clearDmHold;
       bubble.oncontextmenu=e=>{
         if(e.target.closest('button,a,audio,video,.voice-player'))return;
         e.preventDefault();clearDmHold();triggerDmMenu();
