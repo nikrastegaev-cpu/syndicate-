@@ -1655,11 +1655,6 @@ body:has(#home:not([hidden])) .home-stat{
   margin:0!important;align-self:center!important;transform:none!important;
 }
 
-
-/* DM emoji and voice controls: matching circular touch targets. */
-#dm form>.dm-emoji,#dm form>.dm-record{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex:0 0 36px!important;border-radius:50%!important;box-sizing:border-box!important;display:grid!important;place-items:center!important;padding:0!important}
-#dm form>.dm-emoji{background:linear-gradient(#54c8f4,#2589d3)!important;border:2px solid #54b9ed!important;box-shadow:0 3px 0 #14558b!important;color:#fff!important;font-size:19px!important}
-#dm form>.dm-record{padding:5px!important}
 </style><style id="syndicate-layout-fixes-20261225">
 /* Participant avatars: circular crop and centered frame artwork. */
 #rosterList .roster-person{align-items:center!important}
@@ -2252,6 +2247,11 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #dm:has(> #dmStatus)>form>button:active,#dm:has(> #dmStatus)>form>label:active{transform:scale(.94);box-shadow:none!important}
 @media(max-width:390px){#dm:has(> #dmStatus){padding-left:8px;padding-right:8px}#dm:has(> #dmStatus)>form{gap:6px;padding:7px!important}#dm:has(> #dmStatus)>form>button,#dm:has(> #dmStatus)>form>label{width:40px!important;height:40px!important;min-height:40px!important;flex-basis:40px}#dm:has(> #dmStatus)>form>input:not([type=file]){height:42px!important;min-height:42px!important;padding:0 11px}}
 
+
+/* DM emoji and voice controls: matching circular touch targets. */
+#dm form>.dm-emoji,#dm form>.dm-record{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;flex:0 0 36px!important;border-radius:50%!important;box-sizing:border-box!important;display:grid!important;place-items:center!important;padding:0!important}
+#dm form>.dm-emoji{background:linear-gradient(#54c8f4,#2589d3)!important;border:2px solid #54b9ed!important;box-shadow:0 3px 0 #14558b!important;color:#fff!important;font-size:19px!important}
+#dm form>.dm-record{padding:5px!important}
 </style></head><body>
 <header><div class="map" aria-hidden="true"></div><h1 id="pageTitle">Союз</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
