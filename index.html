@@ -2492,16 +2492,26 @@ const openMemberProfile=async nick=>{
   const overlay=el('div');overlay.className='member-profile';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
   const card=el('div');card.className='member-profile-card';
   const closeRow=el('div');closeRow.className='member-profile-close';
-  const close=el('button','✕');close.type='button';close.onclick=()=>overlay.remove();closeRow.append(close);
+  const close=el('button','✕');close.type='button';close.setAttribute('aria-label','Закрыть профиль');close.onclick=()=>overlay.remove();closeRow.append(close);
+  const ownMark=el('div','ЛИЧНОЕ ДЕЛО · 1ST SYNDICATE');ownMark.className='own-profile-mark';ownMark.hidden=true;
   const avatar=el('div');avatar.className='member-profile-avatar';
   const name=el('div');name.className='member-profile-name';
   const meta=el('div');meta.className='member-profile-meta';
+  const ownId=el('div');ownId.className='own-profile-id';ownId.hidden=true;
   const likes=el('button');likes.type='button';likes.className='member-profile-likes';
   const remaining=el('small');remaining.className='member-profile-remaining';
+  const ownHint=el('p','Ваш личный профиль союза. Здесь собраны быстрые действия и ваш статус.');ownHint.className='own-profile-hint';ownHint.hidden=true;
   const actions=el('div');actions.className='member-profile-actions';
   const message=el('button','✉️ Написать');message.type='button';message.onclick=()=>{overlay.remove();if(nick!==data0.nick)openDm(nick)};
   const done=el('button','Закрыть');done.type='button';done.onclick=()=>overlay.remove();
-  actions.append(message,done);card.append(closeRow,avatar,name,meta,likes,remaining,actions);overlay.append(card);
+  const ownActions=el('div');ownActions.className='own-profile-actions';ownActions.hidden=true;
+  const ownAction=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=fn;ownActions.append(b);return b};
+  ownAction('✎ Изменить ник и профиль',()=>{overlay.remove();document.querySelector('nav [data-t=profile]')?.click();$('#editNick')?.click()});
+  ownAction('🏆 Моя коллекция рамок',()=>{overlay.remove();document.querySelector('nav [data-t=profile]')?.click();$('#openFrames')?.click()});
+  ownAction('⚙️ Настройки аккаунта',()=>{overlay.remove();document.querySelector('nav [data-t=profile]')?.click();$('#settingsOpen')?.click()});
+  ownAction('▣ Скопировать мой ID',()=>{const id=String(data0?.game_id||'');if(!id){say('ID аккаунта пока недоступен');return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(id).then(()=>say('ID скопирован'),()=>prompt('Ваш ID',id));else prompt('Ваш ID',id)});
+  actions.append(message,done);
+  card.append(closeRow,ownMark,avatar,name,meta,ownId,likes,remaining,ownHint,ownActions,actions);overlay.append(card);
   overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
   document.body.append(overlay);
   const refresh=async()=>{
@@ -2510,6 +2520,10 @@ const openMemberProfile=async nick=>{
       const{data,error}=await db.rpc('profile_api',{p_code:code,p_action:'load',p_target:nick});
       if(error)throw error;
       const p=data.profile,own=p.nick===data0.nick;
+      if(own)card.classList.add('is-own-profile');
+      else card.classList.remove('is-own-profile');
+      ownMark.hidden=!own;ownId.hidden=!own;ownHint.hidden=!own;ownActions.hidden=!own;
+      ownId.textContent=own&&data0?.game_id?'GAME ID  /  '+data0.game_id:'';
       avatar.replaceChildren(p.avatar?photo(p.avatar):el('span',[...p.nick][0]?.toUpperCase()||'?'));
       if(p.frame)avatar.classList.add('f-'+p.frame);
       name.textContent=p.nick;
@@ -2524,8 +2538,9 @@ const openMemberProfile=async nick=>{
           await refresh();
         }catch(e){say(e.message==='daily_limit'?'На сегодня все 10 лайков использованы.':t('Не получилось')+': '+e.message);await refresh()}
       };
-      remaining.textContent=own?'Это ваш профиль':'Осталось лайков сегодня: '+data.remaining+' из 10';
-      if(own){message.hidden=true;likes.disabled=true}
+      remaining.textContent=own?'Ваш личный счётчик поддержки':'Осталось лайков сегодня: '+data.remaining+' из 10';
+      if(own){message.hidden=true;likes.disabled=true;done.textContent='Готово'}
+      else{message.hidden=false;done.textContent='Закрыть'}
     }catch(e){likes.textContent='Не удалось загрузить профиль';remaining.textContent=e.message}
   };
   await refresh();
@@ -4411,4 +4426,39 @@ body.chat label:has(> input[type="file"]):active {
   border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;
 }
 </style>
+
+<style id="syndicate-own-profile-signature-v19">
+/* The self profile opened from the avatar is a floating identity card, not another rectangular panel. */
+.member-profile-card.is-own-profile{
+  width:min(100%,390px)!important;max-height:min(90dvh,760px)!important;overflow:auto;
+  padding:12px 18px 20px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;background-image:none!important;box-shadow:none!important;
+  color:var(--text)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  text-align:center;
+}
+.member-profile-card.is-own-profile .member-profile-close{display:flex;justify-content:flex-end;margin:0 0 2px}
+.member-profile-card.is-own-profile .member-profile-close button{
+  background:var(--surface2)!important;color:var(--text)!important;border:1px solid var(--line)!important;
+}
+.own-profile-mark{margin:2px auto 12px;color:var(--acc);font-size:10px;font-weight:950;letter-spacing:.22em}
+.member-profile-card.is-own-profile .member-profile-avatar{
+  width:132px;height:132px;margin:0 auto 15px;border-width:4px;
+  box-shadow:0 0 0 7px color-mix(in srgb,var(--acc) 14%,transparent),0 0 32px color-mix(in srgb,var(--acc) 32%,transparent);
+}
+.member-profile-card.is-own-profile .member-profile-name{font-size:27px;font-weight:950;letter-spacing:-.03em}
+.member-profile-card.is-own-profile .member-profile-meta{margin:8px 0 5px;color:var(--mute)}
+.own-profile-id{margin:0 auto 15px;color:var(--acc);font-size:11px;font-weight:900;letter-spacing:.16em}
+.member-profile-card.is-own-profile .member-profile-likes{
+  width:min(100%,280px);margin:8px auto 0;border:1px solid color-mix(in srgb,var(--acc) 50%,var(--line));
+  background:var(--surface2)!important;color:var(--text)!important;box-shadow:none!important;
+}
+.member-profile-card.is-own-profile .member-profile-remaining{display:block;margin:8px 0 5px;color:var(--mute)}
+.own-profile-hint{max-width:290px;margin:10px auto 15px;color:var(--mute);font-size:12px;line-height:1.5}
+.own-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;margin:12px auto 14px}
+.own-profile-actions button{min-height:44px;padding:10px 9px;border:1px solid var(--line)!important;border-radius:13px;background:var(--surface2)!important;color:var(--text)!important;font-size:12px;font-weight:850;box-shadow:none!important}
+.own-profile-actions button:active{transform:scale(.98)}
+.member-profile-card.is-own-profile .member-profile-actions>button{min-height:42px;border-radius:12px}
+@media(max-width:420px){.member-profile-card.is-own-profile{padding:10px 13px 16px!important}.own-profile-actions{gap:7px}.own-profile-actions button{font-size:11px}}
+</style>
+
 </body></html>
