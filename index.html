@@ -1959,8 +1959,9 @@ const langs=['ru','uk','en','de','bg','ar'],nav0=navigator.language.slice(0,2);
 let lang=localStorage.getItem('lang')||(langs.includes(nav0)?nav0:'en');
 const t=k=>{if(lang==='ru')return k;const i=['de','bg','ar'].indexOf(lang);return (i<0?(L[k]||[])[lang==='uk'?0:1]:(X[k]||[])[i])||k};
 label();const statics=[];
-let theme=localStorage.getItem('theme')||'dark';
-function themeLabel(){document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=theme==='dark'?'#1b2f5e':'#dcecff';$('#theme').textContent=t(theme==='dark'?'☀️ Светлая тема':'🌙 Тёмная тема')}
+let theme=localStorage.getItem('theme')||'game';
+if(theme==='dark'&&!localStorage.getItem('theme-migrated-3')){theme='game';localStorage.setItem('theme','game');localStorage.setItem('theme-migrated-3','1')}
+function themeLabel(){document.documentElement.dataset.theme=theme;const colors={light:'#edf3f8',dark:'#10151d',game:'#142b55'};document.querySelector('meta[name=theme-color]').content=colors[theme]||colors.game;const labels={light:'🌙 Тёмная тема',dark:'🎮 Игровая тема',game:'☀️ Светлая тема'};$('#theme').textContent=labels[theme]||labels.game}
 document.querySelectorAll('#framesTitle,.tabs button,nav button .nav-label,form button.main,header small,#avaText,#passwordLabel,input[placeholder],textarea[placeholder]').forEach(e=>{const a=e.placeholder?'placeholder':'textContent';statics.push([e,a,e[a]])});
 const translate=()=>{statics.forEach(([e,a,k])=>e[a]=t(k));document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';themeLabel()};
 $('#lang').value=lang;translate();
@@ -3450,5 +3451,27 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 #profile .settings-danger{border-color:#9c8190;background:linear-gradient(150deg,#4c4964,#39405f)}
 #profile .settings-danger button{background:#713f55;color:#fff;border:1px solid #bd8da1}
 @media(max-width:420px){#profile .settings-group{padding:12px}#profile .settings-group h4{font-size:14px}}
+</style><style id="syndicate-three-themes">
+:root[data-theme="light"]{color-scheme:light;--bg:#edf2f6;--card:#f9fbfd;--text:#202b36;--mute:#647382;--line:#d3dde6;--acc:#397eae;--mine:#dcecf8;--chat:#e3ebf2;--top:#f7fafc}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10151d;--card:#1b232e;--text:#f4f6f9;--mute:#a5b0bd;--line:#303b48;--acc:#69b9ed;--mine:#263f55;--chat:#141c26;--top:#171f2a}
+:root[data-theme="game"]{color-scheme:dark;--bg:#142b55;--card:#203d70;--text:#f4f8ff;--mute:#b8cce8;--line:#42669c;--acc:#54c5ff;--mine:#286ca8;--chat:#10264d;--top:#1b3767}
+:root[data-theme="light"] body{background:var(--bg);color:var(--text)}
+:root[data-theme="light"] header,:root[data-theme="light"] .tabs,:root[data-theme="light"] nav,:root[data-theme="light"] #composer,:root[data-theme="light"] .panel,:root[data-theme="light"] .card,:root[data-theme="light"] .settings-group{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important;box-shadow:0 2px 10px #26384a0b}
+:root[data-theme="light"] input,:root[data-theme="light"] textarea,:root[data-theme="light"] select{background:#fff!important;color:#253342!important;border:1px solid #cbd6e0!important}
+:root[data-theme="light"] input::placeholder,:root[data-theme="light"] textarea::placeholder{color:#7b8997!important}
+:root[data-theme="light"] .settings-group h4,:root[data-theme="light"] .settings-group>p,:root[data-theme="light"] .settings-group small{color:#344657!important}
+:root[data-theme="light"] .settings-danger{background:#f5e9eb!important;border-color:#e4c9cf!important}
+:root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+:root[data-theme="dark"] header,:root[data-theme="dark"] .tabs,:root[data-theme="dark"] nav,:root[data-theme="dark"] #composer,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .card,:root[data-theme="dark"] .settings-group{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme="dark"] input,:root[data-theme="dark"] textarea,:root[data-theme="dark"] select{background:#202a36!important;color:#f5f7fa!important;border-color:#3a4654!important}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#aab5c1!important}
+:root[data-theme="dark"] .settings-group h4,:root[data-theme="dark"] .settings-group>p,:root[data-theme="dark"] .settings-group small{color:#e2e8ef!important}
+:root[data-theme="game"] body{background:radial-gradient(ellipse at 50% -20%,#31558b 0%,#1a3565 48%,#10244a 100%);color:var(--text)}
+:root[data-theme="game"] header,:root[data-theme="game"] .tabs,:root[data-theme="game"] nav,:root[data-theme="game"] #composer,:root[data-theme="game"] .panel,:root[data-theme="game"] .card,:root[data-theme="game"] .settings-group{background:linear-gradient(155deg,#2c5689,#1c3c6b)!important;color:#f4f8ff!important;border-color:#5686b8!important;box-shadow:inset 0 1px 0 #ffffff20,0 5px 16px #071a382e}
+:root[data-theme="game"] input,:root[data-theme="game"] textarea,:root[data-theme="game"] select{background:#17345e!important;color:#f5f9ff!important;border-color:#527eac!important}
+:root[data-theme="game"] input::placeholder,:root[data-theme="game"] textarea::placeholder{color:#c1d5ed!important}
+:root[data-theme="game"] .settings-group h4,:root[data-theme="game"] .settings-group>p,:root[data-theme="game"] .settings-group small{color:#e1efff!important}
+:root[data-theme] .settings-danger button{color:#fff!important}
+:root[data-theme] #theme{font-weight:850;min-height:46px;border-radius:13px}
 </style>
 </body></html>
