@@ -2364,8 +2364,8 @@ function render(d){
     row.ontouchstart=e=>{
       if(system||!e.touches.length)return;
       x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;dragX=0;row.style.transition='none';
-      if(!a.contains(e.target))return;
-      holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)},500);
+      if(!a.contains(e.target)||e.target.closest('.rp,.voice-wave,.music-track-progress'))return;
+      holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);rxMenu(a);setTimeout(()=>{suppressChatTap=false},700)},500);
     };
     row.ontouchmove=e=>{
       if(system||!e.touches.length)return;
@@ -2382,7 +2382,8 @@ function render(d){
       resetSwipe();
     };
     row.ontouchcancel=resetSwipe;
-    a.oncontextmenu=e=>{e.preventDefault();clearHold();longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)};
+    a.addEventListener('click',e=>{if(suppressChatTap){e.preventDefault();e.stopPropagation();suppressChatTap=false}},true);
+    a.oncontextmenu=e=>{e.preventDefault();clearHold();longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);rxMenu(a);setTimeout(()=>{suppressChatTap=false},700)};
     if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>{if(!box.hidden){box.hidden=true;return}translateMsg(m.id,body,box)};a.append(box,go)}
     const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
     if(m.edited_at){const edited=el('small','ред.');edited.className='edited-label';sentAt.append(edited)}
@@ -2406,7 +2407,7 @@ function render(d){
         if(video&&e.clientY>=video.getBoundingClientRect().bottom-46)return;
         const shouldOpen=pick.hidden;
         document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});
-        if(shouldOpen)pick.hidden=false;
+        if(shouldOpen){pick.hidden=false;rxPlace(pick)}
       };
       pick.addEventListener('click',e=>e.stopPropagation());
       const send=async emoji=>{
@@ -2422,12 +2423,9 @@ function render(d){
         button.onclick=e=>{e.stopPropagation();send(x.emoji)};
         bar.append(button);
       }
-      for(const emoji of ['👍','❤️','😂','🔥','😮','😢']){
-        const button=el('button',emoji);button.type='button';
-        button.onclick=e=>{e.stopPropagation();pick.hidden=true;send(emoji)};
-        pick.append(button);
-      }
+      rxFill(pick,send);
       bar.hidden=system||!have;
+      if(!system)rxSetup(a,bar,pick,send,(d.reacts||[]).filter(x=>x.id===m.id).map(x=>[x.emoji,x.who||[]]).filter(x=>x[1].length));
       if(voiceBox){voiceBox.append(bar)}
       else{
         const footer=el('div');footer.className='msg-footer';
@@ -2846,7 +2844,7 @@ const dmPoll=async(body)=>{
       const react=async emoji=>{try{const{error}=await db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji});if(error)throw error;dmSeen='';await dmPoll()}catch(e){say('Не удалось поставить реакцию: '+(e?.message||e))}};
       const totals={};for(const r of m.reactions||[]){const x=totals[r.emoji]||(totals[r.emoji]={n:0,my:false});x.n++;if(r.code===code)x.my=true}
       for(const [emoji,x] of Object.entries(totals)){const button=el('button',emoji+' '+x.n);button.type='button';if(x.my)button.className='my';button.onclick=e=>{e.stopPropagation();react(emoji)};bar.append(button)}
-      for(const emoji of ['👍','❤️','😂','🔥','😮','😢']){const button=el('button',emoji);button.type='button';button.onclick=e=>{e.stopPropagation();pick.hidden=true;react(emoji)};pick.append(button)}
+      rxFill(pick,react);
       pick.addEventListener('click',e=>e.stopPropagation());bar.hidden=!bar.childElementCount;a.append(pick);
       const showDmMessageMenu=()=>{
         document.querySelector('.chat-message-menu')?.remove();
@@ -2881,24 +2879,21 @@ const dmPoll=async(body)=>{
       let holdTimer=null,x0=0,y0=0,swiping=false,longPressed=false,suppressTap=false;
       const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}dmHoldInProgress=false};
       const resetSwipe=()=>{clearHold();row.style.transition='transform 170ms ease-out';row.style.transform='';swiping=false};
-      const openMenu=()=>{clearHold();if(longPressed)return;longPressed=true;suppressTap=true;pick.hidden=true;showDmMessageMenu();setTimeout(()=>{suppressTap=false},700)};
-      row.ontouchstart=e=>{if(!e.touches.length)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;suppressTap=false;row.style.transition='none';clearHold();if(!a.contains(e.target)||e.target.closest('.rp,.dm-translate,.voice-wave,.voice-play,.voice-speed'))return;dmHoldInProgress=true;holdTimer=setTimeout(openMenu,500)};
+      const openMenu=()=>{clearHold();if(longPressed)return;longPressed=true;suppressTap=true;pick.hidden=true;showDmMessageMenu();rxMenu(a);setTimeout(()=>{suppressTap=false},700)};
+      row.ontouchstart=e=>{if(!e.touches.length)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;suppressTap=false;row.style.transition='none';clearHold();if(!a.contains(e.target)||e.target.closest('.rp,.dm-translate,.voice-wave,.music-track-progress'))return;dmHoldInProgress=true;holdTimer=setTimeout(openMenu,500)};
       row.ontouchmove=e=>{if(!e.touches.length||longPressed)return;const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;if(Math.abs(dx)>18||Math.abs(dy)>18)clearHold();if(e.target.closest('.voice-wave,video'))return;if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;if(swiping){if(e.cancelable)e.preventDefault();row.style.transform='translateX('+Math.max(-48,Math.min(48,dx*.85))+'px)'}};
       row.ontouchend=e=>{const c=e.changedTouches[0];if(swiping&&!longPressed&&Math.abs(c.clientX-x0)>55&&Math.abs(c.clientY-y0)<55){const plain=text.trim();dmReply={nick,text:/^(https?:|data:)/i.test(plain)?'📎 Вложение':plain};const rb=$('#dmReply');if(rb){rb.textContent='↩ '+nick+': '+dmReply.text.slice(0,60)+'  ✕';rb.hidden=false}$('#dm form>input:not([type=file])')?.focus()}if(longPressed)suppressTap=true;resetSwipe()};
       row.ontouchcancel=resetSwipe;
       a.oncontextmenu=e=>{if(e.target.closest('.rp,.dm-translate'))return;e.preventDefault();openMenu();longPressed=false};
       a.addEventListener('click',e=>{if(suppressTap&&e.target!==a){e.preventDefault();e.stopPropagation()}},true);
-      a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(reactionPickerDismissedOnPointerDown)return;if(e.target.closest('a,button,img,audio,video,.voice-play,.voice-wave,.voice-speed'))return;const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open};
+      a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(reactionPickerDismissedOnPointerDown)return;if(e.target.closest('a,button,img,audio,video,.voice-play,.voice-wave,.voice-speed'))return;rxToggle(pick)};
       const voicePlayer=a.querySelector('.voice-player');
       const footer=el('div');footer.className='msg-footer';footer.append(bar,sentAt);
+      {const by={};for(const r of m.reactions||[])(by[r.emoji]||(by[r.emoji]=[])).push(r.nick);rxSetup(a,bar,pick,react,Object.entries(by))}
       if(voicePlayer){
         voicePlayer.append(footer);
         // The waveform remains a seek control. Open reactions from the voice bubble's
         // non-control area / timestamp, never from the waveform or playback buttons.
-        voicePlayer.addEventListener('click',e=>{
-          if(e.target.closest('.voice-wave,.voice-play,.voice-speed,.rc,button'))return;
-          const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open;
-        });
       }else a.append(footer);
       col.append(a);row.append(col);rows.push(row);
     }
@@ -2916,6 +2911,32 @@ const dmPoll=async(body)=>{
   return d;
 };
 let reactionPickerDismissedOnPointerDown=false;
+/* ===== Реакции: общая логика для чата и личных сообщений ===== */
+const RX_QUICK=['👍','❤️','😂','🔥','😮','😢'];
+const RX_MORE=['👎','👏','🎉','🙏','💪','😁','😍','🤔','😡','🤝','🫡','💯','👀','🤣','😎','🥳','💔','🏆'];
+const rxButton=(label,handler,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.onclick=e=>{e.stopPropagation();handler()};return b};
+const rxPlace=pick=>{if(pick.hidden)return;pick.classList.remove('below');const box=pick.closest('#log,#dmLog');if(box&&pick.getBoundingClientRect().top<box.getBoundingClientRect().top+4)pick.classList.add('below')};
+const rxFill=(pick,send)=>{
+  const add=e=>pick.append(rxButton(e,()=>{pick.hidden=true;send(e)}));
+  RX_QUICK.forEach(add);
+  pick.append(rxButton('＋',()=>{pick.classList.add('all');pick.querySelector('.rx-plus').remove();RX_MORE.forEach(add);rxPlace(pick)},'rx-plus'));
+};
+const rxToggle=pick=>{const open=pick.hidden;document.querySelectorAll('.rp').forEach(x=>{x.hidden=true});pick.hidden=!open;rxPlace(pick)};
+const rxSetup=(a,bar,pick,send,who)=>{
+  a._rx={send,who};
+  const attachment=a.querySelector('img,video,audio,.voice-player,.music-track-player,a');
+  if(attachment||bar.childElementCount){bar.append(rxButton('☺+',()=>{if(!reactionPickerDismissedOnPointerDown)rxToggle(pick)},'rx-add'));bar.hidden=false}
+};
+const rxMenu=a=>{
+  const card=document.querySelector('.chat-message-menu-card'),rx=a._rx;if(!card||!rx)return;
+  const row=document.createElement('div');row.className='rx-menu';
+  const close=()=>card.closest('.chat-message-menu').remove();
+  const add=e=>row.append(rxButton(e,()=>{close();rx.send(e)}));
+  RX_QUICK.forEach(add);
+  row.append(rxButton('＋',()=>{row.querySelector('.rx-plus').remove();RX_MORE.forEach(add)},'rx-plus'));
+  card.firstElementChild.after(row);
+  if(rx.who.length){const list=document.createElement('div');list.className='rx-who';for(const [emoji,names] of rx.who){const line=document.createElement('div');line.textContent=emoji+'  '+names.join(', ');list.append(line)}row.after(list)}
+};
 document.addEventListener('pointerdown',e=>{
   const openPicker=[...document.querySelectorAll('.rp')].some(p=>!p.hidden);
   reactionPickerDismissedOnPointerDown=openPicker&&!e.target.closest('.rp');
@@ -3339,5 +3360,19 @@ refreshApp();timer=setInterval(refreshApp,5000);
 #dmLog#dmLog{padding-left:14px!important;padding-right:14px!important}
 #dmLog#dmLog .msg>.ava{margin-right:12px!important}
 #dmLog#dmLog .msg.me>.ava{margin-right:0!important;margin-left:12px!important}
+</style>
+<style>
+/* реакции: слева под сообщением, время справа */
+#log#log .msg article .msg-footer,#dmLog#dmLog .msg article .msg-footer{align-items:flex-end!important;gap:8px!important}
+#log#log .msg article .rc:not(.rp):not([hidden]),#dmLog#dmLog .msg article .rc:not(.rp):not([hidden]){display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:4px!important;margin:4px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;width:max-content!important;max-width:min(230px,60vw)!important}
+#log#log .msg article .rc:not(.rp) button,#dmLog#dmLog .msg article .rc:not(.rp) button{height:28px!important;min-height:28px!important;min-width:40px!important;padding:0 8px!important;border:1px solid #ffffff55!important;border-radius:14px!important;background:#ffffff26!important;color:#fff!important;font-size:14px!important;font-weight:800!important;white-space:nowrap!important}
+#log#log .msg article .rc:not(.rp) button.my,#dmLog#dmLog .msg article .rc:not(.rp) button.my{background:#e8f1fb!important;color:#24466b!important;border-color:#fff!important}
+#log#log .msg article .rp.all:not([hidden]),#dmLog#dmLog .msg article .rp.all:not([hidden]){display:grid!important;grid-template-columns:repeat(6,34px)!important;width:max-content!important;max-width:none!important;border-radius:18px!important}
+#log#log .msg article .rp.below,#dmLog#dmLog .msg article .rp.below{bottom:auto!important;top:calc(100% + 7px)!important}
+.msg article img,.msg article video,.msg .music-track-player,.msg .voice-player{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.chat-message-menu-card{max-height:85vh;overflow:auto}
+.rx-menu{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;flex:none}
+.rx-menu button{min-width:0;height:42px;padding:0;border:0;border-radius:12px;background:#1f4f7d;font-size:22px;color:#fff;box-shadow:none}
+.rx-who{flex:none;max-height:96px;overflow:auto;padding:8px 10px;border-radius:10px;background:#7a9cc022;font-size:13px;line-height:1.6;text-align:left}
 </style>
 </body></html>
