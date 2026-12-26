@@ -3839,4 +3839,140 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 }
 </style>
 
+
+<style id="syndicate-theme-audit-v8">
+/* One palette for every screen and nested surface. These rules intentionally come last. */
+:root[data-theme="light"]{
+ --bg:#edf2f6;--card:#ffffff;--surface:#f7f9fc;--surface2:#e8eef4;
+ --text:#202b36;--mute:#647382;--line:#d3dde6;--acc:#397eae;
+ --mine:#dcecf8;--chat:#e8eef4;--top:#f9fbfd;--other:#ffffff;--control:#ffffff;
+ --nav-bg:#f9fbfd;--nav-icon:#34495b;--nav-active-icon:#245f89;
+ --btn-bg:#e5edf5;--btn-fg:#263746;--tile-bg:linear-gradient(145deg,#f8fbff,#dce8f2);--tile-border:#a9bfd1;
+ color-scheme:light
+}
+:root[data-theme="dark"]{
+ --bg:#10151d;--card:#1b232e;--surface:#202a36;--surface2:#273341;
+ --text:#f4f6f9;--mute:#a5b0bd;--line:#303b48;--acc:#69b9ed;
+ --mine:#263f55;--chat:#141c26;--top:#171f2a;--other:#202a36;--control:#202a36;
+ --nav-bg:#171f2a;--nav-icon:#d6e0e9;--nav-active-icon:#ffffff;
+ --btn-bg:#273341;--btn-fg:#f4f6f9;--tile-bg:linear-gradient(145deg,#283544,#1b2633);--tile-border:#3b4a5a;
+ color-scheme:dark
+}
+:root[data-theme="game"]{
+ --bg:#142b55;--card:#203d70;--surface:#294b7c;--surface2:#315789;
+ --text:#f4f8ff;--mute:#b8cce8;--line:#42699c;--acc:#54c5ff;
+ --mine:#286ca8;--chat:#10264d;--top:#1b3767;--other:#244675;--control:#17345e;
+ --nav-bg:#1b3767;--nav-icon:#d9efff;--nav-active-icon:#ffffff;
+ --btn-bg:#315f91;--btn-fg:#f4f8ff;--tile-bg:linear-gradient(145deg,#3289bb,#21649a);--tile-border:#70c8ee;
+ color-scheme:dark
+}
+/* The page canvas itself must never inherit the old fixed game-blue background. */
+:root[data-theme] html,:root[data-theme] body,:root[data-theme] body.chat,
+:root[data-theme] main,:root[data-theme] main>section,
+:root[data-theme] #home,:root[data-theme] #roster,:root[data-theme] #news,
+:root[data-theme] #faq,:root[data-theme] #chat,:root[data-theme] #profile,
+:root[data-theme] #adm,:root[data-theme] #vs,:root[data-theme] #contacts,
+:root[data-theme] #union,:root[data-theme] #headquarters{
+ background:var(--bg)!important;background-color:var(--bg)!important;background-image:none!important;
+ color:var(--text)!important
+}
+/* Common cards and panels on all sections. */
+:root[data-theme] :is(.settings-group,.panel,.card,.box,.section-card,.stats,.timer,
+.roster-overview,.roster-leader,.roster-rank,.home-brand,.home-leader,.home-stat,.home-rank,
+.member-profile-card,.member-profile,.profile-card,.profile-box,#pf,#pfPhoto,#framesTitle,#frames,
+#people,#composer,#cf,.recovery-notice,.news-comments,#vsAdmin,#vsEditor,#vsList article,
+#newsList article,#faqList article,#tools article,#members article,#common,
+.dm-modal,.dm-message-menu-card,.dm-row,.dm-conversation-row,.settings-danger){
+ background:var(--card)!important;background-color:var(--card)!important;background-image:none!important;
+ color:var(--text)!important;border-color:var(--line)!important;box-shadow:var(--shadow)!important
+}
+/* All readable text inside themed surfaces follows the selected foreground. */
+:root[data-theme] :is(.settings-group,.panel,.card,.box,.section-card,.stats,.timer,
+.roster-overview,.roster-leader,.roster-rank,.home-brand,.home-leader,.home-stat,.home-rank,
+.member-profile-card,.member-profile,.profile-card,.profile-box,#pf,#pfPhoto,#framesTitle,#frames,
+#people,#composer,#cf,.recovery-notice,.news-comments,#vsAdmin,#vsEditor,#vsList,
+#newsList,#faqList,#tools,#members,#common,.dm-modal,.dm-message-menu-card,
+.dm-row,.dm-conversation-row,.settings-danger) :is(h1,h2,h3,h4,p,label,strong,b,span,small,em){
+ color:var(--text)!important;text-shadow:none!important
+}
+:root[data-theme] :is(.settings-group,.panel,.card,.box,.section-card,.stats,.timer,
+.roster-overview,.roster-leader,.roster-rank,.home-brand,.home-leader,.home-stat,.home-rank,
+.member-profile-card,.member-profile,.profile-card,.profile-box,#pf,#pfPhoto,#framesTitle,#frames,
+#people,#composer,#cf,.recovery-notice,.news-comments,#vsAdmin,#vsEditor,#vsList,
+#newsList,#faqList,#tools,#members,#common,.dm-modal,.dm-message-menu-card,
+.dm-row,.dm-conversation-row,.settings-danger) :is(small,.muted,.hint,.description){
+ color:var(--mute)!important
+}
+/* Inputs, selects, textareas and editable fields. */
+:root[data-theme] input,:root[data-theme] textarea,:root[data-theme] select,
+:root[data-theme] [contenteditable="true"],:root[data-theme] .dm-message-edit-input{
+ background:var(--control)!important;background-color:var(--control)!important;background-image:none!important;
+ color:var(--text)!important;border-color:var(--line)!important
+}
+:root[data-theme] input::placeholder,:root[data-theme] textarea::placeholder,
+:root[data-theme] [contenteditable="true"]::placeholder{color:var(--mute)!important;opacity:1!important}
+/* Neutral buttons, while retaining semantic primary/danger/success colors. */
+:root[data-theme] button:not(.main):not(.danger):not(.delete):not(.success):not(.theme-choice),
+:root[data-theme] .bar label,:root[data-theme] .bar button{
+ color:var(--text);border-color:var(--line)
+}
+:root[data-theme] .main,:root[data-theme] button.main,
+:root[data-theme] .row .main,:root[data-theme] #dm form>button{
+ background:var(--acc)!important;background-image:none!important;color:#fff!important;
+ border-color:var(--acc)!important;text-shadow:none!important
+}
+/* Main navigation: theme-aware background AND icon contrast, especially on white theme. */
+:root[data-theme] #syndicate-bottom-nav{
+ background:var(--nav-bg)!important;background-color:var(--nav-bg)!important;background-image:none!important;
+ border:1px solid var(--line)!important;box-shadow:var(--shadow)!important
+}
+:root[data-theme] #syndicate-bottom-nav .nav-item{
+ background:transparent!important;color:var(--mute)!important;border-color:transparent!important
+}
+:root[data-theme] #syndicate-bottom-nav .nav-item .nav-glyph{
+ color:var(--nav-icon)!important;filter:none!important
+}
+:root[data-theme] #syndicate-bottom-nav .nav-item .nav-glyph svg{
+ display:block!important;stroke:currentColor!important;fill:none!important
+}
+:root[data-theme] #syndicate-bottom-nav .nav-item .nav-glyph:before{color:var(--nav-icon)!important}
+:root[data-theme] #syndicate-bottom-nav .nav-item .nav-label{color:inherit!important}
+:root[data-theme] #syndicate-bottom-nav .nav-item.on{
+ background:var(--surface2)!important;color:var(--nav-active-icon)!important;
+ border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] #syndicate-bottom-nav .nav-item.on .nav-glyph,
+:root[data-theme] #syndicate-bottom-nav .nav-item.on .nav-glyph:before{
+ color:var(--nav-active-icon)!important;filter:none!important
+}
+/* The standard legacy nav, where still present. */
+:root[data-theme] nav:not(#syndicate-bottom-nav){background:var(--nav-bg)!important;background-image:none!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] nav:not(#syndicate-bottom-nav) button{background:transparent!important;color:var(--mute)!important}
+:root[data-theme] nav:not(#syndicate-bottom-nav) button.on{background:var(--surface2)!important;color:var(--acc)!important}
+/* Chat: remove fixed blue canvas and keep message text legible in all palettes. */
+:root[data-theme] body.chat,:root[data-theme] body.chat main,
+:root[data-theme] body.chat #chat{background:var(--bg)!important;background-image:none!important}
+:root[data-theme] body.chat #chat>.tabs,
+:root[data-theme] body.chat #chat>.tabs button,
+:root[data-theme] #pinnedNotice,:root[data-theme] #pinnedNotice .pin-head,
+:root[data-theme] #pinnedNotice .pin-body,:root[data-theme] #cf{
+ background:var(--card)!important;background-color:var(--card)!important;background-image:none!important;
+ color:var(--text)!important;border-color:var(--line)!important
+}
+:root[data-theme] body.chat #chat>.tabs button.on{background:var(--surface2)!important;color:var(--text)!important;border-color:var(--acc)!important}
+:root[data-theme] :is(#log,#dmLog){background:var(--chat)!important;background-color:var(--chat)!important;background-image:none!important;color:var(--text)!important}
+:root[data-theme] :is(#log,#dmLog) .msg article,
+:root[data-theme] :is(#log,#dmLog) .msg article *{color:var(--text)!important;text-shadow:none!important}
+:root[data-theme] :is(#log,#dmLog) .msg article{background:var(--other)!important;background-color:var(--other)!important;background-image:none!important;border-color:var(--line)!important}
+:root[data-theme] :is(#log,#dmLog) .msg.me article{background:var(--mine)!important;background-color:var(--mine)!important;border-color:var(--acc)!important}
+:root[data-theme] :is(#log,#dmLog) .msg article time{color:var(--mute)!important}
+:root[data-theme] #cf .row input[name=body]{background:var(--control)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #cf .row .emo,:root[data-theme] #cf .row label{background:var(--surface2)!important;color:var(--text)!important;border-color:var(--line)!important}
+/* Theme preview swatches remain intentionally representative of each theme. */
+:root[data-theme] .theme-preview-light{background:linear-gradient(135deg,#fff,#dce8f1)!important;color:#263746!important}
+:root[data-theme] .theme-preview-dark{background:linear-gradient(135deg,#10151d,#303b48)!important;color:#fff!important}
+:root[data-theme] .theme-preview-game{background:linear-gradient(135deg,#315b91,#142b55)!important;color:#fff!important}
+/* Keep brand art, role colors, status colors and avatar frames untouched. */
+</style>
+
 </body></html>
