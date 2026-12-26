@@ -1578,7 +1578,7 @@ body nav button:active .nav-icon{transform:scale(.92)}
 .f-frost{--art:url("assets/frame-art/frost-v3.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
 .f-storm{--art:url("assets/frame-art/storm-v3.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
 .f-titan{--art:url("assets/frame-art/titan-v3.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
-.f-test{--art:url("assets/frame-art/divine-v2.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
+.f-test{--art:url("assets/frame-art/divine-v3.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
 :is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava)[class*="f-"]:not(#_):not(#__){--s:1;position:relative!important;overflow:visible!important;isolation:isolate!important;border-color:transparent!important;border-radius:50%!important;background-clip:padding-box!important;box-shadow:none!important;animation:none!important;filter:none!important}
 :is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava)[class*="f-"]:not(#_):not(#__):has(>img){background:transparent!important}
 :is(.member-profile-avatar,#ava)[class*="f-"]:not(#_):not(#__):not(#___){--s:1.0222;}
@@ -4517,7 +4517,8 @@ body.chat label:has(> input[type="file"]):active {
 
 
 <style id="syndicate-profile-voice-final-fix-v21">
-.member-profile{z-index:1!important;align-items:flex-start!important;justify-content:center!important;padding:calc(env(safe-area-inset-top,0px) + 5px) 10px calc(92px + env(safe-area-inset-bottom,0px))!important}
+.member-profile{z-index:900!important;align-items:flex-start!important;justify-content:center!important;padding:calc(env(safe-area-inset-top,0px) + 5px) 10px calc(92px + env(safe-area-inset-bottom,0px))!important}
+body:has(>.member-profile) #syndicate-bottom-nav{z-index:901!important}
 .member-profile-card.is-own-profile{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 108px - env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important;overscroll-behavior:contain;padding:4px 14px 12px!important}
 .member-profile-card.is-own-profile .member-profile-close{margin:0 0 0!important}
 .member-profile-card.is-own-profile .member-profile-avatar{width:108px!important;height:108px!important;margin:0 auto 8px!important}
