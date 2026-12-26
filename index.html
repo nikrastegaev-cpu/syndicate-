@@ -4242,4 +4242,23 @@ html:root[data-theme],html[data-theme] body:is(#a#b#c,*),html[data-theme] body:i
 }
 </style>
 
+
+<style id="syndicate-voice-bubble-no-frame-v12">
+/* Voice message bubble itself follows the active theme; remove its visible outline/frame in every theme. */
+:is(#log,#dmLog) .msg article:has(.voice-player),
+:is(#log,#dmLog) .msg article:has(.voice-player) .voice-player,
+:root[data-theme] :is(#log,#dmLog) .msg article:has(.voice-player),
+:root[data-theme] :is(#log,#dmLog) .msg article:has(.voice-player) .voice-player{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg article .voice-player{
+  background:var(--other)!important;
+  background-color:var(--other)!important;
+  background-image:none!important;
+  color:var(--text)!important;
+}
+</style>
+
 </body></html>
