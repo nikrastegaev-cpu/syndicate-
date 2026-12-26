@@ -3394,3 +3394,16 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 #roster#roster .roster-rank>summary>*{margin:0!important}
 </style>
 </body></html>
+
+
+<style>
+/* FINAL CHAT ALIGNMENT OVERRIDE: remove accumulated side offsets */
+#log#log,#dmLog#dmLog{box-sizing:border-box!important;padding-left:8px!important;padding-right:8px!important}
+#log#log>.msg{box-sizing:border-box!important;max-width:calc(100% - 16px)!important}
+#log#log>.msg:not(.me){margin-left:8px!important;margin-right:0!important}
+#log#log>.msg.me{margin-left:0!important;margin-right:8px!important}
+#log#log>.msg>.ava{margin-left:0!important;margin-right:0!important}
+#dmLog#dmLog>.msg{width:100%!important;max-width:100%!important;min-width:0!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+#dmLog#dmLog>.msg.me{justify-content:flex-end!important}
+#dmLog#dmLog>.msg>.ava{margin-left:0!important;margin-right:0!important}
+</style>
