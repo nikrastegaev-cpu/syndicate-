@@ -4353,4 +4353,54 @@ body.chat label:has(> input[type="file"]):active {
   padding:0!important;border-radius:0!important;color:var(--text)!important;
 }
 </style>
+
+<style id="syndicate-voice-theme-contrast-online-v17">
+/* Light theme: dark voice capsule with a pale, clearly visible play triangle. */
+:root[data-theme="light"] :is(#log,#dmLog) .msg .voice-player{
+  background:#24466b!important;background-color:#24466b!important;color:#f5f8ff!important;
+}
+:root[data-theme="light"] :is(#log,#dmLog) .msg .voice-player .voice-play{
+  background:linear-gradient(145deg,#70c2ff,#318edb)!important;
+  border-color:#d9efff!important;
+}
+:root[data-theme="light"] :is(#log,#dmLog) .msg .voice-player .voice-play::before{
+  border-left-color:#eaf7ff!important;
+}
+/* Dark and game themes: light voice capsule with a dark play triangle. */
+:root[data-theme="dark"] :is(#log,#dmLog) .msg .voice-player,
+:root[data-theme="game"] :is(#log,#dmLog) .msg .voice-player{
+  background:#dce8f2!important;background-color:#dce8f2!important;color:#202b36!important;
+}
+:root[data-theme="dark"] :is(#log,#dmLog) .msg .voice-player .voice-play,
+:root[data-theme="game"] :is(#log,#dmLog) .msg .voice-player .voice-play{
+  background:linear-gradient(145deg,#a9c7dc,#789bb8)!important;border-color:#587b98!important;
+}
+:root[data-theme="dark"] :is(#log,#dmLog) .msg .voice-player .voice-play::before,
+:root[data-theme="game"] :is(#log,#dmLog) .msg .voice-player .voice-play::before{
+  border-left-color:#17344c!important;
+}
+:root[data-theme="dark"] :is(#log,#dmLog) .msg .voice-player .voice-wave i,
+:root[data-theme="game"] :is(#log,#dmLog) .msg .voice-player .voice-wave i{background:#7894aa!important}
+:root[data-theme="dark"] :is(#log,#dmLog) .msg .voice-player .voice-wave i.played,
+:root[data-theme="game"] :is(#log,#dmLog) .msg .voice-player .voice-wave i.played{background:#24466b!important}
+:root[data-theme="dark"] :is(#log,#dmLog) .msg .voice-player .voice-times,
+:root[data-theme="dark"] :is(#log,#dmLog) .msg .voice-player .voice-sent-time,
+:root[data-theme="game"] :is(#log,#dmLog) .msg .voice-player .voice-times,
+:root[data-theme="game"] :is(#log,#dmLog) .msg .voice-player .voice-sent-time{color:#40586b!important}
+/* Presence: online indicators are always solid green; offline indicators stay hollow/muted. */
+:root[data-theme] .dm-presence.is-online,
+:root[data-theme] .on-dot,
+:root[data-theme] .online-dot{
+  background:#39e477!important;border-color:#39e477!important;color:#39e477!important;
+  box-shadow:0 0 7px #39e47799!important;
+}
+:root[data-theme] #roster .roster-online,
+:root[data-theme] #roster .roster-online i,
+:root[data-theme] .roster-leader-status.roster-online{
+  color:#39e477!important;
+}
+:root[data-theme] .dm-presence:not(.is-online){
+  background:transparent!important;box-shadow:none!important;border-color:var(--mute)!important;
+}
+</style>
 </body></html>
