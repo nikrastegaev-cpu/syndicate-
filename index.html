@@ -2490,9 +2490,11 @@ function render(d){
 const openMemberProfile=async nick=>{
   $('.member-profile')?.remove();
   const overlay=el('div');overlay.className='member-profile';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+  const closeOverlay=()=>{overlay.remove();document.querySelector('nav')?.removeEventListener('click',closeOverlay)};
+  document.querySelector('nav')?.addEventListener('click',closeOverlay);
   const card=el('div');card.className='member-profile-card';
   const closeRow=el('div');closeRow.className='member-profile-close';
-  const close=el('button','✕');close.type='button';close.setAttribute('aria-label','Закрыть профиль');close.onclick=()=>overlay.remove();closeRow.append(close);
+  const close=el('button','✕');close.type='button';close.setAttribute('aria-label','Закрыть профиль');close.onclick=closeOverlay;closeRow.append(close);
   const ownMark=el('div','ЛИЧНОЕ ДЕЛО · 1ST SYNDICATE');ownMark.className='own-profile-mark';ownMark.hidden=true;
   const avatar=el('div');avatar.className='member-profile-avatar';
   const name=el('div');name.className='member-profile-name';
@@ -2502,17 +2504,17 @@ const openMemberProfile=async nick=>{
   const remaining=el('small');remaining.className='member-profile-remaining';
   const ownHint=el('p','Ваш личный профиль союза. Здесь собраны быстрые действия и ваш статус.');ownHint.className='own-profile-hint';ownHint.hidden=true;
   const actions=el('div');actions.className='member-profile-actions';
-  const message=el('button','✉️ Написать');message.type='button';message.onclick=()=>{overlay.remove();if(nick!==data0.nick)openDm(nick)};
-  const done=el('button','Закрыть');done.type='button';done.onclick=()=>overlay.remove();
+  const message=el('button','✉️ Написать');message.type='button';message.onclick=()=>{closeOverlay();if(nick!==data0.nick)openDm(nick)};
+  const done=el('button','Закрыть');done.type='button';done.onclick=closeOverlay;
   const ownActions=el('div');ownActions.className='own-profile-actions';ownActions.hidden=true;
   const ownAction=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=fn;ownActions.append(b);return b};
-  ownAction('✎ Изменить ник и профиль',()=>{overlay.remove();document.querySelector('nav [data-t=profile]')?.click();$('#editNick')?.click()});
-  ownAction('🏆 Моя коллекция рамок',()=>{overlay.remove();document.querySelector('nav [data-t=profile]')?.click();$('#openFrames')?.click()});
-  ownAction('⚙️ Настройки аккаунта',()=>{overlay.remove();document.querySelector('nav [data-t=profile]')?.click();$('#settingsOpen')?.click()});
+  ownAction('✎ Изменить ник и профиль',()=>{closeOverlay();document.querySelector('nav [data-t=profile]')?.click();$('#editNick')?.click()});
+  ownAction('🏆 Моя коллекция рамок',()=>{closeOverlay();document.querySelector('nav [data-t=profile]')?.click();$('#openFrames')?.click()});
+  ownAction('⚙️ Настройки аккаунта',()=>{closeOverlay();document.querySelector('nav [data-t=profile]')?.click();$('#settingsOpen')?.click()});
   ownAction('▣ Скопировать мой ID',()=>{const id=String(data0?.game_id||'');if(!id){say('ID аккаунта пока недоступен');return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(id).then(()=>say('ID скопирован'),()=>prompt('Ваш ID',id));else prompt('Ваш ID',id)});
   actions.append(message,done);
   card.append(closeRow,ownMark,avatar,name,meta,ownId,likes,remaining,ownHint,ownActions,actions);overlay.append(card);
-  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeOverlay()});
   document.body.append(overlay);
   const refresh=async()=>{
     likes.disabled=true;likes.textContent='Загрузка…';
@@ -4577,6 +4579,29 @@ body.chat label:has(> input[type="file"]):active {
 :root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed::after{
   content:none!important;display:none!important;
 }
+</style>
+
+
+<style id="syndicate-profile-voice-final-fix-v21">
+.member-profile{z-index:1!important;align-items:flex-start!important;justify-content:center!important;padding:calc(env(safe-area-inset-top,0px) + 5px) 10px calc(92px + env(safe-area-inset-bottom,0px))!important}
+.member-profile-card.is-own-profile{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 108px - env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important;overscroll-behavior:contain;padding:4px 14px 12px!important}
+.member-profile-card.is-own-profile .member-profile-close{margin:0 0 0!important}
+.member-profile-card.is-own-profile .member-profile-avatar{width:108px!important;height:108px!important;margin:0 auto 8px!important}
+.own-profile-mark{margin:0 auto 7px!important}
+.member-profile-card.is-own-profile .member-profile-name{font-size:24px!important}
+.member-profile-card.is-own-profile .member-profile-meta{margin:5px 0 3px!important}
+.own-profile-id{margin:0 auto 7px!important}
+.member-profile-card.is-own-profile .member-profile-likes,.member-profile-card.is-own-profile .member-profile-remaining{display:block!important;width:auto!important;min-height:0!important;margin:3px auto!important;padding:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;color:var(--text)!important;font-size:13px!important;font-weight:750!important}
+.member-profile-card.is-own-profile .member-profile-remaining{color:var(--mute)!important;font-size:11px!important;font-weight:500!important}
+.member-profile-card.is-own-profile .own-profile-hint{margin:5px auto 8px!important}
+.member-profile-card.is-own-profile .own-profile-actions{margin:7px auto 8px!important;gap:7px!important}
+.member-profile-card.is-own-profile .own-profile-actions button{min-height:39px!important;padding:7px!important}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-player{position:relative!important;display:grid!important;width:min(248px,68vw)!important;min-width:176px!important;padding:9px 16px 8px 10px!important;box-sizing:border-box!important;background:var(--other)!important;background-color:var(--other)!important;background-image:none!important;color:var(--text)!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:18px 18px 18px 0!important;overflow:visible!important;isolation:isolate!important}
+:root[data-theme] :is(#log,#dmLog) .msg.me:has(.voice-player) article .voice-player{background:var(--mine)!important;background-color:var(--mine)!important;border-radius:18px 18px 0 18px!important}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-player::after{content:""!important;display:block!important;position:absolute!important;bottom:0!important;left:-8.5px!important;right:auto!important;width:9px!important;height:17px!important;background:var(--other)!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 17'%3E%3Cpath d='M9 0C9 8 6 13.5 .8 15.5C-.3 16 0 17 1 17H9Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 17'%3E%3Cpath d='M9 0C9 8 6 13.5 .8 15.5C-.3 16 0 17 1 17H9Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;pointer-events:none!important;z-index:1!important}
+:root[data-theme] :is(#log,#dmLog) .msg.me:has(.voice-player) article .voice-player::after{left:auto!important;right:-8.5px!important;background:var(--mine)!important;transform:scaleX(-1)!important}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-speed,:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-speed:hover,:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-speed:focus,:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-speed:focus-visible,:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-speed:active{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0 0 0 4px!important;padding:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;color:inherit!important;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;text-shadow:none!important;font:700 10px/1 Rubik,sans-serif!important;appearance:none!important;-webkit-appearance:none!important}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-speed::before,:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-speed::after{content:none!important;display:none!important}
 </style>
 
 </body></html>
