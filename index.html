@@ -1649,7 +1649,7 @@ body nav button:active .nav-icon{transform:scale(.92)}
 <button type="button" id="settingsBack" class="frames-back">‹ Назад в профиль</button><h3 class="settings-title">Настройки</h3>
 <section class="settings-group"><h4>📱 Приложение</h4><p>Установка и обновление Syndicate.</p><a class="apk-download apk-download-settings" href="https://github.com/nikrastegaev-cpu/nikrastegaev-cpu.github.io/releases/latest/download/Syndicate.apk" download>⬇️ Скачать APK для Android</a><button type="button" id="updateApp" class="main" style="width:100%;margin-top:8px">🔄 Проверить и установить обновления</button><small id="updateStatus" hidden style="display:block;margin-top:7px"></small><button type="button" id="installApp" class="main" style="width:100%;margin-top:10px">＋ Добавить на экран домой</button></section>
 <section class="settings-group"><h4>🔐 Безопасность аккаунта</h4><p>Смена пароля и восстановление доступа.</p><form id="passwordForm"><small id="passwordLabel">Смена пароля для входа с других устройств</small><input name="currentPassword" type="password" required minlength="8" maxlength="72" autocomplete="current-password" placeholder="Текущий пароль"><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Новый пароль (минимум 8 символов)"><button class="main">Сменить пароль</button></form><div class="recovery-notice"><strong>🔑 Код восстановления аккаунта</strong><small id="recoveryHelp">Создайте и сохраните этот код отдельно от пароля. Он понадобится, если вы забудете пароль и захотите вернуть доступ к аккаунту. Без кода восстановить доступ самостоятельно не получится.</small></div><button type="button" id="createRecoveryCode" style="width:100%;margin-top:8px">Создать код восстановления</button><div id="recoveryCodeBox" hidden><code id="recoveryCode"></code><button type="button" id="copyRecoveryCode">Копировать код</button></div></section>
-<section class="settings-group"><h4>🎨 Внешний вид и язык</h4><p>Настройте оформление, язык интерфейса и звуковые сигналы.</p><button type="button" id="theme" style="width:100%"></button><div class="opts"><select id="lang" aria-label="Язык интерфейса"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd" type="button"></button></div></section>
+<section class="settings-group"><h4>🎨 Внешний вид и язык</h4><p>Настройте оформление, язык интерфейса и звуковые сигналы.</p><div id="themePicker" role="group" aria-label="Тема оформления"><button type="button" class="theme-choice theme-preview-game" data-theme-choice="game" aria-pressed="false">🎮 Игровая</button><button type="button" class="theme-choice theme-preview-dark" data-theme-choice="dark" aria-pressed="false">🌙 Тёмная</button><button type="button" class="theme-choice theme-preview-light" data-theme-choice="light" aria-pressed="false">☀️ Светлая</button></div><div class="opts"><select id="lang" aria-label="Язык интерфейса"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd" type="button"></button></div></section>
 <section class="settings-group"><h4>🔔 Уведомления</h4><p>Push-уведомления о новостях, личных сообщениях и упоминаниях.</p><button type="button" id="push" class="main" style="width:100%" hidden></button><button type="button" id="pushTest" style="width:100%;margin-top:8px" hidden>🔔 Отправить тестовое уведомление</button><small id="hint" hidden></small></section>
 <section class="settings-group settings-danger"><h4>🚪 Сеанс</h4><p>Завершить вход на этом устройстве.</p><button type="button" id="out" style="width:100%">Выйти из аккаунта</button></section>
 </div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">🏆 Секретная коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div></section>
@@ -1961,7 +1961,7 @@ const t=k=>{if(lang==='ru')return k;const i=['de','bg','ar'].indexOf(lang);retur
 label();const statics=[];
 let theme=localStorage.getItem('theme')||'game';
 if(theme==='dark'&&!localStorage.getItem('theme-migrated-3')){theme='game';localStorage.setItem('theme','game');localStorage.setItem('theme-migrated-3','1')}
-function themeLabel(){document.documentElement.dataset.theme=theme;const colors={light:'#edf3f8',dark:'#10151d',game:'#142b55'};document.querySelector('meta[name=theme-color]').content=colors[theme]||colors.game;const labels={light:'🌙 Тёмная тема',dark:'🎮 Игровая тема',game:'☀️ Светлая тема'};$('#theme').textContent=labels[theme]||labels.game}
+function themeLabel(){const colors={light:'#edf2f6',dark:'#10151d',game:'#142b55'};if(!colors[theme])theme='game';document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=colors[theme];const names={game:['🎮 Игровая','🎮 Ігрова','🎮 Game','🎮 Spiel','🎮 Игрова','🎮 لعبة'],dark:['🌙 Тёмная','🌙 Темна','🌙 Dark','🌙 Dunkel','🌙 Тъмна','🌙 داكن'],light:['☀️ Светлая','☀️ Світла','☀️ Light','☀️ Hell','☀️ Светла','☀️ فاتح']};const li=Math.max(0,langs.indexOf(lang));document.querySelectorAll('[data-theme-choice]').forEach(x=>{const k=x.dataset.themeChoice,on=k===theme;x.textContent=names[k][li];x.classList.toggle('selected',on);x.setAttribute('aria-pressed',on)})}
 document.querySelectorAll('#framesTitle,.tabs button,nav button .nav-label,form button.main,header small,#avaText,#passwordLabel,input[placeholder],textarea[placeholder]').forEach(e=>{const a=e.placeholder?'placeholder':'textContent';statics.push([e,a,e[a]])});
 const translate=()=>{statics.forEach(([e,a,k])=>e[a]=t(k));document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';themeLabel()};
 $('#lang').value=lang;translate();
@@ -2637,7 +2637,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
   }catch(e){say(e?.message==='taken'?t('Этот ник уже занят.'):e?.message==='nick_cooldown'?'Имя можно менять только один раз в 24 часа.':e?.message==='game_id_immutable'?'Игровой ID нельзя изменить.':t('Не получилось')+': '+(e?.message||'📷'))}
   finally{button.disabled=false}
 };
-$('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);themeLabel()};
+document.querySelectorAll('[data-theme-choice]').forEach(x=>x.onclick=()=>{theme=x.dataset.themeChoice;localStorage.setItem('theme',theme);localStorage.setItem('theme-migrated-3','1');themeLabel()});
 $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);translate();label();seen='';data0&&render(data0)};
 $('#toNews').onclick=()=>document.querySelector('[data-t=news]').click();
 $('#chatTab').onclick=()=>{if($('#dm'))closeDmPanel();document.querySelectorAll('#chat>.tabs button').forEach(b=>b.classList.toggle('on',b.id==='chatTab'));setPageTitle('Чат')};
@@ -4082,4 +4082,18 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 </style>
 
 
+<style id="syndicate-theme-picker-fix">
+#themePicker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+:root[data-theme] #profile #themePicker:is(#a#b#c#d,*) .theme-choice{min-height:58px;padding:8px 4px;border:2px solid var(--line)!important;border-radius:13px;font-size:13px;font-weight:800}
+:root[data-theme] #profile #themePicker:is(#a#b#c#d,*) .theme-preview-game{background:linear-gradient(135deg,#3b6ba6,#142b55)!important;color:#fff!important}
+:root[data-theme] #profile #themePicker:is(#a#b#c#d,*) .theme-preview-dark{background:linear-gradient(135deg,#303b48,#10151d)!important;color:#fff!important}
+:root[data-theme] #profile #themePicker:is(#a#b#c#d,*) .theme-preview-light{background:linear-gradient(135deg,#fff,#dce8f1)!important;color:#263746!important}
+:root[data-theme] #profile #themePicker:is(#a#b#c#d,*) .theme-choice.selected{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
+/* page canvas follows the theme, not the old fixed blue */
+html:root[data-theme],html[data-theme] body:is(#a#b#c,*),html[data-theme] body:is(#a#b#c,*) main{background:var(--bg)!important}
+:root[data-theme="dark"] body #home .hero,:root[data-theme="light"] body #home .hero{background:var(--card)!important;border-color:var(--line)!important}
+:root[data-theme="light"] body #home .hero .flag{color:var(--text)!important;text-shadow:none!important}
+:root[data-theme="light"] #syndicate-bottom-nav#syndicate-bottom-nav .nav-item.on{background:#dce8f2!important}
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg>button.who{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+</style>
 </body></html>
