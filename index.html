@@ -2293,11 +2293,17 @@ function render(d){
       const line=el('div');line.className='news-comment';
       const who=el('b',c.nick+' ');
       line.append(who,el('span',c.body),el('small',' · '+when(c.created_at)));
-      if(d.admin||d.owner){const del=el('button','✕');del.type='button';del.className='news-del';del.setAttribute('aria-label','Удалить комментарий');
-        del.onclick=async()=>{if(!confirm('Удалить этот комментарий?'))return;del.disabled=true;
-          const{error}=await db.rpc('delete_news_comment',{p_code:code,p_id:c.id});
-          if(error){del.disabled=false;say('Не удалось удалить комментарий: '+error.message)}else line.remove()};
-        line.append(del)}
+      if(d.admin||d.owner){let timer=null,x0=0,y0=0,asking=false;
+        const stop=()=>{clearTimeout(timer);timer=null};
+        const ask=async()=>{stop();if(asking)return;asking=true;
+          if(confirm('Удалить этот комментарий?')){const{error}=await db.rpc('delete_news_comment',{p_code:code,p_id:c.id});
+            if(error)say('Не удалось удалить комментарий: '+error.message);else line.remove()}
+          setTimeout(()=>{asking=false},700)};
+        line.classList.add('can-del');
+        line.addEventListener('touchstart',e=>{stop();if(e.target.closest('button'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;timer=setTimeout(ask,500)},{passive:true});
+        line.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-x0)>10||Math.abs(e.touches[0].clientY-y0)>10)stop()},{passive:true});
+        line.addEventListener('touchend',stop);line.addEventListener('touchcancel',stop);
+        line.oncontextmenu=e=>{e.preventDefault();ask()}}
       line.dataset.cid=c.id;
       comments.append(line);
     }
@@ -5050,11 +5056,17 @@ body.kb #dm#dm{bottom:auto!important;height:var(--vvh)!important;padding-bottom:
 :is(#log#log#log,#dmLog#dmLog#dmLog) .msg.me article .msg-footer time{order:1;margin:0 0 0 auto!important}
 .tick{font-style:normal;margin-left:4px;letter-spacing:-4px;padding-right:4px}
 .tick.read{color:#6fd3ff}
-#newsList#newsList#newsList .news-comment button.news-like{float:right;width:auto!important;background:none!important;border:0!important;box-shadow:none!important;min-height:28px;min-width:32px;padding:0 4px;color:#9fb0c4;font-size:14px}
-#newsList#newsList#newsList .news-comment button.news-like.my{color:#ff5c6c}
-#newsList#newsList .news-del{float:right;background:none!important;border:0!important;box-shadow:none!important;min-height:28px;min-width:32px;padding:0;color:#ff8a80;font-size:14px}
+#newsList .news-comment.can-del{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #newsList#newsList .news-comment[hidden]{display:none!important}
 #newsList#newsList#newsList .news-comments button.news-more{display:block;width:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:6px 0;min-height:32px;color:#8fcaff;font-size:12px}
+#newsList#newsList#newsList .news-comment[data-cid]{position:relative;padding-right:52px!important;min-height:38px}
+#newsList#newsList#newsList .news-comment button.news-like{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:3px;width:48px!important;height:32px!important;min-height:32px!important;margin:0;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:#8fa0b5;font-size:12px;line-height:1}
+.news-like svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.news-like span:empty{display:none}
+#newsList#newsList#newsList .news-comment button.news-like.my{color:#ff5c74}
+.news-like.my svg{fill:currentColor;filter:drop-shadow(0 0 4px #ff5c7488);animation:pop .3s ease-out}
+@keyframes pop{50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.news-like.my svg{animation:none}}
 </style>
 <script id="fix-20261226-js">(()=>{
 /* клавиатура */
@@ -5085,9 +5097,9 @@ new MutationObserver(ticks).observe(document.body,{childList:true,subtree:true})
 let likes={},busy=false;
 const paint=()=>{for(const line of document.querySelectorAll('#newsList .news-comment[data-cid]')){
  let b=line.querySelector('.news-like');
- if(!b){b=document.createElement('button');b.type='button';b.className='news-like';b.setAttribute('aria-label','Нравится');b.onclick=()=>load(+line.dataset.cid);line.append(b)}
- const x=likes[line.dataset.cid],v=(x?.my?'♥':'♡')+(x?.n?' '+x.n:'');
- if(b.textContent!==v)b.textContent=v;b.classList.toggle('my',!!x?.my)}};
+ if(!b){b=document.createElement('button');b.type='button';b.className='news-like';b.setAttribute('aria-label','Нравится');b.onclick=()=>load(+line.dataset.cid);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.3 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.1-8.5 11.3-8.5 11.3z"/></svg><span></span>';line.append(b)}
+ const x=likes[line.dataset.cid],v=x?.n?String(x.n):'',count=b.lastChild;
+ if(count.textContent!==v)count.textContent=v;b.classList.toggle('my',!!x?.my)}};
 const load=async id=>{const c=window.stickerCtx;if(!c||(!id&&busy))return;busy=true;
  try{const{data,error}=await c.db.rpc('news_comment_like',{p_code:c.code,p_id:id||null});if(error)throw error;likes=data||{};paint()}
  catch(e){console.warn('likes:',e)}finally{busy=false}};
