@@ -2311,80 +2311,71 @@ body nav button:active .nav-icon{transform:scale(.92)}
 }
 .voice-player .voice-speed:active{background:transparent!important;opacity:.75}
 
-/* Minimal premium first-load welcome screen */
+/* Game-style first-load screen: reuse the actual 1st power-station app icon */
 #syndicate-splash{
   position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
-  overflow:hidden;padding:24px;color:#f5f3ed;
-  background:radial-gradient(ellipse at 50% 43%,#182a40 0%,#0b1727 46%,#060c15 100%);
-  opacity:1;visibility:visible;transition:opacity .7s ease,visibility .7s ease
+  overflow:hidden;padding:24px;color:#fff;
+  background:linear-gradient(180deg,#66c9f4 0%,#a7e4f4 42%,#65b9e8 66%,#347bb4 100%);
+  opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease
 }
 #syndicate-splash:before{
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
-  background:linear-gradient(115deg,transparent 0%,#b4c9df0b 48%,transparent 52%),
-             repeating-linear-gradient(90deg,transparent 0 49px,#b6c8dc08 50px,#b6c8dc08 51px)
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 34%,#fff9 0%,#ffffff22 26%,transparent 58%),
+    linear-gradient(180deg,transparent 0 57%,#245f8c18 57% 100%);
 }
 #syndicate-splash:after{
-  content:"";position:absolute;width:min(78vw,420px);height:1px;top:calc(50% + 82px);
-  background:linear-gradient(90deg,transparent,#d9b97955,transparent);filter:blur(.2px)
+  content:"";position:absolute;left:-15%;right:-15%;bottom:-10%;height:34%;
+  border-radius:50% 50% 0 0;background:linear-gradient(180deg,#75c96b,#398b50 75%,#286c43);
+  border-top:7px solid #b6e77b;box-shadow:0 -10px 28px #1c6b5840
 }
 #syndicate-splash.is-gone{opacity:0;visibility:hidden;pointer-events:none}
 .splash-content{
   position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
-  width:min(360px,88vw);text-align:center;animation:splash-arrive .95s cubic-bezier(.2,.8,.2,1) both
+  width:min(390px,90vw);text-align:center;animation:splash-arrive .65s cubic-bezier(.2,.8,.2,1) both
 }
 .splash-kicker{
-  margin-bottom:17px;color:#c5a96e;font-size:9px;font-weight:800;
-  letter-spacing:.42em;text-indent:.42em;text-transform:uppercase
+  margin-bottom:12px;color:#fff;font-size:11px;font-weight:900;
+  letter-spacing:.28em;text-indent:.28em;text-shadow:0 2px 3px #245a83a8
+}
+.splash-art{
+  width:clamp(174px,52vw,224px);height:clamp(174px,52vw,224px);object-fit:contain;
+  filter:drop-shadow(0 12px 10px #174c6b66);border-radius:28px
 }
 .splash-title{
-  display:flex;flex-direction:column;align-items:center;gap:3px;
-  font-weight:900;line-height:.98;text-transform:uppercase
-}
-.splash-title span{
-  color:#d5bb82;font-size:clamp(35px,10vw,48px);letter-spacing:.19em;text-indent:.19em;
-  text-shadow:0 5px 28px #d5bb8225
-}
-.splash-title strong{
-  color:#f4f3ef;font-size:clamp(23px,7vw,31px);letter-spacing:.23em;text-indent:.23em;
-  font-weight:800
+  margin-top:12px;color:#fff;font-size:clamp(22px,6vw,29px);font-weight:1000;
+  line-height:1;text-transform:uppercase;letter-spacing:.12em;text-indent:.12em;
+  text-shadow:0 3px 0 #225b91,0 5px 10px #164a7a88
 }
 .splash-divider{
-  width:38px;height:2px;margin-top:27px;border-radius:4px;
-  background:linear-gradient(90deg,#8d7041,#e5ce98,#8d7041);
-  box-shadow:0 0 16px #d6b87955;animation:splash-divider 1.8s ease-in-out infinite
+  width:116px;height:5px;margin-top:22px;border:1px solid #fff9;border-radius:99px;
+  background:#286a9c66;box-shadow:0 2px 0 #245d8c55;overflow:hidden
 }
 .splash-loading{
-  position:relative;width:164px;height:2px;margin-top:34px;overflow:hidden;
-  border-radius:4px;background:#ffffff20
-}
-.splash-loading:after{
-  content:"";position:absolute;inset:0 auto 0 0;width:38%;
-  background:linear-gradient(90deg,transparent,#e2c58a,transparent);
-  animation:splash-progress 1.65s cubic-bezier(.4,0,.2,1) infinite
+  width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#fff,#eaffbd,#fff);
+  transform-origin:left;animation:splash-fill 1.7s ease-in-out infinite alternate
 }
 .splash-caption{
-  margin-top:13px;color:#8493a5;font-size:9px;font-weight:600;
-  letter-spacing:.24em;text-indent:.24em;text-transform:uppercase
+  margin-top:10px;color:#fff;font-size:10px;font-weight:900;
+  letter-spacing:.24em;text-indent:.24em;text-shadow:0 2px 3px #245a83a8
 }
-@keyframes splash-arrive{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-@keyframes splash-divider{0%,100%{transform:scaleX(.72);opacity:.65}50%{transform:scaleX(1.35);opacity:1}}
-@keyframes splash-progress{0%{transform:translateX(-110%)}100%{transform:translateX(430%)}}
+@keyframes splash-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes splash-fill{from{transform:scaleX(.18)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){
-  .splash-content,.splash-divider,.splash-loading:after{animation:none!important}
-  .splash-loading:after{width:100%;background:#d9bd83}
+  .splash-content,.splash-loading{animation:none!important}
+  .splash-loading{transform:scaleX(1)}
 }
 </style></head><body>
-<div id="syndicate-splash" role="status" aria-label="Loading 1st Syndicate">
+<div id="syndicate-splash" role="status" aria-label="Загрузка 1st Syndicate">
   <div class="splash-content">
     <div class="splash-kicker">WELCOME TO</div>
-    <div class="splash-title"><span>1ST</span><strong>SYNDICATE</strong></div>
-    <div class="splash-divider" aria-hidden="true"></div>
-    <div class="splash-loading" aria-hidden="true"></div>
-    <div class="splash-caption">LOADING</div>
+    <img class="splash-art" src="syndicate-icon-180.png" alt="Электростанция 1st">
+    <div class="splash-title">SYNDICATE</div>
+    <div class="splash-divider" aria-hidden="true"><div class="splash-loading"></div></div>
+    <div class="splash-caption">ЗАГРУЗКА СОЮЗА</div>
   </div>
 </div>
 <script>
-(()=>{const splash=document.getElementById('syndicate-splash');if(!splash)return;const started=Date.now();let ready=false,finished=false;const dismiss=()=>{if(!ready||finished)return;finished=true;const wait=Math.max(0,2600-(Date.now()-started));setTimeout(()=>{splash.classList.add('is-gone');setTimeout(()=>splash.remove(),750)},wait)};if(document.readyState==='complete'){ready=true;dismiss()}else addEventListener('load',()=>{ready=true;dismiss()},{once:true});setTimeout(()=>{ready=true;dismiss()},5200)})();
+(()=>{const splash=document.getElementById('syndicate-splash');if(!splash)return;const started=Date.now();let ready=false,finished=false;const dismiss=()=>{if(!ready||finished)return;finished=true;const wait=Math.max(0,1100-(Date.now()-started));setTimeout(()=>{splash.classList.add('is-gone');setTimeout(()=>splash.remove(),500)},wait)};if(document.readyState==='complete'){ready=true;dismiss()}else addEventListener('load',()=>{ready=true;dismiss()},{once:true});setTimeout(()=>{ready=true;dismiss()},4200)})();
 </script>
 <header><div class="map" aria-hidden="true"></div><h1 id="pageTitle">Союз</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
