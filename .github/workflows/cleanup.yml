@@ -1,1 +1,21 @@
-
+name: Cleanup unused files
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete unused files
+        run: |
+          git rm -r --ignore-unmatch -- \
+            frames backups assets/graphic-frames \
+            "index 2.html" site-clean-1.1.2.zip \
+            '*-v2.webp' royal.webp assets/frame-art/royal.webp assets/frame-art/readme.txt \
+            flag-180.png flag-512.png apple-touch-icon.png syndicate-icon.svg
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --cached --quiet || git commit -m "Remove unused files"
+          git push
