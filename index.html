@@ -3975,4 +3975,99 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 /* Keep brand art, role colors, status colors and avatar frames untouched. */
 </style>
 
+
+<style id="syndicate-theme-contrast-fix-v9">
+/* Fix remaining legacy blue panels and low-contrast controls in all three themes. */
+:root[data-theme="light"]{
+ --bg:#edf2f6;--card:#fff;--surface:#f8fafc;--surface2:#e5edf4;
+ --text:#202b36;--mute:#5b6b7b;--line:#cbd7e1;--acc:#347eae;
+ --mine:#dcecf8;--chat:#e9eff4;--top:#f8fafc;--other:#fff;--control:#fff;
+ --nav-bg:#f8fafc;--nav-icon:#263b4d;--nav-active-icon:#183f5c;
+ --btn-bg:#e5edf5;--btn-fg:#263746;--tile-border:#a9bfd1;
+}
+:root[data-theme="dark"]{
+ --nav-icon:#d9e4ee;--nav-active-icon:#fff;
+}
+:root[data-theme="game"]{
+ --nav-icon:#dff2ff;--nav-active-icon:#fff;
+}
+/* Section wrappers that previously retained the game-blue fill. */
+:root[data-theme] :is(#tools,#members,#people,.hero,.hero .stats,.roster-overview,
+.roster-summary,.roster-stats,.roster-stat,.roster-counter,.profile-shell,
+.profile-main,.profile-content,.profile-actions,#profileHome,#settingsPage,#framesPage,
+#vs,#vsAdmin,#vsEditor,#vsList,#newsList,#faqList,#contacts,#union,#headquarters){
+ background:var(--card)!important;background-color:var(--card)!important;
+ background-image:none!important;color:var(--text)!important;
+ border-color:var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] :is(#tools,#members,#people,.hero,.hero .stats,.roster-overview,
+.roster-summary,.roster-stats,.roster-stat,.roster-counter,.profile-shell,
+.profile-main,.profile-content,.profile-actions,#profileHome,#settingsPage,#framesPage,
+#vs,#vsAdmin,#vsEditor,#vsList,#newsList,#faqList,#contacts,#union,#headquarters)
+:is(h1,h2,h3,h4,p,label,strong,b,span,small,em){color:var(--text)!important;text-shadow:none!important}
+:root[data-theme] .hero .stats :is(.home-leader,.home-stat,.home-rank),
+:root[data-theme] .hero .stats :is(.home-leader,.home-stat,.home-rank) *{
+ background:var(--surface)!important;background-color:var(--surface)!important;
+ color:var(--text)!important;border-color:var(--line)!important;text-shadow:none!important
+}
+/* Profile upload label was still a saturated blue slab with faint text. */
+:root[data-theme] #pfPhoto .file,
+:root[data-theme] .file{
+ display:block;background:var(--surface2)!important;background-image:none!important;
+ color:var(--text)!important;border:1px solid var(--line)!important;border-radius:12px;
+}
+:root[data-theme] #pfPhoto .file *{color:var(--text)!important}
+:root[data-theme] #pfPhoto .main{background:var(--acc)!important;color:#fff!important}
+/* Light-theme navigation icons must be dark enough even when inactive. */
+:root[data-theme] #syndicate-bottom-nav .nav-item .nav-glyph,
+:root[data-theme] #syndicate-bottom-nav .nav-item:not(.on) .nav-glyph{
+ color:var(--nav-icon)!important;opacity:1!important;filter:none!important
+}
+:root[data-theme] #syndicate-bottom-nav .nav-item .nav-glyph svg{
+ stroke:currentColor!important;opacity:1!important;filter:none!important
+}
+:root[data-theme="light"] #syndicate-bottom-nav .nav-item:not(.on) .nav-glyph,
+:root[data-theme="light"] #syndicate-bottom-nav .nav-item:not(.on) .nav-glyph svg{
+ color:#263b4d!important;stroke:#263b4d!important;opacity:1!important
+}
+:root[data-theme="light"] #syndicate-bottom-nav .nav-item.on .nav-glyph,
+:root[data-theme="light"] #syndicate-bottom-nav .nav-item.on .nav-glyph svg{
+ color:#183f5c!important;stroke:#183f5c!important;opacity:1!important
+}
+/* Chat: readable timestamps, translated text, names and controls on light surfaces. */
+:root[data-theme] :is(#log,#dmLog) .msg :is(time,.time,.timestamp,.tr),
+:root[data-theme] :is(#log,#dmLog) .msg article time,
+:root[data-theme] :is(#log,#dmLog) .msg article small{
+ color:var(--mute)!important;text-shadow:none!important;opacity:1!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg .who,
+:root[data-theme] :is(#log,#dmLog) .msg .who *{
+ color:var(--text)!important;text-shadow:none!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg article a,
+:root[data-theme] :is(#log,#dmLog) .msg article u{color:var(--acc)!important}
+:root[data-theme] :is(#log,#dmLog) .msg article .tr,
+:root[data-theme] :is(#log,#dmLog) .msg article .translation,
+:root[data-theme] :is(#log,#dmLog) .msg article .translated-text{
+ color:var(--text)!important
+}
+:root[data-theme] body.chat #chat>.tabs button,
+:root[data-theme] body.chat #pinnedNotice,
+:root[data-theme] body.chat #pinnedNotice *{
+ color:var(--text)!important
+}
+:root[data-theme] body.chat #cf .row :is(.emo,label){
+ background:var(--surface2)!important;color:var(--text)!important;
+ border:1px solid var(--line)!important
+}
+/* Roster count tiles and rank headers had low-contrast inherited text. */
+:root[data-theme] :is(.roster-count,.roster-counts,.roster-stat,.roster-rank,.rank-header){
+ color:var(--text)!important;border-color:var(--line)!important
+}
+:root[data-theme] :is(.roster-count,.roster-counts,.roster-stat,.roster-rank,.rank-header) *{
+ color:inherit!important
+}
+/* Keep semantic green/red status indicators and artwork colors intact. */
+</style>
+
 </body></html>
