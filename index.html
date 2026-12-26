@@ -4988,6 +4988,8 @@ html:root #chat:is(#a#b,*)>#pinnedNotice{height:0!important;min-height:0!importa
 html:root #chat:is(#a#b,*)>#pinnedNotice>.pin-head{margin-top:6px!important}
 html:root #chat:is(#a#b,*)>#pinnedNotice>.pin-body{max-height:45vh;overflow:auto}
 html:root #chat:is(#a#b,*)>#pinnedNotice:not([hidden])~#log{padding-top:48px!important}
+/* закреп только в основном чате: личные и группы открываются поверх него */
+html:root body:has(#dm) #chat:is(#a#b,*)>#pinnedNotice{display:none!important}
 /* скорость голосового без фона */
 html:root :is(#log,#dmLog):is(#a#b#c,*) .voice-player button.voice-speed{background:none!important;border:0!important;box-shadow:none!important}
 </style>
