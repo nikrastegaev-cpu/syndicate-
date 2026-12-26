@@ -1658,58 +1658,31 @@ body nav button:active .nav-icon{transform:scale(.92)}
 <div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div class="home-leader"><div class="ava" id="hLeaderAvatar">👑</div><div><small>Лидер союза</small><strong id="hMe"></strong></div></div><div class="home-stat" id="hMembers"></div><div class="home-stat" id="hOnline"></div></div></div>
 <article class="note" id="hNews"></article>
 <div class="tiles"></div></section>
-<section id="faq" hidden><div class="roster-heading"><button type="button" id="faqBack" class="frames-back">‹ Назад в союз</button><h2>❓ FAQ</h2><p>Справочник по функциям и возможностям 1st Syndicate</p></div><div id="faqList"><article><h3>❓ FAQ — возможности приложения</h3>
-<h4>📲 Установка приложения на Android</h4>
-<details><summary>Где скачать APK-файл Syndicate?</summary><p>Откройте «Профиль» → «Настройки» и нажмите «Скачать APK для Android». Файл Syndicate.apk загрузится на устройство.</p></details>
-<details><summary>Как установить скачанный APK?</summary><p>Откройте загруженный файл Syndicate.apk из уведомления о загрузке или папки «Загрузки». Подтвердите установку. Если Android запросит разрешение, разрешите установку приложений для используемого браузера или файлового менеджера, затем вернитесь к установке.</p></details>
-<details><summary>Нужно ли создавать отдельный аккаунт в APK?</summary><p>Нет. APK открывает Syndicate, поэтому войдите в свой существующий аккаунт. Профиль и переписки остаются теми же, что и при использовании сайта.</p></details>
-<h4>💬 Общий чат</h4>
-<details><summary>Как отправить сообщение и ответить на него?</summary><p>Откройте вкладку «Чат», введите текст и нажмите кнопку отправки. Чтобы ответить на конкретное сообщение, используйте ответ или проведите по сообщению свайпом. В ответе сохраняется имя собеседника и ссылка на исходное сообщение.</p></details>
-<details><summary>Как упомянуть участника или весь союз?</summary><p>Введите @ в поле сообщения: появится список участников. Начните вводить ник и выберите нужного человека. Кнопка «@все» добавляет упоминание всего союза.</p></details>
-<details><summary>Как поставить реакцию на сообщение?</summary><p>Нажмите на свободное место внутри пузыря сообщения — откроется панель эмодзи. Выберите реакцию. Нажатие на сам файл, изображение, ссылку, кнопку воспроизведения или звуковую волну не открывает реакции и не мешает обычному действию вложения. Чтобы закрыть панель, нажмите в любую область приложения вне неё. Нажатие внутри панели оставляет её открытой для выбора.</p></details>
-<details><summary>Можно ли прикреплять файлы?</summary><p>Да. Нажмите на скрепку и выберите изображение, аудио или видео. Максимальный размер одного файла — 50 МБ. Вложения открываются и воспроизводятся обычным нажатием.</p></details>
-<details><summary>Как работают закреплённые сообщения?</summary><p>Закреплённое объявление отображается в верхней части общего чата. Нажмите на него, чтобы раскрыть текст. Закрепление сохраняется независимо от обычной очистки истории и не должно исчезать только потому, что исходное сообщение удалили из ленты.</p></details>
-<details><summary>Как долго хранится история общего чата?</summary><p>Обычные сообщения общего чата хранятся 24 часа. Личные переписки не удаляются автоматически.</p></details>
-<details><summary>Кто может публиковать новости и удалять сообщения?</summary><p>Публикация новостей доступна участникам с соответствующими правами Р4 и Р5. Права модерации и удаления сообщений зависят от ранга и назначенных разрешений.</p></details>
-<h4>🎙️ Голосовые сообщения и плеер</h4>
-<details><summary>Как записать голосовое сообщение?</summary><p>Нажмите и удерживайте кнопку микрофона — доступ к микрофону запрашивается при начале записи, а не постоянно. Отпустите кнопку, чтобы отправить запись. Сдвиньте палец влево, чтобы отменить запись, или вверх, чтобы закрепить её и закончить позже. При закреплённой записи используйте кнопку отправки или отмены.</p></details>
-<details><summary>Как управлять голосовым сообщением?</summary><p>Нажмите Play для воспроизведения. По звуковой волне можно перемещаться по записи; во время воспроизведения доступно управление скоростью. Кнопка Play, волна и скорость работают отдельно от реакций.</p></details>
-<details><summary>Почему на голосовом не открываются реакции?</summary><p>Нажмите на свободную область плеера или пузыря, не попадая по Play, звуковой волне или скорости. Панель реакций располагается внутри сообщения рядом со временем.</p></details>
-<h4>✉️ Личные и групповые сообщения</h4>
-<details><summary>Как открыть личный диалог?</summary><p>В разделе «Чат» выберите «Личные», затем нужного участника. Переписка открывается на последних сообщениях и обновляется автоматически. Кнопка «Назад» возвращает к списку диалогов, а «Чат» — в общий чат.</p></details>
-<details><summary>Чем личные сообщения отличаются от общего чата?</summary><p>Личные переписки сохраняются без автоматической очистки. Внутри диалога сообщения показываются компактно — без повторяющихся аватаров и ников рядом с каждым сообщением; имя и аватар собеседника остаются в шапке диалога.</p></details>
-<details><summary>Как поставить реакцию в личном диалоге?</summary><p>Нажмите на свободную область пузыря сообщения или голосового плеера. Реакции отображаются внутри пузыря внизу рядом со временем. Вложения и элементы управления ими сохраняют свои обычные нажатия. Чтобы закрыть панель реакций, нажмите за её пределами.</p></details>
-<details><summary>Можно ли создать групповой диалог?</summary><p>Да. В списке личных сообщений нажмите «Создать группу», задайте название, выберите участников и подтвердите создание.</p></details>
-<details><summary>Можно ли отправлять файлы и голосовые в личке?</summary><p>Да. Используйте скрепку для файлов и кнопку микрофона для голосовых сообщений. Для записи разрешите доступ к микрофону, когда браузер запросит его.</p></details>
-<h4>📰 Новости и расписание VS</h4>
-<details><summary>Как реагировать на новости и комментировать их?</summary><p>Откройте публикацию во вкладке «Новости»: под ней можно поставить реакцию и оставить комментарий. У публикаций с доступными правами отображаются действия редактирования и удаления.</p></details>
-<details><summary>Где посмотреть расписание VS?</summary><p>Откройте «Новости» → «VS». Расписание разделено по дням. Пользователи с административными правами могут редактировать заголовок и текст дня, сохранять расписание и публиковать выбранный день в общий чат с закреплением.</p></details>
-<details><summary>Как приходят ежедневные сообщения VS?</summary><p>Ежедневная информация VS доставляется участникам в личные сообщения. Повторная обработка одного дня не должна создавать дубликат доставки одному и тому же участнику.</p></details>
-<h4>👤 Профиль, аватары и настройки</h4>
-<details><summary>Как изменить ник и фотографию?</summary><p>Откройте «Профиль». Ник можно менять не чаще одного раза в 24 часа. Фотографию профиля можно загрузить через раздел фото. Игровой ID отображается под аватаром.</p></details>
-<details><summary>Что такое рамки аватара?</summary><p>В профиле откройте «Коллекция рамок» и выберите доступное оформление. Рамка относится к аватару и отображается рядом с миниатюрой участника в чате, личных сообщениях и списках. Она не меняет форму пузырей сообщений.</p></details>
-<details><summary>Где отображается статус «в сети»?</summary><p>В списке личных диалогов рядом с именем отображается индикатор присутствия: зелёный — участник онлайн, пустой контур — офлайн.</p></details>
-<details><summary>Как работают уведомления?</summary><p>В настройках профиля можно включать и отключать push-уведомления. Они предназначены для новостей, личных сообщений и упоминаний. На iPhone для веб-уведомлений откройте сайт из Safari, добавьте его на экран «Домой» и запускайте установленную версию; затем разрешите уведомления в iOS.</p></details>
-<details><summary>Где поменять тему, язык и звук?</summary><p>Откройте настройки профиля и выберите нужную тему, язык интерфейса или состояние звуковых сигналов.</p></details>
-<details><summary>Как добавить приложение на главный экран?</summary><p>На iPhone откройте сайт в Safari, нажмите «Поделиться» → «На экран Домой». На Android используйте пункт «Установить приложение» или «Добавить на главный экран» в меню браузера.</p></details>
-<h4>🛠️ Доступ и помощь</h4>
-<details><summary>Как вступить в 1st Syndicate?</summary><p>Вход доступен по приглашению. Попросите ссылку у главы альянса или администратора.</p></details>
-<details><summary>Что делать, если не отправляется сообщение или вложение?</summary><p>Проверьте интернет-соединение и повторите попытку. Для голосовых проверьте разрешение микрофона, а для push — разрешения браузера и iOS. Если ошибка повторяется, отправьте администратору скриншот и текст ошибки.</p></details>
-
-<h4>✨ Новые возможности и удобство</h4>
-<details><summary>Как открыть реакции и как их закрыть?</summary><p>В общем чате и личных сообщениях нажмите на свободную область внутри сообщения. Панель с эмодзи появится поверх переписки. Чтобы закрыть её, нажмите в любую область приложения за пределами панели. Нажатие внутри самой панели не закрывает её — можно спокойно выбрать реакцию.</p></details>
-<details><summary>Как поставить реакцию, если в сообщении есть вложение?</summary><p>Нажимайте на свободное место пузыря рядом с вложением. Нажатие непосредственно на фотографию, видео, ссылку или элемент управления вложением выполняет своё обычное действие и не открывает реакции.</p></details>
-<details><summary>Можно ли реагировать на голосовые в общем чате и личке?</summary><p>Да. Реакции доступны и на голосовых сообщениях. Нажмите на свободную область плеера, не попадая по кнопке Play, звуковой волне или переключателю скорости: эти элементы сохраняют управление воспроизведением и перемоткой.</p></details>
-<details><summary>Где отображаются реакции?</summary><p>Реакции находятся внутри пузыря сообщения в нижней части, рядом со временем отправки. В личных сообщениях они оформлены так же, как в общем чате.</p></details>
-<details><summary>Как быстро ответить на сообщение?</summary><p>Используйте действие ответа или проведите по сообщению свайпом. В ответе сохраняется упоминание автора исходного сообщения, чтобы было понятно, кому вы отвечаете.</p></details>
-<details><summary>Как вернуться из FAQ?</summary><p>Нажмите «Назад в союз» вверху страницы FAQ. Сам справочник также открывается отдельной плиткой в разделе «Союз» и больше не находится среди новостных публикаций.</p></details>
-<h4>🧩 Дополнительные возможности</h4>
-<details><summary>Как найти нужного участника?</summary><p>Откройте раздел «Участники». Используйте поиск по нику и фильтр: все участники, только в сети или не в сети.</p></details>
-<details><summary>Что показывают лайки в профиле?</summary><p>В профиле участника отображается счётчик полученных лайков. Каждый участник может поставить до 10 лайков в сутки.</p></details>
-<details><summary>Как сменить пароль?</summary><p>Откройте «Профиль» → «Настройки» → «Безопасность аккаунта». Введите текущий пароль и новый пароль длиной не менее 8 символов, затем нажмите «Сменить пароль».</p></details>
-<details><summary>Зачем нужен код восстановления?</summary><p>Создайте код в настройках безопасности и сохраните его отдельно от пароля. Код показывается один раз. Не отправляйте его другим людям. При создании нового кода предыдущий перестанет действовать.</p></details>
-<details><summary>Как проверить уведомления?</summary><p>Включите уведомления в разделе «Уведомления», разрешите их в браузере или телефоне и воспользуйтесь кнопкой тестового уведомления. На iPhone сайт нужно добавить на экран «Домой» и открыть установленную версию.</p></details>
-<details><summary>Что делать, если приложение не обновилось?</summary><p>Откройте «Профиль» → «Настройки» и нажмите «Проверить и установить обновления». Затем полностью закройте приложение или вкладку и откройте Syndicate заново.</p></details></article></div></section>
+<section id="faq" hidden><div class="roster-heading"><button type="button" id="faqBack" class="frames-back">‹ Назад в союз</button><h2>❓ FAQ</h2><p>Справочник по функциям и возможностям 1st Syndicate</p></div><div id="faqList"><article><section><h3>📲 Установка и вход</h3><details><summary>Как вступить в 1st Syndicate?</summary><p>Только по приглашению. Попросите ссылку у главы союза или администратора.</p></details>
+<details><summary>Как установить на Android?</summary><p>Откройте «Профиль» → «Настройки» → «Скачать APK для Android». Запустите файл Syndicate.apk из «Загрузок» и, если телефон спросит, разрешите установку. Аккаунт остаётся тот же.</p></details>
+<details><summary>Как установить на iPhone?</summary><p>Откройте сайт в Safari, нажмите «Поделиться» → «На экран Домой».</p></details>
+</section><section><h3>💬 Общий чат</h3><details><summary>Как ответить на сообщение?</summary><p>Проведите по нему пальцем или выберите «Ответить».</p></details>
+<details><summary>Как упомянуть участника?</summary><p>Введите @ и выберите ник. Кнопка «@все» упоминает весь союз.</p></details>
+<details><summary>Как поставить реакцию?</summary><p>Нажмите на свободное место внутри сообщения и выберите эмодзи. Чтобы закрыть панель, нажмите в стороне от неё.</p></details>
+<details><summary>Какие файлы можно отправить?</summary><p>Фото, видео и аудио до 50 МБ. Нажмите на скрепку.</p></details>
+<details><summary>Сколько хранится история?</summary><p>Обычные сообщения общего чата — 24 часа. Закреплённые объявления и личные переписки автоматически не удаляются.</p></details>
+</section><section><h3>🎙️ Голосовые</h3><details><summary>Как записать голосовое?</summary><p>Удерживайте микрофон и отпустите, чтобы отправить. Сдвиньте палец влево для отмены или вверх, чтобы записывать без удержания.</p></details>
+<details><summary>Как слушать?</summary><p>Нажмите кнопку воспроизведения. Проведите по волне для перемотки. Во время прослушивания можно менять скорость.</p></details>
+</section><section><h3>✉️ Личные и группы</h3><details><summary>Как написать участнику?</summary><p>Откройте «Чат» → «Личные» и выберите собеседника.</p></details>
+<details><summary>Как создать группу?</summary><p>В списке личных сообщений нажмите «Создать группу», задайте название и отметьте участников.</p></details>
+</section><section><h3>📰 Новости и VS</h3><details><summary>Где расписание VS?</summary><p>«Новости» → «VS». Расписание разбито по дням, а ежедневная сводка приходит в личные сообщения.</p></details>
+<details><summary>Можно ли комментировать новости?</summary><p>Да, под каждой новостью есть реакции и комментарии.</p></details>
+<details><summary>Кто публикует новости?</summary><p>Участники с правами Р4 и Р5.</p></details>
+</section><section><h3>👤 Профиль</h3><details><summary>Как изменить ник и фото?</summary><p>В разделе «Профиль». Ник можно менять раз в сутки.</p></details>
+<details><summary>Как выбрать рамку аватара?</summary><p>«Профиль» → «Коллекция рамок».</p></details>
+<details><summary>Что такое лайки?</summary><p>Это знак поддержки. В сутки можно поставить до 10 лайков.</p></details>
+<details><summary>Как найти участника?</summary><p>В разделе «Участники» есть поиск по нику и фильтр «в сети».</p></details>
+</section><section><h3>🔐 Настройки и помощь</h3><details><summary>Как сменить тему или язык?</summary><p>В настройках профиля. Там же включаются и выключаются звуки.</p></details>
+<details><summary>Как включить уведомления?</summary><p>Включите их в настройках и разрешите на телефоне. На iPhone сначала добавьте сайт на экран «Домой».</p></details>
+<details><summary>Как сменить пароль?</summary><p>«Настройки» → «Безопасность аккаунта». Новый пароль — не короче 8 символов.</p></details>
+<details><summary>Зачем код восстановления?</summary><p>Для восстановления доступа. Он показывается один раз: сохраните его и никому не отправляйте.</p></details>
+<details><summary>Что делать, если что-то не работает?</summary><p>Проверьте интернет и разрешения (микрофон, уведомления). Нажмите «Проверить и установить обновления» в настройках и перезапустите приложение. Не помогло — отправьте администратору скриншот.</p></details>
+</section></article></div></section>
 <section id="roster" hidden><div class="roster-heading"><h2>Участники союза</h2><p>Состав и ранги альянса</p></div><div class="roster-overview"><div><strong id="rosterTotal">0</strong><small>УЧАСТНИКОВ</small></div><div><strong id="rosterOnline">0</strong><small>В СЕТИ</small></div></div><div class="roster-tools"><input id="rosterSearch" type="search" placeholder="Найти участника…" autocomplete="off" aria-label="Поиск участника"><select id="rosterPresence" aria-label="Фильтр по статусу"><option value="all">Все участники</option><option value="online">Только в сети</option><option value="offline">Не в сети</option></select></div><div id="rosterList"></div><p id="rosterEmpty" hidden class="roster-empty">Никого не найдено. Измени запрос или фильтр.</p></section>
 <section id="news" hidden><div class="tabs news-tabs"><button type="button" id="newsTab" class="on">Новости</button><button type="button" id="vsTab">VS</button></div><div id="newsList"></div><form id="nf" class="news-composer" hidden><input name="title" placeholder="Заголовок новости" required maxlength="100"><textarea name="body" placeholder="Текст" required maxlength="1500" rows="3"></textarea><div><div class="bar"><button type="button" class="emo">😀</button><label>📷<input type="file" name="photo" accept="image/*"></label><small class="fn"></small></div><div class="pick" hidden></div></div><div class="bar"><button class="main">Опубликовать</button><button type="button" id="newsCancelEdit" hidden>Отмена</button></div></form><div id="vsPanel" hidden><div id="vsList"></div><section id="vsAdmin" hidden><h3>⚙️ Редактирование расписания VS</h3><form id="vsEditor"><select id="vsEditDay" aria-label="День недели"><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option></select><input id="vsEditTitle" maxlength="100" placeholder="Заголовок" required><textarea id="vsEditBody" rows="8" maxlength="5000" placeholder="Текст расписания" required></textarea><button class="main" type="submit">Сохранить расписание</button></form><button type="button" id="vsPublishNow" class="vs-publish">Опубликовать выбранный день в чате и закрепить</button></section></div></section>
 <section id="chat" hidden><div class="tabs"><button type="button" class="on" id="chatTab">Чат</button><button type="button" id="toNews">Объявления</button><button type="button" id="dmTab">Личные</button></div><div id="pinnedNotice" hidden></div><div id="log"></div><form id="cf"><div class="pick" hidden></div><small class="fn"></small><button type="button" id="reply" hidden></button><div class="row"><input name="body" placeholder="Сообщение союзникам" maxlength="500" autocomplete="off"><button type="button" class="emo" aria-label="Emoji">😀</button><label aria-label="Прикрепить файл">📎<input type="file" id="clip"></label><button class="main" aria-label="Send">➤</button></div></form></section>
@@ -4912,5 +4885,44 @@ body::-webkit-scrollbar,
   #dm>.dm-head:not(.dm-navigation){min-height:36px!important;padding:3px 8px!important}
   #dm>.dm-head:not(.dm-navigation) .dm-peer-avatar{width:28px;height:28px;flex-basis:28px;min-width:28px}
 }
+</style>
+<style id="syndicate-flat-cards-and-voice-tail-v29">
+/* 1. Голосовое: круглое облако с плавным хвостиком */
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(.voice-player){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player{--bubble:#24466b;background:var(--bubble)!important;border:0!important;border-radius:28px!important;min-height:56px!important;padding:8px 16px 8px 10px!important;position:relative!important;overflow:visible!important;clip-path:none!important;isolation:isolate!important}
+html:root[data-theme="dark"] :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player,
+html:root[data-theme="game"] :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player{--bubble:#e5edf5}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player::after{content:""!important;display:block!important;position:absolute!important;z-index:-1!important;bottom:0!important;left:-6px!important;right:auto!important;width:22px!important;height:20px!important;background:var(--bubble)!important;transform:none!important;
+-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M8 0C8 9 6 15 .6 18.4C-.4 19.2 0 20 1.4 20C8 20 16 18 22 13V0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M8 0C8 9 6 15 .6 18.4C-.4 19.2 0 20 1.4 20C8 20 16 18 22 13V0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg.me article .voice-player::after{left:auto!important;right:-6px!important;transform:scaleX(-1)!important}
+
+/* 2. Главная: без коробок, только воздух и тонкие линии */
+html:root #home:is(#a#b,*) .hero .stats,
+html:root #home:is(#a#b,*) .hero,
+html:root #home:is(#a#b,*) .hero .stats :is(.home-leader,.home-leader>div:not(.ava),.home-stat){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html:root #home:is(#a#b,*) .hero .stats .home-leader{gap:14px!important;padding:10px 2px 12px!important}
+html:root #home:is(#a#b,*) .hero .stats .home-leader strong{font-size:19px!important;text-decoration:none!important}
+html:root #home:is(#a#b,*) .hero .stats .home-stat{padding:9px 2px!important;border-top:1px solid var(--line,#ffffff26)!important}
+
+/* 3. Профили: аватар, ник и данные прямо на фоне */
+html:root:is(#a#b,*) .member-profile-card :is(.member-profile-name,.member-profile-meta,.member-profile-remaining,.own-profile-mark,.own-profile-id,.own-profile-hint),
+html:root #profile:is(#a#b,*) :is(#pf,#profileNickRow,#profileNick,#gameIdDisplay){background:transparent!important;border:0!important;box-shadow:none!important}
+html:root:is(#a#b,*) .member-profile-card .member-profile-remaining{padding:0!important;opacity:.75}
+html:root #roster:is(#a#b,*) .roster-leader{background:transparent!important;border:0!important;box-shadow:none!important}
+</style>
+<style id="syndicate-faq-v30">
+html:root #faqList:is(#a#b#c,*){display:block!important;max-width:620px;margin:0 auto;padding:0 4px 24px!important}
+html:root #faqList:is(#a#b#c,*) :is(article,section,details,summary,h3,p){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important;text-shadow:none!important}
+html:root #faqList:is(#a#b#c,*) section{padding-top:26px!important}
+html:root #faqList:is(#a#b#c,*) h3{color:var(--text,#fff)!important;font-size:19px!important;font-weight:900!important;padding-bottom:8px!important;border-bottom:2px solid var(--acc,#6bbcff)!important}
+html:root #faqList:is(#a#b#c,*) details{border-bottom:1px solid var(--line,#8886)!important}
+html:root #faqList:is(#a#b#c,*) summary{display:flex!important;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:10px 0!important;cursor:pointer;list-style:none;color:var(--text,#fff)!important;font-size:15px!important;font-weight:700!important;line-height:1.35}
+html:root #faqList:is(#a#b#c,*) summary::-webkit-details-marker{display:none}
+html:root #faqList:is(#a#b#c,*) summary::before{content:none!important}
+html:root #faqList:is(#a#b#c,*) summary::after{content:"+";flex:none;color:var(--acc,#6bbcff);font-size:22px;font-weight:400}
+html:root #faqList:is(#a#b#c,*) details[open] summary::after{content:"−"}
+html:root #faqList:is(#a#b#c,*) summary:focus-visible{outline:2px solid var(--acc,#6bbcff)!important}
+html:root #faqList:is(#a#b#c,*) p{color:var(--mute,#bbb)!important;font-size:14px!important;line-height:1.6;padding:0 28px 14px 0!important}
 </style>
 </body></html>
