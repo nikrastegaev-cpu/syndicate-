@@ -2517,7 +2517,7 @@ function render(d){
 }
 const ACHIEVEMENTS=[['msgs','💬','Голос союза','Сообщения в общем чате',[10,100,1000]],['photos','📸','Репортёр','Фото в общем чате',[1,25,100]],['got','🔥','Любимчик','Реакции на твои сообщения',[5,50,300]],['gave','🎭','Душа компании','Поставленные реакции',[10,100,500]],['likes','❤️','Уважаемый','Лайки профиля',[5,50,200]],['events','⚔️','Боец','Участие в событиях',[1,10,20]],['votes','🗳️','Избиратель','Голоса в опросах',[1,10,30]],['frames','🖼️','Коллекционер','Открытые рамки',[3,8,14]],['days','🏕️','Старожил','Дней с первого сообщения',[7,30,180]]];
 function renderAchievements(box,stats){
-  const head=el('div'),grid=el('div'),note=el('p','Нажми на медаль, чтобы узнать условие.');head.className='ach-head';grid.className='ach-grid';note.className='ach-note';
+  const head=el('div'),grid=el('div'),note=el('p');head.className='ach-head';grid.className='ach-grid';note.className='ach-note';
   let total=0;
   for(const [key,icon,title,what,steps] of ACHIEVEMENTS){
     const value=Number(stats[key])||0,tier=steps.filter(n=>value>=n).length,next=steps[tier];total+=tier;
@@ -5242,5 +5242,40 @@ setInterval(()=>{const l=document.getElementById('newsList');if(!document.hidden
 .ach i b{display:block;height:100%;background:var(--m)}
 .ach small{font-size:10px;opacity:.7}
 .ach-note{font-size:11px;opacity:.75;margin:8px 0 0}
+</style>
+<style>
+/* Профиль участника: всё на одном экране над нижней панелью */
+.member-profile.member-profile{box-sizing:border-box!important;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px calc(env(safe-area-inset-bottom,0px) + 100px)!important;align-items:center!important}
+.member-profile .member-profile-card.member-profile-card{box-sizing:border-box!important;max-height:100%!important;margin:0 auto!important;padding:8px 12px 10px!important;gap:0!important;overflow-y:auto!important}
+.member-profile .member-profile-card>*{flex-shrink:0;margin-top:0!important;margin-bottom:0!important}
+.member-profile .member-profile-card .member-profile-close{position:absolute!important;top:8px;right:8px;z-index:20;padding:0!important}
+.member-profile .member-profile-card .member-profile-avatar.member-profile-avatar.member-profile-avatar{width:66px!important;height:66px!important;min-width:66px!important;flex:0 0 66px!important;margin:28px auto 30px!important;font-size:26px!important;--s:1}
+.member-profile .member-profile-card .member-profile-name{font-size:22px!important;line-height:1.15;padding:0!important}
+.member-profile .member-profile-card .member-profile-meta{font-size:12px!important;line-height:1.3;padding:0!important}
+.member-profile .member-profile-card .member-profile-meta *{font-size:11px!important;margin:0!important}
+.member-profile .member-profile-card .own-profile-id{font-size:11px!important;padding:2px!important;margin:0!important}
+.member-profile .member-profile-card .member-profile-likes{min-height:36px!important;height:36px!important;padding:0!important;margin-top:4px!important;font-size:15px!important;width:100%}
+.member-profile .member-profile-card .member-profile-remaining{font-size:10px!important;margin-top:4px!important}
+.member-profile .member-profile-card .ach-box{margin:6px 0!important}
+.member-profile .member-profile-card .ach-head{margin-bottom:5px;font-size:13px}
+.member-profile .member-profile-card .ach-grid{gap:5px}
+.member-profile .member-profile-card .ach-box button.ach{gap:2px;padding:5px 2px 4px!important;border-radius:11px!important}
+.member-profile .member-profile-card .ach-medal{width:30px;height:33px}
+.member-profile .member-profile-card .ach-medal span{width:25px;height:28px;font-size:14px}
+.member-profile .member-profile-card .ach strong{font-size:10px}
+.member-profile .member-profile-card .ach i{height:3px}
+.member-profile .member-profile-card .ach small{font-size:9px;line-height:1.1}
+.member-profile .member-profile-card .ach-note{font-size:10px;margin:4px 0 0}
+.member-profile .member-profile-card .ach-note:empty{display:none}
+.member-profile .member-profile-card :is(.own-profile-hint,.own-profile-mark){display:none!important}
+.member-profile .member-profile-card .own-profile-actions:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px!important;margin:0 0 5px!important;width:100%}
+.member-profile .member-profile-card .own-profile-actions button{min-height:34px!important;margin:0!important;padding:3px 6px!important;font-size:11px!important;line-height:1.15}
+.member-profile .member-profile-card .member-profile-actions{margin:0!important;padding:0!important;gap:8px!important;width:100%}
+.member-profile .member-profile-card .member-profile-actions button{min-height:38px!important;height:38px!important;padding:0!important;margin:0!important}
+</style>
+<style>
+.member-profile .member-profile-card.member-profile-card{position:relative!important}
+.member-profile .member-profile-card.is-own-profile :is(.member-profile-remaining,.member-profile-actions){display:none!important}
+.member-profile .member-profile-card.is-own-profile .own-profile-actions button{min-height:30px!important}
 </style>
 </body></html>
