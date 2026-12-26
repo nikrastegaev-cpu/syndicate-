@@ -4137,4 +4137,109 @@ html:root[data-theme],html[data-theme] body:is(#a#b#c,*),html[data-theme] body:i
 :root[data-theme] #dm:is(#a#b#c#d,*)>form>:is(label,.dm-emoji,.dm-record:not(.recording):not(.locked)){background:var(--surface2)!important;background-image:none!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important}
 :root[data-theme] #dm:is(#a#b#c#d,*)>form>button.main{background:var(--acc)!important;background-image:none!important;color:#fff!important;border:1px solid var(--acc)!important;box-shadow:none!important}
 </style>
+
+<style id="syndicate-theme-media-news-frames-v11">
+/* Voice messages: use the active palette instead of the legacy fixed navy/blue colors. */
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player{
+  background:var(--other)!important;background-color:var(--other)!important;background-image:none!important;
+  color:var(--text)!important;border:1px solid var(--line)!important;
+  box-shadow:var(--shadow)!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-play{
+  background:var(--acc)!important;background-image:none!important;color:#fff!important;
+  border:1px solid var(--acc)!important;box-shadow:none!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-wave i{
+  background:var(--line)!important;opacity:1!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-wave i.played{
+  background:var(--acc)!important;opacity:1!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-sent-time{
+  color:var(--mute)!important;text-shadow:none!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-wave:focus-visible{
+  outline-color:var(--acc)!important
+}
+
+/* News composer and VS editor: theme every inner panel, field, label and action. */
+:root[data-theme] #news :is(.news-composer,#nf,#vsAdmin,#vsEditor){
+  background:var(--card)!important;background-color:var(--card)!important;background-image:none!important;
+  color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important
+}
+:root[data-theme] #news :is(.news-composer,#nf,#vsAdmin,#vsEditor) :is(h2,h3,h4,p,label,strong,b,span,small){
+  color:var(--text)!important;text-shadow:none!important
+}
+:root[data-theme] #news :is(.news-composer,#nf,#vsAdmin,#vsEditor) :is(input,textarea,select){
+  background:var(--control)!important;background-color:var(--control)!important;background-image:none!important;
+  color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] #news :is(.news-composer,#nf,#vsAdmin,#vsEditor) :is(input,textarea)::placeholder{
+  color:var(--mute)!important;opacity:1!important
+}
+:root[data-theme] #news :is(.news-composer,#nf,#vsAdmin,#vsEditor) button:not(.main){
+  background:var(--btn-bg)!important;color:var(--btn-fg)!important;border-color:var(--line)!important;
+  box-shadow:none!important;text-shadow:none!important
+}
+:root[data-theme] #news :is(.news-composer,#nf,#vsAdmin,#vsEditor) button.main{
+  background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;
+  box-shadow:none!important;text-shadow:none!important
+}
+:root[data-theme] #news .news-tabs{
+  background:var(--card)!important;background-image:none!important;border-color:var(--line)!important
+}
+:root[data-theme] #news .news-tabs button{
+  background:var(--surface2)!important;color:var(--text)!important;border-color:var(--line)!important
+}
+:root[data-theme] #news .news-tabs button.on{
+  background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important
+}
+:root[data-theme] #news #newsList article{
+  background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important;
+  box-shadow:var(--shadow)!important
+}
+:root[data-theme] #news #newsList article :is(h3,p,strong,b,span,small){
+  color:var(--text)!important;text-shadow:none!important
+}
+:root[data-theme] #news #newsList article small{color:var(--mute)!important}
+:root[data-theme] #news #newsList .news-comments{
+  background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important
+}
+
+/* Frame collection page: remove the old fixed blue backgrounds from both the page and frame tiles. */
+:root[data-theme] #profile #framesPage{
+  background:var(--card)!important;background-color:var(--card)!important;background-image:none!important;
+  color:var(--text)!important;border-color:var(--line)!important;box-shadow:var(--shadow)!important
+}
+:root[data-theme] #profile #framesPage :is(#framesTitle,.frames-intro){
+  color:var(--text)!important;text-shadow:none!important
+}
+:root[data-theme] #profile #framesPage .frames-back{
+  background:var(--surface2)!important;background-image:none!important;color:var(--text)!important;
+  border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] #profile #frames{
+  background:var(--surface)!important;background-color:var(--surface)!important;background-image:none!important;
+  border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] #profile #frames .frame-item{
+  background:var(--card)!important;background-color:var(--card)!important;background-image:none!important;
+  color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] #profile #frames .frame-item .frame-info :is(strong,small){
+  color:var(--text)!important;text-shadow:none!important
+}
+:root[data-theme] #profile #frames .frame-item .frame-info small:last-child{color:var(--mute)!important}
+:root[data-theme] #profile #frames .frame-item .fr{
+  background:var(--surface2)!important;background-image:none!important
+}
+:root[data-theme] #profile #frames .frame-item .fr.sel{
+  outline-color:var(--acc)!important
+}
+:root[data-theme] #profile #frames .frame-item .fr.locked-frame{
+  background:var(--surface2)!important;border-color:var(--line)!important
+}
+</style>
+
 </body></html>
