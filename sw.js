@@ -1,4 +1,4 @@
-const CACHE='syndicate-shell-v156';;
+const CACHE='syndicate-shell-v157';;
 const SHELL=['./','./index.html','./manifest.json','./flag.png','./syndicate-icon-180.png?v=138','./fonts/Rubik-Variable.ttf'];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
@@ -28,7 +28,7 @@ self.addEventListener('fetch',event=>{
     const cached=await cache.match(request,{ignoreSearch:sameOrigin});
     if(request.mode==='navigate'){
       try{
-        const fresh=await fetch(request);
+        const fresh=await fetch(request.url,{cache:'no-store',credentials:'same-origin'});
         if(fresh&&fresh.ok)await cache.put(new URL('./index.html',self.registration.scope).href,fresh.clone());
         return fresh;
       }catch(_){return cached||await cache.match(new URL('./index.html',self.registration.scope).href)||await cache.match(new URL('./',self.registration.scope).href)}
