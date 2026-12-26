@@ -1685,71 +1685,72 @@ const KEY="sb_publishable_H4V6qd6vsuNrx36UaeeNuQ_3-Qgg6ZB"; // только anon
 
 const RELAY_DB="https://syndicate-relay.onrender.com";
 const nativeFetch=window.fetch.bind(window);
-let routeMode='direct',routeCheckedAt=0,routeProbe=null;
-async function checkDirectRoute(){
-  if(routeProbe)return routeProbe;
-  routeProbe=(async()=>{
-    const started=performance.now();
-    const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),650);
-    try{
-      const response=await nativeFetch(URL_DB+'/auth/v1/health',{method:'GET',headers:{apikey:KEY},cache:'no-store',signal:controller.signal});
-      if(!response.ok)throw new Error('Supabase health '+response.status);
-      routeMode='direct';
-    }catch(_){routeMode='relay'}
-    finally{
-      clearTimeout(timeout);
-      routeCheckedAt=Date.now();
-      window.__syndicateRouteLastProbeMs=Math.round(performance.now()-started);
-      routeProbe=null;
-    }
-    return routeMode;
-  })();
-  return routeProbe;
+/* Два маршрута: прямой и резервный. Если один не отвечает, переходим на другой */
+let route='',probeAt=0,probing=null;
+try{const saved=localStorage.getItem('syndicate-route');if(saved==='direct'||saved==='relay')route=saved}catch(_){}
+const setRoute=r=>{route=r;try{localStorage.setItem('syndicate-route',r)}catch(_){}};
+const otherRoute=r=>r==='direct'?'relay':'direct';
+function probeDirect(){
+  if(probing)return probing;
+  probeAt=Date.now();
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),2500);
+  probing=nativeFetch(URL_DB+'/auth/v1/health',{headers:{apikey:KEY},cache:'no-store',signal:controller.signal})
+    .then(r=>r.ok,()=>false)
+    .then(ok=>{clearTimeout(timeout);probing=null;if(ok)setRoute('direct');else if(!route)setRoute('relay');return ok});
+  return probing;
+}
+/* запросы, которые только читают: их можно без риска повторить на другом сервере */
+function isRead(method,path,body){
+  if(method==='GET'||method==='HEAD')return true;
+  let b={};try{b=JSON.parse(body)||{}}catch(_){}
+  if(path==='/functions/v1/push')return b.action==='upload';
+  const fn=path.split('/rest/v1/rpc/')[1];
+  return (fn==='api'&&(b.p_action==='load'||b.p_action==='img'))||(fn==='profile_api'&&b.p_action==='load')||
+    (fn==='sticker_api'&&(b.p_action==='packs'||b.p_action==='items'))||(fn==='dm'&&b.p_body==null)||
+    fn==='dm_reaction_list'||(fn==='vs_bot_avatar'&&!b.p_img);
+}
+async function sendVia(via,target,init,limit){
+  const url=via==='relay'?new URL(target.pathname+target.search,RELAY_DB).href:target.href;
+  if(!limit)return nativeFetch(url,init);
+  const controller=new AbortController(),outer=init&&init.signal,stop=()=>controller.abort();
+  if(outer){if(outer.aborted)stop();else outer.addEventListener('abort',stop,{once:true})}
+  const timeout=setTimeout(stop,limit);
+  try{return await nativeFetch(url,{...init,signal:controller.signal})}
+  finally{clearTimeout(timeout)}
 }
 async function syndicateFetch(input,init){
-  let original,method;
-  try{
-    original=input instanceof Request?input.url:String(input);
-    method=String((init&&init.method)||(input instanceof Request?input.method:'GET')).toUpperCase();
-  }catch(_){return nativeFetch(input,init)}
   let target;
-  try{target=new URL(original,location.href)}catch(_){return nativeFetch(input,init)}
-  if(target.origin!==URL_DB)return nativeFetch(input,init);
-  // Push management continues to use the relay. All other traffic follows the hidden automatic route.
-  const isPushEndpoint=target.pathname==='/functions/v1/push';
-  if(!isPushEndpoint&&(!routeCheckedAt||Date.now()-routeCheckedAt>30000))await checkDirectRoute();
-  const usingRelay=isPushEndpoint||routeMode==='relay';
-  if(usingRelay)target=new URL(target.pathname+target.search,RELAY_DB);
-  const request=input instanceof Request?(usingRelay?new Request(target.href,input):input):target.href;
-  const started=performance.now();
+  try{target=new URL(input instanceof Request?input.url:String(input),location.href)}catch(_){return nativeFetch(input,init)}
+  if(target.origin!==URL_DB||input instanceof Request)return nativeFetch(input,init);
+  if(!route)await probeDirect();
+  else if(route==='relay'&&Date.now()-probeAt>30000)probeDirect(); // в фоне, запрос не ждёт
+  const method=String((init&&init.method)||'GET').toUpperCase();
+  const isPush=target.pathname==='/functions/v1/push';
+  const read=isRead(method,target.pathname,init&&init.body);
+  const file=target.pathname.startsWith('/storage/'); // большие файлы по времени не обрываем
+  const first=isPush?'relay':route;
+  const attempt=via=>sendVia(via,target,init,read&&!file?(via==='relay'?25000:8000):0);
+  const down=r=>r.status>=502&&r.status<=524;
+  const fail=via=>{if(navigator.onLine!==false&&!isPush)setRoute(otherRoute(via))};
   try{
-    const response=await nativeFetch(request,init);
-    if(!usingRelay&&!response.ok&&response.status>=500){
-      routeMode='relay';routeCheckedAt=Date.now();
-      if(method==='GET'||method==='HEAD'){
-        const fallback=new URL(original,location.href);
-        fallback.protocol=new URL(RELAY_DB).protocol;fallback.host=new URL(RELAY_DB).host;
-        const retry=await nativeFetch(fallback.href,init);
-        window.__syndicateRouteLastSwitchMs=Math.round(performance.now()-started);
-        return retry;
-      }
-    }
-    return response;
+    const response=await attempt(first);
+    if(!down(response))return response;
+    fail(first);
+    if(!read)return response;
   }catch(error){
-    if(!usingRelay){
-      routeMode='relay';routeCheckedAt=Date.now();
-      if(method==='GET'||method==='HEAD'){
-        const fallback=new URL(original,location.href);
-        fallback.protocol=new URL(RELAY_DB).protocol;fallback.host=new URL(RELAY_DB).host;
-        const retry=await nativeFetch(fallback.href,init);
-        window.__syndicateRouteLastSwitchMs=Math.round(performance.now()-started);
-        return retry;
-      }
-    }
-    throw error;
+    if((init&&init.signal&&init.signal.aborted)||navigator.onLine===false)throw error;
+    fail(first);
+    if(!read)throw error;
   }
+  const response=await attempt(otherRoute(first));
+  if(!isPush&&!down(response))setRoute(otherRoute(first));
+  return response;
 }
+/* картинки, голосовые и видео: не открылись с одного сервера — пробуем другой */
+const otherStorage=src=>{for(const[a,b]of[[RELAY_DB,URL_DB],[URL_DB,RELAY_DB]])if(src.startsWith(a+'/storage/'))return b+src.slice(a.length);return''};
+document.addEventListener('error',e=>{const m=e.target;if(!m||!/^(IMG|AUDIO|VIDEO)$/.test(m.tagName)||m.dataset.retried)return;
+  const next=otherStorage(m.getAttribute('src')||'');if(!next)return;m.dataset.retried='1';m.src=next;if(m.load)m.load()},true);
+window.addEventListener('online',()=>{probeAt=0});
 const CLIENT_OPTIONS={global:{fetch:syndicateFetch}};
 
 const $=s=>document.querySelector(s);
@@ -2516,7 +2517,7 @@ const rich=text=>{
 };
 const attachment=url=>{
   const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
-  if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';if(/^sticker\.png$/i.test(name)){i.style.cssText='';i.className='sticker'}i.onclick=()=>window.open(src);return i}
+  if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';if(/^sticker\.png$/i.test(name)){i.style.cssText='';i.className='sticker'}i.onclick=()=>window.open(i.src);return i}
   const isVoice=/^голосовое сообщение\.(?:webm|m4a)$/i.test(name);
   if(/^(mp4|mov|webm)$/.test(ext)&&!isVoice){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
   if(isVoice){
@@ -4833,7 +4834,7 @@ let current=null,target='chat';
 const ctx=()=>{if(!window.stickerCtx)throw new Error('приложение ещё загружается, попробуйте через пару секунд');return window.stickerCtx};
 const db={rpc:(...a)=>ctx().db.rpc(...a),functions:{invoke:(...a)=>ctx().db.functions.invoke(...a)}},upload=f=>ctx().upload(f),api=(...a)=>ctx().api(...a);
 const rpc=async(action,data={})=>{const r=await db.rpc('sticker_api',{p_code:ctx().code,p_action:action,p_data:data});if(r.error){const m=r.error.message;throw new Error(({pack_limit:'можно создать не больше 10 паков',sticker_limit:'в паке уже 40 стикеров',bad_image:'картинка слишком большая'})[m]||m)}return r.data};
-const all=()=>rpc('packs'),blobOf=async u=>(await fetch(u)).blob();
+const all=()=>rpc('packs'),blobOf=async u=>{const get=async x=>{const r=await fetch(x);if(!r.ok)throw new Error('картинка не загрузилась');return r.blob()};try{return await get(u)}catch(e){const next=otherStorage(u);if(!next)throw e;return get(next)}};
 const dataUrl=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
 const bits=u=>u.slice(u.indexOf(',')+1);
 /* png до 320px не пережимаем: так копии одного стикера совпадают байт в байт */
