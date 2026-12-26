@@ -2858,7 +2858,7 @@ function render(d){
   if(String(d.nick||'').startsWith('__pending__')){showFirstNickGate();return}
   document.getElementById('firstNickGate')?.remove();
   data0=d; // Refresh current member data before private messages are painted.
-  const frames=d.frames||{},got=d.mine||[];
+  const frames=d.frames||{},got=d.mine||[],isFrameTestOwner=String(d.game_id||'')==='25121335';
   
   const frameCatalog=[
     ['spark','Искра','Первое сообщение в общем чате','✨'],
@@ -2876,15 +2876,18 @@ function render(d){
     ['storm','Гроза событий','Участие в 10 событиях','⚡'],
     ['titan','Титан союза','Участие в 20 событиях','🛡️']
   ];
-  if(d.nick==='Эль Пабло')frameCatalog.push(['test','Тестовая рамка','Только для Эль Пабло — проверка уведомлений','🧪']);
+  if(isFrameTestOwner)frameCatalog.push(['test','Тестовая рамка','Только для владельца аккаунта — проверка уведомлений','🧪']);
   if(earnedFrames!==null){const fresh=got.filter(id=>!earnedFrames.includes(id));if(fresh.length){const meta=frameCatalog.find(x=>x[0]===fresh[0]);if(meta){showFrameUnlockToast(meta[1],meta[2],meta[3],fresh.length-1);beep(660,880,1100,1320)}}}earnedFrames=[...got];
-  $('#frames').replaceChildren(...frameCatalog.map(([id,name,goal,icon])=>{
-    const open=got.includes(id)||(id==='test'&&d.nick==='Эль Пабло'),selected=frames[d.nick]===id,item=el('div');item.className='frame-item '+(open?'unlocked':'locked');
+  const frameTestControls=[];
+  if(isFrameTestOwner){const testButton=el('button','🧪 Проверить уведомление об открытии рамки');testButton.type='button';testButton.className='frames-open';testButton.style.marginBottom='10px';testButton.onclick=()=>{showFrameUnlockToast('Легенда союза','Тестовый запуск. Рамка не выдаётся, прогресс не меняется.','🏅');beep(660,880,1100,1320)};frameTestControls.push(testButton)}
+  const frameItems=frameCatalog.map(([id,name,goal,icon])=>{
+    const open=got.includes(id)||(id==='test'&&isFrameTestOwner),selected=frames[d.nick]===id,item=el('div');item.className='frame-item '+(open?'unlocked':'locked');
     const b=el('button',open?'':'🔒');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:' locked-frame')+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
     b.onclick=()=>api('frame',{frame:selected?null:id});
-    const info=el('div');info.className='frame-info';info.append(el('strong',name),el('small',(d.nick==='Эль Пабло'||open)?goal:'Секретное достижение'),el('small',open?(selected?'✓ Установлена':'✓ Открыта'):'🔒 Секретная'));
+    const info=el('div');info.className='frame-info';info.append(el('strong',name),el('small',(isFrameTestOwner||open)?goal:'Секретное достижение'),el('small',open?(selected?'✓ Установлена':'✓ Открыта'):'🔒 Секретная'));
     item.append(b,info);return item;
-  }));
+  });
+  $('#frames').replaceChildren(...frameTestControls,...frameItems);
   latestNews=Math.max(0,...d.news.map(n=>n.id));dot();
   const all=d.people||[];
   const leaderNick=Object.keys(d.ranks||{}).find(n=>d.ranks[n]===5)||'—',leader=all.find(p=>p.nick===leaderNick);
