@@ -1961,7 +1961,7 @@ const t=k=>{if(lang==='ru')return k;const i=['de','bg','ar'].indexOf(lang);retur
 label();const statics=[];
 let theme=localStorage.getItem('theme')||'game';
 if(theme==='dark'&&!localStorage.getItem('theme-migrated-3')){theme='game';localStorage.setItem('theme','game');localStorage.setItem('theme-migrated-3','1')}
-function themeLabel(){document.documentElement.dataset.theme=theme;const colors={light:'#edf3f8',dark:'#10151d',game:'#142b55'};document.querySelector('meta[name=theme-color]').content=colors[theme]||colors.game;document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))})}
+function themeLabel(){if(!['light','dark','game'].includes(theme))theme='game';document.documentElement.dataset.theme=theme;const colors={light:'#edf3f8',dark:'#10151d',game:'#142b55'};document.querySelector('meta[name=theme-color]').content=colors[theme]||colors.game;document.querySelectorAll('[data-theme-choice]').forEach(b=>{const active=b.dataset.themeChoice===theme;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))})}
 document.querySelectorAll('#framesTitle,.tabs button,nav button .nav-label,form button.main,header small,#avaText,#passwordLabel,input[placeholder],textarea[placeholder]').forEach(e=>{const a=e.placeholder?'placeholder':'textContent';statics.push([e,a,e[a]])});
 const translate=()=>{statics.forEach(([e,a,k])=>e[a]=t(k));document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';themeLabel()};
 $('#lang').value=lang;translate();
@@ -3485,4 +3485,58 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 #profile .theme-preview-game{background:linear-gradient(135deg,#315b91,#142b55);color:#fff}
 @media(max-width:360px){#profile .theme-choice{font-size:11px;padding:7px 3px}#profile .theme-choice small{font-size:8px}}
 </style>
-</body></html>
+
+<style id="syndicate-full-theme-v1">
+/* Complete theme tokens: every app surface derives from the selected palette. */
+:root[data-theme="light"]{--bg:#edf2f6;--card:#ffffff;--surface:#f7f9fc;--surface2:#e8eef4;--text:#202b36;--mute:#647382;--line:#d3dde6;--acc:#397eae;--mine:#dcecf8;--chat:#e8eef4;--top:#f9fbfd;--other:#fff;--control:#fff;--shadow:0 5px 18px #26384a12;color-scheme:light}
+:root[data-theme="dark"]{--bg:#10151d;--card:#1b232e;--surface:#202a36;--surface2:#273341;--text:#f4f6f9;--mute:#a5b0bd;--line:#303b48;--acc:#69b9ed;--mine:#263f55;--chat:#141c26;--top:#171f2a;--other:#202a36;--control:#202a36;--shadow:0 5px 18px #0005;color-scheme:dark}
+:root[data-theme="game"]{--bg:#142b55;--card:#203d70;--surface:#294b7c;--surface2:#315789;--text:#f4f8ff;--mute:#b8cce8;--line:#42699c;--acc:#54c5ff;--mine:#286ca8;--chat:#10264d;--top:#1b3767;--other:#244675;--control:#17345e;--shadow:0 5px 18px #071a3850;color-scheme:dark}
+:root[data-theme] body{background:var(--bg)!important;color:var(--text)!important}
+:root[data-theme] header,:root[data-theme] #profile,:root[data-theme] #profileHome,:root[data-theme] #settingsPage,:root[data-theme] #framesPage,:root[data-theme] .settings-group,:root[data-theme] .panel,:root[data-theme] .card,:root[data-theme] .stats,:root[data-theme] .timer,:root[data-theme] #people,:root[data-theme] #composer,:root[data-theme] #cf,:root[data-theme] .tabs,:root[data-theme] nav,:root[data-theme] .dm-modal,:root[data-theme] .dm-message-menu-card,:root[data-theme] .recovery-notice,:root[data-theme] .quote,:root[data-theme] .news-comments{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important;box-shadow:var(--shadow)}
+:root[data-theme] main,:root[data-theme] section:not(.settings-danger),:root[data-theme] #dm{color:var(--text)}
+:root[data-theme] article,:root[data-theme] .settings-group,:root[data-theme] .stats,:root[data-theme] .timer,:root[data-theme] .card{border-color:var(--line)!important}
+:root[data-theme] article{background:var(--card)!important;color:var(--text)!important;box-shadow:var(--shadow)!important}
+:root[data-theme] p,:root[data-theme] h1,:root[data-theme] h2,:root[data-theme] h3,:root[data-theme] h4,:root[data-theme] label,:root[data-theme] .settings-group h4,:root[data-theme] .settings-group>p{color:var(--text)}
+:root[data-theme] small,:root[data-theme] .muted,:root[data-theme] .dm-info span,:root[data-theme] .dm-info small,:root[data-theme] .dm-head small{color:var(--mute)!important}
+:root[data-theme] input,:root[data-theme] textarea,:root[data-theme] select,:root[data-theme] #who,:root[data-theme] .row input[name=body],:root[data-theme] #dm form>input:not([type=file]){background:var(--control)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] input::placeholder,:root[data-theme] textarea::placeholder,:root[data-theme] .row input::placeholder,:root[data-theme] #dm form>input::placeholder{color:var(--mute)!important}
+:root[data-theme] button:not(.main):not(.theme-choice):not(.dm-message-delete):not(.dm-group-delete),:root[data-theme] .bar label,:root[data-theme] .bar button{color:var(--text);border-color:var(--line)}
+:root[data-theme] .main,:root[data-theme] .row .main,:root[data-theme] #dm form>button{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important}
+:root[data-theme] .left,:root[data-theme] .tag,:root[data-theme] .file,:root[data-theme] nav .on{color:var(--acc)!important}
+:root[data-theme] nav{background:var(--top)!important;border-color:var(--line)!important}
+:root[data-theme] nav button{background:transparent!important;color:var(--mute)!important}
+:root[data-theme] nav .on{background:var(--surface2)!important;color:var(--acc)!important}
+:root[data-theme] .tabs{background:var(--top)!important}
+:root[data-theme] .tabs button{background:var(--surface2)!important;color:var(--text)!important}
+:root[data-theme] .tabs .on{background:var(--acc)!important;color:#fff!important}
+:root[data-theme] :is(#log,#dmLog){background:var(--chat)!important;color:var(--text)!important}
+:root[data-theme] :is(#log,#dmLog) article{background:var(--other)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] :is(#log,#dmLog) article.me{background:var(--mine)!important;color:var(--text)!important;border-color:var(--acc)!important}
+:root[data-theme] :is(#log,#dmLog) time,:root[data-theme] :is(#log,#dmLog) article button{color:var(--mute)!important}
+:root[data-theme] :is(#log,#dmLog) a,:root[data-theme] :is(#log,#dmLog) u{color:var(--acc)!important}
+:root[data-theme] :is(#log,#dmLog) .tr{color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] .day{background:var(--surface2)!important;color:var(--text)!important}
+:root[data-theme] #dm{background:var(--bg)!important;color:var(--text)!important}
+:root[data-theme] #dm>.dm-head,:root[data-theme] #dm form,:root[data-theme] .dm-row,:root[data-theme] .dm-conversation-row{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #dm>.dm-head h3,:root[data-theme] .dm-contact,:root[data-theme] .dm-row{color:var(--text)!important;text-shadow:none!important}
+:root[data-theme] .dm-avatar{background:var(--surface2)!important;border-color:var(--acc)!important;color:var(--text)!important}
+:root[data-theme] .dm-actions button,:root[data-theme] #dm>button:first-child{background:var(--surface2)!important;color:var(--text)!important;border-color:var(--line)!important;box-shadow:none!important}
+:root[data-theme] .dm-modal{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] .dm-modal h3{color:var(--text)!important}
+:root[data-theme] .dm-modal input[type=text]{background:var(--control)!important;color:var(--text)!important}
+:root[data-theme] .dm-message-menu{background:#0009!important}
+:root[data-theme] .dm-message-menu-card{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] .dm-message-menu-card>button{background:var(--surface2)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] .dm-message-edit-input{background:var(--control)!important;color:var(--text)!important}
+:root[data-theme] #hNews{background:var(--surface)!important;color:var(--text)!important}
+:root[data-theme] .quote{color:var(--mute)!important;border-color:var(--acc)!important}
+:root[data-theme] .settings-danger{background:var(--surface2)!important;border-color:var(--line)!important}
+:root[data-theme] .settings-danger button{color:var(--text)!important}
+:root[data-theme] .news-react button.my,:root[data-theme] .rc button.my{background:var(--mine)!important;color:var(--text)!important;border-color:var(--acc)!important}
+:root[data-theme] .news-react button,:root[data-theme] .rc button{background:var(--surface2)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #dmStatus{color:var(--mute)!important}
+:root[data-theme] #profile .theme-choice{background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #profile .theme-choice.selected{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
+:root[data-theme] .opts{color:var(--text)}
+:root[data-theme] .settings-group *{text-shadow:none}
+</style></body></html>
