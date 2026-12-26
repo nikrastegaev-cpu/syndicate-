@@ -4887,24 +4887,6 @@ body::-webkit-scrollbar,
 }
 </style>
 <style id="syndicate-flat-cards-and-voice-tail-v29">
-/* 1. Голосовое: круглое облако с плавным хвостиком */
-html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(.voice-player){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
-html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player{--bubble:#24466b;background:var(--bubble)!important;border:0!important;border-radius:28px!important;min-height:56px!important;padding:8px 16px 8px 10px!important;position:relative!important;overflow:visible!important;clip-path:none!important;isolation:isolate!important}
-html:root[data-theme="dark"] :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player,
-html:root[data-theme="game"] :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player{--bubble:#e5edf5}
-html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player::after{content:""!important;display:block!important;position:absolute!important;z-index:-1!important;bottom:0!important;left:-6px!important;right:auto!important;width:22px!important;height:20px!important;background:var(--bubble)!important;transform:none!important;
--webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M8 0C8 9 6 15 .6 18.4C-.4 19.2 0 20 1.4 20C8 20 16 18 22 13V0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 20'%3E%3Cpath d='M8 0C8 9 6 15 .6 18.4C-.4 19.2 0 20 1.4 20C8 20 16 18 22 13V0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
-html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg.me article .voice-player::after{left:auto!important;right:-6px!important;transform:scaleX(-1)!important}
-
-/* 2. Главная: без коробок, только воздух и тонкие линии */
-html:root #home:is(#a#b,*) .hero .stats,
-html:root #home:is(#a#b,*) .hero,
-html:root #home:is(#a#b,*) .hero .stats :is(.home-leader,.home-leader>div:not(.ava),.home-stat){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-html:root #home:is(#a#b,*) .hero .stats .home-leader{gap:14px!important;padding:10px 2px 12px!important}
-html:root #home:is(#a#b,*) .hero .stats .home-leader strong{font-size:19px!important;text-decoration:none!important}
-html:root #home:is(#a#b,*) .hero .stats .home-stat{padding:9px 2px!important;border-top:1px solid var(--line,#ffffff26)!important}
-
 /* 3. Профили: аватар, ник и данные прямо на фоне */
 html:root:is(#a#b,*) .member-profile-card :is(.member-profile-name,.member-profile-meta,.member-profile-remaining,.own-profile-mark,.own-profile-id,.own-profile-hint),
 html:root #profile:is(#a#b,*) :is(#pf,#profileNickRow,#profileNick,#gameIdDisplay){background:transparent!important;border:0!important;box-shadow:none!important}
@@ -4924,5 +4906,19 @@ html:root #faqList:is(#a#b#c,*) summary::after{content:"+";flex:none;color:var(-
 html:root #faqList:is(#a#b#c,*) details[open] summary::after{content:"−"}
 html:root #faqList:is(#a#b#c,*) summary:focus-visible{outline:2px solid var(--acc,#6bbcff)!important}
 html:root #faqList:is(#a#b#c,*) p{color:var(--mute,#bbb)!important;font-size:14px!important;line-height:1.6;padding:0 28px 14px 0!important}
+</style>
+<style id="syndicate-voice-home-v31">
+/* Голосовое повторяет обычное сообщение: цвет и форма */
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(.voice-player){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player{background:var(--other)!important;color:var(--text)!important;border:0!important;border-radius:18px 18px 18px 0!important;box-shadow:none!important;overflow:visible!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg.me article .voice-player{background:var(--mine)!important;border-radius:18px 18px 0 18px!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player::after{content:""!important;display:block!important;position:absolute!important;bottom:0!important;left:-8.5px!important;right:auto!important;width:9px!important;height:17px!important;background:inherit!important;transform:none!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 17'%3E%3Cpath d='M9 0C9 8 6 13.5 .8 15.5C-.3 16 0 17 1 17H9Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 17'%3E%3Cpath d='M9 0C9 8 6 13.5 .8 15.5C-.3 16 0 17 1 17H9Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg.me article .voice-player::after{left:auto!important;right:-8.5px!important;transform:scaleX(-1)!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player .voice-wave i{background:var(--mute)!important;opacity:.6}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player .voice-wave i.played{background:var(--text)!important;opacity:1}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player :is(.voice-times,.voice-sent-time){color:var(--mute)!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player .voice-play{background:var(--acc)!important;border:0!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player .voice-play::before{border-left-color:var(--bg)!important;border-right-color:var(--bg)!important}
+
 </style>
 </body></html>
