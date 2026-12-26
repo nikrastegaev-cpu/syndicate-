@@ -1627,20 +1627,25 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #profile #frames .frame-item.unlocked .frame-info{align-items:center!important}
 #profile #frames .frame-item.unlocked .frame-info strong{display:none!important}
 
-/* ===== FIX 2026-12-26: стабильное выравнивание сообщений во всех чатах ===== */
-:is(#log,#dmLog){width:100%;min-width:0;align-items:stretch}
+
+/* ===== CORRECTION: restore compact message width and safe side insets ===== */
+:is(#log,#dmLog){box-sizing:border-box!important;padding-left:10px!important;padding-right:10px!important}
 :is(#log,#dmLog)>.msg{
-  align-self:flex-start!important;
+  width:fit-content!important;
+  max-width:calc(100% - 12px)!important;
+  min-width:0!important;
   margin-left:0!important;
-  margin-right:auto!important;
-  width:max-content;
-  max-width:100%;
-  min-width:0;
-  box-sizing:border-box;
+  margin-right:0!important;
+  align-self:flex-start!important;
+  box-sizing:border-box!important;
 }
 :is(#log,#dmLog)>.msg.me{
   align-self:flex-end!important;
-  margin-left:auto!important;
+  margin-right:12px!important;
+  margin-left:0!important;
+}
+:is(#log,#dmLog)>.msg:not(.me){
+  margin-left:12px!important;
   margin-right:0!important;
 }
 :is(#log,#dmLog)>.msg.system{
