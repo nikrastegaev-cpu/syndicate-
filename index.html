@@ -4991,6 +4991,9 @@ html:root #chat:is(#a#b,*)>#pinnedNotice>.pin-body{max-height:45vh;overflow:auto
 html:root #chat:is(#a#b,*)>#pinnedNotice:not([hidden])~#log{padding-top:48px!important}
 /* закреп только в основном чате: личные и группы открываются поверх него */
 html:root body:has(#dm) #chat:is(#a#b,*)>#pinnedNotice{display:none!important}
+/* заголовок «Союз» на главной: такая же полоса во всю ширину, как на «Новостях» */
+html:root body:has(#home:not([hidden])):is(#a#b#c#d,*) .home-brand:is(#a#b#c#d#e,*){box-sizing:border-box;width:auto!important;margin:-13px -10px 12px!important;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px!important;min-height:52px;background:var(--card)!important;background-image:none!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html:root body:has(#home:not([hidden])):is(#a#b,*) .home-brand strong{font-size:22px!important;line-height:1.45!important;letter-spacing:normal!important;text-shadow:none!important}
 /* скорость голосового без фона */
 html:root :is(#log,#dmLog):is(#a#b#c,*) .voice-player button.voice-speed{background:none!important;border:0!important;box-shadow:none!important}
 </style>
