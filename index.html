@@ -2544,7 +2544,7 @@ const rich=text=>{
 };
 const attachment=url=>{
   const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
-  if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';i.onclick=()=>window.open(src);return i}
+  if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';if(/^sticker\.png$/i.test(name)){i.style.cssText='';i.className='sticker'}i.onclick=()=>window.open(src);return i}
   const isVoice=/^голосовое сообщение\.(?:webm|m4a)$/i.test(name);
   if(/^(mp4|mov|webm)$/.test(ext)&&!isVoice){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
   if(isVoice){
@@ -3172,6 +3172,7 @@ const openDmTarget=(target,title,group)=>{
       pushNotice('Сообщение отправлено. Сервис уведомлений временно недоступен.');
     }
   };
+  window.dmSticker=send;
   f.onsubmit=async e=>{e.preventDefault();if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v);dmReply=null;replyBar.hidden=true;i.value='';i.blur()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
   file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;if(target==='VS'){status.textContent='Боту VS нельзя отправлять файлы.';return}file.disabled=true;status.textContent='Загрузка…';
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
@@ -4932,4 +4933,53 @@ html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player .voice-pl
 html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player .voice-play::before{border-left-color:var(--bg)!important;border-right-color:var(--bg)!important}
 
 </style>
+<style id="syndicate-stickers-v32">
+html:root #cf label:has(input[type=file]):is(#a#b#c,*),html:root #dm form label:has(input[type=file]):is(#a#b#c,*){background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
+.st-btn{flex:none;background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px!important;font-size:20px}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(img.sticker){background:transparent!important;border:0!important;box-shadow:none!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(img.sticker)::after{display:none!important}
+img.sticker{display:block;width:150px;height:150px;object-fit:contain}
+#stSheet{position:fixed;left:0;right:0;bottom:0;z-index:9000;max-height:55dvh;overflow:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px));background:var(--card,#1b232e);color:var(--text,#fff);border-top:1px solid var(--line,#8886);border-radius:18px 18px 0 0}
+#stSheet .row1{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#stSheet button{background:transparent;color:inherit;border:1px solid var(--line,#8886);border-radius:999px;padding:6px 12px;box-shadow:none}
+#stSheet button.on{border-color:var(--acc,#6bbcff);color:var(--acc,#6bbcff)}
+#stSheet .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+#stSheet .grid button{border:0;border-radius:12px;padding:0;aspect-ratio:1}
+#stSheet .grid img{width:100%;height:100%;object-fit:contain}
+</style>
+<script id="syndicate-stickers-js">(()=>{
+let current=null,target='chat';
+const rpc=async(action,data={})=>{const r=await db.rpc('sticker_api',{p_code:code,p_action:action,p_data:data});if(r.error){const m=r.error.message;throw new Error(({pack_limit:'можно создать не больше 10 паков',sticker_limit:'в паке уже 40 стикеров',bad_image:'картинка слишком большая'})[m]||m)}return r.data};
+const all=()=>rpc('packs'),blobOf=async u=>(await fetch(u)).blob();
+const dataUrl=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
+const add=async(pack,blob)=>rpc('add',{pack,img:await dataUrl(await shrink(blob))});
+const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=()=>Promise.resolve(fn(b)).catch(e=>say('Не получилось: '+e.message));return b};
+const close=()=>{document.getElementById('stSheet')?.remove()};
+const shrink=async file=>{const u=URL.createObjectURL(file),i=new Image();i.src=u;await i.decode();const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);return new Promise(ok=>c.toBlob(ok,'image/png'))};
+const newPack=async()=>{const name=prompt('Название стикерпака');if(!name?.trim())return null;current=await rpc('create',{name});return{id:current,name:name.trim()}};
+const sendSticker=async blob=>{const to=target;close();say('Отправляю стикер…');const url=await upload(new File([blob],'sticker.png',{type:'image/png'}));
+ if(to==='dm'){await window.dmSticker(url)}else{await api('chat',{body:url});db.functions.invoke('push',{body:{code,action:'send',kind:'chat'}}).catch(()=>{})}say('')};
+async function render(){close();const packs=await all(),pack=packs.find(p=>p.id===current)||packs[0];current=pack?.id;
+ const items=pack?await rpc('items',{pack:pack.id}):[];close();
+ const sheet=el('div');sheet.id='stSheet';const tabs=el('div');tabs.className='row1';
+ for(const p of packs){const b=btn(p.mine?p.name:p.name+' · '+p.owner,()=>{current=p.id;return render()});if(p.id===current)b.className='on';tabs.append(b)}
+ tabs.append(btn('+ Пак',async()=>{if(await newPack())await render()}),btn('✕',close));sheet.append(tabs);
+ if(!pack)sheet.append(el('p','Создайте первый стикерпак и добавьте в него картинки.'));
+ else{const grid=el('div');grid.className='grid';
+  items.forEach(src=>{const img=el('img');img.src=src;const b=btn('',async()=>sendSticker(await blobOf(src)));b.append(img);grid.append(b)});
+  sheet.append(grid);
+  if(pack.mine){const file=el('input');file.type='file';file.accept='image/*';file.multiple=true;file.hidden=true;
+   file.onchange=async()=>{try{say('Загружаю…');for(const f of file.files)await add(pack.id,f);say('')}catch(e){say('Не получилось добавить: '+e.message)}await render()};
+   const tools=el('div');tools.className='row1';tools.append(btn('+ Добавить картинки',()=>file.click()),btn('Удалить пак',async()=>{if(confirm('Удалить пак «'+pack.name+'»?')){await rpc('delete',{pack:pack.id});await render()}}),file);sheet.append(tools)}}
+ document.body.append(sheet)}
+const trigger=to=>{const b=btn('🧩',()=>{target=to;return document.getElementById('stSheet')?close():render()});b.className='st-btn';b.setAttribute('aria-label','Стикеры');return b};
+document.querySelector('#cf .row')?.prepend(trigger('chat'));
+const addDm=()=>{const x=document.querySelector('#dm .dm-emoji');if(!x)return false;if(!x.parentElement.querySelector('.st-btn'))x.before(trigger('dm'));return true};
+if(!addDm()){const o=new MutationObserver(()=>{if(addDm())o.disconnect()});o.observe(document.body,{childList:true,subtree:true})}
+document.addEventListener('click',e=>{if(e.target.closest?.('nav,#chatTab,#dmTab'))close()});
+/* нажатие на чужой стикер: сохранить себе */
+document.addEventListener('click',async e=>{if(!e.target.matches?.('img.sticker'))return;e.preventDefault();e.stopImmediatePropagation();if(!confirm('Добавить стикер в свой пак?'))return;
+ try{const blob=await blobOf(e.target.src);const mine=(await all()).filter(x=>x.mine);const p=mine.find(x=>x.id===current)||mine[0]||await newPack();if(!p)return;await add(p.id,blob);say('Стикер добавлен в «'+p.name+'»')}catch(err){say('Не получилось: '+err.message)}
+},true);
+})();</script>
 </body></html>
