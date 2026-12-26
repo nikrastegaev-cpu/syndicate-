@@ -4461,4 +4461,122 @@ body.chat label:has(> input[type="file"]):active {
 @media(max-width:420px){.member-profile-card.is-own-profile{padding:10px 13px 16px!important}.own-profile-actions{gap:7px}.own-profile-actions button{font-size:11px}}
 </style>
 
+
+<style id="syndicate-faq-voice-unified-v20">
+/* FAQ: editorial list, no nested cards or rectangular tiles in any theme. */
+:root[data-theme] #faqList,
+:root[data-theme] #faqList article,
+:root[data-theme] #faqList details,
+:root[data-theme] #faqList summary,
+:root[data-theme] #faqList h3,
+:root[data-theme] #faqList h4,
+:root[data-theme] #faqList p{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  box-shadow:none!important;outline:0!important;
+}
+:root[data-theme] #faqList{display:flex!important;flex-direction:column;gap:0!important;padding:0!important}
+:root[data-theme] #faqList article{
+  margin:0!important;padding:4px 2px 8px!important;border:0!important;border-radius:0!important;
+  color:var(--text)!important;
+}
+:root[data-theme] #faqList article>h3{
+  margin:4px 0 16px!important;padding:0 0 12px!important;
+  border-bottom:1px solid var(--line)!important;color:var(--text)!important;
+  font-size:19px!important;font-weight:900!important;letter-spacing:-.02em;
+}
+:root[data-theme] #faqList article>h4{
+  margin:20px 0 5px!important;padding:0!important;border:0!important;
+  color:var(--acc)!important;font-size:13px!important;font-weight:900!important;
+  letter-spacing:.045em;
+}
+:root[data-theme] #faqList details{
+  display:block!important;margin:0!important;padding:13px 3px!important;
+  border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;
+  color:var(--text)!important;
+}
+:root[data-theme] #faqList details:last-child{border-bottom:0!important}
+:root[data-theme] #faqList summary{
+  display:flex!important;align-items:flex-start;gap:9px;padding:0!important;
+  color:var(--text)!important;font-size:14px!important;font-weight:750!important;
+  line-height:1.45;list-style:none;cursor:pointer;
+}
+:root[data-theme] #faqList summary::-webkit-details-marker{display:none}
+:root[data-theme] #faqList summary::before{
+  content:"+";flex:0 0 19px;width:19px;height:19px;display:grid;place-items:center;
+  margin-top:0;border:1px solid var(--line);border-radius:50%;
+  color:var(--acc);font-size:14px;font-weight:800;line-height:1;
+}
+:root[data-theme] #faqList details[open] summary::before{content:"−";border-color:var(--acc)}
+:root[data-theme] #faqList details p{
+  margin:9px 0 1px 28px!important;padding:0!important;
+  color:var(--mute)!important;font-size:13px!important;line-height:1.65;
+}
+:root[data-theme] #faqList details[open]{border-bottom-color:color-mix(in srgb,var(--acc) 35%,var(--line))!important}
+:root[data-theme] #faqList a{color:var(--acc)!important}
+@media(max-width:480px){
+  :root[data-theme] #faqList article>h3{font-size:17px!important}
+  :root[data-theme] #faqList summary{font-size:13px!important}
+  :root[data-theme] #faqList details{padding:12px 1px!important}
+}
+
+/* Voice note is the message bubble itself: same theme colors and tail as text messages. */
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article,
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article:has(.voice-player){
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:0!important;margin-top:14px!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-player{
+  background:var(--other)!important;background-color:var(--other)!important;background-image:none!important;
+  color:var(--text)!important;border:0!important;outline:0!important;box-shadow:none!important;
+  border-radius:18px 18px 18px 0!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg.me:has(.voice-player) article .voice-player{
+  background:var(--mine)!important;background-color:var(--mine)!important;background-image:none!important;
+  color:var(--text)!important;border:0!important;outline:0!important;box-shadow:none!important;
+  border-radius:18px 18px 0 18px!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-wave i{
+  background:var(--mute)!important;opacity:.9!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-wave i.played{
+  background:var(--acc)!important;opacity:1!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-times,
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-sent-time{
+  color:var(--mute)!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-play{
+  background:var(--surface2)!important;color:var(--text)!important;border:1px solid var(--line)!important;
+  box-shadow:none!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-play::before{
+  border-left-color:var(--text)!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-player::after{
+  background:var(--other)!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg.me:has(.voice-player) article .voice-player::after{
+  background:var(--mine)!important;
+}
+/* Playback speed stays plain text; no button tile, border, shadow or background in any state. */
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed:hover,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed:focus,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed:focus-visible,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed:active{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;
+  margin:0 0 0 3px!important;padding:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  color:inherit!important;border:0!important;border-radius:0!important;outline:0!important;
+  box-shadow:none!important;text-shadow:none!important;
+  font:700 10px/1 Rubik,sans-serif!important;appearance:none!important;-webkit-appearance:none!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed::before,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed::after{
+  content:none!important;display:none!important;
+}
+</style>
+
 </body></html>
