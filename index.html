@@ -2614,6 +2614,7 @@ const upload=async file=>{
   if(up.error)throw up.error;
   return store.getPublicUrl(data.path).data.publicUrl.replace(URL_DB,RELAY_DB)+'#'+encodeURIComponent([...file.name].slice(-30).join(''));
 };
+window.stickerCtx={db,code,upload,api};
 let reply=null;const tr={};
 const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.textContent=m?'↩ '+m.nick+': '+m.text.slice(0,60)+'  ✕':''};
 $('#reply').onclick=()=>setReply(null);
@@ -4949,7 +4950,9 @@ img.sticker{display:block;width:150px;height:150px;object-fit:contain}
 </style>
 <script id="syndicate-stickers-js">(()=>{
 let current=null,target='chat';
-const rpc=async(action,data={})=>{const r=await db.rpc('sticker_api',{p_code:code,p_action:action,p_data:data});if(r.error){const m=r.error.message;throw new Error(({pack_limit:'можно создать не больше 10 паков',sticker_limit:'в паке уже 40 стикеров',bad_image:'картинка слишком большая'})[m]||m)}return r.data};
+const ctx=()=>{if(!window.stickerCtx)throw new Error('приложение ещё загружается, попробуйте через пару секунд');return window.stickerCtx};
+const db={rpc:(...a)=>ctx().db.rpc(...a),functions:{invoke:(...a)=>ctx().db.functions.invoke(...a)}},upload=f=>ctx().upload(f),api=(...a)=>ctx().api(...a);
+const rpc=async(action,data={})=>{const r=await db.rpc('sticker_api',{p_code:ctx().code,p_action:action,p_data:data});if(r.error){const m=r.error.message;throw new Error(({pack_limit:'можно создать не больше 10 паков',sticker_limit:'в паке уже 40 стикеров',bad_image:'картинка слишком большая'})[m]||m)}return r.data};
 const all=()=>rpc('packs'),blobOf=async u=>(await fetch(u)).blob();
 const dataUrl=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(blob)});
 const add=async(pack,blob)=>rpc('add',{pack,img:await dataUrl(await shrink(blob))});
@@ -4958,7 +4961,7 @@ const close=()=>{document.getElementById('stSheet')?.remove()};
 const shrink=async file=>{const u=URL.createObjectURL(file),i=new Image();i.src=u;await i.decode();const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);return new Promise(ok=>c.toBlob(ok,'image/png'))};
 const newPack=async()=>{const name=prompt('Название стикерпака');if(!name?.trim())return null;current=await rpc('create',{name});return{id:current,name:name.trim()}};
 const sendSticker=async blob=>{const to=target;close();say('Отправляю стикер…');const url=await upload(new File([blob],'sticker.png',{type:'image/png'}));
- if(to==='dm'){await window.dmSticker(url)}else{await api('chat',{body:url});db.functions.invoke('push',{body:{code,action:'send',kind:'chat'}}).catch(()=>{})}say('')};
+ if(to==='dm'){await window.dmSticker(url)}else{await api('chat',{body:url});db.functions.invoke('push',{body:{code:ctx().code,action:'send',kind:'chat'}}).catch(()=>{})}say('')};
 async function render(){close();const packs=await all(),pack=packs.find(p=>p.id===current)||packs[0];current=pack?.id;
  const items=pack?await rpc('items',{pack:pack.id}):[];close();
  const sheet=el('div');sheet.id='stSheet';const tabs=el('div');tabs.className='row1';
