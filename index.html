@@ -4889,7 +4889,9 @@ const edit=async(file,label)=>{const u=URL.createObjectURL(file),img=new Image()
  const canvas=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
  const work=canvas(),view=canvas(),wx=work.getContext('2d',{willReadFrequently:true}),vx=view.getContext('2d');
  let ops=[],tol=40,mode='crop',crop={x:0,y:0,w:W,h:H},drag=null,size=30,line=null;
- const rub=(a,b,w)=>{wx.save();wx.globalCompositeOperation='destination-out';wx.strokeStyle='#000';wx.lineWidth=w;wx.lineCap=wx.lineJoin='round';wx.beginPath();wx.moveTo(a[0],a[1]);wx.lineTo(b[0],b[1]);wx.stroke();wx.restore()};
+ const rub=(a,b,w,back)=>{wx.save();
+  if(back){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(w/8))||1;wx.beginPath();for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;wx.moveTo(x+w/2,y);wx.arc(x,y,w/2,0,Math.PI*2)}wx.clip();wx.clearRect(0,0,W,H);wx.drawImage(img,0,0,W,H);wx.restore();return}
+  wx.globalCompositeOperation='destination-out';wx.strokeStyle='#000';wx.lineWidth=w;wx.lineCap=wx.lineJoin='round';wx.beginPath();wx.moveTo(a[0],a[1]);wx.lineTo(b[0],b[1]);wx.stroke();wx.restore()};
  const flood=(d,seeds,refs)=>{const seen=new Uint8Array(W*H),stack=seeds.slice(),max=tol*tol*3;
   while(stack.length){const p=stack.pop();if(seen[p])continue;seen[p]=1;const i=p*4;
    if(d[i+3]&&!refs.some(r=>(d[i]-r[0])**2+(d[i+1]-r[1])**2+(d[i+2]-r[2])**2<=max))continue;d[i+3]=0;
@@ -4900,21 +4902,20 @@ const edit=async(file,label)=>{const u=URL.createObjectURL(file),img=new Image()
   const r=Math.max(8,W/40);vx.fillStyle='#fff';for(const[cx,cy]of[[x,y],[x+w,y],[x,y+h],[x+w,y+h]])vx.fillRect(cx-r/2,cy-r/2,r,r)};
  const apply=()=>{wx.clearRect(0,0,W,H);wx.drawImage(img,0,0,W,H);
   for(const op of ops){
-   if(op.pts){op.pts.forEach((p,i)=>rub(op.pts[i-1]||p,p,op.w));continue}
+   if(op.pts){op.pts.forEach((p,i)=>rub(op.pts[i-1]||p,p,op.w,op.back));continue}
    const data=wx.getImageData(0,0,W,H),d=data.data,color=p=>[d[p*4],d[p*4+1],d[p*4+2]];
    if(op==='auto'){const edge=[];for(let x=0;x<W;x++)edge.push(x,W*(H-1)+x);for(let y=0;y<H;y++)edge.push(W*y,W*y+W-1);flood(d,edge,[0,W-1,W*(H-1),W*H-1].map(color))}else flood(d,[op],[color(op)]);
    wx.putImageData(data,0,0)}
   draw()};
  const point=e=>{const r=view.getBoundingClientRect(),c=(v,m)=>Math.max(0,Math.min(m,Math.round(v)));return{x:c((e.clientX-r.left)*W/r.width,W),y:c((e.clientY-r.top)*H/r.height,H),grab:26*W/r.width}};
  view.onpointerdown=e=>{e.preventDefault();const p=point(e);
-  if(mode==='brush'){if(line)return;view.setPointerCapture(e.pointerId);const at=[p.x,p.y];line={id:e.pointerId,w:size*W/view.getBoundingClientRect().width,pts:[at]};ops.push(line);rub(at,at,line.w);draw();return}
-  if(mode==='erase'){ops.push(Math.min(p.y,H-1)*W+Math.min(p.x,W-1));apply();return}
+  if(mode==='brush'||mode==='back'){if(line)return;view.setPointerCapture(e.pointerId);const at=[p.x,p.y];line={id:e.pointerId,w:size*W/view.getBoundingClientRect().width,pts:[at],back:mode==='back'};ops.push(line);rub(at,at,line.w,line.back);draw();return}
   view.setPointerCapture(e.pointerId);const{x,y,w,h}=crop,near=(a,b)=>Math.abs(a-b)<p.grab;
   const cx=near(p.x,x)?x+w:near(p.x,x+w)?x:null,cy=near(p.y,y)?y+h:near(p.y,y+h)?y:null;
   if(cx!==null&&cy!==null)drag={ax:cx,ay:cy};
   else if((w<W||h<H)&&p.x>x&&p.x<x+w&&p.y>y&&p.y<y+h)drag={dx:p.x-x,dy:p.y-y};
   else drag={ax:p.x,ay:p.y}};
- view.onpointermove=e=>{if(line){if(e.pointerId!==line.id)return;const p=point(e),at=[p.x,p.y];rub(line.pts[line.pts.length-1],at,line.w);line.pts.push(at);draw();return}
+ view.onpointermove=e=>{if(line){if(e.pointerId!==line.id)return;const p=point(e),at=[p.x,p.y];rub(line.pts[line.pts.length-1],at,line.w,line.back);line.pts.push(at);draw();return}
   if(!drag)return;const p=point(e);
   if('dx'in drag){crop.x=Math.max(0,Math.min(W-crop.w,p.x-drag.dx));crop.y=Math.max(0,Math.min(H-crop.h,p.y-drag.dy))}
   else{const w=Math.abs(p.x-drag.ax),h=Math.abs(p.y-drag.ay);if(w>8&&h>8)crop={x:Math.min(p.x,drag.ax),y:Math.min(p.y,drag.ay),w,h}}
@@ -4922,14 +4923,14 @@ const edit=async(file,label)=>{const u=URL.createObjectURL(file),img=new Image()
  view.onpointerup=view.onpointercancel=e=>{if(line&&e.pointerId!==line.id)return;drag=null;line=null};
  return new Promise(done=>{const box=el('div');box.id='stEdit';box.setAttribute('role','dialog');box.setAttribute('aria-label','Редактор стикера');
   const finish=v=>{box.remove();done(v)},row=(...n)=>{const r=el('div');r.className='row1';r.append(...n);return r};
-  const hint=el('p'),cropB=btn('Обрезать',()=>setMode('crop')),eraseB=btn('Стереть цвет',()=>setMode('erase')),brushB=btn('Стёрка',()=>setMode('brush'));
-  const setMode=m=>{mode=m;cropB.className=m==='crop'?'on':'';eraseB.className=m==='erase'?'on':'';brushB.className=m==='brush'?'on':'';power.hidden=m==='brush';brushSize.hidden=m!=='brush';hint.textContent=m==='crop'?'Проведите по картинке, чтобы выделить область. Углы можно тянуть.':m==='erase'?'Нажмите на участок, который нужно убрать.':'Водите пальцем по тому, что нужно стереть.'};
+  const hint=el('p'),cropB=btn('Обрезать',()=>setMode('crop')),brushB=btn('Стёрка',()=>setMode('brush')),backB=btn('Восстановить',()=>setMode('back'));
+  const setMode=m=>{mode=m;cropB.className=m==='crop'?'on':'';brushB.className=m==='brush'?'on':'';backB.className=m==='back'?'on':'';power.hidden=m!=='crop';brushSize.hidden=m==='crop';hint.textContent=m==='crop'?'Проведите по картинке, чтобы выделить область. Углы можно тянуть.':m==='brush'?'Водите пальцем по тому, что нужно стереть.':'Водите пальцем по тому, что нужно вернуть.'};
   const range=el('input');range.type='range';range.min=5;range.max=120;range.value=tol;range.onchange=()=>{tol=+range.value;apply()};
-  const power=el('label','Сила удаления');power.append(range);
+  const power=el('label','Сила удаления фона');power.append(range);
   const thick=el('input');thick.type='range';thick.min=8;thick.max=90;thick.value=size;thick.oninput=()=>{size=+thick.value};
-  const brushSize=el('label','Размер стёрки');brushSize.append(thick);
+  const brushSize=el('label','Размер кисти');brushSize.append(thick);
   const save=btn('Добавить в пак',()=>{const k=Math.min(1,320/Math.max(crop.w,crop.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(crop.w*k));c.height=Math.max(1,Math.round(crop.h*k));c.getContext('2d').drawImage(work,crop.x,crop.y,crop.w,crop.h,0,0,c.width,c.height);c.toBlob(finish,'image/png')});save.className='on';
-  box.append(el('p',label),view,hint,row(cropB,brushB,eraseB,btn('Убрать фон',()=>{ops.push('auto');apply()})),power,brushSize,row(btn('Отменить шаг',()=>{ops.pop();apply()}),btn('Сбросить',()=>{ops=[];crop={x:0,y:0,w:W,h:H};apply()})),row(btn('Пропустить',()=>finish(null)),save));
+  box.append(el('p',label),view,hint,row(cropB,brushB,backB,btn('Убрать фон',()=>{ops.push('auto');apply()})),power,brushSize,row(btn('Отменить шаг',()=>{ops.pop();apply()}),btn('Сбросить',()=>{ops=[];crop={x:0,y:0,w:W,h:H};apply()})),row(btn('Пропустить',()=>finish(null)),save));
   document.body.append(box);setMode('crop');apply()})};
 const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=()=>Promise.resolve(fn(b)).catch(e=>say('Не получилось: '+e.message));return b};
 const close=()=>{document.getElementById('stSheet')?.remove()};
