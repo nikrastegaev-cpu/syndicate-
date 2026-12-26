@@ -3691,4 +3691,42 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 :root[data-theme] :is(#log,#dmLog) .msg>.who em{display:none!important}
 </style>
 
+
+<style id="syndicate-theme-cleanup-v5">
+/* Strip legacy dark rectangles and mismatched grey/blue fills from the Union screen. */
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats{
+  background:var(--card)!important;background-color:var(--card)!important;background-image:none!important;
+  color:var(--text)!important;border-color:var(--line)!important;box-shadow:var(--shadow)!important
+}
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-leader{
+  background:var(--surface)!important;background-color:var(--surface)!important;background-image:none!important;
+  border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-leader>div:not(.ava),
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-leader>div:not(.ava) *{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border-color:transparent!important;box-shadow:none!important;color:var(--text)!important
+}
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-stat{
+  background:var(--surface)!important;background-color:var(--surface)!important;background-image:none!important;
+  color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-stat *{
+  color:var(--text)!important;text-shadow:none!important
+}
+:root[data-theme] body:has(#home:not([hidden])) #home #hNews{
+  background:var(--surface)!important;background-color:var(--surface)!important;background-image:none!important;
+  color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] body:has(#home:not([hidden])) #home #hNews *{color:var(--text)!important}
+:root[data-theme] body:has(#home:not([hidden])) #home .tiles button{
+  background:var(--tile-bg)!important;background-color:var(--surface)!important;background-image:var(--tile-bg)!important;
+  color:var(--btn-fg)!important;border:1px solid var(--tile-border)!important;
+  box-shadow:none!important;text-shadow:none!important
+}
+:root[data-theme] body:has(#home:not([hidden])) #home .tiles button *{text-shadow:none!important}
+:root[data-theme] body:has(#home:not([hidden])) #home .tiles button:before,
+:root[data-theme] body:has(#home:not([hidden])) #home .tiles button:after{opacity:0!important}
+</style>
+
 </body></html>
