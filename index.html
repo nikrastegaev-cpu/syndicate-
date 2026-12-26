@@ -2295,6 +2295,10 @@ function render(d){
       line.append(who,el('span',c.body),el('small',' · '+when(c.created_at)));
       comments.append(line);
     }
+    {const lines=[...comments.querySelectorAll('.news-comment')];if(lines.length>4){const open=window.openComments||(window.openComments=new Set()),key=String(n.id);
+      const toggle=el('button');toggle.type='button';toggle.className='news-more';
+      const paint=()=>{const all=open.has(key);lines.slice(0,-4).forEach(x=>{x.hidden=!all});toggle.textContent=all?'Свернуть':'Показать все комментарии ('+lines.length+')'};
+      toggle.onclick=()=>{open.has(key)?open.delete(key):open.add(key);paint()};lines[0].before(toggle);paint()}}
     const form=el('form');form.className='news-comment-form';
     const input=el('input');input.placeholder=t('Написать комментарий…');input.maxLength=1000;input.required=true;
     const send=el('button',t('Отправить'));send.type='submit';send.className='main';
@@ -3170,7 +3174,7 @@ const openDmTarget=(target,title,group)=>{
   };
   vx.onclick=()=>{if(voiceRecorder?.state==='recording'){voiceLocked=false;voiceCancelRequested=true;voiceRecorder.stop()}else sendVoice()};
   let pushNoticeTimer=0;
-  const pushNotice=value=>{status.textContent=value;const notice=++pushNoticeTimer;setTimeout(()=>{if(notice===pushNoticeTimer&&status.textContent===value)status.textContent=''},1000)};
+  const pushNotice=value=>{console.debug(value);return;status.textContent=value;const notice=++pushNoticeTimer;setTimeout(()=>{if(notice===pushNoticeTimer&&status.textContent===value)status.textContent=''},1000)};
   const send=async text=>{if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
     // Save the message first. Refreshing the dialog must never prevent push from being attempted.
     const result=await dmCall(text,target);
@@ -5040,6 +5044,8 @@ body.kb #dm#dm{bottom:auto!important;height:var(--vvh)!important;padding-bottom:
 :is(#log#log#log,#dmLog#dmLog#dmLog) .msg.me article .msg-footer time{order:1;margin:0 0 0 auto!important}
 .tick{font-style:normal;margin-left:4px;letter-spacing:-4px;padding-right:4px}
 .tick.read{color:#6fd3ff}
+#newsList#newsList .news-comment[hidden]{display:none!important}
+#newsList#newsList .news-more{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0;min-height:32px;color:#8fcaff;font-size:12px}
 </style>
 <script id="fix-20261226-js">(()=>{
 /* клавиатура */
