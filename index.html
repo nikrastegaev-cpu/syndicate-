@@ -2481,7 +2481,7 @@ async function syndicateFetch(input,init){
   if(target.origin!==URL_DB)return nativeFetch(input,init);
   // Push management calls continue to use the relay, matching the website's existing routing.
   const isPushEndpoint=target.pathname==='/functions/v1/push';
-  if(!isPushEndpoint&&routePreference==='auto'&&(!routeCheckedAt||Date.now()-routeCheckedAt>30000))await checkDirectRoute();
+  if(!isPushEndpoint&&routePreference==='auto'&&(!routeCheckedAt||Date.now()-routeCheckedAt>30000)){await checkDirectRoute();updateServerStatus()}
   const usingRelay=isPushEndpoint||routePreference==='relay'||(routePreference==='auto'&&routeMode==='relay');
   if(usingRelay)target=new URL(target.pathname+target.search,RELAY_DB);
   const request=input instanceof Request?(usingRelay?new Request(target.href,input):input):target.href;
