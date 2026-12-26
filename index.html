@@ -3539,4 +3539,55 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 :root[data-theme] #profile .theme-choice.selected{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc)!important}
 :root[data-theme] .opts{color:var(--text)}
 :root[data-theme] .settings-group *{text-shadow:none}
-</style></body></html>
+</style>
+<style id="syndicate-full-theme-v2">
+/* Theme consistency pass: override legacy per-screen palettes while preserving semantic accents and avatar artwork. */
+:root[data-theme="light"]{--btn-bg:#e5edf5;--btn-fg:#263746;--tile-bg:linear-gradient(145deg,#f8fbff,#dce8f2);--tile-border:#a9bfd1;--nav-bg:#f8fbfe}
+:root[data-theme="dark"]{--btn-bg:#273341;--btn-fg:#f4f6f9;--tile-bg:linear-gradient(145deg,#283544,#1b2633);--tile-border:#3b4a5a;--nav-bg:#171f2a}
+:root[data-theme="game"]{--btn-bg:linear-gradient(145deg,#315f91,#234873);--btn-fg:#f4f8ff;--tile-bg:linear-gradient(145deg,#3289bb,#21649a);--tile-border:#70c8ee;--nav-bg:linear-gradient(145deg,#28618c,#1c456f)}
+:root[data-theme] :is(#home,#roster,#news,#faq,#chat,#profile,#adm,#vs,#dm,#contacts,#union,#headquarters){background:transparent!important;color:var(--text)!important}
+:root[data-theme] :is(#home,#roster,#news,#faq,#chat,#profile,#adm,#vs,#dm,#contacts,#union,#headquarters) :is(.panel,.card,.box,.section-card,.roster-overview,.roster-leader,.roster-rank,.home-leader,.member-profile-card,.member-profile,.profile-card,.profile-box,.settings-group,#pf,#pfPhoto,#framesTitle,#frames,#adm article,#adm #common,#adm #members article,#newsList article,#faqList article,#vsList article,#vsAdmin,#vsEditor,#pinnedNotice,.dm-row,.dm-conversation-row,.dm-modal,.dm-message-menu-card){
+ background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important;box-shadow:var(--shadow)!important
+}
+:root[data-theme] :is(#home,#roster,#news,#faq,#chat,#profile,#adm,#vs,#dm) :is(input,textarea,select,[contenteditable="true"]){
+ background:var(--control)!important;color:var(--text)!important;border-color:var(--line)!important
+}
+:root[data-theme] :is(#home,#roster,#news,#faq,#chat,#profile,#adm,#vs,#dm) :is(input,textarea)::placeholder{color:var(--mute)!important}
+:root[data-theme] :is(#home,#roster,#news,#faq,#chat,#profile,#adm,#vs,#dm) :is(button,.button,.btn,.bar label,.bar button,.pick button,.row button,.tiles button,.home-brand button,.news-tabs button,.tabs button,.opts button,#faqList summary,#dm>.dm-navigation>button){
+ background:var(--btn-bg)!important;color:var(--btn-fg)!important;border-color:var(--tile-border)!important;box-shadow:none!important;text-shadow:none!important
+}
+:root[data-theme] :is(#home,#roster,#news,#faq,#chat,#profile,#adm,#vs,#dm) :is(button,.button,.btn):disabled{opacity:.55}
+:root[data-theme] :is(#home,#roster,#news,#faq,#chat,#profile,#adm,#vs,#dm) :is(.main,.row .main,#dm form>button,.apk-download-settings){
+ background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important
+}
+:root[data-theme] :is(#home,#roster,#news,#faq,#chat,#profile,#adm,#vs,#dm) :is(.on,.selected,[aria-pressed="true"]){border-color:var(--acc)!important}
+:root[data-theme] body:has(#home:not([hidden])) :is(.home-brand,.home-leader,.home-stat,.home-rank,#hNews,.tiles button){
+ color:var(--text)!important;border-color:var(--line)!important
+}
+:root[data-theme] body:has(#home:not([hidden])) .tiles button{background:var(--tile-bg)!important;color:var(--btn-fg)!important;border-color:var(--tile-border)!important}
+:root[data-theme] body:has(#home:not([hidden])) #hNews{background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #roster :is(.roster-overview,.roster-leader,.roster-rank){background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #profile :is(#pf,#pfPhoto,.settings-group,#settingsPage,#profileHome,#framesPage){background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #profile .settings-group :is(h4,p,small,label){color:var(--text)!important}
+:root[data-theme] #profile .settings-group :is(input,textarea,select){background:var(--control)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #profile .settings-group .opts select{background:var(--control)!important;color:var(--text)!important}
+:root[data-theme] #profile .settings-danger{background:var(--surface2)!important;border-color:var(--line)!important}
+:root[data-theme] #news :is(.news-tabs,.news-tabs button){background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #news .news-tabs button.on{background:var(--acc)!important;color:#fff!important}
+:root[data-theme] #faqList details,:root[data-theme] #faqList summary{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #adm :is(#tools form,#tools article,#members article,#common){background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #adm :is(input,textarea,select){background:var(--control)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #vs :is(#vsAdmin,#vsEditor,#pinnedNotice,#vsList article){background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #vs :is(input,textarea,select){background:var(--control)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] nav{background:var(--nav-bg)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] nav button{background:transparent!important;color:var(--mute)!important}
+:root[data-theme] nav button.on{background:var(--surface2)!important;color:var(--acc)!important;border-color:var(--acc)!important}
+:root[data-theme] .app-credit{color:var(--mute)!important}
+:root[data-theme] :is(.stats,.timer,.home-stat,.home-rank,.dm-row,.dm-conversation-row,.member-profile-likes,.member-profile-remaining){background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] :is(.member-profile-meta,.home-leader small,.home-leader strong){color:var(--text)!important}
+:root[data-theme] :is(.on-dot,.dm-presence.is-online,.online-dot){background:#39d98a!important}
+:root[data-theme] :is(.flag,.ava,.roster-avatar,.home-leader-avatar,#ava img,#ava i){/* avatar and frame art intentionally retain their own colors */}
+:root[data-theme] :is(.danger,.delete,.dm-delete,.settings-danger button){background:#9b4056!important;color:#fff!important;border-color:#c16b80!important}
+:root[data-theme] :is(.success,.online,.status-online){color:#39d98a!important}
+</style>
+</body></html>
