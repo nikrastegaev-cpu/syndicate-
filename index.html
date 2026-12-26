@@ -3354,4 +3354,11 @@ refreshApp();timer=setInterval(refreshApp,5000);
   window.addEventListener('orientationchange',()=>setTimeout(lockPortrait,150),{passive:true});
 })();
 </script>
+<style>
+/* отступы сообщений: от края экрана и от миниатюры с рамкой */
+#log#log,#dmLog#dmLog{padding-left:14px!important;padding-right:14px!important}
+#log#log .msg,#dmLog#dmLog .msg{column-gap:12px!important}
+#log#log .msg>.ava[class*="f-"],#dmLog#dmLog .msg>.ava[class*="f-"]{margin-left:6px!important;margin-right:6px!important}
+#log#log .msg.system,#dmLog#dmLog .msg.system{column-gap:0!important}
+</style>
 </body></html>
