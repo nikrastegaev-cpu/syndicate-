@@ -4633,4 +4633,64 @@ header #pageTitle::before{
 }
 </style>
 
+
+<style id="syndicate-voice-bubble-and-speed-clean-v23">
+/* Voice messages use the same compact bubble silhouette as ordinary chat messages. */
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) > .col > article,
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article:has(.voice-player){
+  padding:0!important;margin:14px 0 0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important;
+  overflow:visible!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:not(.me):has(.voice-player) .voice-player{
+  border-radius:18px 18px 18px 5px!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg.me:has(.voice-player) .voice-player{
+  border-radius:18px 18px 5px 18px!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) .voice-player{
+  position:relative!important;display:grid!important;
+  width:min(248px,68vw)!important;min-width:176px!important;
+  padding:9px 16px 8px 10px!important;box-sizing:border-box!important;
+  background:var(--other)!important;background-color:var(--other)!important;background-image:none!important;
+  color:var(--text)!important;border:0!important;outline:0!important;box-shadow:none!important;
+  overflow:visible!important;isolation:isolate!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg.me:has(.voice-player) .voice-player{
+  background:var(--mine)!important;background-color:var(--mine)!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:not(.me):has(.voice-player) .voice-player::after,
+:root[data-theme] :is(#log,#dmLog) .msg.me:has(.voice-player) .voice-player::after{
+  content:""!important;display:block!important;position:absolute!important;
+  bottom:0!important;width:9px!important;height:15px!important;
+  background:var(--other)!important;pointer-events:none!important;z-index:1!important;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 15'%3E%3Cpath d='M9 0C9 7 6 12 .8 13.5C-.3 14 0 15 1 15H9Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 15'%3E%3Cpath d='M9 0C9 7 6 12 .8 13.5C-.3 14 0 15 1 15H9Z'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+  left:-8px!important;right:auto!important;transform:none!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg.me:has(.voice-player) .voice-player::after{
+  left:auto!important;right:-8px!important;background:var(--mine)!important;transform:scaleX(-1)!important;
+}
+/* Playback speed is a bare inline control: strip button skin, including global hover/focus/active styles. */
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed:hover,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed:focus,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed:focus-visible,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed:active{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+  height:auto!important;min-height:0!important;margin:0 0 0 4px!important;padding:0!important;
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  color:inherit!important;border:0!important;border-radius:0!important;outline:0!important;
+  box-shadow:none!important;text-shadow:none!important;filter:none!important;
+  font:700 10px/1 Rubik,sans-serif!important;appearance:none!important;-webkit-appearance:none!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed::before,
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed::after{
+  content:none!important;display:none!important;background:none!important;box-shadow:none!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg .voice-player .voice-times .voice-speed:active{transform:none!important;opacity:.72!important}
+</style>
+
 </body></html>
