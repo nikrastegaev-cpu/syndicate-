@@ -2097,6 +2097,19 @@ const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.
 const vsDays=[['Понедельник',1],['Вторник',2],['Среда',3],['Четверг',4],['Пятница',5],['Суббота',6]];
 let vsScheduleCache=[];
 
+function memberRank(d,nick,person){
+  const ranks=d.ranks||{};
+  let value=Object.prototype.hasOwnProperty.call(ranks,nick)?ranks[nick]:undefined;
+  if(value===undefined){
+    const key=Object.keys(ranks).find(k=>String(k).trim().toLocaleLowerCase()===String(nick).trim().toLocaleLowerCase());
+    if(key!==undefined)value=ranks[key];
+  }
+  if(value===undefined||value===null||value==='')value=person?.rank??person?.role;
+  if((value===undefined||value===null||value==='')&&d.owner===true&&nick===d.nick)value=5;
+  if(typeof value==='object'&&value!==null)value=value.rank??value.value??value.role;
+  const match=String(value??'').match(/[1-5]/);
+  return match?Number(match[0]):null;
+}
 function renderRoster(d){
   const root=$('#rosterList');if(!root)return;
   const search=$('#rosterSearch'),presence=$('#rosterPresence');
@@ -2108,7 +2121,7 @@ function renderRoster(d){
   const expanded=new Set([...root.querySelectorAll('.roster-rank[open]')].map(section=>section.dataset.rank));
   const people=Array.isArray(d.people)?d.people:[];
   const ranks=d.ranks||{},frames=d.frames||{};
-  const ranked=people.map(p=>({...p,rank:Number(ranks[p.nick]||1)}));
+  const ranked=people.map(p=>({...p,rank:memberRank(d,p.nick,p)??1}));
   const leaders=ranked.filter(p=>p.rank===5).sort((a,b)=>a.nick.localeCompare(b.nick,'ru'));
   const leaderBox=el('div');leaderBox.className='roster-leaders';
   for(const person of leaders){
@@ -2365,8 +2378,8 @@ function render(d){
     }else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background=m.nick==='VS'?'linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)':'hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
     /* Ранг показываем компактной золотой обводкой, без общей прямоугольной подложки. */
-    const chatRank=Number((d.ranks||{})[m.nick]||0);
-    if(!system&&chatRank){const rankBadge=el('em','Р'+chatRank);rankBadge.className='chat-rank-outline';who.replaceChildren(rankBadge,document.createTextNode(m.nick));}
+    const chatRank=memberRank(d,m.nick,person);
+    if(!system&&chatRank){const rankBadge=el('em','Р'+chatRank);rankBadge.className='chat-rank-outline';rankBadge.setAttribute('aria-label','Ранг Р'+chatRank);who.replaceChildren(rankBadge,document.createTextNode(m.nick));}
     if(!system){ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);if(m.nick==='VS'&&d.owner===true){ava.title='Изменить аватар VS';ava.onclick=()=>$('#vsAvatarFile')?.click()}who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=()=>{const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)}};
     let body=m.body;const q=body.match(/^↩ (.*)\n/);
     if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
@@ -4070,4 +4083,11 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 /* Keep semantic green/red status indicators and artwork colors intact. */
 </style>
 
+
+<style id="syndicate-rank-badge-final-v10">
+/* The rank is a separate gold-outlined pill before the nickname; never a bar behind the name. */
+:root[data-theme] :is(#log,#dmLog) .msg .who{display:flex!important;align-items:center!important;gap:8px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--text)!important}
+:root[data-theme] :is(#log,#dmLog) .msg .who>.chat-rank-outline{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:36px!important;padding:2px 8px!important;border:1.5px solid #d9ad54!important;border-radius:999px!important;background:transparent!important;color:#f2c66d!important;font-size:12px!important;font-weight:900!important;line-height:1.35!important;box-shadow:inset 0 0 0 1px #d9ad5430,0 0 5px #d9ad5430!important}
+:root[data-theme="light"] :is(#log,#dmLog) .msg .who>.chat-rank-outline{color:#8a5a12!important;border-color:#b7832c!important;background:#fff9eb!important}
+</style>
 </body></html>
