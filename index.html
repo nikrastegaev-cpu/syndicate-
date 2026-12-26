@@ -3008,7 +3008,7 @@ const openDm=nick=>openDmTarget(nick,nick,false);
 const openGroup=(id,title)=>openDmTarget('group:'+id,title,true);
 const openDmTarget=(target,title,group)=>{
   dmContactsOpen=false;dmWith=target;dmSeen='';lastIn=null;
-  const p=panel('Назад'),head=el('div');head.className='dm-head';const heading=el('h3',title);if(!group){heading.style.cursor='pointer';heading.title='Открыть профиль';heading.onclick=()=>openMemberProfile(title)}head.append(heading);
+  const p=panel('Назад'),head=el('div');head.className='dm-head';const heading=el('h3',title);if(!group){const peer=personByNick(title),peerAvatar=el('div');peerAvatar.className='dm-peer-avatar';if(title==='VS')applyVsAvatar(peerAvatar,peer?.avatar);else if(peer?.avatar)peerAvatar.append(photo(peer.avatar));else peerAvatar.textContent=[...title][0]?.toUpperCase()||'?';if(peer?.frame)peerAvatar.classList.add('f-'+peer.frame);heading.style.cursor='pointer';heading.title='Открыть профиль';heading.onclick=()=>openMemberProfile(title);head.append(peerAvatar,heading)}else head.append(heading);
   if(group)head.append(el('small','Групповой чат'));
   const groupDelete=el('button','Удалить группу');groupDelete.type='button';groupDelete.id='dmDeleteGroup';groupDelete.className='dm-group-delete';groupDelete.hidden=true;
   groupDelete.onclick=async()=>{if(!confirm('Удалить группу и всю историю сообщений для всех участников?'))return;groupDelete.disabled=true;try{const{error}=await db.rpc('dm_group_delete',{p_code:code,p_group:target.slice(6)});if(error)throw error;p.remove();dmWith=null;dmSeen='';await dmPoll()}catch(e){say('Не удалось удалить группу: '+e.message);groupDelete.disabled=false}};
@@ -4870,4 +4870,47 @@ body::-webkit-scrollbar,
 }
 </style>
 
+
+<style id="syndicate-dm-peer-header-and-recording-pill-v28">
+/* Compact direct-message header: avatar sits inside the same name plate. */
+#dm>.dm-head:not(.dm-navigation){
+  display:flex!important;align-items:center!important;gap:8px!important;
+  min-height:38px!important;height:auto!important;box-sizing:border-box!important;
+  padding:4px 9px!important;border-radius:12px!important;
+}
+#dm>.dm-head:not(.dm-navigation) .dm-peer-avatar{
+  position:relative;display:grid;place-items:center;flex:0 0 30px;
+  width:30px;height:30px;min-width:30px;box-sizing:border-box;
+  overflow:hidden;border-radius:50%;background:#173d63;color:#fff;
+  font-size:13px;font-weight:800;line-height:1;
+}
+#dm>.dm-head:not(.dm-navigation) .dm-peer-avatar img{
+  display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;
+}
+#dm>.dm-head:not(.dm-navigation) .dm-peer-avatar.vs-avatar{border-radius:8px}
+#dm>.dm-head:not(.dm-navigation) h3{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:15px!important;line-height:1.15!important;
+}
+/* Recording feedback is a compact capsule, never a rectangular bubble with a tail. */
+#dm #dmStatus:empty{display:none!important}
+#dm:has(.dm-record.recording) #dmStatus,
+#dm:has(.dm-record.locked) #dmStatus{
+  display:inline-flex!important;align-self:flex-start;align-items:center;
+  width:fit-content;max-width:calc(100% - 8px);box-sizing:border-box;
+  margin:0 4px!important;padding:6px 12px!important;
+  border:1px solid #e78d98!important;border-radius:999px!important;
+  background:#713544!important;color:#fff!important;
+  font-size:11px!important;line-height:1.25!important;
+  white-space:normal!important;box-shadow:none!important;
+}
+#dm:has(.dm-record.locked) #dmStatus{
+  border-color:#8ce0b6!important;background:#15583f!important;
+}
+#dm .dm-voice-extra{border-radius:999px!important;padding:7px 14px!important}
+@media(max-width:480px){
+  #dm>.dm-head:not(.dm-navigation){min-height:36px!important;padding:3px 8px!important}
+  #dm>.dm-head:not(.dm-navigation) .dm-peer-avatar{width:28px;height:28px;flex-basis:28px;min-width:28px}
+}
+</style>
 </body></html>
