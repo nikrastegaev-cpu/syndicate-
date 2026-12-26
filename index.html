@@ -2097,6 +2097,29 @@ function memberRank(d,nick,person){
   const match=String(value??'').match(/[1-5]/);
   return match?Number(match[0]):null;
 }
+let rosterArm=null;
+function rankCell(d,row,person,rank){
+const cell=el('div');cell.className='roster-cell';cell.append(row);
+if(d.owner!==true||person.nick===d.nick||person.nick==='VS')return cell;
+const bar=el('div');bar.className='rank-actions';
+for(const [to,sign,word] of [[rank+1,'▲','Повысить'],[rank-1,'▼','Понизить']]){
+if(to<1||to>4)continue;
+const armed=rosterArm&&rosterArm.nick===person.nick&&rosterArm.to===to&&Date.now()<rosterArm.until;
+const b=el('button',armed?'✓ В Р'+to+'?':sign+' '+word);b.type='button';b.className=(to>rank?'up':'down')+(armed?' armed':'');
+b.onclick=()=>{
+if(!(rosterArm&&rosterArm.nick===person.nick&&rosterArm.to===to&&Date.now()<rosterArm.until)){
+rosterArm={nick:person.nick,to,until:Date.now()+4000};
+bar.querySelectorAll('button').forEach(x=>{x.classList.remove('armed');x.textContent=x.dataset.label});
+b.classList.add('armed');b.textContent='✓ В Р'+to+'?';
+setTimeout(()=>{if(b.classList.contains('armed')&&(!rosterArm||Date.now()>=rosterArm.until)){b.classList.remove('armed');b.textContent=b.dataset.label}},4100);return;
+}
+rosterArm=null;bar.querySelectorAll('button').forEach(x=>x.disabled=true);
+api('rank',{id:person.nick,rank:to}).catch(()=>{bar.querySelectorAll('button').forEach(x=>x.disabled=false);b.classList.remove('armed');b.textContent='Не вышло, ещё раз'});
+};
+b.dataset.label=sign+' '+word;bar.append(b);
+}
+cell.append(bar);return cell;
+}
 function renderRoster(d){
   const root=$('#rosterList');if(!root)return;
   const search=$('#rosterSearch'),presence=$('#rosterPresence');
@@ -2125,7 +2148,7 @@ function renderRoster(d){
   for(const rank of [4,3,2,1]){
     const members=ranked.filter(p=>p.rank===rank).sort((a,b)=>a.nick.localeCompare(b.nick,'ru'));
     const section=el('details');section.className='roster-rank';section.dataset.rank=String(rank);section.open=expanded.has(String(rank));
-    const summary=el('summary');summary.append(el('span','Р'+rank),el('small',members.length+' '+(members.length===1?'участник':members.length>=2&&members.length<=4?'участника':'участников')));
+    const summary=el('summary');summary.append(el('span','Р'+rank),el('small',members.length+' '+(members.length===1?'участник':members.length>=2&&members.length<=4?'участника':'участников')+' · в сети '+members.filter(p=>p.online).length));
     const list=el('div');list.className='roster-list';
     for(const person of members){
       const row=el('button');row.type='button';row.className='roster-person roster-entry';
@@ -2137,7 +2160,7 @@ function renderRoster(d){
       const meta=el('small');meta.className=person.online?'roster-online':'roster-offline';
       meta.append(el('i',person.online?'●':'○'),document.createTextNode(person.online?' В сети':' Не в сети'));
       info.append(nickname,meta);
-      row.append(avatar,info);row.onclick=()=>openMemberProfile(person.nick);list.append(row);
+      row.append(avatar,info);row.onclick=()=>openMemberProfile(person.nick);list.append(rankCell(d,row,person,rank));
     }
     if(!members.length)list.append(el('small','Пока нет участников этого ранга.'));
     section.append(summary,list);groups.append(section);
@@ -5134,5 +5157,22 @@ setInterval(()=>{const l=document.getElementById('newsList');if(!document.hidden
 #roster#roster#roster .roster-person-info{display:flex!important;flex-direction:column!important;align-items:center!important}
 #roster#roster#roster .roster-list .ava[class*="f-"]{width:76px!important;height:76px!important;min-width:76px!important;flex:0 0 76px!important;margin:52px 0 48px!important}
 @media(prefers-reduced-motion:reduce){[class*="f-"]::before{animation:none!important}}
+</style>
+<style>
+/* Вкладки рангов: компактная сетка */
+#roster#roster#roster .roster-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:8px!important}
+.roster-rank:not([open])>.roster-list{display:none!important}
+#roster#roster#roster .roster-list .roster-cell{display:flex;flex-direction:column;justify-content:space-between;min-width:0;border:1px solid var(--line,#33465c);border-radius:14px;padding:6px}
+#roster#roster#roster .roster-list .roster-cell:has(>.roster-entry[hidden]){display:none}
+#roster#roster#roster .roster-list .roster-cell:only-child{grid-column:1/-1}
+#roster#roster#roster .roster-list .roster-person{padding:2px!important;margin:0!important;min-height:0!important;flex:1}
+#roster#roster#roster .roster-list .roster-person strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#roster#roster#roster .roster-list .roster-person-info{max-width:100%;min-width:0}
+#roster#roster#roster .roster-list .ava{width:60px!important;height:60px!important;min-width:60px!important;flex:0 0 60px!important;margin:8px 0!important}
+#roster#roster#roster .roster-list .ava[class*="f-"]{width:56px!important;height:56px!important;min-width:56px!important;flex:0 0 56px!important;margin:34px 0 32px!important}
+#roster#roster#roster .roster-list .rank-actions{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+#roster#roster#roster .roster-list .rank-actions button{width:100%;min-height:34px;margin:0;padding:4px;border-radius:9px;font-size:12px;font-weight:800;background:transparent!important;border:1px solid #3f9c6d!important;color:#3fbf7f!important}
+#roster#roster#roster .roster-list .rank-actions button.down{border-color:#a8606a!important;color:#e0808a!important}
+#roster#roster#roster .roster-list .rank-actions button.armed{background:#d99b37!important;border-color:#d99b37!important;color:#14100a!important}
 </style>
 </body></html>
