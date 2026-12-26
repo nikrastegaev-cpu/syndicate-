@@ -3729,4 +3729,79 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 :root[data-theme] body:has(#home:not([hidden])) #home .tiles button:after{opacity:0!important}
 </style>
 
+
+<style id="syndicate-theme-final-surfaces-v6">
+/* Final theme pass: replace legacy fixed blue surfaces across every main screen. */
+:root[data-theme] html,:root[data-theme] body,
+:root[data-theme] body.chat,
+:root[data-theme] body:has(#home:not([hidden])) main,
+:root[data-theme] body.chat main,
+:root[data-theme] :is(#home,#news,#chat,#profile,#adm,#faq,#roster,#vs,#dm,#contacts,#union,#headquarters,#settingsPage,#profileHome,#framesPage){
+ background:var(--bg)!important;background-color:var(--bg)!important;background-image:none!important;color:var(--text)!important
+}
+/* Profile and settings: no fixed blue panels behind controls. */
+:root[data-theme] #profile :is(#settingsPage,#profileHome,#framesPage),
+:root[data-theme] #profile .settings-group,
+:root[data-theme] #profile .settings-group .opts,
+:root[data-theme] #profile .settings-group .recovery-notice{
+ background:var(--card)!important;background-color:var(--card)!important;background-image:none!important;
+ color:var(--text)!important;border-color:var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] #profile .settings-group .opts{padding:8px;border:1px solid var(--line)!important;border-radius:14px}
+:root[data-theme] #profile .settings-group .opts>*{
+ background:var(--surface2)!important;background-color:var(--surface2)!important;background-image:none!important;
+ color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important
+}
+/* Chat tabs, pinned VS strip, conversation background and composer. */
+:root[data-theme] body.chat #chat>.tabs,
+:root[data-theme] body.chat #chat>.tabs button,
+:root[data-theme] body.chat #pinnedNotice,
+:root[data-theme] body.chat #pinnedNotice .pin-head,
+:root[data-theme] body.chat #pinnedNotice .pin-body,
+:root[data-theme] body.chat #cf{
+ background:var(--card)!important;background-color:var(--card)!important;background-image:none!important;
+ color:var(--text)!important;border-color:var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] body.chat #chat>.tabs button.on{
+ background:var(--surface2)!important;color:var(--text)!important;border-color:var(--acc)!important
+}
+:root[data-theme] body.chat :is(#log,#dmLog){
+ background:var(--chat)!important;background-color:var(--chat)!important;background-image:none!important;color:var(--text)!important
+}
+:root[data-theme] body.chat :is(#log,#dmLog) .msg article,
+:root[data-theme] body.chat :is(#log,#dmLog) article{
+ background:var(--other)!important;background-color:var(--other)!important;background-image:none!important;
+ color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] body.chat :is(#log,#dmLog) .msg.me article,
+:root[data-theme] body.chat :is(#log,#dmLog) article.me{
+ background:var(--mine)!important;background-color:var(--mine)!important;background-image:none!important;
+ color:var(--text)!important;border:1px solid var(--line)!important
+}
+:root[data-theme] body.chat #cf .row input[name=body]{
+ background:var(--control)!important;background-color:var(--control)!important;background-image:none!important;
+ color:var(--text)!important;border-color:var(--line)!important
+}
+:root[data-theme] body.chat #cf .row input[name=body]::placeholder{color:var(--mute)!important}
+:root[data-theme] body.chat #cf .row .main{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+/* The fixed legacy blue nav and all its active states now follow the selected palette. */
+:root[data-theme] nav{
+ background:var(--nav-bg)!important;background-color:var(--card)!important;background-image:none!important;
+ color:var(--text)!important;border-color:var(--line)!important;box-shadow:var(--shadow)!important
+}
+:root[data-theme] nav button{background:transparent!important;background-image:none!important;color:var(--mute)!important;border-color:transparent!important}
+:root[data-theme] nav button.on{background:var(--surface2)!important;color:var(--acc)!important;border-color:var(--line)!important;box-shadow:none!important}
+/* Union inner cards: all text-bearing slabs use the same selected surface. */
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-leader,
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-stat,
+:root[data-theme] body:has(#home:not([hidden])) #home #hNews{
+ background:var(--surface)!important;background-color:var(--surface)!important;background-image:none!important;
+ color:var(--text)!important;border-color:var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-leader>div:not(.ava){background:transparent!important;color:var(--text)!important}
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-leader small,
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-leader strong,
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-stat *{color:var(--text)!important}
+</style>
+
 </body></html>
