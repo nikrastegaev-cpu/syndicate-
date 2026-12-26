@@ -3303,7 +3303,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
     const keepNick=action==='profile'?f.elements.nick?.value:null;f.reset();if(action==='profile'&&f.elements.nick){f.elements.nick.value=keepNick||'';$('#nickEdit').hidden=true;$('#profileNickRow').hidden=false}delete f.dataset.editId;
     if(action==='news'){button.textContent='Опубликовать';$('#newsCancelEdit').hidden=true}
     say(action==='chat'?'':t('Готово.'));
-    if(action==='chat')$('#log').scrollTop=1e9;
+    if(action==='chat'){$('#cf [name=body]')?.blur();$('#log').scrollTop=1e9;}
     if(d.code){const l=$('#link');l.hidden=false;l.value=location.origin+location.pathname+'#'+d.code;l.select();navigator.clipboard&&navigator.clipboard.writeText(l.value).catch(()=>{});say(t('Скопируйте ссылку и отправьте лично союзнику.'))}
   }catch(e){say(e?.message==='taken'?t('Этот ник уже занят.'):e?.message==='nick_cooldown'?'Имя можно менять только один раз в 24 часа.':e?.message==='game_id_immutable'?'Игровой ID нельзя изменить.':t('Не получилось')+': '+(e?.message||'📷'))}
   finally{button.disabled=false}
