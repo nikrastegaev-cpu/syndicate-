@@ -4095,5 +4095,46 @@ html:root[data-theme],html[data-theme] body:is(#a#b#c,*),html[data-theme] body:i
 :root[data-theme="light"] body #home .hero .flag{color:var(--text)!important;text-shadow:none!important}
 :root[data-theme="light"] #syndicate-bottom-nav#syndicate-bottom-nav .nav-item.on{background:#dce8f2!important}
 :root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg>button.who{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+/* compact rank next to nickname */
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg>.who{gap:5px!important;padding:0 2px 3px!important}
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg>.who>.chat-rank-outline{min-width:0!important;margin:0!important;padding:0 5px!important;font-size:9.5px!important;line-height:13px!important;border-width:1px!important;box-shadow:none!important}
+/* bubble and tail are one solid shape: same fill, no outline at the joint */
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg:not(.system) article,
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg:not(.system) article .voice-player{border:0!important}
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg:not(.system) article:not(:has(.voice-player))::after{filter:none!important;background:inherit!important}
+:root[data-theme="light"] :is(#log,#dmLog):is(#a#b#c,*) .msg:not(.system) article{filter:drop-shadow(0 1px 1.5px #1d334730);box-shadow:none!important}
+:root[data-theme] #roster:is(#a#b#c,*) .roster-heading p{color:var(--mute)!important}
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg:not(.system):not(.me) article:not(:has(.voice-player))::after{left:-8px!important}
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg.me:not(.system) article:not(:has(.voice-player))::after{right:-8px!important}
+/* roster counters follow the theme */
+:root[data-theme] #roster:is(#a#b#c,*) .roster-overview{background:transparent!important;border:0!important;box-shadow:none!important}
+:root[data-theme] #roster:is(#a#b#c,*) .roster-overview>div{background:var(--surface)!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--text)!important}
+:root[data-theme] #roster:is(#a#b#c,*) .roster-overview>div :is(strong,small){color:var(--text)!important}
+/* no rectangle behind the pinned message */
+:root[data-theme] #pinnedNotice:is(#a#b#c,*),:root[data-theme] body.chat #pinnedNotice:is(#a#b#c,*){background:transparent!important;border:0!important;box-shadow:none!important}
+/* no rectangles behind the conversation list */
+:root[data-theme] #dm:is(#a#b#c,*) :is(.dm-list,.dm-conversation-row){background:transparent!important;border:0!important;box-shadow:none!important}
+:root[data-theme] #dm:is(#a#b#c,*) #dmLog:has(.dm-list){background:transparent!important;border:0!important;box-shadow:none!important}
+/* dialog input bar follows the theme */
+:root[data-theme] #dm#dm:is(#a#b#c,*)>form{background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:none!important}
+:root[data-theme] #dm#dm:is(#a#b#c,*)>form>input:not([type=file]){background:var(--control)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+:root[data-theme] #dm#dm:is(#a#b#c,*)>form>input::placeholder{color:var(--mute)!important}
+:root[data-theme] #dm#dm:is(#a#b#c,*)>form>:is(label,button:not(.main):not(.recording):not(.locked)){background:var(--surface2)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:none!important;color:var(--text)!important}
+:root[data-theme] #dm#dm:is(#a#b#c,*)>form>button.main{background:var(--acc)!important;border-color:var(--acc)!important;box-shadow:none!important;color:#fff!important}
+:root[data-theme] #dm#dm:is(#a#b#c,*)>form>.dm-record:not(.recording):not(.locked) svg{stroke:var(--text)!important}
+/* reaction pills */
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg article .rc:not(.rp) button{background:var(--surface2)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+:root[data-theme] :is(#log,#dmLog):is(#a#b#c,*) .msg article .rc:not(.rp) button.my{border-color:var(--acc)!important}
+/* pinned message: no box behind the pill */
+:root[data-theme] #pinnedNotice:is(#a#b#c#d,*){background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+/* private messages list: no square boxes behind the cards */
+:root[data-theme] #dm:is(#a#b#c#d,*) :is(.dm-list,.dm-conversation-row){background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+:root[data-theme] #dm:is(#a#b#c#d,*) .vs-mark{color:#fff!important}
+/* dialog composer follows the theme */
+:root[data-theme] #dm:is(#a#b#c#d,*)>form{background:var(--card)!important;background-image:none!important;border:1px solid var(--line)!important;box-shadow:none!important}
+:root[data-theme] #dm:is(#a#b#c#d,*)>form>input:not([type=file]){background:var(--control)!important;background-image:none!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+:root[data-theme] #dm:is(#a#b#c#d,*)>form>input::placeholder{color:var(--mute)!important}
+:root[data-theme] #dm:is(#a#b#c#d,*)>form>:is(label,.dm-emoji,.dm-record:not(.recording):not(.locked)){background:var(--surface2)!important;background-image:none!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+:root[data-theme] #dm:is(#a#b#c#d,*)>form>button.main{background:var(--acc)!important;background-image:none!important;color:#fff!important;border:1px solid var(--acc)!important;box-shadow:none!important}
 </style>
 </body></html>
