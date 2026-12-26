@@ -2341,7 +2341,7 @@ body nav button:active .nav-icon{transform:scale(.92)}
 </nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.1.1</small>
 <p id="status" role="status"></p>
 
-<section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="settingsOpen" class="frames-open">⚙️ Настройки <span>›</span></button></div><div id="settingsPage" hidden><button type="button" id="settingsBack" class="frames-back">‹ Назад в профиль</button><h3 class="settings-title">Настройки</h3><a class="apk-download apk-download-settings" href="https://github.com/nikrastegaev-cpu/nikrastegaev-cpu.github.io/releases/latest/download/Syndicate.apk" download>⬇️ Скачать APK для Android</a><button type="button" id="updateApp" class="main" style="width:100%;margin-top:12px">🔄 Проверить и установить обновления</button><small id="updateStatus" hidden style="display:block;margin-top:7px"></small><form id="passwordForm"><small id="passwordLabel">Смена пароля для входа с других устройств</small><input name="currentPassword" type="password" required minlength="8" maxlength="72" autocomplete="current-password" placeholder="Текущий пароль"><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Новый пароль (минимум 8 символов)"><button class="main">Сменить пароль</button></form><div class="recovery-notice"><strong>🔐 Код восстановления аккаунта</strong><small id="recoveryHelp">Создайте и сохраните этот код отдельно от пароля. Он понадобится, если вы забудете пароль и захотите вернуть доступ к аккаунту. Без кода восстановить доступ самостоятельно не получится.</small></div><button type="button" id="createRecoveryCode" style="width:100%;margin-top:8px">Создать код восстановления</button><div id="recoveryCodeBox" hidden><code id="recoveryCode"></code><button type="button" id="copyRecoveryCode">Копировать код</button></div><button type="button" id="installApp" class="main" style="width:100%;margin-top:12px">＋ Добавить на экран домой</button><button type="button" id="theme" style="width:100%;margin-top:12px"></button><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button type="button" id="push" class="main" style="width:100%;margin-top:12px" hidden></button><button type="button" id="pushTest" style="width:100%;margin-top:8px" hidden>🔔 Отправить тестовое уведомление</button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">🏆 Секретная коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div></section>
+<section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="settingsOpen" class="frames-open">⚙️ Настройки <span>›</span></button></div><div id="settingsPage" hidden><button type="button" id="settingsBack" class="frames-back">‹ Назад в профиль</button><h3 class="settings-title">Настройки</h3><div class="recovery-notice" id="serverConnection" style="margin-top:10px"><strong>🌐 Сервер подключения</strong><select id="serverMode" aria-label="Сервер подключения" style="display:block;width:100%;margin:10px 0;padding:11px;border-radius:10px"><option value="auto">Автоматически (рекомендуется)</option><option value="direct">Основной сервер</option><option value="relay">Резервный сервер</option></select><small id="serverStatus" style="display:block;margin:6px 0">Определяем маршрут…</small><button type="button" id="serverCheck" class="secondary" style="width:100%">Проверить соединение</button></div><a class="apk-download apk-download-settings" href="https://github.com/nikrastegaev-cpu/nikrastegaev-cpu.github.io/releases/latest/download/Syndicate.apk" download>⬇️ Скачать APK для Android</a><button type="button" id="updateApp" class="main" style="width:100%;margin-top:12px">🔄 Проверить и установить обновления</button><small id="updateStatus" hidden style="display:block;margin-top:7px"></small><form id="passwordForm"><small id="passwordLabel">Смена пароля для входа с других устройств</small><input name="currentPassword" type="password" required minlength="8" maxlength="72" autocomplete="current-password" placeholder="Текущий пароль"><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Новый пароль (минимум 8 символов)"><button class="main">Сменить пароль</button></form><div class="recovery-notice"><strong>🔐 Код восстановления аккаунта</strong><small id="recoveryHelp">Создайте и сохраните этот код отдельно от пароля. Он понадобится, если вы забудете пароль и захотите вернуть доступ к аккаунту. Без кода восстановить доступ самостоятельно не получится.</small></div><button type="button" id="createRecoveryCode" style="width:100%;margin-top:8px">Создать код восстановления</button><div id="recoveryCodeBox" hidden><code id="recoveryCode"></code><button type="button" id="copyRecoveryCode">Копировать код</button></div><button type="button" id="installApp" class="main" style="width:100%;margin-top:12px">＋ Добавить на экран домой</button><button type="button" id="theme" style="width:100%;margin-top:12px"></button><div class="opts"><select id="lang" aria-label="Language"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd"></button></div><button type="button" id="push" class="main" style="width:100%;margin-top:12px" hidden></button><button type="button" id="pushTest" style="width:100%;margin-top:8px" hidden>🔔 Отправить тестовое уведомление</button><small id="hint" hidden></small><button type="button" id="out" style="width:100%;margin-top:12px">🚪 Выйти</button></div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">🏆 Секретная коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div></section>
 <section id="home">
 <div class="home-brand"><strong>🌲 СОЮЗ</strong></div>
 <div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div class="home-leader"><div class="ava" id="hLeaderAvatar">👑</div><div><small>Лидер союза</small><strong id="hMe"></strong></div></div><div class="home-stat" id="hMembers"></div><div class="home-stat" id="hOnline"></div></div></div>
@@ -2411,9 +2411,13 @@ const URL_DB="https://brtrtmszenajmdxzthgn.supabase.co";
 const KEY="sb_publishable_H4V6qd6vsuNrx36UaeeNuQ_3-Qgg6ZB"; // только anon / publishable, НЕ service_role
 
 const RELAY_DB="https://syndicate-relay.onrender.com";
+const ROUTE_PREF_KEY='syndicate-server-mode';
 const nativeFetch=window.fetch.bind(window);
-let routeMode='direct',routeCheckedAt=0,routeProbe=null;
+let routePreference='auto';
+try{const saved=localStorage.getItem(ROUTE_PREF_KEY);if(['auto','direct','relay'].includes(saved))routePreference=saved}catch(_){}
+let routeMode=routePreference==='relay'?'relay':'direct',routeCheckedAt=0,routeProbe=null;
 async function checkDirectRoute(){
+  if(routePreference!=='auto'){routeMode=routePreference==='relay'?'relay':'direct';return routeMode}
   if(routeProbe)return routeProbe;
   routeProbe=(async()=>{
     const started=performance.now();
@@ -2434,6 +2438,52 @@ async function checkDirectRoute(){
   })();
   return routeProbe;
 }
+function updateServerStatus(extra){
+  const server=routeMode==='relay'?'Резервный':'Основной';
+  const mode=routePreference==='auto'?'автоматически':'выбран вручную';
+  const message=extra||('Сейчас используется '+server.toLowerCase()+' сервер · '+mode+'.');
+  ['serverStatus','loginServerStatus'].forEach(id=>{const node=document.getElementById(id);if(node)node.textContent=message});
+}
+function serverAccessControl(){
+  const wrap=el('div');wrap.className='recovery-notice';wrap.style.margin='12px 0';
+  const heading=el('strong','🌐 Сервер подключения');
+  const select=el('select');select.id='loginServerMode';select.setAttribute('aria-label','Сервер подключения');select.style.cssText='display:block;width:100%;margin:10px 0;padding:11px;border-radius:10px';
+  [['auto','Автоматически (рекомендуется)'],['direct','Основной сервер'],['relay','Резервный сервер']].forEach(([value,label])=>{const option=el('option',label);option.value=value;select.append(option)});
+  select.value=routePreference;select.addEventListener('change',()=>applyServerPreference(select.value));
+  const status=el('small');status.id='loginServerStatus';status.style.display='block';status.style.margin='6px 0';
+  const button=el('button','Проверить соединение');button.type='button';button.className='secondary';button.style.width='100%';button.onclick=()=>checkSelectedServer('loginServerStatus');
+  wrap.append(heading,select,status,button);
+  if(routePreference==='auto'&&!routeCheckedAt)checkDirectRoute().then(()=>updateServerStatus());
+  updateServerStatus();
+  return wrap;
+}
+async function applyServerPreference(value){
+  if(!['auto','direct','relay'].includes(value))return;
+  routePreference=value;
+  try{localStorage.setItem(ROUTE_PREF_KEY,value)}catch(_){}
+  if(value==='auto'){routeCheckedAt=0;await checkDirectRoute()}
+  else{routeMode=value;routeCheckedAt=Date.now()}
+  ['serverMode','loginServerMode'].forEach(id=>{const select=document.getElementById(id);if(select)select.value=value});
+  updateServerStatus();
+}
+async function checkSelectedServer(statusId='serverStatus'){
+  const node=document.getElementById(statusId);
+  if(node)node.textContent='Проверяем соединение…';
+  if(routePreference==='auto'){
+    routeCheckedAt=0;await checkDirectRoute();
+    updateServerStatus('Автоматический выбор: '+(routeMode==='relay'?'резервный':'основной')+' сервер.');
+    return;
+  }
+  const base=routePreference==='relay'?RELAY_DB:URL_DB;
+  const controller=new AbortController(),started=performance.now();
+  const timeout=setTimeout(()=>controller.abort(),5000);
+  try{
+    const response=await nativeFetch(base+'/auth/v1/health',{method:'GET',headers:{apikey:KEY},cache:'no-store',signal:controller.signal});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    updateServerStatus('Соединение с '+(routePreference==='relay'?'резервным':'основным')+' сервером есть · '+Math.round(performance.now()-started)+' мс.');
+  }catch(_){updateServerStatus('Нет ответа от '+(routePreference==='relay'?'резервного':'основного')+' сервера. Можно выбрать другой режим.')}
+  finally{clearTimeout(timeout)}
+}
 async function syndicateFetch(input,init){
   let original,method;
   try{
@@ -2443,22 +2493,20 @@ async function syndicateFetch(input,init){
   let target;
   try{target=new URL(original,location.href)}catch(_){return nativeFetch(input,init)}
   if(target.origin!==URL_DB)return nativeFetch(input,init);
-  // Push management calls (VAPID key, subscribe/unsubscribe, test and send)
-  // always use the relay. This avoids losing POST requests during a direct/relay
-  // switch; the browser's actual Web Push delivery remains in sw.js.
+  // Push management calls continue to use the relay, matching the website's existing routing.
   const isPushEndpoint=target.pathname==='/functions/v1/push';
-  if(!isPushEndpoint&&(!routeCheckedAt||Date.now()-routeCheckedAt>30000))await checkDirectRoute();
-  const usingRelay=isPushEndpoint||routeMode==='relay';
+  if(!isPushEndpoint&&routePreference==='auto'&&(!routeCheckedAt||Date.now()-routeCheckedAt>30000)){await checkDirectRoute();updateServerStatus()}
+  const usingRelay=isPushEndpoint||routePreference==='relay'||(routePreference==='auto'&&routeMode==='relay');
   if(usingRelay)target=new URL(target.pathname+target.search,RELAY_DB);
   const request=input instanceof Request?(usingRelay?new Request(target.href,input):input):target.href;
   const started=performance.now();
   try{
     const response=await nativeFetch(request,init);
-    if(!usingRelay&&!response.ok&&response.status>=500){
-      routeMode='relay';routeCheckedAt=Date.now();
+    if(routePreference==='auto'&&!usingRelay&&!response.ok&&response.status>=500){
+      routeMode='relay';routeCheckedAt=Date.now();updateServerStatus();
       if(method==='GET'||method==='HEAD'){
         const fallback=new URL(original,location.href);
-        fallback.hostname=new URL(RELAY_DB).hostname;
+        fallback.protocol=new URL(RELAY_DB).protocol;fallback.host=new URL(RELAY_DB).host;
         const retry=await nativeFetch(fallback.href,init);
         window.__syndicateRouteLastSwitchMs=Math.round(performance.now()-started);
         return retry;
@@ -2466,12 +2514,11 @@ async function syndicateFetch(input,init){
     }
     return response;
   }catch(error){
-    if(!usingRelay){
-      routeMode='relay';routeCheckedAt=Date.now();
+    if(routePreference==='auto'&&!usingRelay){
+      routeMode='relay';routeCheckedAt=Date.now();updateServerStatus();
       if(method==='GET'||method==='HEAD'){
         const fallback=new URL(original,location.href);
-        fallback.protocol=new URL(RELAY_DB).protocol;
-        fallback.host=new URL(RELAY_DB).host;
+        fallback.protocol=new URL(RELAY_DB).protocol;fallback.host=new URL(RELAY_DB).host;
         const retry=await nativeFetch(fallback.href,init);
         window.__syndicateRouteLastSwitchMs=Math.round(performance.now()-started);
         return retry;
@@ -2494,6 +2541,13 @@ const say=t=>{
     if(token===statusMessageToken&&status.textContent===t)status.textContent='';
   },5000);
 };
+const serverModeControl=$('#serverMode');
+if(serverModeControl){
+  serverModeControl.value=routePreference;
+  serverModeControl.addEventListener('change',()=>applyServerPreference(serverModeControl.value));
+  $('#serverCheck')?.addEventListener('click',checkSelectedServer);
+  updateServerStatus();
+}
 let frameUnlockToastTimer=0;
 function showFrameUnlockToast(name,goal,icon,extra=0){
   let style=document.getElementById('frameUnlockToastStyle');
@@ -2731,7 +2785,7 @@ function join(){
       say(t(msg==='taken'?'Этот ник уже занят.':msg==='game_id_taken'?'Этот игровой ID уже зарегистрирован.':msg==='game_id_required'?'Укажите игровой ID (от 3 до 40 символов).':msg==='invite'?'Ссылка больше не действует.':msg==='password_length'?'Пароль должен содержать не менее 8 символов.':'Не получилось')+(msg&& !['taken','game_id_taken','game_id_required','invite','password_length'].includes(msg)?': '+msg:''));
     }finally{b.disabled=false}
   };
-  document.querySelector('main').replaceChildren(el('h3',t('Регистрация в Syndicate')),f,$('#status'));
+  document.querySelector('main').replaceChildren(el('h3',t('Регистрация в Syndicate')),serverAccessControl(),f,$('#status'));
 }
 const paste=()=>{const i=el('input');i.placeholder=t('Вставьте ссылку-приглашение');i.style.width='100%';i.onchange=()=>{const c=i.value.trim().split('#').pop();if(c)location.hash=c};return i};
 const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main');
@@ -2748,7 +2802,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
     if(data?.ok&&data.code){if(remember.checked)localStorage.setItem('lastLoginId',n.value.trim());persistAuth(data.code,remember.checked);location.hash=data.code;return}
     say(t(data?.error==='login_locked'?'Слишком много попыток. Попробуйте через 15 минут.':'Неверный игровой ID или пароль.'));
   }catch(err){say(t('Не получилось')+': '+(err?.message||''))}finally{b.disabled=false}};
-  const forgot=el('button','Забыли пароль?');forgot.type='button';forgot.className='secondary';forgot.style.width='100%';forgot.onclick=()=>{const reset=el('form'),game=el('input'),recovery=el('input'),next=el('input'),submit=el('button','Сбросить пароль'),back=el('button','Назад ко входу');game.placeholder='Игровой ID';game.required=true;game.autocomplete='username';recovery.placeholder='Код восстановления';recovery.required=true;recovery.autocomplete='one-time-code';next.type='password';next.placeholder='Новый пароль (минимум 8 символов)';next.minLength=8;next.maxLength=72;next.required=true;next.autocomplete='new-password';submit.className='main';back.type='button';back.onclick=()=>lock();reset.append(game,recovery,next,submit);reset.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;try{const{data,error}=await supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS).rpc('reset_camp_password',{p_game_id:game.value.trim(),p_recovery_code:recovery.value.trim(),p_new_password:next.value});if(error)throw error;if(data!==true)throw new Error('Не удалось подтвердить код. Проверьте ID и код восстановления; после нескольких ошибок вход временно блокируется.');say('Пароль обновлён. Теперь войдите с новым паролем.');lock()}catch(err){say(err?.message||'Не удалось восстановить пароль.')}finally{submit.disabled=false}};m.replaceChildren(el('h3','Восстановление пароля'),el('p','Введите игровой ID, сохранённый код восстановления и новый пароль.'),reset,back,$('#status'));game.focus()};m.replaceChildren(el('h3',t('Вход в Syndicate')),f,forgot,el('p',t('Есть приглашение? Вставьте ссылку ниже.')),paste(),$('#status'));
+  const forgot=el('button','Забыли пароль?');forgot.type='button';forgot.className='secondary';forgot.style.width='100%';forgot.onclick=()=>{const reset=el('form'),game=el('input'),recovery=el('input'),next=el('input'),submit=el('button','Сбросить пароль'),back=el('button','Назад ко входу');game.placeholder='Игровой ID';game.required=true;game.autocomplete='username';recovery.placeholder='Код восстановления';recovery.required=true;recovery.autocomplete='one-time-code';next.type='password';next.placeholder='Новый пароль (минимум 8 символов)';next.minLength=8;next.maxLength=72;next.required=true;next.autocomplete='new-password';submit.className='main';back.type='button';back.onclick=()=>lock();reset.append(game,recovery,next,submit);reset.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;try{const{data,error}=await supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS).rpc('reset_camp_password',{p_game_id:game.value.trim(),p_recovery_code:recovery.value.trim(),p_new_password:next.value});if(error)throw error;if(data!==true)throw new Error('Не удалось подтвердить код. Проверьте ID и код восстановления; после нескольких ошибок вход временно блокируется.');say('Пароль обновлён. Теперь войдите с новым паролем.');lock()}catch(err){say(err?.message||'Не удалось восстановить пароль.')}finally{submit.disabled=false}};m.replaceChildren(el('h3','Восстановление пароля'),el('p','Введите игровой ID, сохранённый код восстановления и новый пароль.'),reset,back,$('#status'));game.focus()};m.replaceChildren(el('h3',t('Вход в Syndicate')),serverAccessControl(),f,forgot,el('p',t('Есть приглашение? Вставьте ссылку ниже.')),paste(),$('#status'));
 };
 
 if(!code)lock();
