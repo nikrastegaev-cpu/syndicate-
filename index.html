@@ -2298,11 +2298,12 @@ function render(d){
           const{error}=await db.rpc('delete_news_comment',{p_code:code,p_id:c.id});
           if(error){del.disabled=false;say('Не удалось удалить комментарий: '+error.message)}else line.remove()};
         line.append(del)}
+      line.dataset.cid=c.id;
       comments.append(line);
     }
     {const lines=[...comments.querySelectorAll('.news-comment')];if(lines.length>4){const open=window.openComments||(window.openComments=new Set()),key=String(n.id);
       const toggle=el('button');toggle.type='button';toggle.className='news-more';
-      const paint=()=>{const all=open.has(key);lines.slice(0,-4).forEach(x=>{x.hidden=!all});toggle.textContent=all?'Свернуть':'Показать все комментарии ('+lines.length+')'};
+      const paint=()=>{const all=open.has(key);lines.slice(0,-1).forEach(x=>{x.hidden=!all});toggle.textContent=all?'Свернуть':'Показать ещё '+(lines.length-1)};
       toggle.onclick=()=>{open.has(key)?open.delete(key):open.add(key);paint()};lines[0].before(toggle);paint()}}
     const form=el('form');form.className='news-comment-form';
     const input=el('input');input.placeholder=t('Написать комментарий…');input.maxLength=1000;input.required=true;
@@ -5049,9 +5050,11 @@ body.kb #dm#dm{bottom:auto!important;height:var(--vvh)!important;padding-bottom:
 :is(#log#log#log,#dmLog#dmLog#dmLog) .msg.me article .msg-footer time{order:1;margin:0 0 0 auto!important}
 .tick{font-style:normal;margin-left:4px;letter-spacing:-4px;padding-right:4px}
 .tick.read{color:#6fd3ff}
+#newsList#newsList#newsList .news-comment button.news-like{float:right;width:auto!important;background:none!important;border:0!important;box-shadow:none!important;min-height:28px;min-width:32px;padding:0 4px;color:#9fb0c4;font-size:14px}
+#newsList#newsList#newsList .news-comment button.news-like.my{color:#ff5c6c}
 #newsList#newsList .news-del{float:right;background:none!important;border:0!important;box-shadow:none!important;min-height:28px;min-width:32px;padding:0;color:#ff8a80;font-size:14px}
 #newsList#newsList .news-comment[hidden]{display:none!important}
-#newsList#newsList .news-more{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0;min-height:32px;color:#8fcaff;font-size:12px}
+#newsList#newsList#newsList .news-comments button.news-more{display:block;width:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:6px 0;min-height:32px;color:#8fcaff;font-size:12px}
 </style>
 <script id="fix-20261226-js">(()=>{
 /* клавиатура */
@@ -5077,5 +5080,19 @@ const ticks=()=>{for(const row of document.querySelectorAll('#dmLog .msg.me')){
  let m=time.querySelector('.tick');if(!m){m=document.createElement('i');m.className='tick';time.append(m)}
  const read=row.dataset.seen==='1',v=read?'✓✓':'✓';if(m.textContent!==v){m.textContent=v;m.classList.toggle('read',read)}}};
 new MutationObserver(ticks).observe(document.body,{childList:true,subtree:true});ticks();
+})();</script>
+<script id="comment-likes-js">(()=>{
+let likes={},busy=false;
+const paint=()=>{for(const line of document.querySelectorAll('#newsList .news-comment[data-cid]')){
+ let b=line.querySelector('.news-like');
+ if(!b){b=document.createElement('button');b.type='button';b.className='news-like';b.setAttribute('aria-label','Нравится');b.onclick=()=>load(+line.dataset.cid);line.append(b)}
+ const x=likes[line.dataset.cid],v=(x?.my?'♥':'♡')+(x?.n?' '+x.n:'');
+ if(b.textContent!==v)b.textContent=v;b.classList.toggle('my',!!x?.my)}};
+const load=async id=>{const c=window.stickerCtx;if(!c||(!id&&busy))return;busy=true;
+ try{const{data,error}=await c.db.rpc('news_comment_like',{p_code:c.code,p_id:id||null});if(error)throw error;likes=data||{};paint()}
+ catch(e){console.warn('likes:',e)}finally{busy=false}};
+let had=false;
+new MutationObserver(()=>{paint();const has=!!document.querySelector('#newsList .news-comment');if(has&&!had)load();had=has}).observe(document.body,{childList:true,subtree:true});
+setInterval(()=>{const l=document.getElementById('newsList');if(!document.hidden&&l?.offsetParent&&l.querySelector('.news-comment'))load()},10000);
 })();</script>
 </body></html>
