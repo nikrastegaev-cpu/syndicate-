@@ -2488,6 +2488,44 @@ const say=t=>{
     if(token===statusMessageToken&&status.textContent===t)status.textContent='';
   },5000);
 };
+let frameUnlockToastTimer=0;
+function showFrameUnlockToast(name,goal,icon,extra=0){
+  let style=document.getElementById('frameUnlockToastStyle');
+  if(!style){
+    style=el('style');
+    style.id='frameUnlockToastStyle';
+    style.textContent=`
+      #frameUnlockToast{position:fixed;z-index:9999;left:50%;bottom:calc(82px + env(safe-area-inset-bottom,0px));transform:translate(-50%,18px);width:min(420px,calc(100vw - 28px));display:flex;align-items:center;gap:13px;padding:14px 14px 16px;border:1px solid rgba(255,215,120,.72);border-radius:19px;background:linear-gradient(125deg,#142b4b 0%,#1d4772 58%,#263c61 100%);color:#fff;box-shadow:0 14px 38px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.13);opacity:0;pointer-events:none;overflow:hidden;transition:opacity .22s ease,transform .22s ease}
+      #frameUnlockToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+      #frameUnlockToast .fut-icon{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(145deg,#ffe9a7,#d99b37);color:#3d2a0a;font-size:29px;box-shadow:inset 0 1px 3px #fff8,0 4px 12px #071a33}
+      #frameUnlockToast .fut-copy{min-width:0;flex:1}
+      #frameUnlockToast .fut-kicker{font-size:10px;font-weight:900;letter-spacing:1.45px;color:#ffd77c;margin-bottom:3px}
+      #frameUnlockToast .fut-name{font-size:16px;font-weight:900;line-height:1.2;color:#fff}
+      #frameUnlockToast .fut-goal{font-size:11px;line-height:1.3;color:#d4e5f7;margin-top:4px}
+      #frameUnlockToast .fut-extra{font-size:10px;color:#ffe2a0;margin-top:3px}
+      #frameUnlockToast .fut-close{align-self:flex-start;border:0;background:transparent;color:#d8e8f7;padding:0 2px;font-size:20px;line-height:1}
+      #frameUnlockToast .fut-progress{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#ffe39a,#d99b37);transform-origin:left;animation:futLife 6.5s linear forwards}
+      @keyframes futLife{to{transform:scaleX(0)}}
+      @media(prefers-reduced-motion:reduce){#frameUnlockToast,#frameUnlockToast .fut-progress{animation:none;transition:none}}
+    `;
+    document.head.append(style);
+  }
+  let toast=document.getElementById('frameUnlockToast');
+  if(!toast){toast=el('div');toast.id='frameUnlockToast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);}
+  clearTimeout(frameUnlockToastTimer);
+  const badge=el('div',icon||'🏆');badge.className='fut-icon';
+  const copy=el('div');copy.className='fut-copy';
+  const kicker=el('div','НАГРАДА ОТКРЫТА');kicker.className='fut-kicker';
+  const title=el('div',name);title.className='fut-name';
+  const detail=el('div',goal);detail.className='fut-goal';
+  copy.append(kicker,title,detail);
+  if(extra){const more=el('div','И ещё открыто рамок: '+extra);more.className='fut-extra';copy.append(more);}
+  const close=el('button','×');close.type='button';close.className='fut-close';close.setAttribute('aria-label','Закрыть уведомление');close.onclick=()=>{toast.classList.remove('show');clearTimeout(frameUnlockToastTimer);};
+  const progress=el('div');progress.className='fut-progress';
+  toast.replaceChildren(badge,copy,close,progress);
+  requestAnimationFrame(()=>toast.classList.add('show'));
+  frameUnlockToastTimer=setTimeout(()=>toast.classList.remove('show'),6500);
+}
 const setPageTitle=title=>{const h=$('#pageTitle');if(h)h.textContent=title||'Союз'};
 $('.map').append(...Array.from({length:9},()=>el('i')));
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
@@ -2678,7 +2716,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
 if(!code)lock();
 else{
 const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);
-let earned=null,netError=false,seen='',timer,data0;const cache={},ready={};
+let earnedFrames=null,netError=false,seen='',timer,data0;const cache={},ready={};
 const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
 let vsAvatarCache=null,vsAvatarLoaded=false;
 let vsDeliveryDay='',vsDeliveryBusy=false,vsDeliveryLastTry=0;
@@ -2815,7 +2853,7 @@ function render(d){
   document.getElementById('firstNickGate')?.remove();
   data0=d; // Refresh current member data before private messages are painted.
   const frames=d.frames||{},got=d.mine||[];
-  if(earned!==null&&got.length>earned){say(t('Открыта новая рамка!'));beep(660,880,1100,1320)}earned=got.length;
+  
   const frameCatalog=[
     ['spark','Искра','Первое сообщение в общем чате','✨'],
     ['silver','Серебряный знак','50 сообщений в общем чате','⚔️'],
@@ -2833,6 +2871,7 @@ function render(d){
     ['titan','Титан союза','Участие в 20 событиях','🛡️']
   ];
   if(d.nick==='Эль Пабло')frameCatalog.push(['test','Тестовая рамка','Только для Эль Пабло — проверка уведомлений','🧪']);
+  if(earnedFrames!==null){const fresh=got.filter(id=>!earnedFrames.includes(id));if(fresh.length){const meta=frameCatalog.find(x=>x[0]===fresh[0]);if(meta){showFrameUnlockToast(meta[1],meta[2],meta[3],fresh.length-1);beep(660,880,1100,1320)}}}earnedFrames=[...got];
   $('#frames').replaceChildren(...frameCatalog.map(([id,name,goal,icon])=>{
     const open=got.includes(id)||(id==='test'&&d.nick==='Эль Пабло'),selected=frames[d.nick]===id,item=el('div');item.className='frame-item '+(open?'unlocked':'locked');
     const b=el('button',open?'':'🔒');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:' locked-frame')+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
