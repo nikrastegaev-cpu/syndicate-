@@ -3356,6 +3356,7 @@ $('#pfPhoto [name=photo]').addEventListener('change',e=>{const input=e.target,fi
   ok.onclick=()=>c.toBlob(b=>{if(!b)return;const dt=new DataTransfer();dt.items.add(new File([b],'avatar.jpg',{type:'image/jpeg'}));input.files=dt.files;d.remove();URL.revokeObjectURL(img.src)},'image/jpeg',.85);
   img.onload=()=>{const k=S/Math.min(img.width,img.height);x=(S-img.width*k)/2;y=(S-img.height*k)/2;document.body.append(d);draw()};img.src=URL.createObjectURL(file)});
 let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='',dmHoldInProgress=false,dmReply=null,dmContactsOpen=false;
+let dmListCache=null;
 const dmTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
 paintDm=()=>{const n=dmTotal(),label=t('Личные')+(n?' ('+n+')':'');
   $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
@@ -3490,6 +3491,7 @@ const createGroup=box=>{
 const dmPoll=async(body)=>{
   syncDmPresence();
   const w=body||!document.hidden?dmWith:null,d=await dmCall(body,w),before=unread,had=dmTotal();
+  if(!w&&Array.isArray(d.conversations))dmListCache=d;
   unread={...(d.unread||{})};
   if(!w&&d.groups)for(const g of d.groups)unread[g.id]=+g.unread||0;
   let ring=dmReady&&dmTotal()>had;dmReady=true;
@@ -3508,9 +3510,14 @@ const dmPoll=async(body)=>{
   const box=$('#dmLog');if(!box)return;
   if(!dmWith){
     if(dmContactsOpen)return;
-    const panel=box.parentElement;
-    if(panel)for(const child of [...panel.children])if(child!==panel.firstElementChild&&child!==box)child.remove();
-    showDmList(box,d);return
+    const listKey=JSON.stringify([d.groups||[],d.conversations||[]]);
+    if(listKey!==listSeen||!box.querySelector('.dm-list')){
+      listSeen=listKey;
+      const panel=box.parentElement;
+      if(panel)for(const child of [...panel.children])if(child!==panel.firstElementChild&&child!==box)child.remove();
+      showDmList(box,d);
+    }
+    return
   }
   if(!same||(!body&&[...box.querySelectorAll('audio,video')].some(x=>!x.paused)))return;
   if(dmHoldInProgress)return;
@@ -3816,7 +3823,7 @@ const openDmTarget=(target,title,group)=>{
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
   dmPoll().catch(showNetworkError);
 };
-const dmList=()=>{dmContactsOpen=false;dmWith=null;dmSeen='';listSeen='';setPageTitle('Личные');const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);dmPoll().catch(showNetworkError)};
+const dmList=()=>{dmContactsOpen=false;dmWith=null;dmSeen='';listSeen='';setPageTitle('Личные');const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);if(dmListCache){listSeen=JSON.stringify([dmListCache.groups||[],dmListCache.conversations||[]]);showDmList(box,dmListCache)}else box.append(el('small','Загружаем переписки…'));dmPoll().catch(showNetworkError)};
 $('#dmTab').onclick=dmList;
 const showNetworkError=e=>{const message=e?.message||'сервер не отвечает';const target=$('#dmStatus');if(target)target.textContent='Нет связи с сервером. Проверьте мобильную сеть или DNS. ('+message+')';else say('Нет связи с сервером. Проверьте сеть или DNS. ('+message+')')};
 const pollDm=()=>dmPoll().catch(showNetworkError);
