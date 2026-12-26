@@ -3303,7 +3303,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
     const keepNick=action==='profile'?f.elements.nick?.value:null;f.reset();if(action==='profile'&&f.elements.nick){f.elements.nick.value=keepNick||'';$('#nickEdit').hidden=true;$('#profileNickRow').hidden=false}delete f.dataset.editId;
     if(action==='news'){button.textContent='Опубликовать';$('#newsCancelEdit').hidden=true}
     say(action==='chat'?'':t('Готово.'));
-    if(action==='chat')$('#log').scrollTop=1e9;
+    if(action==='chat'){$('#cf [name=body]')?.blur();$('#log').scrollTop=1e9;}
     if(d.code){const l=$('#link');l.hidden=false;l.value=location.origin+location.pathname+'#'+d.code;l.select();navigator.clipboard&&navigator.clipboard.writeText(l.value).catch(()=>{});say(t('Скопируйте ссылку и отправьте лично союзнику.'))}
   }catch(e){say(e?.message==='taken'?t('Этот ник уже занят.'):e?.message==='nick_cooldown'?'Имя можно менять только один раз в 24 часа.':e?.message==='game_id_immutable'?'Игровой ID нельзя изменить.':t('Не получилось')+': '+(e?.message||'📷'))}
   finally{button.disabled=false}
@@ -3653,8 +3653,8 @@ const openDmTarget=(target,title,group)=>{
   const emojiButton=el('button','😀');emojiButton.type='button';emojiButton.className='dm-emoji';emojiButton.setAttribute('aria-label','Смайлики');
   const emojiPicker=el('div');emojiPicker.className='dm-emoji-picker';emojiPicker.hidden=true;
   const dmEmojiSet='😀 😁 😂 🤣 😊 😉 😘 🥰 😍 🥹 🫠 🫶 😚 😙 😗 😋 😛 😝 😜 🤪 🤭 🤗 🤫 🤔 🫡 😎 🤓 🥳 😏 🙃 🙂 😌 😇 🤩 😤 😠 😡 🤬 😭 😢 🥺 😥 😓 😅 😴 🥱 🤯 🥶 🥵 😱 🤡 👻 💀 🤝 ✌️ 👌 🤙 👀 💯 ⚡ 🏆 👑 🎁 👍 👎 👏 🙏 💪 🔥 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💞 💕 💖 💗 💓 💘 💝 🎉 🎊 ✅ ❌ ⚔️ 🛡️ 🚀'.split(' ');
-  dmEmojiSet.forEach(value=>{const option=el('button',value);option.type='button';option.onclick=()=>{const start=i.selectionStart??i.value.length,end=i.selectionEnd??start;i.setRangeText(value,start,end,'end');i.focus();emojiPicker.hidden=true};emojiPicker.append(option)});
-  emojiButton.onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;if(!emojiPicker.hidden)i.focus()};
+  dmEmojiSet.forEach(value=>{const option=el('button',value);option.type='button';option.onclick=()=>{const start=i.selectionStart??i.value.length,end=i.selectionEnd??start;i.setRangeText(value,start,end,'end');i.blur();emojiPicker.hidden=true};emojiPicker.append(option)});
+  emojiButton.onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;if(!emojiPicker.hidden)i.blur()};
   f.append(clip,i,emojiButton,record,b);if(target==='VS'){f.hidden=true;status.textContent='Бот VS · личные сообщения отключены'}dmReply=null;const replyBar=el('button');replyBar.type='button';replyBar.id='dmReply';replyBar.hidden=true;replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,emojiPicker,status,vx,replyBar,f);
   let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceFile=null,voiceStarted=0,voiceTimer=null,voiceDisposed=false;
   const stopVoiceStream=()=>{if(voiceStream){voiceStream.getTracks().forEach(track=>{try{track.stop()}catch(_){}});voiceStream=null}};
@@ -3821,7 +3821,7 @@ const openDmTarget=(target,title,group)=>{
       pushNotice('Сообщение отправлено. Сервис уведомлений временно недоступен.');
     }
   };
-  f.onsubmit=async e=>{e.preventDefault();if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v);dmReply=null;replyBar.hidden=true;i.value='';i.focus()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
+  f.onsubmit=async e=>{e.preventDefault();if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v);dmReply=null;replyBar.hidden=true;i.value='';i.blur()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
   file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;if(target==='VS'){status.textContent='Боту VS нельзя отправлять файлы.';return}file.disabled=true;status.textContent='Загрузка…';
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
   dmPoll().catch(showNetworkError);
