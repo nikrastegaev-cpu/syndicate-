@@ -5059,13 +5059,11 @@ window.sendSound=()=>{if(localStorage.getItem('sound')==='off')return;unlock();c
  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.14)};
 addEventListener('submit',e=>{const f=e.target;if(!(f.id==='cf'||f.closest('#dm')))return;
  if([...f.querySelectorAll('input:not([type=file]),textarea')].some(i=>i.value.trim()))window.sendSound()},true);
-/* галочки: в личке по отметке сервера, в общем чате ✓✓ после ответа */
-const ticks=()=>{for(const log of document.querySelectorAll('#log,#dmLog')){let answered=false;
- for(const row of [...log.querySelectorAll('.msg:not(.system)')].reverse()){
-  if(!row.classList.contains('me')){answered=true;continue}
-  const time=row.querySelector('time,.voice-sent-time');if(!time)continue;
-  let m=time.querySelector('.tick');if(!m){m=document.createElement('i');m.className='tick';time.append(m)}
-  const read=log.id==='dmLog'?row.dataset.seen==='1':answered,v=read?'✓✓':'✓';if(m.textContent!==v){m.textContent=v;m.classList.toggle('read',read)}}}};
+/* галочки только в личке: ✓ отправлено, ✓✓ прочитано */
+const ticks=()=>{for(const row of document.querySelectorAll('#dmLog .msg.me')){
+ const time=row.querySelector('time,.voice-sent-time');if(!time)continue;
+ let m=time.querySelector('.tick');if(!m){m=document.createElement('i');m.className='tick';time.append(m)}
+ const read=row.dataset.seen==='1',v=read?'✓✓':'✓';if(m.textContent!==v){m.textContent=v;m.classList.toggle('read',read)}}};
 new MutationObserver(ticks).observe(document.body,{childList:true,subtree:true});ticks();
 })();</script>
 </body></html>
