@@ -2873,7 +2873,8 @@ const dmPoll=async(body)=>{
       if(dayKey!==day){day=dayKey;const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';rows.push(sep)}
       const nick=String(m.nick||(mine?data0?.nick:(String(w).startsWith('group:')?'':w))||'?');
       const a=el('article'),row=el('div'),col=el('div');
-      a.className=mine?'me':'';row.className=mine?'msg me':'msg';a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';{const e=el('small',qm[1]);e.className='quote';a.append(e)}
+      a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';col.className='col';
+      if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e)}
       const content=el('span');content.append(...rich(text));if(/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(text))content.className='big';a.append(content);
       if(!mine&&text.trim()&&!/^https?:\/\//i.test(text.trim())&&foreign(text)){const tbox=el('span'),go=el('button','⇄');tbox.className='tr';tbox.hidden=true;go.type='button';go.className='dm-translate';go.onclick=()=>{if(!tbox.hidden){tbox.hidden=true;return}translateMsg('dm-'+m.id,text,tbox)};a.append(tbox,go)}
       const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
