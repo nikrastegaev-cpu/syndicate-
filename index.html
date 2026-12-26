@@ -1626,6 +1626,28 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #profile #frames .frame-item.unlocked .fr:not(#_):not(#__):not(#___){width:136px!important;height:136px!important;min-width:136px!important;flex:0 0 136px!important;max-width:100%!important;background:radial-gradient(circle,#1b2b4a 0 33px,transparent 34px)!important}
 #profile #frames .frame-item.unlocked .frame-info{align-items:center!important}
 #profile #frames .frame-item.unlocked .frame-info strong{display:none!important}
+
+/* ===== FIX 2026-12-26: стабильное выравнивание сообщений во всех чатах ===== */
+:is(#log,#dmLog){width:100%;min-width:0;align-items:stretch}
+:is(#log,#dmLog)>.msg{
+  align-self:flex-start!important;
+  margin-left:0!important;
+  margin-right:auto!important;
+  width:max-content;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+:is(#log,#dmLog)>.msg.me{
+  align-self:flex-end!important;
+  margin-left:auto!important;
+  margin-right:0!important;
+}
+:is(#log,#dmLog)>.msg.system{
+  align-self:center!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
 </style></head><body>
 <div id="syndicate-splash" role="status" aria-label="Загрузка 1st Syndicate">
 <div class="splash-art"><img src="syndicate-splash.jpg?v=139" alt="" fetchpriority="high"><div class="splash-track"><div class="splash-fill"></div></div></div>
