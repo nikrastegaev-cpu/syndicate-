@@ -2810,20 +2810,22 @@ else{
 const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);
 let earnedFrames=null,netError=false,seen='',timer,data0;const cache={},ready={};
 const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
-let vsAvatarCache=null,vsAvatarLoaded=false;
+let vsAvatarCache=null,vsAvatarLoaded=false,vsAvatarPromise=null;
 let vsDeliveryDay='',vsDeliveryBusy=false,vsDeliveryLastTry=0;
 const maybeDeliverVsBroadcast=()=>{const chat=$('#chat');if(!chat||chat.hidden||document.getElementById('dm'))return;const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if(vsDeliveryDay===day||vsDeliveryBusy||Date.now()-vsDeliveryLastTry<30000)return;vsDeliveryBusy=true;vsDeliveryLastTry=Date.now();db.rpc('vs_deliver_pending',{p_code:code}).then(({data,error})=>{if(error)throw error;if(data?.status==='delivered'||data?.status==='already_sent')vsDeliveryDay=day}).catch(err=>{console.warn('VS private delivery:',err?.message||err)}).finally(()=>{vsDeliveryBusy=false})};
 const api=async(action='load',data={})=>{
+  // Fetch the optional VS avatar alongside the main payload instead of adding a serial network round-trip.
+  if(!vsAvatarLoaded&&!vsAvatarPromise)vsAvatarPromise=db.rpc('vs_bot_avatar',{p_code:code});
   const{data:d,error}=await db.rpc('api',{p_code:code,p_action:action,p_data:data});
   if(error){
     if(error.message==='invite'){clearInterval(timer);localStorage.removeItem('code');sessionStorage.removeItem('code');lock()}
     else if(error.message!=='taken'){netError=true;say(t('Не получилось')+': '+error.message)}
     throw error;
   }
-  if(!vsAvatarLoaded){
-    const{data:vsAvatar,error:vsAvatarError}=await db.rpc('vs_bot_avatar',{p_code:code});
+  if(!vsAvatarLoaded&&vsAvatarPromise){
+    const{data:vsAvatar,error:vsAvatarError}=await vsAvatarPromise;
     if(!vsAvatarError)vsAvatarCache=vsAvatar;
-    vsAvatarLoaded=true;
+    vsAvatarLoaded=true;vsAvatarPromise=null;
   }
   d.vs_avatar=vsAvatarCache;
   if(netError){netError=false;say()}render(d);maybeDeliverVsBroadcast();return d;
