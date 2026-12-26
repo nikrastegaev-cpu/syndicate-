@@ -4757,4 +4757,72 @@ body.chat label:has(> input[type="file"]):active {
 }
 </style>
 
+
+<style id="syndicate-message-action-menu-theme-v25">
+/* Long-press message actions: match the active app theme, not a white default sheet. */
+:root[data-theme="light"] .chat-message-menu{
+  background:rgba(22,39,56,.48)!important;backdrop-filter:blur(7px)!important;
+  -webkit-backdrop-filter:blur(7px)!important;
+}
+:root[data-theme="light"] .chat-message-menu-card{
+  background:#e8eff6!important;color:#24384b!important;
+  border:1px solid #b8cadb!important;box-shadow:0 16px 42px #152b4050!important;
+}
+:root[data-theme="light"] .chat-message-menu-card>strong{color:#20374c!important}
+:root[data-theme="light"] .chat-message-menu-card>button:not(.chat-message-menu-delete){
+  background:#d8e4ef!important;color:#263f55!important;border:1px solid #b5c8da!important;
+}
+:root[data-theme="light"] .chat-message-menu-card>button:not(.chat-message-menu-delete):active{
+  background:#c7d8e8!important;
+}
+:root[data-theme="light"] .chat-message-menu-card>button.chat-message-menu-delete{
+  background:#f6dfe0!important;color:#a52e38!important;border:1px solid #e6aeb3!important;
+}
+:root[data-theme="dark"] .chat-message-menu{
+  background:rgba(0,0,0,.66)!important;backdrop-filter:blur(8px)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+}
+:root[data-theme="dark"] .chat-message-menu-card{
+  background:#202b38!important;color:#eef3f8!important;
+  border:1px solid #3b4b5c!important;box-shadow:0 16px 44px #0009!important;
+}
+:root[data-theme="dark"] .chat-message-menu-card>strong{color:#f4f7fb!important}
+:root[data-theme="dark"] .chat-message-menu-card>button:not(.chat-message-menu-delete){
+  background:#2b3948!important;color:#e8f0f7!important;border:1px solid #46596c!important;
+}
+:root[data-theme="dark"] .chat-message-menu-card>button:not(.chat-message-menu-delete):active{
+  background:#35485b!important;
+}
+:root[data-theme="dark"] .chat-message-menu-card>button.chat-message-menu-delete{
+  background:#512d35!important;color:#ffc6cb!important;border:1px solid #82434d!important;
+}
+:root[data-theme="game"] .chat-message-menu{
+  background:rgba(3,13,34,.72)!important;backdrop-filter:blur(8px)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+}
+:root[data-theme="game"] .chat-message-menu-card{
+  background:#203d70!important;color:#eff7ff!important;
+  border:1px solid #5279ad!important;box-shadow:0 16px 44px #06152fbb!important;
+}
+:root[data-theme="game"] .chat-message-menu-card>strong{color:#f5faff!important}
+:root[data-theme="game"] .chat-message-menu-card>button:not(.chat-message-menu-delete){
+  background:#2b4d80!important;color:#f0f7ff!important;border:1px solid #5579a8!important;
+}
+:root[data-theme="game"] .chat-message-menu-card>button:not(.chat-message-menu-delete):active{
+  background:#376096!important;
+}
+:root[data-theme="game"] .chat-message-menu-card>button.chat-message-menu-delete{
+  background:#713b50!important;color:#ffe1e7!important;border:1px solid #a45b70!important;
+}
+:root[data-theme] .chat-message-menu-card>button{
+  min-height:46px!important;border-radius:12px!important;font-weight:600!important;
+  box-shadow:none!important;text-shadow:none!important;
+}
+:root[data-theme] .chat-message-menu-card>button:disabled{opacity:.55!important}
+:root[data-theme] .chat-message-edit-input{
+  background:var(--bg)!important;color:var(--text)!important;
+  border:1px solid var(--line)!important;
+}
+</style>
+
 </body></html>
