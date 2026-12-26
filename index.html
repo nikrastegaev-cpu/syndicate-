@@ -1601,6 +1601,10 @@ body nav button:active .nav-icon{transform:scale(.92)}
 
 
 </style><link rel="preload" as="image" href="syndicate-splash.jpg?v=139" fetchpriority="high">
+<style id="dm-head-status">
+html:root #dm#dm>.dm-head:not(.dm-navigation) h3 small.last-seen{display:block!important;margin:2px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:left!important;font-size:11px!important;font-weight:500!important;line-height:1.2!important;opacity:.75}
+html:root #dm#dm>.dm-head:not(.dm-navigation) h3{text-align:left!important}
+</style>
 </head><body>
 <style>.splash-track{visibility:hidden}.splash-fill{animation-play-state:paused}#syndicate-splash.is-ready .splash-track{visibility:visible}#syndicate-splash.is-ready .splash-fill{animation-play-state:running}</style>
 <div id="syndicate-splash" role="status" aria-label="Загрузка 1st Syndicate">
@@ -2984,12 +2988,12 @@ const fillSeen=x=>{const person=(data0?.people||[]).find(p=>p.nick===x.dataset.s
 const seenEl=(nick,online,offline)=>{const x=el('small');x.className='last-seen';x.dataset.seen=nick;if(online)x.dataset.online=online;if(offline)x.dataset.offline=offline;fillSeen(x);return x};
 const syncSeen=()=>{if(seenBusy||document.hidden||!data0)return;seenBusy=true;
   Promise.resolve(db.rpc('presence_seen',{p_code:code})).then(({data,error})=>{if(!error&&data){seenMap=data;document.querySelectorAll('.last-seen').forEach(fillSeen)}},()=>{}).finally(()=>{seenBusy=false})};
-setInterval(syncSeen,60000);setTimeout(syncSeen,4000);document.addEventListener('visibilitychange',syncSeen);
+setInterval(syncSeen,60000);(function first(){if(data0)syncSeen();else setTimeout(first,1000)})();document.addEventListener('visibilitychange',syncSeen);
 const openDm=nick=>openDmTarget(nick,nick,false);
 const openGroup=(id,title)=>openDmTarget('group:'+id,title,true);
 const openDmTarget=(target,title,group)=>{
   dmContactsOpen=false;dmWith=target;dmSeen='';lastIn=null;
-  const p=panel('Назад'),head=el('div');head.className='dm-head';const heading=el('h3',title);if(!group){const peer=personByNick(title),peerAvatar=el('div');peerAvatar.className='dm-peer-avatar';if(title==='VS')applyVsAvatar(peerAvatar,peer?.avatar);else if(peer?.avatar)peerAvatar.append(photo(peer.avatar));else peerAvatar.textContent=[...title][0]?.toUpperCase()||'?';if(peer?.frame)peerAvatar.classList.add('f-'+peer.frame);heading.style.cursor='pointer';heading.title='Открыть профиль';heading.onclick=()=>openMemberProfile(title);if(title!=='VS')heading.append(seenEl(title,'в сети','не в сети'));head.append(peerAvatar,heading)}else head.append(heading);
+  const p=panel('Назад'),head=el('div');head.className='dm-head';const heading=el('h3',title);if(!group){const peer=personByNick(title),peerAvatar=el('div');peerAvatar.className='dm-peer-avatar';if(title==='VS')applyVsAvatar(peerAvatar,peer?.avatar);else if(peer?.avatar)peerAvatar.append(photo(peer.avatar));else peerAvatar.textContent=[...title][0]?.toUpperCase()||'?';if(peer?.frame)peerAvatar.classList.add('f-'+peer.frame);heading.style.cursor='pointer';heading.title='Открыть профиль';heading.onclick=()=>openMemberProfile(title);if(title!=='VS'){heading.append(seenEl(title,'в сети','не в сети'));setTimeout(syncSeen,0)}head.append(peerAvatar,heading)}else head.append(heading);
   if(group){const gav=el('button','👥');gav.type='button';gav.id='dmGroupAvatar';gav.className='dm-peer-avatar';gav.disabled=true;
     const pick=el('input');pick.type='file';pick.accept='image/*';pick.hidden=true;
     gav.onclick=()=>pick.click();
