@@ -3377,4 +3377,20 @@ refreshApp();timer=setInterval(refreshApp,5000);
 /* открытая панель реакций всегда поверх соседних сообщений */
 #log#log .msg:has(.rp:not([hidden])),#dmLog#dmLog .msg:has(.rp:not([hidden])){position:relative!important;z-index:60!important}
 </style>
+<style>
+/* участники: крупный ник и всё по центру */
+body:has(#roster:not([hidden])) header{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important}
+body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;justify-content:center!important;text-align:center!important}
+#roster#roster .roster-overview>div{display:flex!important;justify-content:center!important;align-items:center!important;text-align:center!important}
+#roster#roster #rosterSearch,#roster#roster #rosterPresence{text-align:center!important;text-align-last:center!important}
+#roster#roster .roster-leaders{width:100%!important;display:flex!important;flex-direction:column!important;align-items:stretch!important}
+#roster#roster .roster-leader{width:100%!important;max-width:none!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important}
+#roster#roster .roster-leader>.roster-avatar{margin-left:auto!important;margin-right:auto!important}
+#roster#roster .roster-leader>:not(.roster-avatar){align-self:stretch!important;width:auto!important;text-align:center!important}
+#roster#roster .roster-leader>strong{font-size:clamp(28px,8.5vw,36px)!important;line-height:1.15!important;margin:4px 0 6px!important;overflow-wrap:anywhere}
+#roster#roster .roster-leader>small{font-size:14px!important}
+#roster#roster .roster-rank>summary{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;text-align:center!important}
+#roster#roster .roster-rank>summary::after{position:absolute!important;right:16px!important;top:50%!important;translate:0 -50%;margin:0!important}
+#roster#roster .roster-rank>summary>*{margin:0!important}
+</style>
 </body></html>
