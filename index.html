@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="180x180" href="syndicate-icon-180.png"><link rel="apple-touch-icon" sizes="180x180" href="syndicate-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="1st Syndicate"><meta name="theme-color" content="#f4f6fa">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="180x180" href="syndicate-icon-180.png?v=138"><link rel="apple-touch-icon" sizes="180x180" href="syndicate-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="1st Syndicate"><meta name="theme-color" content="#f4f6fa">
 <title>1st Syndicate</title>
 <style>
 @font-face{font-family:RubikLocal;src:url('./fonts/Rubik-Variable.ttf') format('truetype');font-style:normal;font-weight:300 900;font-display:swap}
@@ -2311,72 +2311,66 @@ body nav button:active .nav-icon{transform:scale(.92)}
 }
 .voice-player .voice-speed:active{background:transparent!important;opacity:.75}
 
-/* Game-style first-load screen: reuse the actual 1st power-station app icon */
-#syndicate-splash{
-  position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
-  overflow:hidden;padding:24px;color:#fff;
-  background:linear-gradient(180deg,#66c9f4 0%,#a7e4f4 42%,#65b9e8 66%,#347bb4 100%);
-  opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease
-}
-#syndicate-splash:before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 50% 34%,#fff9 0%,#ffffff22 26%,transparent 58%),
-    linear-gradient(180deg,transparent 0 57%,#245f8c18 57% 100%);
-}
-#syndicate-splash:after{
-  content:"";position:absolute;left:-15%;right:-15%;bottom:-10%;height:34%;
-  border-radius:50% 50% 0 0;background:linear-gradient(180deg,#75c96b,#398b50 75%,#286c43);
-  border-top:7px solid #b6e77b;box-shadow:0 -10px 28px #1c6b5840
-}
+/* Full-screen game loading artwork */
+#syndicate-splash{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#1686c4;display:flex;align-items:stretch;justify-content:center;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
 #syndicate-splash.is-gone{opacity:0;visibility:hidden;pointer-events:none}
-.splash-content{
-  position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;
-  width:min(390px,90vw);text-align:center;animation:splash-arrive .65s cubic-bezier(.2,.8,.2,1) both
-}
-.splash-kicker{
-  margin-bottom:12px;color:#fff;font-size:11px;font-weight:900;
-  letter-spacing:.28em;text-indent:.28em;text-shadow:0 2px 3px #245a83a8
-}
-.splash-art{
-  width:clamp(174px,52vw,224px);height:clamp(174px,52vw,224px);object-fit:contain;
-  filter:drop-shadow(0 12px 10px #174c6b66);border-radius:28px
-}
-.splash-title{
-  margin-top:12px;color:#fff;font-size:clamp(22px,6vw,29px);font-weight:1000;
-  line-height:1;text-transform:uppercase;letter-spacing:.12em;text-indent:.12em;
-  text-shadow:0 3px 0 #225b91,0 5px 10px #164a7a88
-}
-.splash-divider{
-  width:116px;height:5px;margin-top:22px;border:1px solid #fff9;border-radius:99px;
-  background:#286a9c66;box-shadow:0 2px 0 #245d8c55;overflow:hidden
-}
-.splash-loading{
-  width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#fff,#eaffbd,#fff);
-  transform-origin:left;animation:splash-fill 1.7s ease-in-out infinite alternate
-}
-.splash-caption{
-  margin-top:10px;color:#fff;font-size:10px;font-weight:900;
-  letter-spacing:.24em;text-indent:.24em;text-shadow:0 2px 3px #245a83a8
-}
-@keyframes splash-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes splash-fill{from{transform:scaleX(.18)}to{transform:scaleX(1)}}
-@media(prefers-reduced-motion:reduce){
-  .splash-content,.splash-loading{animation:none!important}
-  .splash-loading{transform:scaleX(1)}
-}
+.splash-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.splash-ui{position:absolute;z-index:2;left:8%;right:8%;bottom:calc(8% + env(safe-area-inset-bottom,0px));text-align:center;color:#fff;text-shadow:0 2px 4px #163c58;font-weight:900;letter-spacing:.12em}
+.splash-brand{font-size:clamp(23px,6vw,32px);margin-bottom:13px;text-shadow:0 3px 0 #315d80,0 5px 12px #163c5888}
+.splash-track{height:16px;padding:3px;border-radius:20px;background:#172b3b;border:2px solid #e8f4ff;box-shadow:0 3px 0 #10202d,0 5px 14px #143d55aa;overflow:hidden}
+.splash-fill{height:100%;width:72%;border-radius:20px;background:linear-gradient(90deg,#ffb52e,#ffe56a,#ffad20);box-shadow:0 0 10px #ffe46b;animation:splash-progress 1.8s ease-in-out infinite alternate}
+.splash-caption{font-size:11px;margin-top:10px;letter-spacing:.22em}
+@keyframes splash-progress{from{width:24%}to{width:94%}}
+@media(prefers-reduced-motion:reduce){.splash-fill{animation:none;width:100%}}
 </style></head><body>
 <div id="syndicate-splash" role="status" aria-label="Загрузка 1st Syndicate">
-  <div class="splash-content">
-    <div class="splash-kicker">WELCOME TO</div>
-    <img class="splash-art" src="syndicate-icon-180.png" alt="Электростанция 1st">
-    <div class="splash-title">SYNDICATE</div>
-    <div class="splash-divider" aria-hidden="true"><div class="splash-loading"></div></div>
-    <div class="splash-caption">ЗАГРУЗКА СОЮЗА</div>
-  </div>
+<svg class="splash-scene" viewBox="0 0 420 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1685d0"/><stop offset=".58" stop-color="#9be3f4"/><stop offset="1" stop-color="#35a8c6"/></linearGradient>
+ <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#37c9d2"/><stop offset="1" stop-color="#087baf"/></linearGradient>
+ <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#b2e95b"/><stop offset="1" stop-color="#398a3d"/></linearGradient>
+ <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#a9b5b8"/><stop offset=".5" stop-color="#657783"/><stop offset="1" stop-color="#394d5a"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff18b"/><stop offset=".45" stop-color="#ffbf35"/><stop offset="1" stop-color="#d8750c"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<rect width="420" height="900" fill="url(#sky)"/>
+<g fill="#fff" opacity=".8"><ellipse cx="70" cy="145" rx="72" ry="25"/><ellipse cx="110" cy="135" rx="49" ry="35"/><ellipse cx="330" cy="205" rx="90" ry="26"/><ellipse cx="350" cy="188" rx="55" ry="40"/></g>
+<path d="M0 400 Q55 340 120 390 T250 380 T420 365 V900 H0Z" fill="url(#sea)"/>
+<path d="M0 380 Q55 326 130 375 L170 450 90 490 0 465Z" fill="#6ba95b"/><path d="M265 375 Q340 320 420 365 V485 L335 475Z" fill="#6ba95b"/>
+<g fill="#287c48"><path d="M20 375l18-62 18 62zM58 380l15-55 16 55zM350 366l17-58 17 58zM384 371l14-48 14 48z"/></g>
+<ellipse cx="210" cy="670" rx="230" ry="40" fill="#164b45" opacity=".3" filter="url(#shadow)"/>
+<path d="M-25 535 L80 475 210 500 340 462 455 535 445 760 310 825 80 790 -25 700Z" fill="#7c8b7b"/>
+<path d="M-15 520 L80 465 210 490 340 455 435 520 420 680 300 745 95 710 -15 645Z" fill="url(#grass)" stroke="#d7f58c" stroke-width="8"/>
+<path d="M0 650l420-2v250H0Z" fill="url(#sea)"/>
+<g fill="#b7e76d"><path d="M18 505l20-42 20 42zM370 505l18-45 18 45zM90 700l18-42 18 42zM320 718l18-40 18 40z"/></g>
+<!-- perimeter defenses -->
+<path d="M28 590v-88h13v88M28 510l20-14 20 14v8H28zM350 570v-92h13v92M346 480l20-15 20 15v8h-40z" fill="#8a572e" stroke="#57391f" stroke-width="5"/>
+<path d="M18 585h60M340 568h60" stroke="#b77a3b" stroke-width="9"/>
+<!-- power station body -->
+<path d="M86 575l38-70h178l40 70v112H86Z" fill="url(#metal)" stroke="#334754" stroke-width="8"/>
+<path d="M105 568h214v22H105z" fill="#d58a26" stroke="#80501e" stroke-width="4"/>
+<path d="M126 594h168v85H126z" fill="#465a65" stroke="#263c49" stroke-width="6"/>
+<g fill="#ffb632"><rect x="141" y="616" width="38" height="40" rx="4"/><rect x="242" y="616" width="38" height="40" rx="4"/></g>
+<g fill="#fff1a0"><rect x="147" y="622" width="26" height="5"/><rect x="248" y="622" width="26" height="5"/></g>
+<!-- chimney with 1st -->
+<path d="M151 510l10-215h96l13 215Z" fill="url(#metal)" stroke="#334754" stroke-width="8"/>
+<path d="M155 320h108v18H155z" fill="#df8c23" stroke="#89551c" stroke-width="5"/>
+<path d="M151 294h116v22H151z" fill="#566976" stroke="#334754" stroke-width="6"/>
+<g fill="#c6d1d1" opacity=".75"><ellipse cx="210" cy="265" rx="28" ry="18"/><ellipse cx="225" cy="235" rx="34" ry="23"/><ellipse cx="193" cy="205" rx="30" ry="20"/></g>
+<text x="209" y="445" text-anchor="middle" font-family="Arial,sans-serif" font-weight="1000" font-size="68" fill="url(#gold)" stroke="#985514" stroke-width="5" paint-order="stroke" filter="url(#shadow)">1st</text>
+<text x="209" y="445" text-anchor="middle" font-family="Arial,sans-serif" font-weight="1000" font-size="68" fill="url(#gold)" stroke="#985514" stroke-width="3" paint-order="stroke">1st</text>
+<!-- pipes and generator -->
+<path d="M110 540h-28v-85h25v-55h25" fill="none" stroke="#e1a03a" stroke-width="13" stroke-linejoin="round"/><path d="M308 542h30v-72h-20v-48" fill="none" stroke="#c5d0d0" stroke-width="12" stroke-linejoin="round"/>
+<circle cx="210" cy="625" r="23" fill="#e69a20" stroke="#744819" stroke-width="5"/><path d="M218 604l-18 25h13l-7 19 23-29h-14z" fill="#fff2a1"/>
+<!-- crates, trees and small towers -->
+<g fill="#98602d" stroke="#5d3b20" stroke-width="4"><rect x="50" y="665" width="34" height="30"/><path d="M50 680h34M67 665v30"/><rect x="330" y="655" width="40" height="32"/><path d="M330 671h40M350 655v32"/><rect x="170" y="700" width="38" height="26"/></g>
+<g fill="#227c45"><path d="M32 720l20-62 20 62zM18 744l30-74 30 74zM360 730l24-70 24 70zM345 753l35-80 35 80z"/></g>
+<g fill="#8a5a2e"><path d="M25 540h42v8H25zM38 540v-38h8v38zM345 540h48v8h-48zM365 540v-48h8v48z"/></g>
+<path d="M0 800q100-40 210 0t210 0v100H0Z" fill="#168cb5" opacity=".65"/>
+</svg>
+<div class="splash-ui"><div class="splash-brand">1ST SYNDICATE</div><div class="splash-track"><div class="splash-fill"></div></div><div class="splash-caption">ЗАГРУЗКА СОЮЗА</div></div>
 </div>
-<script>
-(()=>{const splash=document.getElementById('syndicate-splash');if(!splash)return;const started=Date.now();let ready=false,finished=false;const dismiss=()=>{if(!ready||finished)return;finished=true;const wait=Math.max(0,1100-(Date.now()-started));setTimeout(()=>{splash.classList.add('is-gone');setTimeout(()=>splash.remove(),500)},wait)};if(document.readyState==='complete'){ready=true;dismiss()}else addEventListener('load',()=>{ready=true;dismiss()},{once:true});setTimeout(()=>{ready=true;dismiss()},4200)})();
-</script>
+<script>(()=>{const s=document.getElementById('syndicate-splash');if(!s)return;let done=false;const hide=()=>{if(done)return;done=true;setTimeout(()=>{s.classList.add('is-gone');setTimeout(()=>s.remove(),500)},950)};if(document.readyState==='complete')hide();else addEventListener('load',hide,{once:true});setTimeout(hide,4200)})();</script>
 <header><div class="map" aria-hidden="true"></div><h1 id="pageTitle">Союз</h1><small>Лагерь альянса в Tiles Survive!</small><br></header>
 <main>
 <nav id="syndicate-bottom-nav" aria-label="Основная навигация">
