@@ -2621,7 +2621,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
   }catch(e){say(e?.message==='taken'?t('Этот ник уже занят.'):e?.message==='nick_cooldown'?'Имя можно менять только один раз в 24 часа.':e?.message==='game_id_immutable'?'Игровой ID нельзя изменить.':t('Не получилось')+': '+(e?.message||'📷'))}
   finally{button.disabled=false}
 };
-$('#theme').onclick=()=>{theme=theme==='dark'?'light':'dark';localStorage.setItem('theme',theme);themeLabel()};
+$('#theme').onclick=()=>{theme=({light:'dark',dark:'game',game:'light'})[theme]||'game';localStorage.setItem('theme',theme);themeLabel()};
 $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);translate();label();seen='';data0&&render(data0)};
 $('#toNews').onclick=()=>document.querySelector('[data-t=news]').click();
 $('#chatTab').onclick=()=>{if($('#dm'))closeDmPanel();document.querySelectorAll('#chat>.tabs button').forEach(b=>b.classList.toggle('on',b.id==='chatTab'));setPageTitle('Чат')};
