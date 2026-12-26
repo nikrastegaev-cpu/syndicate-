@@ -1657,7 +1657,7 @@ setTimeout(finish,10000);})();</script>
 </nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.1.4</small>
 <p id="status" role="status"></p>
 
-<section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="settingsOpen" class="frames-open">⚙️ Настройки <span>›</span></button></div><div id="settingsPage" hidden>
+<section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><button type="button" id="myAch" class="frames-open" style="margin:8px 0"><b>🎖 Мои достижения</b><span>›</span></button><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="settingsOpen" class="frames-open">⚙️ Настройки <span>›</span></button></div><div id="settingsPage" hidden>
 <button type="button" id="settingsBack" class="frames-back">‹ Назад в профиль</button><h3 class="settings-title">Настройки</h3>
 <section class="settings-group"><h4>📱 Приложение</h4><p>Установка и обновление Syndicate.</p><a class="apk-download apk-download-settings" href="https://github.com/nikrastegaev-cpu/nikrastegaev-cpu.github.io/releases/latest/download/Syndicate.apk" download>⬇️ Скачать APK для Android</a><button type="button" id="updateApp" class="main" style="width:100%;margin-top:8px">🔄 Проверить и установить обновления</button><small id="updateStatus" hidden style="display:block;margin-top:7px"></small><button type="button" id="installApp" class="main" style="width:100%;margin-top:10px">＋ Добавить на экран домой</button></section>
 <section class="settings-group"><h4>🔐 Безопасность аккаунта</h4><p>Смена пароля и восстановление доступа.</p><form id="passwordForm"><small id="passwordLabel">Смена пароля для входа с других устройств</small><input name="currentPassword" type="password" required minlength="8" maxlength="72" autocomplete="current-password" placeholder="Текущий пароль"><input name="password" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Новый пароль (минимум 8 символов)"><button class="main">Сменить пароль</button></form><div class="recovery-notice"><strong>🔑 Код восстановления аккаунта</strong><small id="recoveryHelp">Создайте и сохраните этот код отдельно от пароля. Он понадобится, если вы забудете пароль и захотите вернуть доступ к аккаунту. Без кода восстановить доступ самостоятельно не получится.</small></div><button type="button" id="createRecoveryCode" style="width:100%;margin-top:8px">Создать код восстановления</button><div id="recoveryCodeBox" hidden><code id="recoveryCode"></code><button type="button" id="copyRecoveryCode">Копировать код</button></div></section>
@@ -2232,6 +2232,7 @@ function render(d){
   if(String(d.nick||'').startsWith('__pending__')){showFirstNickGate();return}
   document.getElementById('firstNickGate')?.remove();
   data0=d; // Refresh current member data before private messages are painted.
+  $('#myAch').onclick=()=>openMemberProfile(data0.nick);
   const frames=d.frames||{},got=d.mine||[],isFrameTestOwner=String(d.game_id||'')==='25121335';
   
   const frameCatalog=[
@@ -2514,6 +2515,21 @@ function render(d){
     if(!m.admin)a.append(btn(t('Исключить'),()=>{if(confirm('Исключить игрока «'+m.nick+'»? Его профиль, сообщения, личные переписки, реакции, лайки, фотографии и остальные данные будут удалены без возможности восстановления.'))api('kick',{id:m.nick})}));
     return a}));
 }
+const ACHIEVEMENTS=[['msgs','💬','Голос союза','Сообщения в общем чате',[10,100,1000]],['photos','📸','Репортёр','Фото в общем чате',[1,25,100]],['got','🔥','Любимчик','Реакции на твои сообщения',[5,50,300]],['gave','🎭','Душа компании','Поставленные реакции',[10,100,500]],['likes','❤️','Уважаемый','Лайки профиля',[5,50,200]],['events','⚔️','Боец','Участие в событиях',[1,10,20]],['votes','🗳️','Избиратель','Голоса в опросах',[1,10,30]],['frames','🖼️','Коллекционер','Открытые рамки',[3,8,14]],['days','🏕️','Старожил','Дней с первого сообщения',[7,30,180]]];
+function renderAchievements(box,stats){
+  const head=el('div'),grid=el('div'),note=el('p','Нажми на медаль, чтобы узнать условие.');head.className='ach-head';grid.className='ach-grid';note.className='ach-note';
+  let total=0;
+  for(const [key,icon,title,what,steps] of ACHIEVEMENTS){
+    const value=Number(stats[key])||0,tier=steps.filter(n=>value>=n).length,next=steps[tier];total+=tier;
+    const item=el('button'),medal=el('span'),bar=el('i'),fill=el('b');item.type='button';item.className='ach t'+tier;medal.className='ach-medal';medal.append(el('span',icon));
+    fill.style.width=(next?Math.min(100,value/next*100):100)+'%';bar.append(fill);
+    item.append(medal,el('strong',title),bar,el('small',next?value+' / '+next:'Максимум'));
+    item.onclick=()=>{note.textContent=icon+' '+what+': '+value+'. '+(next?'Следующая ступень: '+next+'.':'Все ступени получены!')};
+    grid.append(item);
+  }
+  head.append(el('strong','🎖 Достижения'),el('span',total+' / '+ACHIEVEMENTS.length*3));
+  box.replaceChildren(head,grid,note);
+}
 const openMemberProfile=async nick=>{
   $('.member-profile')?.remove();
   const overlay=el('div');overlay.className='member-profile';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
@@ -2540,7 +2556,8 @@ const openMemberProfile=async nick=>{
   ownAction('⚙️ Настройки аккаунта',()=>{closeOverlay();document.querySelector('nav [data-t=profile]')?.click();$('#settingsOpen')?.click()});
   ownAction('▣ Скопировать мой ID',()=>{const id=String(data0?.game_id||'');if(!id){say('ID аккаунта пока недоступен');return}if(navigator.clipboard?.writeText)navigator.clipboard.writeText(id).then(()=>say('ID скопирован'),()=>prompt('Ваш ID',id));else prompt('Ваш ID',id)});
   actions.append(message,done);
-  card.append(closeRow,ownMark,avatar,name,meta,ownId,likes,remaining,ownHint,ownActions,actions);overlay.append(card);
+  const achBox=el('div');achBox.className='ach-box';
+  card.append(closeRow,ownMark,avatar,name,meta,ownId,likes,remaining,achBox,ownHint,ownActions,actions);overlay.append(card);
   overlay.addEventListener('click',e=>{if(e.target===overlay)closeOverlay()});
   document.body.append(overlay);
   const refresh=async()=>{
@@ -2568,6 +2585,7 @@ const openMemberProfile=async nick=>{
           await refresh();
         }catch(e){say(e.message==='daily_limit'?'На сегодня все 10 лайков использованы.':t('Не получилось')+': '+e.message);await refresh()}
       };
+      db.rpc('member_stats',{p_code:code,p_nick:p.nick}).then(r=>{if(r.error)achBox.textContent='Достижения не загрузились';else renderAchievements(achBox,{...r.data,likes:p.likes})});
       remaining.textContent=own?'Ваш личный счётчик поддержки':'Осталось лайков сегодня: '+data.remaining+' из 10';
       if(own){message.hidden=true;likes.disabled=true;done.textContent='Готово'}
       else{message.hidden=false;done.textContent='Закрыть'}
@@ -5196,7 +5214,7 @@ setInterval(()=>{const l=document.getElementById('newsList');if(!document.hidden
 #home#home#home .hero{padding-top:8px!important;padding-bottom:8px!important;margin-top:8px!important;margin-bottom:8px!important;min-height:0!important}
 #home#home#home .hero .stats{gap:6px!important;min-height:0!important}
 #home#home#home .hero .home-leader{padding:0 0 4px!important;min-height:0!important}
-#home#home#home .hero #hLeaderAvatar{width:58px!important;height:58px!important;min-width:58px!important;flex:0 0 58px!important;margin-top:26px!important;margin-bottom:28px!important;--s:.806}
+#home#home#home .hero #hLeaderAvatar{width:80px!important;height:80px!important;min-width:80px!important;flex:0 0 80px!important;margin-top:24px!important;margin-bottom:26px!important;--s:1}
 #home#home#home .hero .home-leader>div:last-child{gap:1px}
 #home#home#home .hero #hMe{font-size:clamp(16px,4.8vw,21px)!important}
 #home#home#home .hero .home-stat{flex-direction:row!important;gap:5px!important;padding:6px 2px!important;min-height:36px!important;height:auto!important}
@@ -5206,5 +5224,23 @@ setInterval(()=>{const l=document.getElementById('newsList');if(!document.hidden
 #home#home#home .tiles{gap:8px!important;margin:0!important}
 #home#home#home .tiles button{min-height:52px!important;height:52px!important;padding:4px!important;margin:0!important}
 #home#home#home .tiles button:last-child:nth-child(odd){grid-column:1/-1}
+</style>
+<style>
+/* Достижения */
+.member-profile-card{max-height:calc(100dvh - 40px - env(safe-area-inset-top,0px));overflow-y:auto!important}
+.ach-box{width:100%;align-self:stretch;margin:12px 0;text-align:center}
+.ach-head{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:8px}
+.ach-head span{color:#e3b75a;font-weight:900}
+.ach-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ach-box button.ach{--m:#526075;display:flex!important;flex-direction:column;align-items:center;gap:4px;margin:0!important;padding:9px 4px 7px!important;min-height:0!important;width:100%;border-radius:14px!important;border:1px solid color-mix(in srgb,var(--m) 55%,transparent)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--m) 20%,transparent),transparent)!important;color:inherit!important;box-shadow:none!important}
+.ach-box button.ach.t1{--m:#c9814a}.ach-box button.ach.t2{--m:#b9cbe0}.ach-box button.ach.t3{--m:#f2c14e}
+.ach-medal{width:46px;height:50px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(145deg,#fff6,var(--m) 35%,#0006)}
+.ach-medal span{width:38px;height:42px;display:grid;place-items:center;clip-path:inherit;background:#18202c;font-size:20px}
+.ach.t0 .ach-medal span{filter:grayscale(1);opacity:.45}
+.ach strong{font-size:11px;line-height:1.15}
+.ach i{width:80%;height:4px;border-radius:4px;background:#8883;overflow:hidden}
+.ach i b{display:block;height:100%;background:var(--m)}
+.ach small{font-size:10px;opacity:.7}
+.ach-note{font-size:11px;opacity:.75;margin:8px 0 0}
 </style>
 </body></html>
