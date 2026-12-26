@@ -1578,7 +1578,7 @@ body nav button:active .nav-icon{transform:scale(.92)}
 .f-frost{--art:url("assets/frame-art/frost-v3.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
 .f-storm{--art:url("assets/frame-art/storm-v3.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
 .f-titan{--art:url("assets/frame-art/titan-v3.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
-.f-test{--art:url("assets/frame-art/divine-v1.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
+.f-test{--art:url("assets/frame-art/divine-v2.webp");--w:188.7%;--x:0.500;--y:0.470;--p:100%}
 :is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava)[class*="f-"]:not(#_):not(#__){--s:1;position:relative!important;overflow:visible!important;isolation:isolate!important;border-color:transparent!important;border-radius:50%!important;background-clip:padding-box!important;box-shadow:none!important;animation:none!important;filter:none!important}
 :is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava)[class*="f-"]:not(#_):not(#__):has(>img){background:transparent!important}
 :is(.member-profile-avatar,#ava)[class*="f-"]:not(#_):not(#__):not(#___){--s:1.0222;}
@@ -1619,6 +1619,7 @@ body nav button:active .nav-icon{transform:scale(.92)}
 [class*="f-"].f-storm:not(#_):not(#__):not(#___)::after{background-image:conic-gradient(from var(--a),transparent,#7fb4ff 20%,transparent 40%,transparent 50%,#b8dcff 70%,transparent 90%)!important;background-size:100% 100%!important;animation:fxSpin 8s linear infinite reverse!important;opacity:0.47}
 [class*="f-"].f-titan:not(#_):not(#__):not(#___)::after{background-image:linear-gradient(150deg,transparent 25%,#ffd0a8 42%,#eef4ff 50%,#ffd0a8 58%,transparent 75%)!important;background-size:100% 300%!important;animation:fxGlide 4s ease-in-out infinite alternate!important;opacity:0.45}
 [class*="f-"].f-test:not(#_):not(#__):not(#___)::after{background-image:linear-gradient(65deg,transparent 25%,#e0a8ff 42%,#ffe9b0 50%,#e0a8ff 58%,transparent 75%)!important;background-size:300% 100%!important;animation:fxGlide 4s ease-in-out infinite alternate!important;opacity:0.47}
+[class*="f-"].f-test:not(#_):not(#__):not(#___):not(#____)::after{clip-path:none!important}
 @keyframes fxSpin{to{--a:360deg}}
 @keyframes fxGlide{from{background-position:100% 100%}to{background-position:0 0}}
 @keyframes fxSide{from{background-position:0 0}to{background-position:200% 0}}
