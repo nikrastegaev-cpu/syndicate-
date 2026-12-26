@@ -2293,6 +2293,11 @@ function render(d){
       const line=el('div');line.className='news-comment';
       const who=el('b',c.nick+' ');
       line.append(who,el('span',c.body),el('small',' · '+when(c.created_at)));
+      if(d.admin||d.owner){const del=el('button','✕');del.type='button';del.className='news-del';del.setAttribute('aria-label','Удалить комментарий');
+        del.onclick=async()=>{if(!confirm('Удалить этот комментарий?'))return;del.disabled=true;
+          const{error}=await db.rpc('delete_news_comment',{p_code:code,p_id:c.id});
+          if(error){del.disabled=false;say('Не удалось удалить комментарий: '+error.message)}else line.remove()};
+        line.append(del)}
       comments.append(line);
     }
     {const lines=[...comments.querySelectorAll('.news-comment')];if(lines.length>4){const open=window.openComments||(window.openComments=new Set()),key=String(n.id);
@@ -5044,6 +5049,7 @@ body.kb #dm#dm{bottom:auto!important;height:var(--vvh)!important;padding-bottom:
 :is(#log#log#log,#dmLog#dmLog#dmLog) .msg.me article .msg-footer time{order:1;margin:0 0 0 auto!important}
 .tick{font-style:normal;margin-left:4px;letter-spacing:-4px;padding-right:4px}
 .tick.read{color:#6fd3ff}
+#newsList#newsList .news-del{float:right;background:none!important;border:0!important;box-shadow:none!important;min-height:28px;min-width:32px;padding:0;color:#ff8a80;font-size:14px}
 #newsList#newsList .news-comment[hidden]{display:none!important}
 #newsList#newsList .news-more{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0;min-height:32px;color:#8fcaff;font-size:12px}
 </style>
