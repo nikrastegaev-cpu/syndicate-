@@ -2364,7 +2364,9 @@ function render(d){
       else{const mark=el('span','VS');mark.className='vs-mark';ava.replaceChildren(mark)}
     }else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background=m.nick==='VS'?'linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)':'hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
-    /* Ранг не дублируем плашкой рядом с ником в сообщении. */
+    /* Ранг показываем компактной золотой обводкой, без общей прямоугольной подложки. */
+    const chatRank=Number((d.ranks||{})[m.nick]||0);
+    if(!system&&chatRank){const rankBadge=el('em','Р'+chatRank);rankBadge.className='chat-rank-outline';who.replaceChildren(rankBadge,document.createTextNode(m.nick));}
     if(!system){ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);if(m.nick==='VS'&&d.owner===true){ava.title='Изменить аватар VS';ava.onclick=()=>$('#vsAvatarFile')?.click()}who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=()=>{const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)}};
     let body=m.body;const q=body.match(/^↩ (.*)\n/);
     if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
@@ -3802,6 +3804,39 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 :root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-leader small,
 :root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-leader strong,
 :root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-stat *{color:var(--text)!important}
+</style>
+
+
+<style id="syndicate-chat-name-tail-polish-v7">
+/* Nickname is a clean label, not a rectangular bar. */
+:root[data-theme] :is(#log,#dmLog) .msg>.who,
+:root[data-theme] :is(#log,#dmLog) .msg.me>.who{
+ display:flex!important;align-items:center!important;gap:8px!important;
+ width:max-content!important;max-width:100%!important;
+ padding:2px 0 5px!important;margin:0!important;
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ color:var(--text)!important;text-shadow:none!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg>.who.chat-rank-outline,
+:root[data-theme] :is(#log,#dmLog) .msg>.who .chat-rank-outline{
+ background:transparent!important;background-color:transparent!important;background-image:none!important;
+ color:#f2c66d!important;border:1px solid #d5a84e!important;
+ border-radius:999px!important;padding:1px 8px!important;
+ font-size:11px!important;font-weight:900!important;line-height:1.45!important;
+ box-shadow:inset 0 0 0 1px #d5a84e22,0 0 5px #d5a84e22!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg>.who .chat-rank-outline{flex:none!important}
+/* Keep the message tail filled, but add a visible outline that joins the bubble edge. */
+:root[data-theme] :is(#log,#dmLog) .msg article:not(:has(.voice-player))::after{
+ filter:drop-shadow(0 0 1px var(--line))!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg article:not(:has(.voice-player)){
+ border:1px solid var(--line)!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg.me article:not(:has(.voice-player)){
+ border-color:var(--acc)!important;
+}
 </style>
 
 </body></html>
