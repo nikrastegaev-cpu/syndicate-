@@ -4982,4 +4982,10 @@ document.addEventListener('click',async e=>{if(!e.target.matches?.('img.sticker'
  try{const blob=await blobOf(e.target.src);const mine=(await all()).filter(x=>x.mine);const p=mine.find(x=>x.id===current)||mine[0]||await newPack();if(!p)return;await add(p.id,blob);say('Стикер добавлен в «'+p.name+'»')}catch(err){say('Не получилось: '+err.message)}
 },true);
 })();</script>
+<style id="syndicate-no-blur-v33">
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:root body header:not(#_):not(#__),html:root body header:not(#_):not(#__) h1{filter:none!important;text-shadow:none!important;box-shadow:none!important;-webkit-mask:none!important;mask:none!important}
+/* сплошная полоса под часами: контент не просвечивает и не размывается при прокрутке */
+html::before{content:""!important;display:block!important;position:fixed!important;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg,#111820)!important;opacity:1!important;z-index:9999;pointer-events:none}
+</style>
 </body></html>
