@@ -2364,7 +2364,7 @@ function render(d){
       else{const mark=el('span','VS');mark.className='vs-mark';ava.replaceChildren(mark)}
     }else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background=m.nick==='VS'?'linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)':'hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
-    const R=(d.ranks||{})[m.nick];if(R&&!system)who.prepend(el('em','Р'+R));
+    /* Ранг не дублируем плашкой рядом с ником в сообщении. */
     if(!system){ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);if(m.nick==='VS'&&d.owner===true){ava.title='Изменить аватар VS';ava.onclick=()=>$('#vsAvatarFile')?.click()}who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=()=>{const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)}};
     let body=m.body;const q=body.match(/^↩ (.*)\n/);
     if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
@@ -3650,6 +3650,45 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 :root[data-theme] #cf .row input[name=body]{background:var(--control)!important;color:var(--text)!important;border-color:var(--line)!important}
 :root[data-theme] #cf .row .emo,:root[data-theme] #cf .row label{background:var(--surface2)!important;color:var(--text)!important;border-color:var(--line)!important}
 :root[data-theme] #cf .row button.main{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+</style>
+
+
+<style id="syndicate-theme-home-chat-fix-v4">
+/* Союз: единая поверхность для лидерского блока, статистики и плиток во всех темах. */
+:root[data-theme] body:has(#home:not([hidden])) .hero .stats{
+  background:var(--card)!important;background-image:none!important;color:var(--text)!important;
+  border:1px solid var(--line)!important;box-shadow:var(--shadow)!important
+}
+:root[data-theme] body:has(#home:not([hidden])) .hero .stats .home-leader{
+  background:var(--surface)!important;background-image:none!important;color:var(--text)!important;
+  border:1px solid var(--line)!important;border-radius:12px!important;padding:8px!important
+}
+:root[data-theme] body:has(#home:not([hidden])) .hero .stats .home-leader>div:not(.ava){
+  background:transparent!important;background-image:none!important;color:var(--text)!important;
+  border:0!important;box-shadow:none!important
+}
+:root[data-theme] body:has(#home:not([hidden])) .hero .stats .home-leader small,
+:root[data-theme] body:has(#home:not([hidden])) .hero .stats .home-leader strong{color:var(--text)!important}
+:root[data-theme] body:has(#home:not([hidden])) .hero .stats .home-stat{
+  background:var(--surface)!important;background-image:none!important;color:var(--text)!important;
+  border:1px solid var(--line)!important;border-radius:9px!important;padding:7px 9px!important
+}
+:root[data-theme] body:has(#home:not([hidden])) .hero .stats .home-stat b{color:var(--text)!important}
+:root[data-theme] body:has(#home:not([hidden])) #hNews{
+  background:var(--surface)!important;background-image:none!important;color:var(--text)!important;
+  border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] body:has(#home:not([hidden])) #hNews h3,
+:root[data-theme] body:has(#home:not([hidden])) #hNews p{color:var(--text)!important}
+:root[data-theme] body:has(#home:not([hidden])) .tiles button{
+  background:var(--tile-bg)!important;background-image:var(--tile-bg)!important;
+  color:var(--btn-fg)!important;border:1px solid var(--tile-border)!important;
+  box-shadow:none!important;text-shadow:none!important
+}
+:root[data-theme] body:has(#home:not([hidden])) .tiles button:before,
+:root[data-theme] body:has(#home:not([hidden])) .tiles button:after{opacity:.12!important}
+/* Убираем отдельную прямоугольную плашку ранга возле ника в общем и личном чате. */
+:root[data-theme] :is(#log,#dmLog) .msg>.who em{display:none!important}
 </style>
 
 </body></html>
