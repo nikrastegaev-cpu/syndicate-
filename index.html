@@ -4825,4 +4825,32 @@ body.chat label:has(> input[type="file"]):active {
 }
 </style>
 
+
+<style id="syndicate-voice-pill-and-profile-frame-room-v26">
+/* Voice notes: use a soft, fully rounded Telegram-like bubble, not a rectangular bubble with a pointed tail. */
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-player{
+  border-radius:22px!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-player::after{
+  content:none!important;display:none!important;
+}
+/* Give the profile identity panel enough vertical room for the decorative avatar frame. */
+#profile #pf{
+  min-height:214px!important;
+  box-sizing:border-box!important;
+  align-content:center!important;
+  padding:20px 12px 24px!important;
+  overflow:visible!important;
+}
+#profile #pf #ava{
+  margin:12px auto 12px!important;
+}
+@media(max-width:480px){
+  #profile #pf{
+    min-height:224px!important;
+    padding:22px 12px 26px!important;
+  }
+}
+</style>
+
 </body></html>
