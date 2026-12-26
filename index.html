@@ -4303,4 +4303,26 @@ html:root[data-theme],html[data-theme] body:is(#a#b#c,*),html[data-theme] body:i
 :root[data-theme] #faqList details p{color:var(--mute)!important}
 </style>
 
+
+<style id="syndicate-paperclip-clean-v14">
+/* Keep the attachment icon, remove the square control background in chat and DMs. */
+body.chat label:has(> input[type="file"]) {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+body.chat label:has(> input[type="file"]):focus,
+body.chat label:has(> input[type="file"]):focus-visible,
+body.chat label:has(> input[type="file"]):active {
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+</style>
+
 </body></html>
