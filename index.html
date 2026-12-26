@@ -4862,7 +4862,8 @@ const bits=u=>u.slice(u.indexOf(',')+1);
 /* png до 320px не пережимаем: так копии одного стикера совпадают байт в байт */
 const ready=async blob=>{if(blob.type==='image/png'){const b=await createImageBitmap(blob),small=Math.max(b.width,b.height)<=320;b.close();if(small)return dataUrl(blob)}return dataUrl(await shrink(blob))};
 const has=async(pack,img)=>(await rpc('items',{pack})).some(x=>bits(x)===bits(img));
-const add=async(pack,blob)=>{const img=await ready(blob);if(await has(pack,img))throw new Error('такой стикер уже есть в паке');return rpc('add',{pack,img})};
+const fit=async img=>{for(let side=256;img.length>500000&&side>=96;side-=40){const i=new Image();i.src=img;await i.decode();const k=side/Math.max(i.width,i.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/png')}return img};
+const add=async(pack,blob)=>{const img=await fit(await ready(blob));if(await has(pack,img))throw new Error('такой стикер уже есть в паке');return rpc('add',{pack,img})};
 /* удаление одного стикера: сервер отдаёт id в том же порядке, что и картинки */
 const editRpc=async(action,data)=>{const r=await db.rpc('sticker_edit',{p_code:ctx().code,p_action:action,p_data:data});if(r.error)throw new Error(r.error.message);return r.data};
 const removeSticker=async(pack,items,i)=>{say('Удаляю стикер…');const list=await editRpc('list',{pack:pack.id});
