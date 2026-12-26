@@ -4261,4 +4261,46 @@ html:root[data-theme],html[data-theme] body:is(#a#b#c,*),html[data-theme] body:i
 }
 </style>
 
+
+<style id="syndicate-remove-extra-panels-v13">
+/* Voice messages: the wrapper must stay transparent; only the player is the bubble. */
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article,
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article:has(.voice-player){
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) article .voice-player{
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) .voice-speed,
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) .voice-speed:hover,
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) .voice-speed:focus,
+:root[data-theme] :is(#log,#dmLog) .msg:has(.voice-player) .voice-speed:active{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;
+  color:var(--text)!important;
+}
+/* FAQ: keep one clean reading surface; remove nested decorative boxes around every item. */
+:root[data-theme] #faqList,
+:root[data-theme] #faqList article,
+:root[data-theme] #faqList details,
+:root[data-theme] #faqList summary,
+:root[data-theme] #faqList h4{
+  background:transparent!important;background-color:transparent!important;background-image:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+}
+:root[data-theme] #faqList article{
+  padding:0!important;border-radius:0!important;
+}
+:root[data-theme] #faqList details{
+  margin:0!important;padding:12px 0!important;border-radius:0!important;
+  border-bottom:1px solid var(--line)!important;
+}
+:root[data-theme] #faqList details:last-child{border-bottom:0!important}
+:root[data-theme] #faqList summary{
+  padding:0!important;color:var(--text)!important;cursor:pointer;
+}
+:root[data-theme] #faqList details p{color:var(--mute)!important}
+</style>
+
 </body></html>
