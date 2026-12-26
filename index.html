@@ -1628,31 +1628,6 @@ body nav button:active .nav-icon{transform:scale(.92)}
 #profile #frames .frame-item.unlocked .frame-info strong{display:none!important}
 
 
-/* ===== CORRECTION: restore compact message width and safe side insets ===== */
-:is(#log,#dmLog){box-sizing:border-box!important;padding-left:10px!important;padding-right:10px!important}
-:is(#log,#dmLog)>.msg{
-  width:fit-content!important;
-  max-width:calc(100% - 12px)!important;
-  min-width:0!important;
-  margin-left:0!important;
-  margin-right:0!important;
-  align-self:flex-start!important;
-  box-sizing:border-box!important;
-}
-:is(#log,#dmLog)>.msg.me{
-  align-self:flex-end!important;
-  margin-right:12px!important;
-  margin-left:0!important;
-}
-:is(#log,#dmLog)>.msg:not(.me){
-  margin-left:12px!important;
-  margin-right:0!important;
-}
-:is(#log,#dmLog)>.msg.system{
-  align-self:center!important;
-  margin-left:auto!important;
-  margin-right:auto!important;
-}
 </style></head><body>
 <div id="syndicate-splash" role="status" aria-label="Загрузка 1st Syndicate">
 <div class="splash-art"><img src="syndicate-splash.jpg?v=139" alt="" fetchpriority="high"><div class="splash-track"><div class="splash-fill"></div></div></div>
@@ -3355,10 +3330,14 @@ refreshApp();timer=setInterval(refreshApp,5000);
 })();
 </script>
 <style>
-/* отступы сообщений: от края экрана и от миниатюры с рамкой */
-#log#log,#dmLog#dmLog{padding-left:14px!important;padding-right:14px!important}
-#log#log .msg,#dmLog#dmLog .msg{column-gap:12px!important}
-#log#log .msg>.ava[class*="f-"],#dmLog#dmLog .msg>.ava[class*="f-"]{margin-left:6px!important;margin-right:6px!important}
-#log#log .msg.system,#dmLog#dmLog .msg.system{column-gap:0!important}
+/* отступы: общий чат */
+#log#log{padding-left:14px!important;padding-right:14px!important}
+#log#log .msg{column-gap:12px!important}
+#log#log .msg>.ava[class*="f-"]{margin-left:6px!important;margin-right:6px!important}
+#log#log .msg.system{column-gap:0!important}
+/* отступы: личные сообщения (ширину пузырей не трогаем) */
+#dmLog#dmLog{padding-left:14px!important;padding-right:14px!important}
+#dmLog#dmLog .msg>.ava{margin-right:12px!important}
+#dmLog#dmLog .msg.me>.ava{margin-right:0!important;margin-left:12px!important}
 </style>
 </body></html>
