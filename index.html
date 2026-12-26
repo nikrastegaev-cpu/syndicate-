@@ -3590,4 +3590,66 @@ body:has(#roster:not([hidden])) header h1{width:100%!important;margin-left:0!imp
 :root[data-theme] :is(.danger,.delete,.dm-delete,.settings-danger button){background:#9b4056!important;color:#fff!important;border-color:#c16b80!important}
 :root[data-theme] :is(.success,.online,.status-online){color:#39d98a!important}
 </style>
+
+<style id="syndicate-theme-final-fix-v3">
+/* Final pass: remove leftover blue game surfaces from dark/light themes. */
+:root[data-theme] #syndicate-bottom-nav{
+  background:var(--nav-bg)!important;
+  background-image:none!important;
+  border:1px solid var(--line)!important;
+  box-shadow:var(--shadow)!important;
+}
+:root[data-theme] #syndicate-bottom-nav .nav-item{background:transparent!important;color:var(--mute)!important}
+:root[data-theme] #syndicate-bottom-nav .nav-item.on{background:var(--surface2)!important;color:var(--acc)!important;border:1px solid var(--line)!important}
+:root[data-theme] #syndicate-bottom-nav .nav-item .nav-glyph>svg{stroke:currentColor!important}
+:root[data-theme] #syndicate-bottom-nav .nav-item.on .nav-glyph>svg{stroke:var(--text)!important;filter:none!important}
+:root[data-theme] #profile .settings-group .opts,
+:root[data-theme] #profile .opts,
+:root[data-theme] #profile #frames,
+:root[data-theme] #profile .settings-group{
+  background:var(--card)!important;background-image:none!important;color:var(--text)!important;border-color:var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] #profile .settings-group .opts select,
+:root[data-theme] #profile .opts select,
+:root[data-theme] #profile .settings-group .opts button{
+  background:var(--control)!important;background-image:none!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] #profile .settings-group .opts button.main,
+:root[data-theme] #profile .settings-group button.main,
+:root[data-theme] #profile button.main{
+  background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important
+}
+:root[data-theme] #profile .theme-choice{background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #profile .theme-choice.selected{outline-color:var(--acc)!important;border-color:var(--acc)!important}
+:root[data-theme] #profile .theme-preview-light{background:linear-gradient(135deg,#fff,#dce8f1)!important;color:#263746!important}
+:root[data-theme] #profile .theme-preview-dark{background:linear-gradient(135deg,#10151d,#303b48)!important;color:#fff!important}
+:root[data-theme] #profile .theme-preview-game{background:linear-gradient(135deg,#315b91,#142b55)!important;color:#fff!important}
+:root[data-theme] body.chat #chat>.tabs,
+:root[data-theme] body.chat #chat>.tabs button,
+:root[data-theme] #chat>.tabs,
+:root[data-theme] #chat>.tabs button{
+  background:var(--surface)!important;background-image:none!important;color:var(--text)!important;border-color:var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] body.chat #chat>.tabs button.on,
+:root[data-theme] #chat>.tabs button.on{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+:root[data-theme] #pinnedNotice{background:var(--card)!important;background-image:none!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] :is(#log,#dmLog){background:var(--chat)!important;background-image:none!important;color:var(--text)!important}
+:root[data-theme] :is(#log,#dmLog) .msg>.who,
+:root[data-theme] :is(#log,#dmLog) .msg.me>.who{
+  background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:var(--text)!important;text-shadow:none!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg>.who em{
+  display:inline-block!important;background:var(--surface2)!important;background-image:none!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:999px!important;padding:1px 7px!important;box-shadow:none!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg article,
+:root[data-theme] :is(#log,#dmLog) .msg.me article{
+  background:var(--other)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important
+}
+:root[data-theme] :is(#log,#dmLog) .msg.me article{background:var(--mine)!important;border-color:var(--acc)!important}
+:root[data-theme] #cf,:root[data-theme] #cf .row{background:var(--card)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #cf .row input[name=body]{background:var(--control)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #cf .row .emo,:root[data-theme] #cf .row label{background:var(--surface2)!important;color:var(--text)!important;border-color:var(--line)!important}
+:root[data-theme] #cf .row button.main{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important}
+</style>
+
 </body></html>
