@@ -859,6 +859,8 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     }
    if(m.nick==='VS')row.classList.add('vs-bot-message');
    row.append(ava,who,col);out.push(row);return out});
+  // запоминаем видимые сообщения, чтобы после перерисовки остаться на том же месте
+  const logTop=log.getBoundingClientRect().top,anchors=[...log.querySelectorAll('.msg[data-id]')].filter(x=>x.getBoundingClientRect().bottom>logTop).slice(0,5).map(x=>[x.dataset.id,x.getBoundingClientRect().top-logTop]);
   if(preserveChatPlayback){
     const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
     let pendingDay=null;const additions=[];
@@ -872,7 +874,12 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     }
     if(additions.length)log.append(...additions);
   }else log.replaceChildren(...renderedChat);
-  if(bottom)log.scrollTop=1e9;
+  const keepPlace=()=>{
+    if(bottom){log.scrollTop=1e9;return}
+    for(const[id,off]of anchors){const row=log.querySelector('.msg[data-id="'+id+'"]');if(row){log.scrollTop+=row.getBoundingClientRect().top-log.getBoundingClientRect().top-off;return}}
+  };
+  // второй раз: когда карточки «Новая рамка» уже развернулись и изменили высоту ленты
+  keepPlace();requestAnimationFrame(keepPlace);
   const hqRank=m=>+(d.ranks||{})[m.nick]||1;
   $('#hqCount').textContent=(d.members||[]).length;
   $('#members').replaceChildren(...[...(d.members||[])].sort((x,y)=>!!y.admin-!!x.admin||hqRank(y)-hqRank(x)||x.nick.localeCompare(y.nick,'ru')).map(m=>{

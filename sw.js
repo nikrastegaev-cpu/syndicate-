@@ -1,7 +1,7 @@
-const CACHE='syndicate-shell-v164';
+const CACHE='syndicate-shell-v165';
 const SHELL=['./','./index.html','./manifest.json','./flag.png','./syndicate-icon-180.png?v=138','./fonts/Rubik-Variable.woff2'];
 // файлы приложения: без них новая версия не установится
-const APP=['./index.html','./app-1.css?v=162','./app-2.css?v=158','./app-3.css?v=158','./app-4.js?v=164','./app-5.js?v=158','./app-6.css?v=158','./app-7.css?v=158','./app-8.js?v=158'];
+const APP=['./index.html','./app-1.css?v=162','./app-2.css?v=158','./app-3.css?v=158','./app-4.js?v=165','./app-5.js?v=158','./app-6.css?v=158','./app-7.css?v=158','./app-8.js?v=158'];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
