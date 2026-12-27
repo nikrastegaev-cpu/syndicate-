@@ -30,12 +30,11 @@ const open=$('button',null,'Игры');open.id='gzb';open.type='button';
 const home=document.getElementById('profileHome');home&&(document.getElementById('pf')?.after(open)??home.append(open));
 const row=document.getElementById('profileNickRow'),cam=document.getElementById('phBtn');
 if(row&&cam){row.prepend(cam);$('style',document.head,`
-#profile#profile #profileNickRow{display:flex;justify-content:center;align-items:center;gap:12px}
-#profile#profile #profileNickRow::before{content:none}
-#profile#profile #profileNickRow #phBtn,#profile#profile #profileNickRow .nick-edit{position:static!important;transform:none!important;flex:0 0 40px;display:grid;place-items:center;width:40px!important;height:40px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%;border:1px solid #353d4d;background:#212836;color:#f2f4f8;box-shadow:none}
-#profile#profile #profileNickRow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
-#profile#profile #profileNickRow #editNick{font-size:0!important}
-#profile#profile #profileNickRow #editNick svg{display:block}`);
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k,*) body #profile #profileHome #profileNickRow > #phBtn{grid-area:1/1!important;justify-self:end!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k,*) body #profile #profileHome #profileNickRow > strong{grid-area:1/2!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k,*) body #profile #profileHome #profileNickRow > #editNick{grid-area:1/3!important;justify-self:start!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k,*) body #profile #profileHome #profileNickRow > #phBtn,html:root:is(#a#b#c#d#e#f#g#h#i#j#k,*) body #profile #profileHome #profileNickRow > #editNick{position:static!important;transform:none!important;inset:auto!important;display:grid!important;place-items:center!important;align-self:center!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border-radius:50%!important;border:1px solid #3d4658!important;background:#29323f!important;color:#f2f4f8!important;box-shadow:none!important;font-size:0!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k,*) body #profile #profileHome #profileNickRow > button svg{width:20px!important;height:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linejoin:round}`);
  const pen=document.getElementById('editNick');pen.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>'}
 const root=$('div',document.body);root.id='gz';const box=$('div',root,null,'w');
 let ch,timer;
