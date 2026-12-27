@@ -1,10 +1,13 @@
-const CACHE='syndicate-shell-v157';;
+const CACHE='syndicate-shell-v158';
 const SHELL=['./','./index.html','./manifest.json','./flag.png','./syndicate-icon-180.png?v=138','./fonts/Rubik-Variable.ttf'];
+// файлы приложения: без них новая версия не установится
+const APP=['./index.html','./app-1.css?v=158','./app-2.css?v=158','./app-3.css?v=158','./app-4.js?v=158','./app-5.js?v=158','./app-6.css?v=158','./app-7.css?v=158','./app-8.js?v=158'];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     await Promise.all(SHELL.map(async path=>{try{const response=await fetch(path,{cache:'reload'});if(response.ok)await cache.put(new URL(path,self.registration.scope).href,response)}catch(_){}}));
+    await cache.addAll(APP.map(p=>new Request(p,{cache:'reload'})));
     await self.skipWaiting();
   })());
 });
@@ -25,13 +28,18 @@ self.addEventListener('fetch',event=>{
   if(/supabase\.co$/.test(url.hostname)||url.pathname.includes('/rest/v1/')||url.pathname.includes('/functions/v1/')||url.pathname.includes('/auth/v1/'))return;
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
-    const cached=await cache.match(request,{ignoreSearch:sameOrigin});
+    // файлы с номером версии не меняются: берём из кэша сразу
+    const versioned=sameOrigin&&url.searchParams.has('v')&&request.mode!=='navigate';
+    if(versioned){const hit=await cache.match(request);if(hit)return hit}
+    const cached=await cache.match(request,{ignoreSearch:sameOrigin&&!versioned});
     if(request.mode==='navigate'){
-      try{
-        const fresh=await fetch(request.url,{cache:'no-store',credentials:'same-origin'});
-        if(fresh&&fresh.ok)await cache.put(new URL('./index.html',self.registration.scope).href,fresh.clone());
-        return fresh;
-      }catch(_){return cached||await cache.match(new URL('./index.html',self.registration.scope).href)||await cache.match(new URL('./',self.registration.scope).href)}
+      // сеть в приоритете, но если она молчит 2,5 с, открываем сохранённую версию
+      const home=new URL('./index.html',self.registration.scope).href;
+      const net=fetch(request.url,{cache:'no-cache',credentials:'same-origin'}).then(async res=>{if(res.ok)await cache.put(home,res.clone());return res});
+      event.waitUntil(net.catch(()=>{}));
+      const saved=await cache.match(home);
+      if(!saved)return net;
+      return Promise.race([net.then(res=>res.ok?res:saved,()=>saved),new Promise(ok=>setTimeout(()=>ok(saved),2500))]);
     }
     try{
       const fresh=await fetch(request);
