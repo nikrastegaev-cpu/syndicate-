@@ -2632,6 +2632,7 @@ const rich=text=>{
 };
 const attachment=url=>{
   const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
+  const moving=/^sticker\.(webm|tgs)$/i.exec(name);if(moving&&window.stickerEl)return window.stickerEl(src,moving[1].toLowerCase());
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';if(/^sticker\.png$/i.test(name)){i.style.cssText='';i.className='sticker';i.draggable=false}else i.onclick=()=>window.open(i.src);return i}
   const isVoice=/^голосовое сообщение\.(?:webm|m4a)$/i.test(name);
   if(/^(mp4|mov|webm)$/.test(ext)&&!isVoice){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
@@ -4955,16 +4956,17 @@ html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player .voice-pl
 <style id="syndicate-stickers-v32">
 html:root #cf label:has(input[type=file]):is(#a#b#c,*),html:root #dm form label:has(input[type=file]):is(#a#b#c,*){background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
 .st-btn{flex:none;background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px!important;font-size:20px}
-html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(img.sticker){background:transparent!important;border:0!important;box-shadow:none!important}
-html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(img.sticker)::after{display:none!important}
-img.sticker{display:block;width:150px;height:150px;object-fit:contain}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(.sticker){background:transparent!important;border:0!important;box-shadow:none!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(.sticker)::after{display:none!important}
+.sticker{display:block;width:150px!important;height:150px!important;object-fit:contain;background:transparent!important;border:0!important}
+:is(#log,#dmLog) video.sticker,:is(#log,#dmLog) div.sticker *{pointer-events:none}
 #stSheet{position:fixed;left:0;right:0;bottom:0;z-index:9000;max-height:55dvh;overflow:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom,0px));background:var(--card,#1b232e);color:var(--text,#fff);border-top:1px solid var(--line,#8886);border-radius:18px 18px 0 0}
 #stSheet .row1{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 #stSheet button{background:transparent;color:inherit;border:1px solid var(--line,#8886);border-radius:999px;padding:6px 12px;box-shadow:none}
 #stSheet button.on{border-color:var(--acc,#6bbcff);color:var(--acc,#6bbcff)}
 #stSheet .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 #stSheet .grid button{border:0;border-radius:12px;padding:0;aspect-ratio:1}
-#stSheet .grid img{width:100%;height:100%;object-fit:contain}
+#stSheet .grid .sticker{width:100%!important;height:100%!important;pointer-events:none}
 small.last-seen{display:block;font-size:12px;font-weight:400;opacity:.7}
 small.last-seen:empty{display:none}
 img.sticker{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -4991,7 +4993,7 @@ const bits=u=>u.slice(u.indexOf(',')+1);
 const ready=async blob=>{if(blob.type==='image/png'){const b=await createImageBitmap(blob),small=Math.max(b.width,b.height)<=320;b.close();if(small)return dataUrl(blob)}return dataUrl(await shrink(blob))};
 const has=async(pack,img)=>(await rpc('items',{pack})).some(x=>bits(x)===bits(img));
 const fit=async img=>{for(let side=256;img.length>500000&&side>=96;side-=40){const i=new Image();i.src=img;await i.decode();const k=side/Math.max(i.width,i.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=c.toDataURL('image/png')}return img};
-const add=async(pack,blob)=>{const img=await fit(await ready(blob));if(await has(pack,img))throw new Error('такой стикер уже есть в паке');return rpc('add',{pack,img})};
+const add=async(pack,blob)=>{const moving=/^(video\/webm|application\/x-tgsticker)$/.test(blob.type),img=moving?await dataUrl(blob):await fit(await ready(blob));if(await has(pack,img))throw new Error('такой стикер уже есть в паке');return rpc('add',{pack,img})};
 /* удаление одного стикера: сервер отдаёт id в том же порядке, что и картинки */
 const editRpc=async(action,data)=>{const r=await db.rpc('sticker_edit',{p_code:ctx().code,p_action:action,p_data:data});if(r.error)throw new Error(r.error.message);return r.data};
 const removeSticker=async(pack,items,i)=>{say('Удаляю стикер…');const list=await editRpc('list',{pack:pack.id});
@@ -5055,15 +5057,36 @@ const recents=()=>{try{return(JSON.parse(localStorage.getItem('stickerRecent'))|
 const remember=src=>{try{localStorage.setItem('stickerRecent',JSON.stringify([src,...recents().filter(x=>x!==src)].slice(0,12)))}catch(_){}};
 let sending=false;const hideKeyboard=()=>document.activeElement?.blur?.();
 const sendSticker=async src=>{if(sending)return;sending=true;try{const to=target;close();hideKeyboard();window.sendSound?.();say('Отправляю стикер…');
- let url=sent.get(src);if(!url){url=await upload(new File([src.startsWith('data:image/webp')?await shrink(await blobOf(src)):await blobOf(src)],'sticker.png',{type:'image/png'}));sent.set(src,url)}
+ let url=sent.get(src);if(!url){const blob=await blobOf(src),kind=blob.type==='video/webm'?'webm':blob.type==='application/x-tgsticker'?'zip':'png';
+  url=await upload(new File([kind==='png'&&blob.type==='image/webp'?await shrink(blob):blob],'sticker.'+kind,{type:kind==='webm'?'video/webm':kind==='zip'?'application/zip':'image/png'}));
+  if(kind==='zip')url=url.split('#')[0]+'#sticker.tgs';sent.set(src,url)}
  if(to==='dm'){await window.dmSticker(url)}else{await api('chat',{body:url});db.functions.invoke('push',{body:{code:ctx().code,action:'send',kind:'chat'}}).catch(()=>{})}remember(src);say('')}finally{hideKeyboard();sending=false}};
 /* импорт статичных стикеров из Telegram по ссылке */
 const importTg=async()=>{const link=prompt('Ссылка на стикерпак Telegram');if(!link?.trim())return;say('Загружаю из Telegram…');
  const r=await db.functions.invoke('tg-stickers',{body:{code:ctx().code,link}});if(r.error)throw new Error('сервер импорта недоступен');if(r.data.error)throw new Error(r.data.error);
- const{title,images,skipped}=r.data;if(!images.length)throw new Error('в паке нет статичных стикеров (анимированные и видео пока не поддерживаются)');
+ const{title,images}=r.data;if(!images.length)throw new Error('в паке нет стикеров');
  const name=(title||'Telegram').slice(0,24).trim(),old=(await all()).find(p=>p.mine&&p.name===name),id=old?old.id:await rpc('create',{name});
  let done=0,failed=0;for(const u of images){say('Добавляю '+(done+failed+1)+' из '+images.length);try{await add(id,await(await fetch(u)).blob());done++}catch(e){failed++}}
- cache.clear();current=id;await render();say('Добавлено: '+done+(failed?', не добавлено (дубли или лимит): '+failed:'')+(skipped?', анимированных пропущено: '+skipped:''))};
+ cache.clear();current=id;await render();say('Добавлено: '+done+(failed?', не добавлено (дубли или лимит): '+failed:''))};
+/* анимированные стикеры: играют только пока видны на экране */
+let lottieLib=null;
+const loadLottie=()=>lottieLib||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js';s.onload=()=>ok(window.lottie);s.onerror=()=>{lottieLib=null;s.remove();no(new Error('проигрыватель не загрузился'))};document.head.append(s)});
+const seen=new Set();
+const sync=async n=>{const on=seen.has(n)&&!document.hidden;
+ if(n.tagName==='VIDEO'){if(on)n.play().catch(()=>{});else n.pause();return}
+ if(!on){n.anim?.destroy();n.anim=null;return}
+ if(n.anim||n.loading)return;n.loading=true;
+ try{const lib=await loadLottie();n.data||=await new Response((await blobOf(n.dataset.src)).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  if(seen.has(n)&&!document.hidden&&n.isConnected)n.anim=lib.loadAnimation({container:n,renderer:'svg',loop:true,autoplay:true,animationData:JSON.parse(n.data)})
+ }catch(e){n.textContent='🧩'}finally{n.loading=false}};
+const watcher=new IntersectionObserver(list=>list.forEach(x=>{x.isIntersecting?seen.add(x.target):seen.delete(x.target);sync(x.target)}));
+document.addEventListener('visibilitychange',()=>seen.forEach(sync));
+const stickerEl=(src,kind)=>{kind||=src.startsWith('data:video/')?'webm':src.startsWith('data:application/x-tgsticker')?'tgs':'img';
+ const n=el(kind==='webm'?'video':kind==='tgs'?'div':'img');n.className='sticker';
+ if(kind==='img'){n.src=src;n.draggable=false;return n}
+ if(kind==='webm'){n.muted=n.loop=n.playsInline=true;n.preload='metadata';n.src=src}else n.dataset.src=src;
+ watcher.observe(n);return n};
+window.stickerEl=stickerEl;
 let removing=false,busy=false,seq=0;const cache=new Map();
 const cached=async(key,load)=>{if(!cache.has(key))cache.set(key,await load());return cache.get(key)};
 async function render(){const my=++seq,packs=(await cached('packs',all)).filter(p=>p.mine),recent=recents();
@@ -5074,7 +5097,7 @@ async function render(){const my=++seq,packs=(await cached('packs',all)).filter(
  for(const p of packs){const b=btn(p.name,()=>{current=p.id;return render()});if(p.id===current)b.className='on';tabs.append(b)}
  tabs.append(btn('+ Пак',async()=>{if(await newPack())await render()}),btn('+ Из Telegram',importTg),btn('✕',close));sheet.append(tabs);
  {const grid=el('div');grid.className='grid';
-  items.forEach((src,i)=>{const img=el('img');img.src=src;const del=removing&&pack?.mine;const b=btn('',async()=>{if(!del)return sendSticker(src);if(busy||!confirm('Удалить этот стикер из пака?'))return;busy=true;try{await removeSticker(pack,items,i);await render()}finally{busy=false}});if(del){b.className='del';b.setAttribute('aria-label','Удалить стикер')}b.append(img);grid.append(b)});
+  items.forEach((src,i)=>{const img=stickerEl(src);const del=removing&&pack?.mine;const b=btn('',async()=>{if(!del)return sendSticker(src);if(busy||!confirm('Удалить этот стикер из пака?'))return;busy=true;try{await removeSticker(pack,items,i);await render()}finally{busy=false}});if(del){b.className='del';b.setAttribute('aria-label','Удалить стикер')}b.append(img);grid.append(b)});
   sheet.append(grid);if(!onRecent&&!pack)sheet.append(el('p','Паков пока нет. Нажмите «+ Из Telegram» или «+ Пак».'));
   if(pack?.mine){sheet.append(el('small',items.length+' из 40'));const file=el('input');file.type='file';file.accept='image/*';file.multiple=true;file.hidden=true;
    file.onchange=async()=>{const files=[...file.files];close();try{for(let n=0;n<files.length;n++){const blob=await edit(files[n],'Стикер '+(n+1)+' из '+files.length);if(!blob)continue;say('Загружаю…');await add(pack.id,blob);say('')}}catch(e){say('Не получилось добавить: '+e.message)}await render()};
