@@ -614,7 +614,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
   // Главный экран профиля: цифры, подписи и ближайшая рамка
   const paintHome=()=>{
     const num=v=>v==null?'—':String(v),tile=(v,label)=>{const x=el('div');x.append(el('b',v),el('span',label));return x};
-    $('#pmStats').replaceChildren(tile(num(memberStats?.streak),'Серия дней'),tile(num(frameStats?.msg),'Сообщения'),tile(String(have),'Рамки'));
+    $('#pmStats').replaceChildren(tile(String(Math.max(0,Number(memberStats?.streak)||0)),'Серия дней'),tile(num(frameStats?.msg),'Сообщения'),tile(String(have),'Рамки'));
     $('#pmFrames').textContent=have+' / '+total;
     if(memberStats){const st={...memberStats,likes:me?.likes};$('#pmAch').textContent=ACHIEVEMENTS.reduce((n,[key,,,,steps])=>n+steps.filter(x=>(Number(st[key])||0)>=x).length,0)+' / '+ACHIEVEMENTS.length*3}
     const best=frameStats&&Object.values(tracks).map(([key,steps])=>{const goal=steps.find(([id])=>!got.includes(id));return goal&&{id:goal[0],max:goal[1],value:Math.min(Number(frameStats[key])||0,goal[1])}}).filter(Boolean).sort((a,b)=>b.value/b.max-a.value/a.max)[0];
@@ -623,7 +623,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
   };
   paintNext();paintHome();
   const loadStats=()=>{
-  if(Date.now()-memberStatsAt>60000){memberStatsAt=Date.now();db.rpc('member_stats',{p_code:code,p_nick:d.nick}).then(r=>{if(r.error){console.warn('member_stats:',r.error);return}memberStats=r.data;paintHome()})}
+  if(Date.now()-memberStatsAt>60000){memberStatsAt=Date.now();db.rpc('member_stats',{p_code:code,p_nick:d.nick}).then(r=>{if(r.error){memberStatsAt=0;console.warn('member_stats:',r.error);return}memberStats=r.data||{};paintHome()}).catch(err=>{memberStatsAt=0;console.warn('member_stats:',err)})}
   if(Date.now()-frameStatsAt>15000){frameStatsAt=Date.now();db.rpc('frame_progress',{p_code:code}).then(r=>{if(r.error){console.warn('frame_progress:',r.error);return}frameStats=r.data;paintNext();paintHome()})}
   };
   loadStats();
@@ -1005,7 +1005,19 @@ const rich=text=>{
 };
 const attachment=url=>{
   const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{name=decodeURIComponent(new URL(src).pathname.split('/').pop()||name)}catch(e){}try{if(tail)name=decodeURIComponent(tail)}catch(e){}
-  const moving=/^sticker\.(webm|tgs)$/i.exec(name);if(moving&&window.stickerEl)return window.stickerEl(src,moving[1].toLowerCase());
+  const moving=/^sticker\.(webm|tgs)$/i.exec(name);
+  if(moving){
+    const kind=moving[1].toLowerCase();
+    if(window.stickerEl)return window.stickerEl(src,kind);
+    // app-5.js may still be loading while the first chat payload is rendered.
+    // Keep a WebM sticker looking like a sticker instead of exposing video controls.
+    if(kind==='webm'){
+      const v=el('video');v.className='sticker';v.muted=true;v.loop=true;v.playsInline=true;
+      v.autoplay=true;v.controls=false;v.preload='auto';v.src=src;
+      v.style.cssText='max-width:100%;max-height:260px;display:block;object-fit:contain';
+      v.play().catch(()=>{});return v;
+    }
+  }
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';if(/^sticker\.png$/i.test(name)){i.style.cssText='';i.className='sticker';i.draggable=false}else i.onclick=()=>window.open(i.src);return i}
   const isVoice=/^голосовое сообщение\.(?:webm|m4a)$/i.test(name);
   if(/^(mp4|mov|webm)$/.test(ext)&&!isVoice){const v=el('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=src;return v}
