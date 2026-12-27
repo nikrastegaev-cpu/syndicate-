@@ -3102,10 +3102,13 @@ const dmPoll=async(body)=>{
     if(!box.isConnected)return;
     box.scrollTop=box.scrollHeight;
   };
-  requestAnimationFrame(scrollToLatest);
-  box.querySelectorAll('img').forEach(img=>{
-    if(!img.complete)img.addEventListener('load',scrollToLatest,{once:true});
-  });
+  scrollToLatest();
+  const media=[...box.querySelectorAll('img,video')].filter(m=>m.tagName==='IMG'?!m.complete:m.readyState<1);
+  const waits=media.map(m=>new Promise(done=>{const ok=()=>{scrollToLatest();done()};
+    m.addEventListener(m.tagName==='IMG'?'load':'loadedmetadata',ok,{once:true});m.addEventListener('error',done,{once:true})}));
+  // Первое открытие: показываем ленту, когда она уже стоит на последнем сообщении (ждём картинки не дольше 0,7 с).
+  if(!box.dataset.ready){box.dataset.ready='1';box.style.visibility='hidden';
+    Promise.race([Promise.all(waits),new Promise(done=>setTimeout(done,700))]).then(()=>{scrollToLatest();box.style.visibility=''})}
   return d;
 };
 let reactionPickerDismissedOnPointerDown=false;
