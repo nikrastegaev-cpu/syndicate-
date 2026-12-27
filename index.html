@@ -5452,6 +5452,8 @@ function dress(a){
   ava.append(photo?photo.cloneNode():mk('span','',Array.from(nick)[0].toUpperCase()));
   card.append(mk('small','','Новая рамка'),ava,mk('strong','',title),mk('span','aw-nick',nick));
   if(f[2])card.append(mk('em','',f[2]));
+  const track=[['Искра','Серебряный знак','Золотая корона','Королевская печать','Легенда союза'],['Неоновый импульс','Призма','Северное сияние'],['Ледяной боец','Гроза событий','Титан союза']].find(x=>x.includes(title));
+  if(track){const next=track[track.indexOf(title)+1];card.append(mk('span','aw-next',next?'Следующая цель: «'+next+'», '+F[next][2].replace(/^Участие в/,'участие в'):'Это высшая рамка на этом пути 👑'))}
   if(node.nodeType===1)node.classList.add('award-src');else{const s=mk('span','award-src',node.textContent);node.replaceWith(s)}
   a.prepend(card);a.closest('.msg')?.classList.add('has-award');
   ceremony(a,card,ava,nick);
@@ -5565,4 +5567,5 @@ new MutationObserver(()=>{filter();update()}).observe(log,{childList:true});
 @keyframes aw-name{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.award.lit *{animation:none!important}}
 </style>
+<style>.aw-next{display:block;margin-top:6px;padding:7px 10px;border:1px dashed color-mix(in srgb,var(--aw) 55%,transparent);border-radius:12px;font-size:12px;line-height:1.35}</style>
 </body></html>
