@@ -4958,6 +4958,9 @@ html:root #cf label:has(input[type=file]):is(#a#b#c,*),html:root #dm form label:
 .st-btn{flex:none;display:grid!important;place-items:center;width:40px;height:42px;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#c3d3e8!important}
 html:root #cf .row .st-btn{order:1;margin-inline-start:-45px;position:relative;z-index:1}
 html:root #cf .row input[name=body]{padding-inline-end:44px!important}
+html:root #cf .row .st-btn,html:root #dm:is(#a#b#c#d,*) form>.st-btn{color:var(--mute,#8aa0bd)!important}
+html:root #dm:is(#a#b#c#d,*) form>.st-btn{order:0;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:34px!important;min-height:34px!important;margin:0 0 0 -46px!important;margin-inline:-46px 0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;position:relative;z-index:1}
+html:root #dm:is(#a#b#c#d,*) form>input:not([type=file]){padding-inline-end:44px!important}
 html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(.sticker){background:transparent!important;border:0!important;box-shadow:none!important}
 html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(.sticker)::after{display:none!important}
 .sticker{display:block;width:150px!important;height:150px!important;object-fit:contain;background:transparent!important;border:0!important}
