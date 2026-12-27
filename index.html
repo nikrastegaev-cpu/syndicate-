@@ -2624,14 +2624,40 @@ if(log)new MutationObserver(()=>{const fresh=[];for(const x of log.querySelector
 for(const[v,t]of[['full','Эффекты: полные'],['lite','Эффекты: лёгкие'],['off','Эффекты: выключены']])s.add(new Option(t,v));s.value=localStorage.getItem('fxMode')||'full';s.onchange=()=>localStorage.setItem('fxMode',s.value);b.after(s)})();</script>
 <script id="splat-stats">(()=>{const at=document.getElementById('snd');if(!at)return;
 const mk=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
-const open=mk('button','🎯 Статистика бросков');open.type='button';at.parentNode.append(open);
-open.onclick=async()=>{if(!window.hubDb)return;open.disabled=true;const{data,error}=await window.hubDb.rpc('splat_api',{p_code:window.stickerCtx.code});open.disabled=false;
-  const veil=mk('div'),box=mk('div');veil.style.cssText='position:fixed;inset:0;z-index:99999;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px';
-  box.style.cssText='background:#1b232e;color:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px;max-height:80vh;overflow:auto';
-  box.append(mk('h3','Жертвы за 7 дней'));
-  if(error)box.append(mk('p','Не удалось загрузить: '+error.message));
-  else if(!data.length)box.append(mk('p','Пока никого не закидали.'));
-  else data.forEach((v,i)=>box.append(mk('p',(i?i+1+'. ':'👑 Жертва недели: ')+v.nick+' — '+v.total+' ('+[['💩',v.poop],['🍅',v.tomato],['🎂',v.cake],['❄️',v.snow],['🌹',v.rose],['🧨',v.boom]].filter(x=>x[1]).map(x=>x.join(' ')).join(', ')+')')));
-  const x=mk('button','Закрыть');x.type='button';x.onclick=()=>veil.remove();box.append(x);veil.append(box);document.body.append(veil)};
+const open=mk('button','🎯 Статистика бросков');open.type='button';open.setAttribute('aria-label','Статистика бросков');
+open.style.cssText='display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-width:0;min-height:64px;height:64px;box-sizing:border-box;padding:10px 8px;border-radius:22px;white-space:nowrap;word-break:normal;overflow:hidden;font-size:clamp(13px,3.8vw,17px);line-height:1.15;font-weight:800;text-align:center;flex-wrap:nowrap';
+at.parentNode.append(open);
+open.onclick=async()=>{if(!window.hubDb||!window.stickerCtx?.code)return;open.disabled=true;open.style.opacity='.65';
+let result;try{result=await window.hubDb.rpc('splat_api',{p_code:window.stickerCtx.code})}catch(e){result={error:e}}finally{open.disabled=false;open.style.opacity='1'}
+const{data,error}=result||{};
+const veil=mk('div'),box=mk('section');veil.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','splat-title');
+box.style.cssText='background:#1b232e;color:#f5f7fb;border:1px solid #303c4b;border-radius:24px;padding:20px;width:100%;max-width:420px;max-height:min(78vh,680px);overflow:auto;box-sizing:border-box;box-shadow:0 18px 60px #0008';
+const title=mk('h3','Жертвы за 7 дней');title.id='splat-title';title.style.cssText='font-size:22px;line-height:1.2;margin:0 0 7px;font-weight:850';
+box.append(title);
+const sub=mk('p','Кто получил больше всего бросков за неделю');sub.style.cssText='margin:0 0 16px;color:#aeb9c8;font-size:13px;line-height:1.4';box.append(sub);
+if(error){const p=mk('p','Не удалось загрузить статистику: '+(error.message||'ошибка'));p.style.cssText='margin:0;color:#ffb4b4';box.append(p)}
+else if(!Array.isArray(data)||!data.length){const p=mk('p','За последние 7 дней бросков пока нет.');p.style.cssText='margin:0;color:#c3ccd8';box.append(p)}
+else{
+const types=[['💩','Какашки','poop'],['🍅','Помидоры','tomato'],['🎂','Торт','cake'],['❄️','Снежки','snow'],['🌹','Розы','rose'],['🧨','Динамит','boom']];
+data.forEach((v,i)=>{
+const card=mk('div');card.style.cssText='padding:14px;margin:0 0 10px;border-radius:17px;background:'+(i===0?'#263748':'#222d3a')+';border:1px solid '+(i===0?'#52677d':'#344252');
+const head=mk('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px';
+const who=mk('div',(i===0?'👑 ':'#'+(i+1)+' ')+(v.nick||'Без имени'));who.style.cssText='font-size:16px;line-height:1.25;font-weight:800;min-width:0;overflow-wrap:anywhere';
+const total=mk('div',String(Number(v.total)||0));total.style.cssText='flex:none;min-width:38px;text-align:center;padding:6px 10px;border-radius:12px;background:#34485d;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums';
+head.append(who,total);card.append(head);
+const grid=mk('div');grid.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px';
+types.forEach(([emoji,label,key])=>{const chip=mk('div');chip.style.cssText='min-width:0;padding:8px 5px;border-radius:11px;background:#18222d;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px';
+const val=mk('strong',emoji+' '+(Number(v[key])||0));val.style.cssText='font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums';
+const cap=mk('span',label);cap.style.cssText='font-size:10px;line-height:1.15;color:#aeb9c8;overflow-wrap:anywhere';
+chip.append(val,cap);grid.append(chip)});
+card.append(grid);box.append(card)
+})
+}
+const close=mk('button','Закрыть');close.type='button';close.style.cssText='display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 16px;border-radius:15px;font-size:16px;font-weight:800';
+const done=()=>{veil.remove();document.removeEventListener('keydown',onKey)};
+const onKey=e=>{if(e.key==='Escape')done()};
+close.onclick=done;veil.addEventListener('click',e=>{if(e.target===veil)done()});document.addEventListener('keydown',onKey);box.append(close);veil.append(box);document.body.append(veil);close.focus()
+};
 })();</script>
 </body></html>
