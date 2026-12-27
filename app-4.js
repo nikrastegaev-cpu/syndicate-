@@ -1582,9 +1582,11 @@ const dmPoll=async(body)=>{
       const qm=String(src.body||'').match(/^↩ (.*)\n/),quoteHead=qm?qm[0]:'',m=qm?{...src,body:src.body.slice(quoteHead.length)}:src;
       const date=new Date(m.created_at),dayKey=date.toDateString(),mine=!!m.mine,text=String(m.body||'');
       if(dayKey!==day){day=dayKey;const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';rows.push(sep)}
+      const sig=JSON.stringify([src.body,src.edited_at,src.seen,src.nick]),kept=box.querySelector('.msg[data-id="'+Number(src.id)+'"]');
+      if(kept&&kept.dataset.sig===sig){rows.push(kept);continue}
       const nick=String(m.nick||(mine?data0?.nick:(String(w).startsWith('group:')?'':w))||'?');
       const a=el('article'),row=el('div'),col=el('div');
-      a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';col.className='col';
+      a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';row.dataset.sig=sig;col.className='col';
       if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e)}
       const content=el('span');content.append(...rich(text));if(/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(text))content.className='big';a.append(content);
       if(!mine&&text.trim()&&!/^https?:\/\//i.test(text.trim())&&foreign(text)){const tbox=el('span'),go=el('button','⇄');tbox.className='tr';tbox.hidden=true;go.type='button';go.className='dm-translate';go.onclick=()=>{if(!tbox.hidden){tbox.hidden=true;return}translateMsg('dm-'+m.id,text,tbox)};a.append(tbox,go)}
@@ -1925,7 +1927,7 @@ const openDmTarget=(target,title,group)=>{
     try{
       const result=await dmCall(outgoing,target);
       dmPendingByTarget[target]=Math.max(0,(dmPendingByTarget[target]||1)-1);
-      pendingRow?.remove();
+      const pendingTime=pendingRow?.querySelector('time');if(pendingTime)pendingTime.textContent=new Date().toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'});
       const messageId=(result?.list||[]).find(m=>m.mine)?.id;
       dmSeen='';
       dmPoll().catch(refreshError=>{
@@ -1957,7 +1959,7 @@ const openDmTarget=(target,title,group)=>{
     if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
     const v=i.value.trim();if(!v||b.disabled)return;
     const outgoing=dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v;
-    dmReply=null;replyBar.hidden=true;i.value='';i.blur();status.textContent='';
+    dmReply=null;replyBar.hidden=true;i.value='';status.textContent='';
     const task=send(outgoing);
     task.catch(err=>{
       status.textContent=t('Не получилось')+': '+err.message;
