@@ -4955,7 +4955,9 @@ html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article .voice-player .voice-pl
 </style>
 <style id="syndicate-stickers-v32">
 html:root #cf label:has(input[type=file]):is(#a#b#c,*),html:root #dm form label:has(input[type=file]):is(#a#b#c,*){background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important}
-.st-btn{flex:none;background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px!important;font-size:20px}
+.st-btn{flex:none;display:grid!important;place-items:center;width:40px;height:42px;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:#c3d3e8!important}
+html:root #cf .row .st-btn{order:1;margin-inline-start:-45px;position:relative;z-index:1}
+html:root #cf .row input[name=body]{padding-inline-end:44px!important}
 html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(.sticker){background:transparent!important;border:0!important;box-shadow:none!important}
 html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:has(.sticker)::after{display:none!important}
 .sticker{display:block;width:150px!important;height:150px!important;object-fit:contain;background:transparent!important;border:0!important}
@@ -5048,7 +5050,9 @@ const edit=async(file,label)=>{const u=URL.createObjectURL(file),img=new Image()
   box.append(el('p',label),view,hint,row(cropB,brushB,backB,btn('Убрать фон',()=>{ops.push('auto');apply()})),power,brushSize,row(btn('Отменить шаг',()=>{ops.pop();apply()}),btn('Сбросить',()=>{ops=[];crop={x:0,y:0,w:W,h:H};apply()})),row(btn('Пропустить',()=>finish(null)),save));
   document.body.append(box);setMode('crop');apply()})};
 const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=()=>Promise.resolve(fn(b)).catch(e=>say('Не получилось: '+e.message));return b};
-const close=()=>{document.getElementById('stSheet')?.remove()};
+const drop=()=>document.getElementById('stSheet')?.remove();
+const close=()=>{seq++;drop()};
+const loading=()=>{drop();const w=el('div');w.id='stSheet';w.style.minHeight='40dvh';w.append(el('p','Загружаю…'));document.body.append(w)};
 const shrink=async file=>{const u=URL.createObjectURL(file),i=new Image();i.src=u;await i.decode();const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);return new Promise(ok=>c.toBlob(ok,'image/png'))};
 const newPack=async()=>{const name=prompt('Название стикерпака');if(!name?.trim())return null;current=await rpc('create',{name});return{id:current,name:name.trim()}};
 /* недавние и уже загруженные стикеры: повторная отправка не грузит файл заново */
@@ -5089,9 +5093,10 @@ const stickerEl=(src,kind)=>{kind||=src.startsWith('data:video/')?'webm':src.sta
 window.stickerEl=stickerEl;
 let removing=false,busy=false,seq=0;const cache=new Map();
 const cached=async(key,load)=>{if(!cache.has(key))cache.set(key,await load());return cache.get(key)};
-async function render(){const my=++seq,packs=(await cached('packs',all)).filter(p=>p.mine),recent=recents();
+async function render(){const my=++seq;if(!cache.has('packs'))loading();const packs=(await cached('packs',all)).filter(p=>p.mine),recent=recents();
  const onRecent=current==='recent'&&recent.length,pack=onRecent?null:packs.find(p=>p.id===current)||packs[0];current=onRecent?'recent':pack?pack.id:null;
- const items=onRecent?recent:pack?await cached(pack.id,()=>rpc('items',{pack:pack.id})):[];if(my!==seq)return;close();
+ if(pack&&!cache.has(pack.id))loading();
+ const items=onRecent?recent:pack?await cached(pack.id,()=>rpc('items',{pack:pack.id})):[];if(my!==seq)return;drop();
  const sheet=el('div');sheet.id='stSheet';const tabs=el('div');tabs.className='row1';
  if(recent.length){const b=btn('Недавние',()=>{current='recent';return render()});if(onRecent)b.className='on';tabs.append(b)}
  for(const p of packs){const b=btn(p.name,()=>{current=p.id;return render()});if(p.id===current)b.className='on';tabs.append(b)}
@@ -5103,8 +5108,10 @@ async function render(){const my=++seq,packs=(await cached('packs',all)).filter(
    file.onchange=async()=>{const files=[...file.files];close();try{for(let n=0;n<files.length;n++){const blob=await edit(files[n],'Стикер '+(n+1)+' из '+files.length);if(!blob)continue;say('Загружаю…');await add(pack.id,blob);say('')}}catch(e){say('Не получилось добавить: '+e.message)}await render()};
    const tools=el('div');tools.className='row1';tools.append(btn('+ Добавить картинки',()=>file.click()),btn(removing?'Готово':'Удалить стикеры',()=>{removing=!removing;return render()}),btn('Удалить пак',async()=>{if(confirm('Удалить пак «'+pack.name+'»?')){await rpc('delete',{pack:pack.id});await render()}}),file);sheet.append(tools)}}
  document.body.append(sheet)}
-const trigger=to=>{const b=btn('🧩',()=>{target=to;hideKeyboard();if(document.getElementById('stSheet'))return close();cache.clear();return render()});b.className='st-btn';b.setAttribute('aria-label','Стикеры');return b};
+const trigger=to=>{const b=btn('',()=>{target=to;hideKeyboard();if(document.getElementById('stSheet'))return close();return render()});b.className='st-btn';b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 21H9a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6h6a6 6 0 0 1 6 6v3.500Z"/><path d="M12.500 21c0-6 2.500-8.500 8.500-8.500"/></svg>';b.setAttribute('aria-label','Стикеры');return b};
 document.querySelector('#cf .row')?.prepend(trigger('chat'));
+const warm=async()=>{try{const p=(await cached('packs',all)).find(x=>x.mine);if(p)await cached(p.id,()=>rpc('items',{pack:p.id}))}catch(_){cache.clear()}};
+setTimeout(warm,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){cache.clear();warm()}});
 const addDm=()=>{const x=document.querySelector('#dm .dm-emoji');if(!x)return false;if(!x.parentElement.querySelector('.st-btn'))x.before(trigger('dm'));return true};
 addDm();new MutationObserver(addDm).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{if(e.target.closest?.('nav,#chatTab,#dmTab'))close()});
