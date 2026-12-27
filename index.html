@@ -3074,8 +3074,28 @@ const dmPoll=async(body)=>{
       for(const m of list)m.reactions=byMessage[m.id]||[];
       const current=$('#dmLog');
       if(dmWith===w&&current&&!document.hidden&&!([...current.querySelectorAll('audio,video')].some(x=>!x.paused))){
-        dmSeen='';
-        paintDm();
+        for(const m of list){
+          const row=current.querySelector('.msg[data-id="'+Number(m.id)+'"]');
+          const article=row?.querySelector('article'),bar=article?.querySelector('.msg-footer > .rc'),pick=article?.querySelector('.rp');
+          if(!article||!bar||!pick)continue;
+          const totals={},who={};
+          for(const r of m.reactions||[]){
+            const x=totals[r.emoji]||(totals[r.emoji]={n:0,my:false});
+            x.n++;if(r.code===code)x.my=true;
+            (who[r.emoji]||(who[r.emoji]=[])).push(r.nick);
+          }
+          bar.replaceChildren();
+          const react=emoji=>{
+            rxOptimisticToggle(bar,emoji,react);
+            db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji}).then(({error})=>{if(error)throw error;dmSeen='';dmPoll()}).catch(e=>{say('Не удалось поставить реакцию: '+(e?.message||e));dmSeen='';dmPoll()});
+          };
+          for(const [emoji,x] of Object.entries(totals)){
+            const button=el('button',emoji+' '+x.n);button.type='button';if(x.my)button.className='my';
+            button.onclick=e=>{e.stopPropagation();react(emoji)};bar.append(button);
+          }
+          bar.hidden=!bar.childElementCount;
+          rxSetup(article,bar,pick,react,Object.entries(who));
+        }
       }
     }).catch(error=>console.warn('DM messages displayed; reactions refresh failed:',error));
   }
@@ -3094,6 +3114,9 @@ const dmPoll=async(body)=>{
   if(!same||(!body&&[...box.querySelectorAll('audio,video')].some(x=>!x.paused)))return;
   if(dmHoldInProgress)return;
   const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
+  const firstRender=!box.dataset.ready;
+  const wasAtBottom=firstRender||box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  const previousTop=box.scrollTop,previousHeight=box.scrollHeight;
   {
     const rows=[];let day='';
     for(const src of [...list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))){
@@ -3172,15 +3195,16 @@ const dmPoll=async(body)=>{
       col.append(a);row.append(col);rows.push(row);
     }
     box.replaceChildren(...rows);
+    if(wasAtBottom)box.scrollTop=box.scrollHeight;
+    else box.scrollTop=previousTop+(box.scrollHeight-previousHeight);
   }
   // Прокручиваем только внутреннюю область сообщений, не всю страницу.
   const scrollToLatest=()=>{
     if(!box.isConnected)return;
     box.scrollTop=box.scrollHeight;
   };
-  scrollToLatest();
   const media=[...box.querySelectorAll('img,video')].filter(m=>m.tagName==='IMG'?!m.complete:m.readyState<1);
-  const waits=media.map(m=>new Promise(done=>{const ok=()=>{scrollToLatest();done()};
+  const waits=media.map(m=>new Promise(done=>{const ok=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<60)scrollToLatest();done()};
     m.addEventListener(m.tagName==='IMG'?'load':'loadedmetadata',ok,{once:true});m.addEventListener('error',done,{once:true})}));
   // Первое открытие: показываем ленту, когда она уже стоит на последнем сообщении (ждём картинки не дольше 0,7 с).
   if(!box.dataset.ready){box.dataset.ready='1';box.style.visibility='hidden';
