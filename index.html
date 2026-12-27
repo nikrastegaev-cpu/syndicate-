@@ -2912,6 +2912,7 @@ $('#pfPhoto [name=photo]').addEventListener('change',e=>{const input=e.target,fi
   no.onclick=()=>{input.value='';$('#fname').textContent='';d.remove();URL.revokeObjectURL(img.src)};
   ok.onclick=()=>c.toBlob(b=>{if(!b)return;const dt=new DataTransfer();dt.items.add(new File([b],'avatar.jpg',{type:'image/jpeg'}));input.files=dt.files;d.remove();URL.revokeObjectURL(img.src)},'image/jpeg',.85);
   img.onload=()=>{const k=S/Math.min(img.width,img.height);x=(S-img.width*k)/2;y=(S-img.height*k)/2;document.body.append(d);draw()};img.src=URL.createObjectURL(file)});
+const DM_TEST_BOT='Тест-бот';
 let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='',dmHoldInProgress=false,dmReply=null,dmContactsOpen=false;
 let dmListCache=null;
 const dmTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
@@ -2942,6 +2943,7 @@ const dmRow=(title,preview,time,count,person,group,click)=>{
   const b=el('button');b.type='button';b.className='dm-row';b.onclick=click;
   const av=el('div');av.className='dm-avatar';
   if(group){av.textContent='👥';showGroupAvatar(av,group.id,group.at)}
+  else if(title===DM_TEST_BOT)av.textContent='🤖';
   else if(title==='VS')applyVsAvatar(av,person?.avatar);
   else if(person?.avatar)av.append(photo(person.avatar));
   else av.textContent=[...title][0]?.toUpperCase()||'?';
@@ -3264,7 +3266,7 @@ const openDm=nick=>openDmTarget(nick,nick,false);
 const openGroup=(id,title)=>openDmTarget('group:'+id,title,true);
 const openDmTarget=(target,title,group)=>{
   dmContactsOpen=false;dmWith=target;dmSeen='';lastIn=null;
-  const p=panel('Назад'),head=el('div');head.className='dm-head';const heading=el('h3',title);if(!group){const peer=personByNick(title),peerAvatar=el('div');peerAvatar.className='dm-peer-avatar';if(title==='VS')applyVsAvatar(peerAvatar,peer?.avatar);else if(peer?.avatar)peerAvatar.append(photo(peer.avatar));else peerAvatar.textContent=[...title][0]?.toUpperCase()||'?';if(peer?.frame)peerAvatar.classList.add('f-'+peer.frame);heading.style.cursor='pointer';heading.title='Открыть профиль';heading.onclick=()=>openMemberProfile(title);if(title!=='VS'){heading.append(seenEl(title,'в сети','не в сети'));setTimeout(syncSeen,0)}head.append(peerAvatar,heading)}else head.append(heading);
+  const p=panel('Назад'),head=el('div');head.className='dm-head';const heading=el('h3',title);if(!group){const peer=personByNick(title),peerAvatar=el('div');peerAvatar.className='dm-peer-avatar';if(title===DM_TEST_BOT){peerAvatar.textContent='🤖';heading.title='Личный тестовый бот';heading.style.cursor='default'}else{if(title==='VS')applyVsAvatar(peerAvatar,peer?.avatar);else if(peer?.avatar)peerAvatar.append(photo(peer.avatar));else peerAvatar.textContent=[...title][0]?.toUpperCase()||'?';if(peer?.frame)peerAvatar.classList.add('f-'+peer.frame);heading.style.cursor='pointer';heading.title='Открыть профиль';heading.onclick=()=>openMemberProfile(title);if(title!=='VS'){heading.append(seenEl(title,'в сети','не в сети'));setTimeout(syncSeen,0)}}head.append(peerAvatar,heading);if(title===DM_TEST_BOT)head.append(el('small','Только для вас · тестирование сообщений'))}else head.append(heading);
   if(group){const gav=el('button','👥');gav.type='button';gav.id='dmGroupAvatar';gav.className='dm-peer-avatar';gav.disabled=true;
     const pick=el('input');pick.type='file';pick.accept='image/*';pick.hidden=true;
     gav.onclick=()=>pick.click();
