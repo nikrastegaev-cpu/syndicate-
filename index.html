@@ -5742,21 +5742,44 @@ function show(card,title,nick,done){
   hail.onclick=()=>{end();card.querySelector('.aw-hail')?.click()};
   
   if(calm)return;
-  const g=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
-  const r=hero.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=Math.random;
-  const gather=Array.from({length:90},()=>({a:R()*6.283,d:140+R()*260,s:1+R()*2.5,w:R()*.35}));
-  const burst=Array.from({length:130},()=>{const a=R()*6.283,v=2+R()*9;return{x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,s:1+R()*3}});
-  const embers=Array.from({length:35},()=>({x:R()*W,y:R()*H,v:.4+R()*1.2,s:1+R()*2}));
-  const t0=performance.now();let prev=t0;
-  const dot=(x,y,s,al)=>{g.globalAlpha=al;g.beginPath();g.arc(x,y,s,0,6.283);g.fill()};
+  const g=cv.getContext('2d'),W=innerWidth,H=innerHeight,D=Math.min(2,devicePixelRatio||1),R=Math.random,T=6.2832;
+  cv.width=W*D;cv.height=H*D;g.scale(D,D);
+  let cx=W/2,cy=H*.4;
+  const sparks=[],confetti=[],waves=[];
+  const gather=Array.from({length:140},()=>({a:R()*T,d:120+R()*320,s:1+R()*2.5,w:R()*.35}));
+  const embers=Array.from({length:60},()=>({x:R()*W,y:R()*H,v:.6+R()*2,s:.8+R()*2.2,f:R()*9}));
+  const boom=(x,y,n,power,col)=>{for(let i=0;i<n;i++){const a=R()*T,v=(.25+R())*power;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,f:.009+R()*.015,s:1+R()*2.5,c:R()<.25?'#fff':col})}};
+  const COLORS=[color,'#ffffff','#ffd45e','#ff4d8d','#4de1ff'];
+  let ac;
+  const tone=(type,a,b,len,vol,d=0)=>{try{if(localStorage.getItem('sound')==='off')return;ac||=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime+d,o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len)}catch(e){}};
+  tone('sawtooth',60,900,.9,.06);tone('sine',120,35,.9,.5,.95);[523,659,784,1047,1319].forEach((f,i)=>tone('triangle',f,f,.6,.14,1.2+i*.09));
+  const orb=(x,y,r,col,al)=>{g.globalAlpha=al;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.3,col);q.addColorStop(1,'transparent');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,T);g.fill()};
+  const bolt=(a,r1,r2)=>{g.beginPath();for(let i=0;i<=7;i++){const r=r1+(r2-r1)*i/7,an=a+(i%7?(R()-.5)*.3:0);i?g.lineTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r):g.moveTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r)}
+    g.globalAlpha=.45;g.strokeStyle=color;g.lineWidth=7;g.stroke();g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=1.6;g.stroke()};
+  const t0=performance.now();let prev=t0,hit=false,nextFire=1900,nextBolt=0;
+  cv.parentNode.querySelector('.awx-hero').onclick=()=>{boom(cx,cy,90,10,color);waves.push({t:performance.now()-t0});tone('triangle',500,1500,.25,.15);navigator.vibrate?.(30)};
   const frame=now=>{
     const t=now-t0,k=Math.min(3,(now-prev)/16.7);prev=now;
-    g.clearRect(0,0,W,H);g.fillStyle=color;g.shadowColor=color;g.shadowBlur=8;
-    if(t<900)for(const p of gather){const q=Math.max(0,Math.min(1,(t/900-p.w)/(1-p.w))),d=p.d*(1-q*q*q),an=p.a+q*2.6;dot(cx+Math.cos(an)*d,cy+Math.sin(an)*d,p.s,q)}
-    else{
-      for(const p of burst){if(p.l<=0)continue;p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=.96;p.vy=p.vy*.96+.12*k;p.l-=.012*k;dot(p.x,p.y,p.s,Math.max(0,p.l))}
-      for(const p of embers){p.y-=p.v*k;if(p.y<0)p.y=H;dot(p.x+Math.sin(p.y/40)*8,p.y,p.s,.55)}
+    const r=hero.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;
+    g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+    if(t<950){
+      const p=t/950;orb(cx,cy,20+p*p*90+R()*8,color,.3+p*.7);
+      for(const q of gather){const e=Math.max(0,Math.min(1,(p-q.w)/(1-q.w))),d=q.d*(1-e*e*e),a=q.a+e*3.5;g.globalAlpha=e;g.strokeStyle=color;g.lineWidth=q.s;g.beginPath();g.moveTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d);g.lineTo(cx+Math.cos(a-.12)*(d+18*e),cy+Math.sin(a-.12)*(d+18*e));g.stroke()}
+      if(p>.45)for(let i=0;i<3;i++)bolt(R()*T,10,60+p*120);
+    }else{
+      if(!hit){hit=true;boom(cx,cy,220,16,color);waves.push({t},{t:t+130},{t:t+280});for(let i=0;i<120;i++)confetti.push({x:cx,y:cy,vx:(R()-.5)*17,vy:-R()*15-2,a:R()*T,s:4+R()*6,c:COLORS[i%5]});
+        navigator.vibrate?.([80,40,160]);box.animate([0,1,-1,.7,-.5,.3,0].map(n=>({transform:'translate('+n*14+'px,'+(-n*9)+'px)'})),{duration:550})}
+      for(const w of waves){const z=(t-w.t)/800;if(z<0||z>1)continue;const e=1-(1-z)**3;g.globalAlpha=1-z;g.strokeStyle=color;g.lineWidth=18*(1-z)+1;g.beginPath();g.arc(cx,cy,60+e*Math.max(W,H)*.6,0,T);g.stroke()}
+      orb(cx,cy,130+Math.sin(t/260)*14,color,.2);
+      if(t<1500)orb(cx,cy,320*(1.5-t/1000),color,(1500-t)/600);
+      for(let c=0;c<3;c++)for(let i=16;i>=0;i--){const a=(t-i*22)/(420+c*90)*(c%2?-1:1)+c*2.1,rx=104+c*14,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*rx*(.45+c*.2);orb(x,y,11-i*.55,c===1?'#ffd45e':color,(1-i/17)*.9)}
+      if(t>nextBolt){for(let i=0;i<3;i++)bolt(R()*T,72,115+R()*45);if(R()<.2)nextBolt=t+500+R()*600}
+      if(t>nextFire){nextFire=t+550+R()*500;const col=COLORS[1+(R()*4|0)];boom(W*(.1+R()*.8),H*(.08+R()*.3),60,6,R()<.5?color:col);tone('sine',900+R()*600,200,.18,.05)}
     }
+    for(const e of embers){e.y-=e.v*k;if(e.y<-5)e.y=H+5;g.globalAlpha=.35+.35*Math.sin(t/200+e.f);g.fillStyle=color;g.beginPath();g.arc(e.x+Math.sin(e.y/45+e.f)*12,e.y,e.s,0,T);g.fill()}
+    for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=.955;p.vy=p.vy*.955+.11*k;p.l-=p.f*k;if(p.l<=0){sparks.splice(i,1);continue}g.globalAlpha=p.l;g.strokeStyle=p.c;g.lineWidth=p.s;g.lineCap='round';g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*2.6,p.y-p.vy*2.6);g.stroke()}
+    g.globalCompositeOperation='source-over';g.globalAlpha=1;
+    for(const c of confetti){c.x+=c.vx*k;c.y+=c.vy*k;c.vx*=.97;c.vy=Math.min(2.6,c.vy+.3*k);c.a+=.13*k;if(t>2600&&c.y>H){c.y=-10;c.x=R()*W}g.save();g.translate(c.x+Math.sin(c.a)*4,c.y);g.rotate(c.a);g.scale(1,Math.abs(Math.cos(c.a*1.7))+.1);g.fillStyle=c.c;g.fillRect(-c.s/2,-c.s/4,c.s,c.s/2);g.restore()}
     raf=requestAnimationFrame(frame);
   };
   raf=requestAnimationFrame(frame);
@@ -6262,5 +6285,22 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-list .roster-perso
 #splatToggle[hidden]{display:none}
 #splatToggle.on{border-color:#ffd24a;box-shadow:0 0 0 5px #ffd24a44,0 0 22px #ffd24a;transform:scale(1.12)}
 body.splat-aim #log .msg .ava{outline:2px dashed #ffd24a;outline-offset:5px;border-radius:50%}
+</style>
+<style id="aw-ultra">
+.awx canvas{z-index:2}
+.awx-rays{animation:awx-in .6s .9s both,awx-turn 18s linear infinite!important}
+.awx-hero::before{content:'';position:absolute;width:420px;height:420px;left:calc(50% - 210px);top:calc(50% - 210px);border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--aw) 30%,transparent) 0 3deg,transparent 3deg 30deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);pointer-events:none;animation:awx-in .6s .95s both,awx-turn 11s linear infinite reverse}
+.awx-hero{cursor:pointer;animation:aw-float 3.2s 1.8s ease-in-out infinite;transform:scale(1.08)}
+.awx-slam{filter:drop-shadow(0 0 22px var(--aw))}
+.awx-kicker{letter-spacing:.3em;text-transform:uppercase;text-shadow:0 0 14px var(--aw)}
+.awx-name{font-size:42px;font-weight:900}
+.awx-name span{animation:awx-letter .5s cubic-bezier(.2,1.8,.4,1) both,aw-wave 1.8s ease-in-out infinite!important;text-shadow:0 0 18px var(--aw),0 3px 0 #0008}
+.awx-hail{position:relative;overflow:hidden;animation:awx-up .4s 2.2s both,aw-pulse 1.4s 2.7s infinite!important}
+.awx-hail::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(100deg,transparent,#fffc,transparent);animation:aw-shine 2.2s 2.6s infinite}
+@keyframes aw-float{50%{transform:scale(1.14) translateY(-9px)}}
+@keyframes aw-wave{50%{translate:0 -5px;color:var(--aw)}}
+@keyframes aw-pulse{50%{box-shadow:0 0 30px 4px var(--aw);transform:scale(1.03)}}
+@keyframes aw-shine{45%,100%{left:110%}}
+@media (prefers-reduced-motion:reduce){.awx-hero::before,.awx-hail::after{display:none}}
 </style>
 </body></html>
