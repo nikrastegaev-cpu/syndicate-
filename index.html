@@ -308,10 +308,10 @@ body:has(#home:not([hidden])) .tiles i{width:48px;height:48px;display:grid;place
 body nav{min-height:78px;align-items:center;gap:3px;padding-top:8px}
 body nav button{min-height:62px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border:1px solid transparent;border-radius:13px;font-size:11px;text-shadow:0 1px #163a65}
 body nav button:before{width:47px;height:42px;display:grid;place-items:center;border:2px solid #7dc5ec;border-radius:13px;background:linear-gradient(145deg,#5fc7f0,#24649d);box-shadow:inset 0 2px 2px #ffffff80,inset 0 -4px 0 #174b7a,0 3px 0 #102e55;font-size:25px;filter:none}
-body nav [data-t=home]:before{content:"🌲"}
-body nav [data-t=news]:before{content:"📋"}
-body nav [data-t=chat]:before{content:"💬"}
-body nav [data-t=profile]:before{content:"⚙️"}
+
+
+
+
 body nav .on{background:#ffffff12;color:#fff}
 body nav .on:before{background:linear-gradient(145deg,#83e4ff,#3288c2);border-color:#b9efff;box-shadow:inset 0 2px 3px #ffffffaa,inset 0 -4px 0 #205d91,0 3px 0 #102e55}
 body nav button[data-n]:after{top:0;right:9%;font-size:10px;border:1px solid #ffd1a0;box-shadow:0 1px 2px #102e55}
@@ -460,10 +460,10 @@ body nav button:before{
     box-shadow:inset 0 2px 2px #ffffff80,inset 0 -4px 0 #174b7a,0 3px 0 #102e55!important;
     font-size:25px!important;line-height:1.1!important;filter:none!important;
   }
-body nav [data-t=home]:before{content:"🌲"}
+
 body nav [data-t=news]:before{content:"📋"}
-body nav [data-t=chat]:before{content:"💬"}
-body nav [data-t=adm]:before{content:"🛡️"}
+
+
 body nav [data-t=profile]:before{content:"⚙️"}
 body nav .on{background:#ffffff12!important;color:#fff!important;border-radius:13px!important}
 body nav .app-credit{position:absolute!important;left:0!important;right:0!important;bottom:calc(env(safe-area-inset-bottom,0px) / 2)!important;display:block!important;margin:0!important;padding:0!important;color:#c5d8ed!important;font-size:10px!important;font-weight:700!important;line-height:12px!important;letter-spacing:.2px!important;text-align:center!important;opacity:.72!important;pointer-events:none!important;white-space:nowrap!important}
@@ -1266,9 +1266,9 @@ body nav button:active .nav-icon{transform:scale(.92)}
 <style id="syndicate-nav-icons-only">
 
 #syndicate-bottom-nav .nav-item{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;padding:5px 2px!important}
-#syndicate-bottom-nav .nav-label{display:none!important;visibility:hidden!important;width:0!important;height:0!important;overflow:hidden!important}
-#syndicate-bottom-nav .nav-glyph{display:flex!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;margin:auto!important}
-#syndicate-bottom-nav .nav-glyph>svg{display:block!important;visibility:visible!important;opacity:1!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;stroke:#e8f7ff!important;stroke-width:2!important}
+#syndicate-bottom-nav .nav-label{display:block!important;visibility:visible!important;width:auto!important;height:auto!important;max-width:100%!important;overflow:hidden!important;white-space:nowrap;text-overflow:ellipsis;font-size:10px!important;line-height:13px!important;font-weight:700}
+#syndicate-bottom-nav .nav-glyph{display:flex!important;flex:0 0 30px!important;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;margin:auto!important}
+#syndicate-bottom-nav .nav-glyph>svg{display:block!important;visibility:visible!important;opacity:1!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;stroke:#e8f7ff!important;stroke-width:2!important}
 #syndicate-bottom-nav .nav-glyph:before{display:none!important;content:none!important}
 #syndicate-bottom-nav .nav-item.on .nav-glyph>svg{stroke:#fff!important;filter:drop-shadow(0 0 4px #8bdcffbb)!important}
 </style>
@@ -1895,7 +1895,7 @@ function notify(d){
       if(!fresh.length)continue;
       beep(...tune);
       const badgeTab=k==='events'?'news':k,b=document.querySelector('[data-t='+badgeTab+']');
-      if(b&&(!b.classList.contains('on')||document.hidden))b.dataset.n=+(b.dataset.n||0)+fresh.length;
+      if(b&&(!b.classList.contains('on')||document.hidden)){const n=(parseInt(b.dataset.n)||0)+fresh.length;b.dataset.n=n>99?'99+':n}
       if(document.hidden)document.title='('+(missed+=fresh.length)+') 1st Syndicate';
     }
     for(const k in now)now[k]=Math.max(now[k],last[k]);
@@ -2776,9 +2776,10 @@ $('#pfPhoto [name=photo]').addEventListener('change',e=>{const input=e.target,fi
 let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='',dmHoldInProgress=false,dmReply=null,dmContactsOpen=false;
 let dmListCache=null;
 const dmTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
-paintDm=()=>{const n=dmTotal(),label=t('Личные')+(n?' ('+n+')':'');
+paintDm=()=>{const n=dmTotal(),label=t('Личные');
+  if(n)$('#dmTab').dataset.n=n>99?'99+':n;else delete $('#dmTab').dataset.n;
   $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
-  const nav=$('nav [data-t=chat]');if(chatN+n)nav.dataset.n=chatN+n;else delete nav.dataset.n};
+  const nav=$('nav [data-t=chat]');if(chatN+n)nav.dataset.n=chatN+n>99?'99+':chatN+n;else delete nav.dataset.n};
 const dmCall=async(body,w)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:w,p_body:body||null});if(error)throw error;return data};
 let dmPresenceBusy=false;
 const syncDmPresence=()=>{
@@ -2808,7 +2809,7 @@ const dmRow=(title,preview,time,count,person,group,click)=>{
   if(!group&&person?.frame)av.classList.add('f-'+person.frame);
   const info=el('div');info.className='dm-info';const titleLine=el('div');titleLine.className='dm-title-line';titleLine.append(el('strong',title));if(!group&&person){const presence=el('i');presence.className='dm-presence'+(person.online?' is-online':'');presence.setAttribute('aria-label',person.online?'В сети':'Не в сети');presence.title=person.online?'В сети':'Не в сети';titleLine.append(presence)}info.append(titleLine,...(!group&&person&&!person.online&&title!=='VS'?[seenEl(person.nick)]:[]),el('span',dmPreview(preview)||'Нет сообщений'),el('small',fmtDmTime(time)));
   const meta=el('div');meta.className='dm-meta';
-  if(count>0){const dot=el('span',count>9?'9+':String(count));dot.className='dm-unread count';meta.append(dot)}
+  if(count>0){const dot=el('span',count>99?'99+':String(count));dot.className='dm-unread count';meta.append(dot)}
   else if(person?.online)meta.append(el('span')); 
   b.append(av,info,meta);return b;
 };
@@ -5483,4 +5484,47 @@ paint();
 nav [data-n]{position:relative}
 #syndicate-bottom-nav#syndicate-bottom-nav [data-n]::after{content:attr(data-n)!important;position:absolute!important;top:2px!important;right:2px!important;left:auto!important;bottom:auto!important;width:auto!important;min-width:18px!important;height:18px!important;box-sizing:border-box!important;padding:0 4px!important;border-radius:9px!important;background:#e5484d!important;color:#fff!important;font-size:10px!important;font-weight:900!important;line-height:18px!important;text-align:center!important}
 </style>
+<style>
+#dmTab[data-n]::after,.dm-unread.count{display:inline-block;min-width:18px!important;width:auto!important;height:18px!important;box-sizing:border-box;padding:0 4px!important;border-radius:9px!important;background:#e5484d!important;color:#fff!important;font-size:10px!important;font-weight:900;line-height:18px!important;text-align:center}
+#dmTab[data-n]::after{content:attr(data-n);margin-left:4px}
+.chat-anchor{position:relative;height:0;flex:0 0 0;z-index:5}
+.chat-anchor button{position:absolute;right:6px;min-width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--surface2,#1b232e);color:var(--text,#fff);font-size:17px}
+.chat-anchor [hidden],#chatFind[hidden],#log .find-miss{display:none!important}
+#chatFind{width:100%;box-sizing:border-box;margin:4px 0;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2,#1b232e);color:var(--text,#fff);font-size:16px}
+#chatDown{bottom:8px}
+#chatDown[data-new]::after{content:attr(data-new);margin-left:6px;font-size:12px;font-weight:900;color:#e5484d}
+</style>
+<script>
+/* Чат: поиск по загруженным сообщениям и кнопка «вниз» */
+(()=>{
+const log=document.getElementById('log');if(!log)return;
+const make=(tag,props)=>Object.assign(document.createElement(tag),props);
+const input=make('input',{id:'chatFind',type:'search',hidden:true,placeholder:'Поиск по сообщениям'});
+const top=make('div',{className:'chat-anchor'}),bottom=make('div',{className:'chat-anchor'});
+const find=make('button',{type:'button',textContent:'🔍'}),down=make('button',{type:'button',id:'chatDown',textContent:'↓',hidden:true});
+find.style.top='4px';find.setAttribute('aria-label','Поиск по сообщениям');down.setAttribute('aria-label','Вниз, к новым сообщениям');
+top.append(find);bottom.append(down);log.before(input,top);log.after(bottom);
+let seen=0;
+const msgs=()=>[...log.querySelectorAll('.msg[data-id]')];
+const atEnd=()=>log.scrollHeight-log.scrollTop-log.clientHeight<60;
+const update=()=>{
+  if(!log.clientHeight)return;
+  const all=msgs(),end=atEnd();
+  if(end||!seen)seen=Math.max(seen,0,...all.map(m=>+m.dataset.id));
+  const n=all.filter(m=>+m.dataset.id>seen&&!m.classList.contains('me')).length;
+  down.hidden=end;
+  if(n)down.dataset.new=n>99?'99+':n;else delete down.dataset.new;
+};
+const filter=()=>{
+  const q=input.value.trim().toLowerCase();
+  for(const m of msgs())m.classList.toggle('find-miss',!!q&&!m.textContent.toLowerCase().includes(q));
+  for(const d of log.querySelectorAll('.day'))d.classList.toggle('find-miss',!!q);
+};
+find.onclick=()=>{input.hidden=!input.hidden;find.textContent=input.hidden?'🔍':'✕';if(input.hidden)input.value='';else input.focus();filter();update()};
+input.oninput=()=>{filter();update()};
+down.onclick=()=>{log.scrollTop=log.scrollHeight;update()};
+log.addEventListener('scroll',update,{passive:true});
+new MutationObserver(()=>{filter();update()}).observe(log,{childList:true});
+})();
+</script>
 </body></html>
