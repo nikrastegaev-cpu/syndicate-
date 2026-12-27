@@ -2885,6 +2885,38 @@ const storm=(f,x,y,h,fade)=>{if(calm())return;const q=f.q,W=innerWidth,H=innerHe
   if(t>=350&&!f.boom){f.boom=true;noise(.9,1,600);tone('sine',120,28,.8,.6);navigator.vibrate?.([150,50,150]);
     document.querySelector('main')?.animate([0,1,-1,.8,-.7,.5,-.3,0].map(k=>({transform:'translate('+k*22+'px,'+(-k*16)+'px)'})),{duration:600})}
   g.restore()};
+const finale=(f,h)=>{const t=h-3100;if(calm()||t<0||t>4200||f!==fx[fx.length-1])return;
+  const q=f.q,W=innerWidth,H=innerHeight,a=Math.max(0,Math.min(1,t/250,(4200-t)/500)),S=Math.min(W,H),k=ease(t/1600);
+  if(!f.fin){f.fin=true;noise(1.6,1,500);tone('sawtooth',60,400,.7,.2);tone('sine',100,25,1.4,.7,.6);navigator.vibrate?.([200,60,200,60,400]);
+    document.querySelector('main')?.animate(Array.from({length:14},(_,i)=>({transform:i<13?'translate('+rnd(-18,18)+'px,'+rnd(-18,18)+'px)':'none'})),{duration:1100})}
+  g.save();g.globalAlpha=a*.82;g.fillStyle={poop:'#170d03',tomato:'#230303',cake:'#14062b',snow:'#031526'}[f.kind];g.fillRect(0,0,W,H);g.globalAlpha=a;
+  /* вращающиеся лучи */
+  g.save();g.translate(W/2,H*.45);g.rotate(t/1400);g.fillStyle=cur.c[1];g.globalAlpha=a*.22;for(let i=0;i<14;i++){g.rotate(.4488);g.beginPath();g.moveTo(0,0);g.lineTo(H,-H*.09);g.lineTo(H,H*.09);g.fill()}g.restore();
+  if(f.kind==='poop'){ /* ядерный гриб */
+    const top=H-k*H*.62;
+    for(let i=0;i<40;i++){const p=q[i];emoji(W/2+(p.u-.5)*S*.22+Math.sin(t/150+i)*6,H-((p.v*H+t*.35)%(H-top+1)),28+p.u*30,p.a+t/300,1,1,a)}
+    const glow=g.createRadialGradient(W/2,top,0,W/2,top,S*.6*k+1);glow.addColorStop(0,'#fff7b0');glow.addColorStop(.4,'#d9861acc');glow.addColorStop(1,'transparent');g.globalAlpha=a;g.fillStyle=glow;g.fillRect(0,0,W,H);
+    for(let i=0;i<70;i++){const p=q[i],ang=p.a+t/900,d=Math.sqrt(p.u)*S*.48*k;emoji(W/2+Math.cos(ang)*d,top+Math.sin(ang)*d*.5,24+p.v*44,Math.sin(t/200+i),1,1,a)}
+    emoji(W/2,top,S*.5*k,Math.sin(t/120)*.1,1,1,a)}
+  else if(f.kind==='tomato'){ /* цунами на весь экран */
+    const lvl=H*(1.12-1.3*ease(t/1500))+(t>2800?ease((t-2800)/1400)*H*1.3:0);
+    for(let n=0;n<3;n++){g.globalAlpha=a*(.6+n*.18);g.fillStyle=['#5e0a05','#a81d10','#e0311f'][n];g.beginPath();g.moveTo(0,H);for(let i=0;i<=30;i++){const px=i*W/30;g.lineTo(px,lvl+n*34+Math.sin(px/(60-n*9)+t/(130+n*40)*(n%2?-1:1))*(34-n*6))}g.lineTo(W,H);g.fill()}
+    for(let i=0;i<26;i++){const p=q[i];emoji(p.u*W,lvl+p.v*H*.55+Math.sin(t/220+i)*30,35+p.u*55,Math.sin(t/300+i),1,1,a*(t>500))}}
+  else if(f.kind==='cake'){ /* гигантский торт и салют */
+    for(let n=0;n<12;n++){const d=t-200-n*260;if(d<0||d>900)continue;const p=q[n],fx0=W*(.1+p.u*.8),fy=H*(.08+p.v*.4),z=ease(d/900),col=['#ff4d8d','#4de1ff','#ffd45e','#8dff7a','#c58bff'][n%5];g.globalAlpha=a*(1-d/900);for(let i=0;i<36;i++){const an=i*.1745,rr=z*S*(i%2?.34:.22);dot(fx0+Math.cos(an)*rr,fy+Math.sin(an)*rr+z*z*60,4,col)}}
+    const base=H*.82+(1-k)*H*.6;g.globalAlpha=a;
+    for(let i=0;i<3;i++){const w=S*(.8-i*.2),hh=S*.17,yy=base-(i+1)*hh;g.fillStyle=['#ff8fbd','#ffe3a8','#ff6fa8'][i];g.beginPath();g.roundRect(W/2-w/2,yy,w,hh,14);g.fill();g.fillStyle='#fff';g.beginPath();g.roundRect(W/2-w/2-6,yy-6,w+12,hh*.28,12);g.fill();for(let j=0;j<8;j++)oval(W/2-w/2+j*w/7,yy+hh*.25,w*.04,8+(j%3)*7,'#fff')}
+    for(let i=-2;i<=2;i++){const cx=W/2+i*S*.08,cy=base-S*.51;g.fillStyle='#4de1ff';g.fillRect(cx-4,cy-34,8,34);oval(cx,cy-48,8+Math.sin(t/60+i)*2,17,'#ffb338');dot(cx,cy-44,4,'#fff')}}
+  else{ /* экран замерзает и разлетается */
+    const br=t-2300;
+    for(let i=0;i<48;i++){const col=i%6,row=i/6|0,cw=W/6,ch=H/8,p=q[i],fall=Math.max(0,br);if(br<0&&(i*7)%48>t/25)continue;
+      g.save();g.translate(col*cw+cw/2+(p.u-.5)*fall*.5,row*ch+ch/2+fall*(p.v*.3-.2)+fall*fall*.0007);g.rotate((p.u-.5)*fall/250);g.globalAlpha=a*(.45+p.v*.3);g.fillStyle=i%2?'#bfe8ff':'#8fd0f5';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(-cw*.6,-ch*.5);g.lineTo(cw*.55,-ch*.6);g.lineTo(cw*.6,ch*.55);g.lineTo(-cw*.45,ch*.6);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(-cw*.5,-ch*.4);g.lineTo(p.u*20-10,p.v*20-10);g.lineTo(cw*.5,ch*.3);g.stroke();g.restore()}
+    if(br>0&&!f.crack){f.crack=true;noise(.8,1,6000);[2400,3100,1900].forEach((n,i)=>tone('square',n,n*.4,.25,.12,i*.05))}}
+  /* огромный заголовок */
+  const words={poop:['ГОВНО','КАЛИПСИС'],tomato:['ТОМАТНОЕ','ЦУНАМИ'],cake:['ТОРТО','АРМАГЕДДОН'],snow:['ЛЕДНИКОВЫЙ','ПЕРИОД']}[f.kind];
+  const z=t<500?3-2*ease(t/500):1+Math.sin(t/110)*.04;g.globalAlpha=a;g.translate(W/2,H*.17);g.rotate(Math.sin(t/300)*.05);g.scale(z,z);g.textAlign='center';g.lineJoin='round';g.lineWidth=10;g.strokeStyle='#000';g.fillStyle='#ffd24a';g.shadowColor=cur.c[1];g.shadowBlur=30;
+  g.font='900 '+Math.min(54,W/8)+'px system-ui';words.forEach((w,i)=>{g.strokeText(w,0,i*Math.min(58,W/7.5),W*.92);g.fillText(w,0,i*Math.min(58,W/7.5),W*.92)});
+  g.restore();if(t<180){g.save();g.globalAlpha=1-t/180;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.restore()}};
 const impact=(f,x,y)=>{f.hit=true;f.q=Array.from({length:90},()=>({u:Math.random(),v:Math.random(),a:rnd(0,7),vx:rnd(-7,7),vy:rnd(-11,3)}));
   if(f.kind==='snow')[2100,2700,3300].forEach((n,i)=>tone('sine',n,n*.7,.5,.12,i*.09));
   if(f.kind==='cake')[523,523,587,523,698,659].forEach((n,i)=>tone('triangle',n,n,.22,.18,.25+i*.22));
@@ -2937,7 +2969,7 @@ const draw=(f,now)=>{cur=K[f.kind];const node=target(f.id),e=now-f.t,t=e<1050?e:
   victim(x,y,R,t,h);g.globalAlpha=fade;
   if(h<1400){g.globalAlpha=Math.min(1,(1400-h)/300);g.translate(Math.min(innerWidth-110,x+R+80),Math.max(60,y-R-24));g.rotate(-.18);const z=h<180?.2+h/180*1.4:1.6-Math.min(.6,(h-180)/300);g.scale(z,z);g.font='900 '+(f.mega?34:30)+'px system-ui';g.textAlign='center';g.lineJoin='round';g.lineWidth=8;g.strokeStyle='#3a1f08';g.shadowColor='#000b';g.shadowBlur=14;g.fillStyle=f.mega?'#ff6a3a':'#ffd24a';g.fillText(f.word,0,0);
     if(f.combo>1){g.font='900 18px system-ui';g.fillStyle='#fff';g.fillText('КОМБО ×'+f.combo,0,26)}}
-  g.restore();return t<LIFE};
+  g.restore();finale(f,h);return t<LIFE};
 const frame=()=>{const now=performance.now();g.clearRect(0,0,innerWidth,innerHeight);
   if(away())fx.length=0;
   for(let i=fx.length-1;i>=0;i--)if(!draw(fx[i],now))fx.splice(i,1);
