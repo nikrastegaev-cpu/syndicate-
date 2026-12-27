@@ -1654,7 +1654,7 @@ setTimeout(finish,10000);})();</script>
 <button type="button" class="nav-item" data-t="chat" aria-label="Чат"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M5 6h22v17H15l-7 5v-5H5z"/><path d="M11 14h.1M16 14h.1M21 14h.1" stroke-width="3"/></svg></span><span class="nav-label">Чат</span></button>
 <button type="button" class="nav-item" data-t="adm" hidden aria-label="Штаб"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 3 27 7v8c0 7-4.7 11.5-11 14C9.7 26.5 5 22 5 15V7z"/><path d="m16 9 2 4 4.5.6-3.3 3.1 1 4.5-4.2-2.3-4.2 2.3 1-4.5-3.3-3.1L13 13z"/></svg></span><span class="nav-label">Штаб</span></button>
 <button type="button" class="nav-item" data-t="profile" aria-label="Профиль"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="9.5" r="5"/><path d="M5 28v-2a11 11 0 0 1 22 0v2z"/><path d="M12 10h8"/></svg></span><span class="nav-label">Профиль</span></button>
-</nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.4.3</small>
+</nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.5.0</small>
 <p id="status" role="status"></p>
 
 <section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><button type="button" id="myAch" class="frames-open" style="margin:8px 0"><b>🎖 Мои достижения</b><span>›</span></button><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="settingsOpen" class="frames-open">⚙️ Настройки <span>›</span></button></div><div id="settingsPage" hidden>
@@ -5453,5 +5453,34 @@ new MutationObserver(run).observe(document.body,{childList:true,subtree:true});r
 .award strong{font-size:18px;line-height:1.2}
 .award .aw-nick{font-size:13px;font-weight:800;padding:3px 12px;border-radius:20px;background:#ffffff14;margin-top:3px}
 .award em{font-style:normal;font-size:11px;opacity:.6}
+</style>
+<style>#chat#chat#chat>.tabs button{min-width:0!important;padding-left:4px!important;padding-right:4px!important;font-size:clamp(11px,3.5vw,15px)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
+<script>
+/* Новости: форма публикации за кнопкой «＋» */
+(()=>{
+const f=document.getElementById('nf'),cancel=document.getElementById('newsCancelEdit');if(!f)return;
+const b=document.createElement('button');b.type='button';b.id='nfToggle';document.getElementById('newsList').before(b);b.after(f);
+const vs=document.getElementById('vsPanel');
+let open=false;
+const paint=()=>{f.classList.toggle('open',open);b.textContent=open?'✕ Свернуть':'＋ Написать новость';b.hidden=f.hidden||(vs&&!vs.hidden)};
+b.onclick=()=>{open=!open;paint()};
+f.addEventListener('reset',()=>{open=false;paint()});
+if(cancel)new MutationObserver(()=>{if(!cancel.hidden){open=true;paint();f.scrollIntoView({block:'nearest'})}}).observe(cancel,{attributes:true,attributeFilter:['hidden']});
+const watch=new MutationObserver(paint);for(const x of [f,vs])if(x)watch.observe(x,{attributes:true,attributeFilter:['hidden']});
+paint();
+})();
+</script>
+<style>
+#nf#nf#nf:not(.open){display:none!important}
+#news#news #nfToggle{width:100%!important;min-height:40px!important;margin:0 0 8px!important;font-weight:800}
+#news #nfToggle[hidden]{display:none!important}
+#roster#roster#roster .roster-heading{display:none!important}
+#roster#roster#roster{padding-top:4px!important;margin-top:0!important}
+#roster#roster#roster .roster-overview{gap:8px!important;margin:0 0 8px!important}
+#roster#roster#roster .roster-overview>div{min-height:0!important;padding:6px!important}
+#roster#roster#roster .roster-overview strong{font-size:18px!important}
+#roster#roster#roster .roster-tools{margin:0 0 8px!important}
+nav [data-n]{position:relative}
+#syndicate-bottom-nav#syndicate-bottom-nav [data-n]::after{content:attr(data-n)!important;position:absolute!important;top:2px!important;right:2px!important;left:auto!important;bottom:auto!important;width:auto!important;min-width:18px!important;height:18px!important;box-sizing:border-box!important;padding:0 4px!important;border-radius:9px!important;background:#e5484d!important;color:#fff!important;font-size:10px!important;font-weight:900!important;line-height:18px!important;text-align:center!important}
 </style>
 </body></html>
