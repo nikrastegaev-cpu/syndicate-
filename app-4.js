@@ -2240,9 +2240,22 @@ const dmList=()=>{dmContactsOpen=false;dmWith=null;dmSeen='';listSeen='';setPage
 $('#dmTab').onclick=dmList;
 const showNetworkError=e=>{const message=e?.message||'сервер не отвечает';const target=$('#dmStatus');if(target)target.textContent='Нет связи с сервером. Проверьте мобильную сеть или DNS. ('+message+')';else say('Нет связи с сервером. Проверьте сеть или DNS. ('+message+')')};
 const poller=fn=>{let busy=0,last=0;return()=>{const now=Date.now();if((busy&&now-busy<20000)||(document.hidden&&now-last<30000))return;busy=last=now;return fn().catch(showNetworkError).finally(()=>{if(busy===now)busy=0})}};
-const pollDm=poller(()=>dmPoll());
+const pollDm=poller(()=>{lastDmLoad=Date.now();return dmPoll()});
+/* Realtime: база шлёт пустой сигнал «есть новое», и мы сразу забираем данные.
+   Пока канал подписан, опрос редкий (раз в 45 с). Нет канала (резервный сервер, плохая сеть), опрос снова каждые 5 с. */
+const SLOW_POLL=45000,live={sync:false,dm:false};
+let lastAppLoad=Date.now(),lastDmLoad=Date.now();
+const nudge=fn=>{let timer=0,busy=false,again=false,done=0;
+  const run=async()=>{timer=0;busy=true;try{await fn()}catch(e){showNetworkError(e)}busy=false;done=Date.now();if(again){again=false;go()}};
+  const go=()=>{if(document.hidden)return;if(busy){again=true;return}if(!timer)timer=setTimeout(run,Math.max(0,done+2500-Date.now())+200+Math.random()*800)};
+  return go};
+const pingApp=nudge(()=>{lastAppLoad=Date.now();return api()}),pingDm=nudge(()=>{lastDmLoad=Date.now();return dmPoll()});
+const listen=(topic,key,go)=>db.channel(topic).on('broadcast',{event:'ping'},go).subscribe(state=>{live[key]=state==='SUBSCRIBED';if(live[key])go()});
+listen('sync','sync',pingApp);
+crypto.subtle?.digest('SHA-256',new TextEncoder().encode(code)).then(hash=>listen('u:'+[...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join(''),'dm',pingDm));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollDm()});
-setInterval(pollDm,5000);pollDm();
+/* при открытом диалоге опрос частый: от него зависят отметки «прочитано» и то, слать ли пуш */
+setInterval(()=>{if(!live.dm||$('#dm')||Date.now()-lastDmLoad>=SLOW_POLL)pollDm()},5000);pollDm();
 window.addEventListener('offline',()=>say('Нет подключения к интернету.'));
 window.addEventListener('online',()=>{say('Связь восстановлена. Подключаемся…');api().catch(showNetworkError);pollDm()});
 // музыка и видео
@@ -2417,8 +2430,8 @@ $('#vsPublishNow').onclick=async()=>{
   finally{button.disabled=false}
 };
 form('#nf','news');$('#newsCancelEdit').onclick=()=>{const f=$('#nf');f.reset();delete f.dataset.editId;f.querySelector('.main').textContent='Опубликовать';$('#newsCancelEdit').hidden=true;say('Редактирование отменено.')};form('#if','invite');
-const refreshApp=poller(()=>api());
+const refreshApp=poller(()=>{lastAppLoad=Date.now();return api()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshApp()});
 try{const c=JSON.parse(localStorage.getItem('homeCache'));if(c&&c.c===code)render(c.d)}catch(e){console.warn('cache',e)}
-  refreshApp();timer=setInterval(refreshApp,5000);
+  refreshApp();timer=setInterval(()=>{if(!live.sync||Date.now()-lastAppLoad>=SLOW_POLL)refreshApp()},5000);
 }
