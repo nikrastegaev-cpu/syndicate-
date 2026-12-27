@@ -1654,7 +1654,7 @@ setTimeout(finish,10000);})();</script>
 <button type="button" class="nav-item" data-t="chat" aria-label="Чат"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M5 6h22v17H15l-7 5v-5H5z"/><path d="M11 14h.1M16 14h.1M21 14h.1" stroke-width="3"/></svg></span><span class="nav-label">Чат</span></button>
 <button type="button" class="nav-item" data-t="adm" hidden aria-label="Штаб"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 3 27 7v8c0 7-4.7 11.5-11 14C9.7 26.5 5 22 5 15V7z"/><path d="m16 9 2 4 4.5.6-3.3 3.1 1 4.5-4.2-2.3-4.2 2.3 1-4.5-3.3-3.1L13 13z"/></svg></span><span class="nav-label">Штаб</span></button>
 <button type="button" class="nav-item" data-t="profile" aria-label="Профиль"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="9.5" r="5"/><path d="M5 28v-2a11 11 0 0 1 22 0v2z"/><path d="M12 10h8"/></svg></span><span class="nav-label">Профиль</span></button>
-</nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.5.2</small>
+</nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.5.5</small>
 <p id="status" role="status"></p>
 
 <section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><button type="button" id="myAch" class="frames-open" style="margin:8px 0"><b>🎖 Мои достижения</b><span>›</span></button><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="settingsOpen" class="frames-open">⚙️ Настройки <span>›</span></button></div><div id="settingsPage" hidden>
@@ -3171,7 +3171,7 @@ const openDmTarget=(target,title,group)=>{
       }
       const types=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'];
       const mime=types.find(type=>MediaRecorder.isTypeSupported?.(type))||'';
-      voiceRecorder=new MediaRecorder(voiceStream,mime?{mimeType:mime}:undefined);voiceChunks=[];voiceDisposed=false;
+      voiceRecorder=new MediaRecorder(voiceStream,{...(mime&&{mimeType:mime}),audioBitsPerSecond:32000});voiceChunks=[];voiceDisposed=false;
       voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
       voiceRecorder.onstop=()=>{
         if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}
@@ -3187,7 +3187,7 @@ const openDmTarget=(target,title,group)=>{
         const ext=type.includes('mp4')?'m4a':'webm';
         voiceFile=new File(voiceChunks,'Голосовое сообщение.'+ext,{type});
         voiceRecorder=null;voiceAutoSend=false;
-        if(Date.now()-voiceStarted<1000){voiceFile=null;status.textContent='Слишком короткая запись. Удерживайте микрофон.';return}
+        if(Date.now()-voiceStarted<600){voiceFile=null;status.textContent='Слишком короткая запись. Удерживайте микрофон.';return}
         sendVoice();
       };
       voiceStarted=Date.now();voiceRecorder.start();record.disabled=false;record.classList.add('recording');setMicIcon('stop');
@@ -5118,6 +5118,12 @@ setTimeout(warm,2500);document.addEventListener('visibilitychange',()=>{if(!docu
 const addDm=()=>{const x=document.querySelector('#dm .dm-emoji');if(!x)return false;if(!x.parentElement.querySelector('.st-btn'))x.before(trigger('dm'));return true};
 addDm();new MutationObserver(addDm).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{if(e.target.closest?.('nav,#chatTab,#dmTab'))close()});
+/* тап мимо окна стикеров или смайлов закрывает его (прокрутка не считается) */
+let tap=null;
+document.addEventListener('pointerdown',e=>{tap={x:e.clientX,y:e.clientY,t:e.target}},true);
+document.addEventListener('pointerup',e=>{const d=tap;tap=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;const out=q=>!d.t.closest?.(q);
+ const stickers=document.getElementById('stSheet')&&out('#stSheet,.st-btn,#stEdit'),emoji=out('.pick,.dm-emoji-picker,.emo,.dm-emoji');
+ setTimeout(()=>{if(stickers)close();if(emoji)document.querySelectorAll('.pick,.dm-emoji-picker').forEach(p=>p.hidden=true)},50)},true);
 /* сохранить чужой стикер себе (из меню по удержанию) */
 window.saveSticker=async src=>{
  try{const blob=await blobOf(src),img=await ready(blob),mine=(await all()).filter(x=>x.mine);
@@ -5795,4 +5801,18 @@ const scrolls=n=>{for(;n&&n!==document.body&&n!==document.documentElement;n=n.pa
 document.addEventListener('touchmove',e=>{if(document.body.classList.contains('chat')&&e.cancelable&&!scrolls(e.target))e.preventDefault()},{passive:false});
 document.addEventListener('focusout',()=>{if(document.body.classList.contains('chat'))setTimeout(()=>window.scrollTo(0,0),50)});
 })();</script>
+<style id="syndicate-voice-rx">
+html:root:is(#a#b#c#d#e#f#g#h,*) body #dm form:has(>input:placeholder-shown):has(>.dm-record:not([hidden]))>.main{display:none!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #dm form>.dm-record:not([hidden]){flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border-radius:50%!important;border:0!important;color:#fff!important;background:#4a9fe0!important;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;transition:transform .12s}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #dm form>.dm-record.recording{background:#d9485a!important;transform:scale(1.3)}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #dm form>.dm-record.locked{background:#2ca870!important;transform:none}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #dm form>.dm-record:active:not(.locked){transform:scale(1.3)}
+html:root:is(#a#b#c#d#e#f#g#h,*) body .rp:not([hidden]),html:root:is(#a#b#c#d#e#f#g#h,*) body .rx-menu{background:var(--card,#1b232e)!important;border:1px solid var(--line,#8886)!important;border-radius:24px!important;box-shadow:0 10px 30px #0007!important;padding:5px!important;gap:2px!important;animation:rxIn .16s ease-out}
+html:root:is(#a#b#c#d#e#f#g#h,*) body .rp.all:not([hidden]){display:grid!important;grid-template-columns:repeat(6,42px)!important;width:max-content!important;max-width:calc(100vw - 32px)!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body :is(.rp,.rx-menu)>button{background:transparent!important;border:0!important;box-shadow:none!important;width:42px!important;min-width:0!important;height:42px!important;min-height:42px!important;padding:0!important;font-size:28px!important;line-height:1!important;border-radius:50%!important;transition:transform .12s}
+html:root:is(#a#b#c#d#e#f#g#h,*) body .rx-menu>button{width:100%!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body :is(.rp,.rx-menu)>button:active{transform:scale(1.35);background:#ffffff1f!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body :is(.rp,.rx-menu)>.rx-plus{font-size:24px!important;color:var(--mute,#9aa8bd)!important}
+@keyframes rxIn{from{opacity:0;transform:scale(.85)}}
+</style>
 </body></html>
