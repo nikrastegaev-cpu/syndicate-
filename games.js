@@ -34,10 +34,7 @@ const stop=()=>{clearInterval(timer);if(ch){db.removeChannel(ch);ch=null}};
 const screen=t=>{box.textContent='';$('h2',box,t)};
 const btn=(t,f,p=box,c)=>{const b=$('button',p,t,c);b.type='button';b.onclick=f;return b};
 const link=(t,h,c)=>{const a=$('a',box,t,c);a.href=h;return a};
-function menu(){stop();screen('Игры');const ua=navigator.userAgent,store='https://play.google.com/store/apps/details?id=com.funplus.ts.global';
- if(/Android/.test(ua))link('Открыть Tiles Survive','intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.funplus.ts.global;S.browser_fallback_url='+encodeURIComponent(store)+';end','b main');
- else{link('Открыть Tiles Survive','shortcuts://run-shortcut?name=Tiles','b main');
-  link('Первый запуск на iPhone: добавить команду','https://www.icloud.com/shortcuts/e59f4e70539749f9b9dcad53a5286cc5','s').target='_blank'}
+function menu(){stop();screen('Игры');
  btn('Дурак по сети',lobby);btn('Вернуться в чат',()=>{stop();root.style.display='none'})}
 function lobby(){stop();screen('Дурак');btn('Создать стол',host);
  const i=$('input',box);i.placeholder='Код стола';i.inputMode='numeric';i.maxLength=6;
@@ -68,5 +65,17 @@ function table(v,act,again){screen('Дурак');
  if(!v.win&&!v.att&&open)btn('Взять',()=>act('take'));
  if(v.win&&again)btn('Сыграть ещё',again);
  btn('Выйти из-за стола',lobby)}
+//tiles
+const android=/Android/.test(navigator.userAgent);
+const RUN=android?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.funplus.ts.global;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.funplus.ts.global')+';end':'shortcuts://run-shortcut?name=Tiles';
+const ready=()=>{try{return !!localStorage.getItem('gz_ts')}catch{return false}};
+$('style',document.head,`#tsb{display:block;box-sizing:border-box;width:100%;margin:0 0 6px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#ffc45c,#f08a24);color:#171006;font:800 18px Rubik,system-ui;text-align:center;text-decoration:none}#tsr{display:block;text-align:center;color:#9aa3b5;font:13px Rubik,system-ui;margin:0 0 14px}`);
+const wrap=$('div'),tsb=$('a',wrap,'Запустить Tiles Survive');tsb.id='tsb';tsb.href=RUN;
+function setup(){stop();root.style.display='block';screen('Настройка запуска');$('p',box,'Нужна один раз. Добавьте команду, не меняя название Tiles, и вернитесь сюда.');
+ link('1. Добавить команду','https://www.icloud.com/shortcuts/e59f4e70539749f9b9dcad53a5286cc5','b').target='_blank';
+ link('2. Запустить игру',RUN,'b main').onclick=()=>{try{localStorage.setItem('gz_ts','1')}catch{}root.style.display='none'};
+ btn('Закрыть',()=>{root.style.display='none'})}
+if(!android){tsb.onclick=e=>{if(!ready()){e.preventDefault();setup()}};const r=$('a',wrap,'Игра не запускается? Настроить заново');r.id='tsr';r.href='#';r.onclick=e=>{e.preventDefault();setup()}}
+document.getElementById('home')?.prepend(wrap);
 open.onclick=()=>{root.style.display='block';menu()};
 })();
