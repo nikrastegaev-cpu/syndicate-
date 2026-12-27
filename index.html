@@ -5657,4 +5657,24 @@ function compactMenu(card,overlay,reply){
 #syndicate-bottom-nav#syndicate-bottom-nav .nav-item{padding-left:0!important;padding-right:0!important;min-width:0!important}
 #syndicate-bottom-nav#syndicate-bottom-nav .nav-label{font-size:clamp(8px,2.4vw,10px)!important;letter-spacing:-.02em;text-overflow:clip!important}
 </style>
+<div id="rotateLock" hidden role="alert"><b>📱</b><span></span></div>
+<style>#rotateLock{position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:#10151d;color:#fff;font-weight:800;font-size:18px;touch-action:none}#rotateLock[hidden]{display:none}#rotateLock b{font-size:44px}</style>
+<script>
+/* Только вертикальный экран на телефонах */
+(()=>{
+const box=document.getElementById('rotateLock');
+const words={ru:'Поверните телефон вертикально',uk:'Поверніть телефон вертикально',en:'Turn your phone upright',de:'Bitte das Handy hochkant halten',bg:'Завъртете телефона вертикално',ar:'أدر الهاتف إلى الوضع العمودي'};
+const phone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+const check=()=>{
+  const type=screen.orientation?.type,land=type?type.startsWith('landscape'):Math.abs(window.orientation||0)===90;
+  box.hidden=!(phone()&&land&&!document.fullscreenElement&&!document.webkitFullscreenElement);
+  box.lastElementChild.textContent=words[document.documentElement.lang]||words.ru;
+};
+const lock=()=>{try{screen.orientation?.lock?.('portrait').catch(()=>{})}catch(e){}};
+for(const e of ['orientationchange','resize'])addEventListener(e,check);
+screen.orientation?.addEventListener?.('change',check);
+for(const e of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,check);
+lock();check();
+})();
+</script>
 </body></html>
