@@ -257,7 +257,7 @@ const translate=()=>{statics.forEach(([e,a,k])=>e[a]=t(k));document.documentElem
 $('#lang').value=lang;translate();
 const shrink=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{let max=1000,q=.75,out;const c=document.createElement('canvas');do{const k=Math.min(1,max/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);max*=.8}while(out.length>390000);URL.revokeObjectURL(u);ok(out)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Не удалось прочитать изображение'))};i.src=u});
 document.querySelectorAll('.pick').forEach(p=>{const f=p.closest('form');
-  window.EMOJI.forEach(m=>{const b=el('button',m);b.type='button';b.onclick=()=>{const i=f.elements.body;i.setRangeText(m,i.selectionStart,i.selectionEnd,'end');i.focus()};p.append(b)});
+  window.EMOJI.forEach(m=>{const b=el('button',m);b.type='button';b.onclick=e=>{e.preventDefault();e.stopPropagation();const i=f.elements.body;const start=i.selectionStart??i.value.length,end=i.selectionEnd??start;i.setRangeText(m,start,end,'end');p.hidden=true};p.append(b)});
   f.querySelector('.emo').onclick=()=>p.hidden=!p.hidden;
   if(f.elements.photo)f.elements.photo.onchange=e=>f.querySelector('.fn').textContent=e.target.files[0]?.name||'';
   f.onreset=()=>{f.querySelector('.fn').textContent='';p.hidden=true};
