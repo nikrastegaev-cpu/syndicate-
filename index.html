@@ -2192,7 +2192,7 @@ function renderRoster(d){
   root.replaceChildren(leaderBox,groups);
   if(d.owner===true){
     const inv=el('button','➕ Пригласить');inv.type='button';inv.className='roster-invite';
-    inv.onclick=()=>{document.querySelector('nav button[data-t="adm"]')?.click();$('#if input[name="nick"]')?.focus()};root.append(inv);
+    inv.onclick=()=>{document.querySelector('nav button[data-t="adm"]')?.click();window.scrollTo(0,0)};root.append(inv);
     if(presence&&!presence.querySelector('[value=away]')){const o=el('option','Не заходили 3+ дня');o.value='away';presence.append(o)}
   }else presence?.querySelector('[value=away]')?.remove();
   const online=ranked.filter(p=>p.online).length;
@@ -6126,5 +6126,10 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-leader.roster-lead
 #roster#roster .roster-id{display:block;opacity:.7;font-size:11px}
 #roster#roster .roster-id:empty{display:none}
 #roster#roster .roster-invite{width:100%;min-height:48px;margin-top:12px;border-radius:14px}
+</style>
+<style id="roster-fix">
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body:has(#dm) .roster-write{display:none!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-leader.roster-leader>.ava.ava.ava.ava,html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-list .roster-person.roster-person>.ava.ava.ava.ava{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important;flex:0 0 48px!important;align-self:center!important;margin:16px 14px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-list .roster-person.roster-person{overflow:visible!important}
 </style>
 </body></html>
