@@ -3411,35 +3411,28 @@ const openDmTarget=(target,title,group)=>{
   let pushNoticeTimer=0;
   const pushNotice=value=>{console.debug(value);return;status.textContent=value;const notice=++pushNoticeTimer;setTimeout(()=>{if(notice===pushNoticeTimer&&status.textContent===value)status.textContent=''},1000)};
   const send=async text=>{if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
-    // Save the message first. Refreshing the dialog must never prevent push from being attempted.
+    // Persist first. The database acknowledgement is the send confirmation;
+    // rendering and push notifications must not hold the composer hostage.
     const result=await dmCall(text,target);
     const messageId=(result?.list||[]).find(m=>m.mine)?.id;
     dmSeen='';
-    try{await dmPoll()}
-    catch(refreshError){
+    // Refresh immediately in the background. dmPoll also loads reactions/media,
+    // so waiting for it here made a successfully saved message appear late.
+    dmPoll().catch(refreshError=>{
       console.warn('DM saved; dialog refresh failed:',refreshError);
-      status.textContent='Сообщение отправлено. Не удалось обновить переписку; она обновится при следующем запросе.';
-    }
-    if(!messageId)return;
-    const payload=group
-      ? {code,action:'send',kind:'dm_group',ext:target.slice(6),item_id:messageId}
-      : {code,action:'send',kind:'dm',to:target,item_id:messageId};
-    try{
-      const {data,error}=await db.functions.invoke('push',{body:payload});
-      if(error)throw error;
-      if(data?.error)throw new Error(data.error);
-      if(!data?.sent){
-        const reason=data?.reason||'';
-        if(reason==='recipient_has_no_push_subscription'||reason==='group_members_have_no_push_subscriptions')
-          pushNotice('Сообщение отправлено. У получателя не включены push-уведомления.');
-        else if(reason==='no_active_subscriptions')
-          pushNotice('Сообщение отправлено. Сейчас нет устройств с включёнными уведомлениями.');
-        else if(reason!=='already_processed'&&reason!=='no_mention')
-          pushNotice('Сообщение отправлено. Push временно не доставлен.');
-      }
-    }catch(pushError){
-      console.warn('DM saved; push delivery failed:',pushError);
-      pushNotice('Сообщение отправлено. Сервис уведомлений временно недоступен.');
+      if(dmWith===target)status.textContent='Сообщение отправлено. Обновление переписки повторится автоматически.';
+    });
+    if(messageId){
+      const payload=group
+        ? {code,action:'send',kind:'dm_group',ext:target.slice(6),item_id:messageId}
+        : {code,action:'send',kind:'dm',to:target,item_id:messageId};
+      // Push is a separate best-effort operation and must never delay message display.
+      Promise.resolve().then(()=>db.functions.invoke('push',{body:payload})).then(({data,error})=>{
+        if(error)throw error;
+        if(data?.error)throw new Error(data.error);
+        if(!data?.sent&&data?.reason&& !['already_processed','no_mention','recipient_has_no_push_subscription','group_members_have_no_push_subscriptions','no_active_subscriptions'].includes(data.reason))
+          console.warn('DM push not delivered:',data.reason);
+      }).catch(pushError=>console.warn('DM saved; push delivery failed:',pushError));
     }
   };
   window.dmSticker=send;
