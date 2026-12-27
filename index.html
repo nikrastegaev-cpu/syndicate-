@@ -1666,7 +1666,7 @@ setTimeout(finish,10000);})();</script>
 <section class="settings-group settings-danger"><h4>🚪 Сеанс</h4><p>Завершить вход на этом устройстве.</p><button type="button" id="out" style="width:100%">Выйти из аккаунта</button></section>
 </div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">Коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div></section>
 <section id="home">
-<div class="home-brand"><strong>🌲 СОЮЗ</strong></div>
+<div class="home-brand"><strong>СОЮЗ</strong></div>
 <div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div class="home-leader"><div class="ava" id="hLeaderAvatar">👑</div><div><small>Лидер союза</small><strong id="hMe"></strong></div></div><div class="home-stat" id="hMembers"></div><div class="home-stat" id="hOnline"></div></div></div>
 <article class="note" id="hNews"></article>
 <div class="tiles"></div></section>
@@ -5474,6 +5474,11 @@ let data={unread:0,items:[]},tab='all';
 const mk=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
 const head=document.querySelector('#home .home-brand')||document.querySelector('header');
 const bell=mk('button','🔔','bell'),dot=mk('b');bell.type='button';bell.setAttribute('aria-label','Уведомления');dot.hidden=true;bell.append(dot);head.append(bell);
+// колокольчик на всех вкладках, кроме профиля и штаба
+const place=()=>{const on=id=>{const e=document.getElementById(id);return !!e&&!e.hidden};
+  const host=on('home')?document.querySelector('#home .home-brand'):document.querySelector('header');if(host&&bell.parentNode!==host)host.append(bell);
+  const off=on('profile')||on('adm');if(bell.hidden!==off)bell.hidden=off};
+new MutationObserver(place).observe(document.querySelector('main')||document.body,{attributes:true,attributeFilter:['hidden'],subtree:true});place();
 const veil=mk('div',undefined,'hub-veil'),card=mk('div',undefined,'hub-card');veil.hidden=true;veil.append(card);document.body.append(veil);
 veil.onclick=e=>{if(e.target===veil)veil.hidden=true};
 const call=async(read=false)=>{
@@ -5983,6 +5988,12 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body #profile #settingsPage .set-fold[open]
 html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body #profile #settingsPage #out.settings-group button,html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body #profile #settingsPage .settings-danger button{border:1px solid #a8606a!important;color:#e0808a!important;background:transparent!important;margin:0!important}
 html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body #profile #settingsPage .settings-danger h4{display:none!important}
 html.ios-device body #profile .apk-download-settings{display:none!important}
+/* заголовки без ёлки, колокольчик по центру строки */
+html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body h1::before{content:none!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body:not(:has(#home:not([hidden]))) header,html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body:has(#home:not([hidden])) .home-brand:is(#a#b#c#d#e,*){min-height:calc(58px + env(safe-area-inset-top,0px))!important;box-sizing:border-box!important;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body header>button.bell:is(#a#b#c,*),html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body .home-brand>button.bell:is(#a#b#c,*){position:absolute!important;right:14px!important;bottom:auto!important;top:calc(50% + env(safe-area-inset-top,0px) / 2)!important;transform:translateY(-50%)!important;display:grid!important;place-items:center!important;width:38px!important;height:38px!important;min-width:0!important;min-height:0!important;max-height:38px!important;margin:0!important;padding:0!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body button.bell[hidden]:is(#a#b#c#d,*){display:none!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body button.bell>.ic{margin:0!important}
 </style>
 <script>if(/iPad|iPhone|iPod/.test(navigator.userAgent))document.documentElement.classList.add('ios-device')</script>
 </body></html>
