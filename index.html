@@ -1654,7 +1654,7 @@ setTimeout(finish,10000);})();</script>
 <button type="button" class="nav-item" data-t="chat" aria-label="Чат"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M5 6h22v17H15l-7 5v-5H5z"/><path d="M11 14h.1M16 14h.1M21 14h.1" stroke-width="3"/></svg></span><span class="nav-label">Чат</span></button>
 <button type="button" class="nav-item" data-t="adm" hidden aria-label="Штаб"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 3 27 7v8c0 7-4.7 11.5-11 14C9.7 26.5 5 22 5 15V7z"/><path d="m16 9 2 4 4.5.6-3.3 3.1 1 4.5-4.2-2.3-4.2 2.3 1-4.5-3.3-3.1L13 13z"/></svg></span><span class="nav-label">Штаб</span></button>
 <button type="button" class="nav-item" data-t="profile" aria-label="Профиль"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="9.5" r="5"/><path d="M5 28v-2a11 11 0 0 1 22 0v2z"/><path d="M12 10h8"/></svg></span><span class="nav-label">Профиль</span></button>
-</nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.5.5</small>
+</nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.5.6</small>
 <p id="status" role="status"></p>
 
 <section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><button type="button" id="myAch" class="frames-open" style="margin:8px 0"><b>🎖 Мои достижения</b><span>›</span></button><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="settingsOpen" class="frames-open">⚙️ Настройки <span>›</span></button></div><div id="settingsPage" hidden>
@@ -1664,7 +1664,7 @@ setTimeout(finish,10000);})();</script>
 <section class="settings-group"><h4>🎨 Внешний вид и язык</h4><p>Настройте оформление, язык интерфейса и звуковые сигналы.</p><div id="themePicker" role="group" aria-label="Тема оформления"><button type="button" class="theme-choice theme-preview-game" data-theme-choice="game" aria-pressed="false">🎮 Игровая</button><button type="button" class="theme-choice theme-preview-dark" data-theme-choice="dark" aria-pressed="false">🌙 Тёмная</button><button type="button" class="theme-choice theme-preview-light" data-theme-choice="light" aria-pressed="false">☀️ Светлая</button></div><div class="opts"><select id="lang" aria-label="Язык интерфейса"><option value="ru">RU</option><option value="uk">UA</option><option value="en">EN</option><option value="de">DE</option><option value="bg">BG</option><option value="ar">العربية</option></select><button id="snd" type="button"></button></div></section>
 <section class="settings-group"><h4>🔔 Уведомления</h4><p>Push-уведомления о новостях, личных сообщениях и упоминаниях.</p><button type="button" id="push" class="main" style="width:100%" hidden></button><button type="button" id="pushTest" style="width:100%;margin-top:8px" hidden>🔔 Отправить тестовое уведомление</button><small id="hint" hidden></small></section>
 <section class="settings-group settings-danger"><h4>🚪 Сеанс</h4><p>Завершить вход на этом устройстве.</p><button type="button" id="out" style="width:100%">Выйти из аккаунта</button></section>
-</div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">🏆 Секретная коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div></section>
+</div><div id="framesPage" hidden><button type="button" id="framesBack" class="frames-back">‹ Назад в профиль</button><h3 id="framesTitle">Коллекция рамок</h3><p class="frames-intro">Открывай рамки за активность в союзе. Некоторые награды редкие — ищи свой стиль!</p><div id="frames"></div></div></section>
 <section id="home">
 <div class="home-brand"><strong>🌲 СОЮЗ</strong></div>
 <div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div class="home-leader"><div class="ava" id="hLeaderAvatar">👑</div><div><small>Лидер союза</small><strong id="hMe"></strong></div></div><div class="home-stat" id="hMembers"></div><div class="home-stat" id="hOnline"></div></div></div>
@@ -2280,9 +2280,11 @@ function render(d){
     const b=el('button',open?'':'🔒');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:' locked-frame')+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
     b.onclick=()=>api('frame',{frame:selected?null:id});
     const info=el('div');info.className='frame-info';info.append(el('strong',name),el('small',(isFrameTestOwner||open)?goal:'Секретное достижение'),el('small',open?(selected?'✓ Установлена':'✓ Открыта'):'🔒 Секретная'));
-    item.append(b,info);return item;
+    item.append(b,info);if(selected)item.classList.add('equipped');item.onclick=e=>{if(open&&!e.target.closest('button'))b.click()};return item;
   });
-  $('#frames').replaceChildren(...frameTestControls,...frameItems);
+  const total=frameCatalog.filter(x=>x[0]!=='test').length,have=frameCatalog.filter(x=>x[0]!=='test'&&got.includes(x[0])).length,progress=el('div'),bar=el('progress');progress.className='frames-progress';bar.max=total;bar.value=have;progress.append(el('span','Открыто '+have+' из '+total),bar);
+frameItems.sort((a,b)=>b.classList.contains('unlocked')-a.classList.contains('unlocked'));
+$('#frames').replaceChildren(progress,...frameItems,...frameTestControls);
   latestNews=Math.max(0,...d.news.map(n=>n.id));dot();
   const all=d.people||[];
   const leaderNick=Object.keys(d.ranks||{}).find(n=>d.ranks[n]===5)||'—',leader=all.find(p=>p.nick===leaderNick);
@@ -5814,5 +5816,22 @@ html:root:is(#a#b#c#d#e#f#g#h,*) body .rx-menu>button{width:100%!important}
 html:root:is(#a#b#c#d#e#f#g#h,*) body :is(.rp,.rx-menu)>button:active{transform:scale(1.35);background:#ffffff1f!important}
 html:root:is(#a#b#c#d#e#f#g#h,*) body :is(.rp,.rx-menu)>.rx-plus{font-size:24px!important;color:var(--mute,#9aa8bd)!important}
 @keyframes rxIn{from{opacity:0;transform:scale(.85)}}
+</style>
+<style id="syndicate-frames">
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #framesTitle{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:14px 4px 4px!important;font-size:22px!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frames-progress{grid-column:1/-1;display:grid;gap:6px;font-size:13px;font-weight:700;padding:0 4px}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile .frames-progress progress{appearance:none;-webkit-appearance:none;width:100%;height:8px;border:0;border-radius:9px;overflow:hidden;background:#ffffff1a}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile .frames-progress progress::-webkit-progress-bar{background:#8884}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile .frames-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#ffb338,#ffd76a)}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frame-item{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;text-align:center!important;gap:6px!important;padding:10px 8px 12px!important;border-radius:18px!important;border:1px solid var(--line,#8884)!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frame-item.equipped{border:2px solid #ffc94d!important;background:radial-gradient(circle at 50% 30%,#ffc94d26,transparent 70%),var(--card,#1b232e)!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frame-item.locked{opacity:.6;border-style:dashed!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frame-item .fr{width:108px!important;height:108px!important;min-width:108px!important;flex:0 0 108px!important;outline:0!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frame-item .fr.locked-frame{border-radius:50%!important;display:grid!important;place-items:center!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frame-item .frame-info{align-items:center!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frame-item .frame-info strong{font-size:14px!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frame-item .frame-info small{font-size:11px!important}
+html:root:is(#a#b#c#d#e#f#g#h,*) body #profile #frames>.frames-open{grid-column:1/-1;font-size:12px!important;padding:8px!important;min-height:0!important;opacity:.7}
 </style>
 </body></html>
