@@ -2516,12 +2516,12 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
         if(shouldOpen){pick.hidden=false;rxPlace(pick)}
       };
       pick.addEventListener('click',e=>e.stopPropagation());
-      const send=async emoji=>{
-        try{
-          await api('react',{id:m.id,emoji});
-        }catch(error){
+      const send=emoji=>{
+        rxOptimisticToggle(bar,emoji,send);
+        api('react',{id:m.id,emoji}).catch(error=>{
           say('Не удалось поставить реакцию: '+(error?.message||error));
-        }
+          api('load').catch(()=>{});
+        });
       };
       for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){
         const button=el('button',x.emoji+' '+x.n);button.type='button';
@@ -3000,7 +3000,10 @@ const dmPoll=async(body)=>{
       const voiceBox=a.querySelector('.voice-player');if(voiceBox)sentAt.className='voice-sent-time';
 
       const pick=el('div'),bar=el('div');pick.className='rc rp';pick.hidden=true;bar.className='rc';
-      const react=async emoji=>{try{const{error}=await db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji});if(error)throw error;dmSeen='';await dmPoll()}catch(e){say('Не удалось поставить реакцию: '+(e?.message||e))}};
+      const react=emoji=>{
+        rxOptimisticToggle(bar,emoji,react);
+        db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji}).then(({error})=>{if(error)throw error;dmSeen='';dmPoll()}).catch(e=>{say('Не удалось поставить реакцию: '+(e?.message||e));dmSeen='';dmPoll()});
+      };
       const totals={};for(const r of m.reactions||[]){const x=totals[r.emoji]||(totals[r.emoji]={n:0,my:false});x.n++;if(r.code===code)x.my=true}
       for(const [emoji,x] of Object.entries(totals)){const button=el('button',emoji+' '+x.n);button.type='button';if(x.my)button.className='my';button.onclick=e=>{e.stopPropagation();react(emoji)};bar.append(button)}
       rxFill(pick,react);
@@ -3076,6 +3079,18 @@ const RX_QUICK=['👍','❤️','😂','🔥','😮','😢'];
 const RX_MORE=['👎','👏','🎉','🙏','💪','😁','😍','🤔','😡','🤝','🫡','💯','👀','🤣','😎','🥳','💔','🏆'];
 const rxButton=(label,handler,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.onclick=e=>{e.stopPropagation();handler()};return b};
 const rxPlace=pick=>{if(pick.hidden)return;pick.classList.remove('below');const box=pick.closest('#log,#dmLog');if(box&&pick.getBoundingClientRect().top<box.getBoundingClientRect().top+4)pick.classList.add('below')};
+const rxOptimisticToggle=(bar,emoji,send)=>{
+  const button=[...bar.querySelectorAll('button')].find(x=>x.textContent.startsWith(emoji));
+  if(button){
+    const count=Number(button.textContent.slice(emoji.length).trim())||1;
+    if(button.classList.contains('my')){
+      if(count<=1)button.remove();else{button.textContent=emoji+' '+(count-1);button.classList.remove('my')}
+    }else{button.textContent=emoji+' '+(count+1);button.classList.add('my')}
+  }else{
+    const b=el('button',emoji+' 1');b.type='button';b.className='my';b.onclick=e=>{e.stopPropagation();send(emoji)};bar.append(b);
+  }
+  bar.hidden=!bar.childElementCount;
+};
 const rxFill=(pick,send)=>{
   const add=e=>pick.append(rxButton(e,()=>{pick.hidden=true;send(e)}));
   RX_QUICK.forEach(add);
