@@ -362,7 +362,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
 if(!code)lock();
 else{
 const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);window.hubDb=db;
-let memberStats=null,memberStatsAt=0,frameStats=null,frameStatsAt=0,earnedFrames=null,netError=false,seen='',timer,data0;const cache={},ready={};
+let lightTick=null,memberStats=null,memberStatsAt=0,frameStats=null,frameStatsAt=0,earnedFrames=null,netError=false,seen='',timer,data0;const cache={},ready={};
 const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
 let vsAvatarCache=null,vsAvatarLoaded=false,vsAvatarPromise=null;
 let vsDeliveryDay='',vsDeliveryBusy=false,vsDeliveryLastTry=0;
@@ -563,6 +563,8 @@ function render(d){
   if(String(d.nick||'').startsWith('__pending__')){showFirstNickGate();return}
   document.getElementById('firstNickGate')?.remove();
   data0=d; // Refresh current member data before private messages are painted.
+  // Данные не изменились: экран не перестраиваем, только лёгкие обновления
+  if(lightTick&&seen&&JSON.stringify({...d,code:0})===seen){lightTick(d);return}
   $('#myAch').onclick=()=>openMemberProfile(data0.nick);
   const frames=d.frames||{},got=d.mine||[],isFrameTestOwner=String(d.game_id||'')==='25121335';
   
@@ -620,8 +622,16 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     if(best){const line=el('span'),meter=el('progress');meter.max=best.max;meter.value=best.value;line.append(el('small','Следующая цель'),el('strong',frameCatalog.find(x=>x[0]===best.id)[1]),el('b',best.value+' / '+best.max));card.replaceChildren(line,meter);card.onclick=()=>$('#openFrames').click()}
   };
   paintNext();paintHome();
+  const loadStats=()=>{
   if(Date.now()-memberStatsAt>60000){memberStatsAt=Date.now();db.rpc('member_stats',{p_code:code,p_nick:d.nick}).then(r=>{if(r.error){console.warn('member_stats:',r.error);return}memberStats=r.data;paintHome()})}
   if(Date.now()-frameStatsAt>15000){frameStatsAt=Date.now();db.rpc('frame_progress',{p_code:code}).then(r=>{if(r.error){console.warn('frame_progress:',r.error);return}frameStats=r.data;paintNext();paintHome()})}
+  };
+  loadStats();
+  const countUnread=d=>{const max=Math.max(0,...d.chat.map(m=>m.id));
+  if(!$('#chat').hidden&&!document.hidden){localStorage.setItem('seenChat',max);chatN=0}
+  else chatN=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick&&(mentionsMe(m,d.nick)||m.nick==='🏆 СИСТЕМА')).length;
+  paintDm()};
+  lightTick=d=>{loadStats();countUnread(d)};
   latestNews=Math.max(0,...d.news.map(n=>n.id));dot();
   const all=d.people||[];
   const leaderNick=Object.keys(d.ranks||{}).find(n=>d.ranks[n]===5)||'—',leader=all.find(p=>p.nick===leaderNick);
@@ -649,10 +659,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
   const people=d.people||[];
   
   notify(d);
-  {const max=Math.max(0,...d.chat.map(m=>m.id));
-  if(!$('#chat').hidden&&!document.hidden){localStorage.setItem('seenChat',max);chatN=0}
-  else chatN=d.chat.filter(m=>m.id>+(localStorage.getItem('seenChat')||0)&&m.nick!==d.nick&&(mentionsMe(m,d.nick)||m.nick==='🏆 СИСТЕМА')).length;
-  paintDm()}
+  countUnread(d);
   const pinned=d.pinned||d.chat.find(m=>m.pinned);const pinBox=$('#pinnedNotice');if(pinBox){const expanded=pinBox.dataset.pinId===String(pinned?.id)&&pinBox.dataset.expanded==='1';pinBox.hidden=!pinned;pinBox.replaceChildren();if(pinned){pinBox.dataset.pinId=String(pinned.id);pinBox.dataset.expanded=expanded?'1':'0';const weekday=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',weekday:'long'}).format(new Date());const dayName=weekday.charAt(0).toUpperCase()+weekday.slice(1);const head=el('button','Сегодня · VS · '+dayName);head.type='button';head.className='pin-head';const arrow=el('span',expanded?'Свернуть':'Развернуть');arrow.className='pin-arrow';head.append(arrow);head.onclick=()=>{pinBox.dataset.expanded=pinBox.dataset.expanded==='1'?'0':'1';const body=pinBox.querySelector('.pin-body');if(body)body.hidden=pinBox.dataset.expanded!=='1';arrow.textContent=pinBox.dataset.expanded==='1'?'Свернуть':'Развернуть'};const body=el('div');body.className='pin-body';body.hidden=!expanded;body.append(el('div',pinned.body||''),el('small',pinned.nick+' · '+when(pinned.created_at)));if(d.admin){const actions=el('div');actions.className='pin-actions';const unpin=el('button','Открепить');unpin.type='button';unpin.className='pin-unpin';unpin.onclick=()=>{if(confirm('Открепить сообщение?'))api('pin',{id:pinned.id})};actions.append(unpin);body.append(actions)}pinBox.append(head,body)}}
   const preserveChatPlayback=[...document.querySelectorAll('#log audio,#log video')].some(x=>!x.paused);
   const state=JSON.stringify({...d,code:0});if(state===seen)return;seen=state;
