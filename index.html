@@ -3058,18 +3058,25 @@ const dmPoll=async(body)=>{
   if(!w&&d.groups)for(const g of d.groups)unread[g.id]=+g.unread||0;
   let ring=dmReady&&dmTotal()>had;dmReady=true;
   const same=w&&w===dmWith,list=same?d.list||[]:[];
-  if(same&&list.length){
-    const ids=list.map(m=>Number(m.id)).filter(Number.isFinite);
-    const{data:reactions,error:reactionError}=await db.rpc('dm_reaction_list',{p_code:code,p_with:w,p_ids:ids});
-    if(reactionError)throw reactionError;
-    const byMessage={};for(const r of reactions||[])(byMessage[r.message_id]??=[]).push(r);
-    for(const m of list)m.reactions=byMessage[m.id]||[];
-  }
   const gav=$('#dmGroupAvatar');if(gav&&same&&d.group){const own=d.group.created_by===code,at=d.group.avatar_at||'';gav.disabled=!own;gav.title=own?'Сменить аватар группы':'Аватар группы';gav.setAttribute('aria-label',gav.title);if(!at)gav.textContent=own?'📷':'👥';else if(gav.dataset.at!==at)showGroupAvatar(gav,d.group.id,at)}
   const groupDelete=$('#dmDeleteGroup');if(groupDelete)groupDelete.hidden=!(same&&String(w).startsWith('group:')&&d.group?.created_by===code);
   if(same){const newest=Math.max(0,...list.filter(m=>!m.mine).map(m=>+new Date(m.created_at)));if(lastIn!==null&&newest>lastIn&&!before[w])ring=true;lastIn=newest}
   if(ring){beep(880,1175);if(document.hidden)document.title='('+(++missed)+') 1st Syndicate'}
   paintDm();
+  // Reactions are secondary metadata: never wait for them before displaying messages.
+  if(same&&list.length){
+    const ids=list.map(m=>Number(m.id)).filter(Number.isFinite);
+    db.rpc('dm_reaction_list',{p_code:code,p_with:w,p_ids:ids}).then(({data:reactions,error})=>{
+      if(error)throw error;
+      const byMessage={};for(const r of reactions||[])(byMessage[r.message_id]??=[]).push(r);
+      for(const m of list)m.reactions=byMessage[m.id]||[];
+      const current=$('#dmLog');
+      if(dmWith===w&&current&&!document.hidden&&!([...current.querySelectorAll('audio,video')].some(x=>!x.paused))){
+        dmSeen='';
+        paintDm();
+      }
+    }).catch(error=>console.warn('DM messages displayed; reactions refresh failed:',error));
+  }
   const box=$('#dmLog');if(!box)return;
   if(!dmWith){
     if(dmContactsOpen)return;
