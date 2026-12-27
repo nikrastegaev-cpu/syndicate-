@@ -48,8 +48,9 @@ async function syndicateFetch(input,init){
   const isPush=target.pathname==='/functions/v1/push';
   const read=isRead(method,target.pathname,init&&init.body);
   const file=target.pathname.startsWith('/storage/'); // большие файлы по времени не обрываем
-  const first=isPush?'relay':route;
-  const attempt=via=>sendVia(via,target,init,read&&!file?(via==='relay'?25000:8000):0);
+  // отправка в личке и загрузка вложений всегда начинаются с резервного сервера
+  const first=isPush||(!read&&(target.pathname==='/rest/v1/rpc/dm'||file))?'relay':route;
+  const attempt=via=>sendVia(via,target,init,file?0:read?(via==='relay'?25000:8000):30000);
   const down=r=>r.status>=502&&r.status<=524;
   const fail=via=>{if(navigator.onLine!==false&&!isPush)setRoute(otherRoute(via))};
   if(read&&!file&&!isPush)return raceRoutes(first,attempt,down,init&&init.signal);
