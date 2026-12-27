@@ -1406,7 +1406,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
   try{
     if(file?.size){v.img=await shrink(file);if(action==='chat'&&!v.body.trim())v.body='📷'}
     const d=await api(requestAction,prep(v));
-    if(['chat','event'].includes(action)||(action==='news'&&!editing))db.functions.invoke('push',{body:{code,action:'send',kind:action}}).catch(()=>{});
+    if(action==='chat'||(action==='news'&&!editing))db.functions.invoke('push',{body:{code,action:'send',kind:action}}).catch(()=>{});
     const keepNick=action==='profile'?f.elements.nick?.value:null;f.reset();if(action==='profile'&&f.elements.nick){f.elements.nick.value=keepNick||'';$('#nickEdit').hidden=true;$('#profileNickRow').hidden=false}delete f.dataset.editId;
     if(action==='news'){button.textContent='Опубликовать';$('#newsCancelEdit').hidden=true}
     say(action==='chat'?'':t('Готово.'));
