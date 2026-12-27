@@ -5426,21 +5426,57 @@ setInterval(tick,3000);tick();
 const F={'Искра':['spark','#ff7a2a','Первое сообщение в чате'],'Серебряный знак':['silver','#c4d6ee','50 сообщений в чате'],'Золотая корона':['gold','#ffc933','100 сообщений в чате'],'Королевская печать':['royal','#ff6b57','250 сообщений в чате'],'Легенда союза':['legend','#ffa23a','500 сообщений в чате'],'Неоновый импульс':['neon','#3dffa6','10 изображений'],'Призма':['prism','#c58bff','25 изображений'],'Северное сияние':['aurora','#6fffd2','50 изображений'],'Зомби-режим':['zombie','#7ddc55',''],'Повелитель нежити':['undead','#a070ff',''],'Ночной дозор':['moon','#8fa8ff',''],'Ледяной боец':['frost','#9fe4ff','Участие в 5 событиях'],'Гроза событий':['storm','#7fb6ff','Участие в 10 событиях'],'Титан союза':['titan','#ff8a4a','Участие в 20 событиях']};
 const RE=/Поздравляем, «(.+)» открыл\S* рамку «([^»]+)»/;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+function show(card,title,nick,done){
+  if(document.querySelector('.awx'))return;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const color=card.style.getPropertyValue('--aw');
+  const o=mk('div','awx'),cv=mk('canvas'),box=mk('div','awx-box'),hero=mk('div','awx-hero');
+  o.style.setProperty('--aw',color);o.setAttribute('role','dialog');o.setAttribute('aria-label','Новая рамка: '+title);
+  const slam=mk('div','awx-slam');slam.append(card.querySelector('.ava').cloneNode(true));
+  hero.append(mk('span','awx-rays'),mk('span','awx-ring'),mk('span','awx-ring two'),slam);
+  const name=mk('h2','awx-name');Array.from(title).forEach((c,i)=>{const l=mk('span','',c===' '?'\u00a0':c);l.style.animationDelay=1250+i*45+'ms';name.append(l)});
+  const hail=mk('button','awx-hail','🎉 Поздравить'),close=mk('button','awx-close','Закрыть');hail.type=close.type='button';
+  box.append(mk('p','awx-kicker','Новая рамка'),hero,name,mk('p','awx-nick',nick));
+  for(const c of ['em','.aw-next']){const x=card.querySelector(c);if(x)box.append(mk('p',c==='em'?'awx-why':'awx-goal',x.textContent))}
+  box.append(hail,close);o.append(cv,mk('span','awx-flash'),box);document.body.append(o);
+  let raf=0;
+  const end=()=>{cancelAnimationFrame(raf);o.remove();done&&done()};
+  close.onclick=end;o.onclick=e=>{if(e.target===o||e.target===cv||e.target===box)end()};
+  hail.onclick=()=>{end();card.querySelector('.aw-hail')?.click()};
+  
+  if(calm)return;
+  const g=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
+  const r=hero.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=Math.random;
+  const gather=Array.from({length:90},()=>({a:R()*6.283,d:140+R()*260,s:1+R()*2.5,w:R()*.35}));
+  const burst=Array.from({length:130},()=>{const a=R()*6.283,v=2+R()*9;return{x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,s:1+R()*3}});
+  const embers=Array.from({length:35},()=>({x:R()*W,y:R()*H,v:.4+R()*1.2,s:1+R()*2}));
+  const t0=performance.now();let prev=t0;
+  const dot=(x,y,s,al)=>{g.globalAlpha=al;g.beginPath();g.arc(x,y,s,0,6.283);g.fill()};
+  const frame=now=>{
+    const t=now-t0,k=Math.min(3,(now-prev)/16.7);prev=now;
+    g.clearRect(0,0,W,H);g.fillStyle=color;g.shadowColor=color;g.shadowBlur=8;
+    if(t<900)for(const p of gather){const q=Math.max(0,Math.min(1,(t/900-p.w)/(1-p.w))),d=p.d*(1-q*q*q),an=p.a+q*2.6;dot(cx+Math.cos(an)*d,cy+Math.sin(an)*d,p.s,q)}
+    else{
+      for(const p of burst){if(p.l<=0)continue;p.x+=p.vx*k;p.y+=p.vy*k;p.vx*=.96;p.vy=p.vy*.96+.12*k;p.l-=.012*k;dot(p.x,p.y,p.s,Math.max(0,p.l))}
+      for(const p of embers){p.y-=p.v*k;if(p.y<0)p.y=H;dot(p.x+Math.sin(p.y/40)*8,p.y,p.s,.55)}
+    }
+    raf=requestAnimationFrame(frame);
+  };
+  raf=requestAnimationFrame(frame);
+}
 function ceremony(a,card,ava,nick){
-  const id=a.closest('.msg')?.dataset.id||nick;
-  const sparks=mk('span','aw-sparks');
-  for(let i=0;i<16;i++){const p=mk('i'),g=i/16*6.283,r=70+(i%3)*22;p.style.setProperty('--x',Math.cos(g)*r+'px');p.style.setProperty('--y',Math.sin(g)*r+'px');sparks.append(p)}
-  const stage=mk('div','aw-stage');ava.before(stage);stage.append(mk('span','aw-rays'),sparks,ava);
-  const play=()=>{card.classList.remove('lit');void card.offsetWidth;card.classList.add('lit')};
-  stage.onclick=play;
+  const id=a.closest('.msg')?.dataset.id||nick,title=card.querySelector('strong').textContent;
+  const stage=mk('div','aw-stage');ava.before(stage);stage.append(ava);
   const hail=mk('button','aw-hail','🎉 Поздравить');hail.type='button';
   hail.onclick=()=>{const i=document.querySelector('#cf [name=body]');if(!i)return;const text='@'+nick+' поздравляю с новой рамкой! 🎉';if(!i.value.includes(text))i.value=(i.value?i.value+' ':'')+text;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};
   card.append(hail);
-  let seen=[];try{seen=JSON.parse(localStorage.getItem('awSeen'))||[]}catch(e){}
-  if(seen.includes(id))return;
-  card.classList.add('sealed');
-  new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();card.classList.remove('sealed');play();
-    try{const v=JSON.parse(localStorage.getItem('awSeen'))||[];localStorage.setItem('awSeen',JSON.stringify([...v,id].slice(-100)))}catch(e){}
+  stage.onclick=()=>show(card,title,nick);
+  const read=()=>{try{return JSON.parse(localStorage.getItem('awShow'))||[]}catch(e){return[]}};
+  if(read().includes(id))return;
+  new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting||!card.isConnected||document.querySelector('.awx,#dm'))return;ob.disconnect();
+    if(read().includes(id))return;
+    try{localStorage.setItem('awShow',JSON.stringify([...read(),id].slice(-100)))}catch(e){}
+    show(card,title,nick);
   },{threshold:.6}).observe(stage);
 }
 function dress(a){
@@ -5549,23 +5585,38 @@ new MutationObserver(()=>{filter();update()}).observe(log,{childList:true});
 </script>
 <style>
 .msg.has-award .col.col{flex-basis:320px!important;width:320px!important;max-width:92%!important}
-.msg.has-award article.frame-announcement{text-align:center!important}
-.msg.has-award article.frame-announcement *{text-align:center}
-.aw-stage{position:relative;width:100%;height:150px;display:grid;place-items:center;overflow:hidden;cursor:pointer}
-.aw-stage .ava.ava.ava{margin:0!important;position:relative;z-index:1}
-.aw-rays{position:absolute;width:260px;height:260px;left:calc(50% - 130px);top:calc(50% - 130px);border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--aw) 30%,transparent) 0 9deg,transparent 9deg 30deg);-webkit-mask:radial-gradient(#000 25%,transparent 68%);mask:radial-gradient(#000 25%,transparent 68%)}
-.aw-sparks i{position:absolute;left:calc(50% - 3px);top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--aw);opacity:0}
-.aw-hail{margin:8px auto 2px;width:100%;min-height:40px;border:0;border-radius:14px;background:var(--aw);color:#10151d!important;font-weight:900;font-size:14px}
-.award.sealed .ava{opacity:0}
-.award.lit .ava{animation:aw-ignite .9s cubic-bezier(.2,1.4,.4,1) both}
-.award.lit .aw-rays{animation:aw-turn 6s ease-out both}
-.award.lit .aw-sparks i{animation:aw-spark 1.1s .35s ease-out both}
-.award.lit>strong{animation:aw-name .5s .5s both}
-@keyframes aw-ignite{0%{opacity:0;transform:scale(2.2) rotate(-90deg);filter:brightness(3)}60%{opacity:1;filter:brightness(1.8)}100%{opacity:1;transform:none;filter:none}}
-@keyframes aw-turn{from{transform:rotate(0) scale(.3);opacity:0}30%{opacity:1}to{transform:rotate(120deg)}}
-@keyframes aw-spark{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
-@keyframes aw-name{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){.award.lit *{animation:none!important}}
+.msg.has-award article.frame-announcement,.msg.has-award article.frame-announcement *{text-align:center!important}
+.aw-stage{height:140px;display:grid;place-items:center;cursor:pointer;width:100%}
+.aw-stage .ava.ava.ava{margin:0!important}
+.aw-hail,.awx-hail{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:14px;background:var(--aw);color:#10151d!important;font-weight:900;font-size:15px}
+.awx{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--aw) 30%,#0b0f16),#06080d 70%);color:#fff;animation:awx-in .3s both}
+.awx canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.awx-box{position:relative;width:min(340px,88vw);max-height:100%;text-align:center;padding:16px 0}
+.awx-box p{margin:6px 0;color:#fff}
+.awx-kicker{font-size:14px;font-weight:800;animation:awx-up .4s 1.1s both}
+.awx-hero{position:relative;height:230px;display:grid;place-items:center}
+.awx-hero .ava.ava{display:grid!important;place-items:center;width:104px!important;height:104px!important;min-width:104px!important;border-radius:50%;margin:0!important;font-size:40px;font-weight:900;background:#1b232e}
+.awx-slam{animation:awx-slam .8s .9s cubic-bezier(.2,1.5,.4,1) both}
+.awx-hero .ava>img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.awx-rays{position:absolute;width:520px;height:520px;left:calc(50% - 260px);top:calc(50% - 260px);border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--aw) 34%,transparent) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(#000 15%,transparent 65%);mask:radial-gradient(#000 15%,transparent 65%);animation:awx-in .6s .9s both,awx-turn 24s linear infinite;pointer-events:none}
+.awx-ring{position:absolute;width:120px;height:120px;border:3px solid var(--aw);border-radius:50%;opacity:0;animation:awx-wave .9s .95s ease-out}
+.awx-ring.two{animation-delay:1.2s}
+.awx-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:awx-flash .5s .9s ease-out}
+.awx-name{margin:4px 0;font-size:32px;line-height:1.15;color:#fff}
+.awx-name span{display:inline-block;animation:awx-letter .45s cubic-bezier(.2,1.6,.4,1) both}
+.awx-nick{font-size:18px;font-weight:800;animation:awx-up .4s 1.7s both}
+.awx-why{opacity:.75;animation:awx-up .4s 1.85s backwards}
+.awx-goal{font-size:13px;padding:8px 10px;border:1px dashed var(--aw);border-radius:12px;animation:awx-up .4s 2s both}
+.awx-hail{animation:awx-up .4s 2.2s both}
+.awx-close{margin-top:6px;min-height:40px;width:100%;border:0!important;box-shadow:none!important;background:transparent!important;color:#fff!important;opacity:.7}
+@keyframes awx-in{from{opacity:0}}
+@keyframes awx-up{from{opacity:0;transform:translateY(16px)}}
+@keyframes awx-slam{0%{opacity:0;transform:scale(3.4) rotate(-140deg);filter:brightness(4)}55%{opacity:1}to{transform:none;filter:none}}
+@keyframes awx-wave{0%{opacity:1;transform:scale(.4)}to{opacity:0;transform:scale(4)}}
+@keyframes awx-flash{0%{opacity:.85}to{opacity:0}}
+@keyframes awx-turn{to{transform:rotate(360deg)}}
+@keyframes awx-letter{from{opacity:0;transform:translateY(24px) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.awx,.awx *{animation:none!important}}
 </style>
 <style>.aw-next{display:block;margin-top:6px;padding:7px 10px;border:1px dashed color-mix(in srgb,var(--aw) 55%,transparent);border-radius:12px;font-size:12px;line-height:1.35}</style>
 </body></html>
