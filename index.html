@@ -6461,33 +6461,21 @@ body.splat-aim #log .msg .ava{outline:2px dashed #ffd24a;outline-offset:5px;bord
 </style>
 <script id="wow-motion">(()=>{
 if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
-const spring='cubic-bezier(.18,1.5,.35,1)';
-const sparks=(x,y,n,d,chars)=>{for(let i=0;i<n;i++){const e=document.createElement('i'),a=i/n*6.283+Math.random(),r=d*(.5+Math.random()),c=chars&&chars[i%chars.length];
-  e.textContent=c||'';e.style.cssText='position:fixed;pointer-events:none;z-index:2147483001;font-style:normal;left:'+x+'px;top:'+y+'px;'+(c?'font-size:'+(12+Math.random()*16)+'px':'width:7px;height:7px;border-radius:50%;background:hsl('+Math.random()*360+' 100% 65%);box-shadow:0 0 10px currentColor');
-  document.body.append(e);e.animate([{transform:'translate(-50%,-50%) scale(1.4)',opacity:1},{transform:'translate('+Math.cos(a)*r+'px,'+(Math.sin(a)*r+d*.4)+'px) rotate('+(Math.random()*720-360)+'deg) scale(0)',opacity:0}],{duration:600+Math.random()*400,easing:'cubic-bezier(.1,.8,.3,1)'}).onfinish=()=>e.remove()}};
-/* волна и искры при каждом нажатии на кнопку */
-addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
-  b.animate([{scale:'1'},{scale:'.86'},{scale:'1.08'},{scale:'1'}],{duration:380,easing:'ease-out'});
-  const w=document.createElement('i');w.style.cssText='position:fixed;pointer-events:none;z-index:2147483000;width:20px;height:20px;margin:-10px;border-radius:50%;border:2px solid #7fd8ff;left:'+e.clientX+'px;top:'+e.clientY+'px';
-  document.body.append(w);w.animate([{transform:'scale(.3)',opacity:1},{transform:'scale(5)',opacity:0}],{duration:500,easing:'ease-out'}).onfinish=()=>w.remove();
-  sparks(e.clientX,e.clientY,8,45)},true);
-/* переход между вкладками: 3D-разворот, карточки вылетают по очереди */
-const cascade=list=>[...list].slice(0,14).forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(40px) scale(.85)'},{opacity:1,transform:'none'}],{duration:520,delay:i*45,easing:spring,fill:'backwards'}));
-document.querySelector('nav')?.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;
-  b.querySelector('.nav-glyph')?.animate([{transform:'none'},{transform:'translateY(-14px) rotate(-18deg) scale(1.45)'},{transform:'rotate(10deg) scale(.9)'},{transform:'none'}],{duration:600,easing:'ease-out'});
-  requestAnimationFrame(()=>{const p=document.getElementById(b.dataset.t);if(!p||p.hidden)return;
-    p.animate([{opacity:0,transform:'perspective(900px) rotateY(-25deg) translateX(60px) scale(.92)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'});
-    cascade(p.querySelectorAll(':scope>*,.tiles>*,#members>*,#newsList>*'))})});
-/* личные сообщения: портал со вспышкой */
-const portal=p=>{p.animate([{clipPath:'circle(0% at 50% 90%)',filter:'brightness(3) blur(6px)'},{clipPath:'circle(150% at 50% 90%)',filter:'none'}],{duration:650,easing:'cubic-bezier(.6,0,.2,1)'});
-  sparks(innerWidth/2,innerHeight*.55,26,190,['✨','💬','💌','⚡']);setTimeout(()=>cascade(p.querySelectorAll('button.dm-row,#dmLog .msg:nth-last-child(-n+8),.card')),180)};
-new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)if(n.id==='dm')portal(n)}).observe(document.body,{childList:true});
-/* новые сообщения влетают; при перерисовке старые не дёргаются */
-const seen=new Set();let ready=false;
-const log=document.getElementById('log');
-if(log)new MutationObserver(()=>{const fresh=[...log.querySelectorAll('.msg[data-id]')].filter(x=>!seen.has(x.dataset.id));
-  fresh.forEach(x=>seen.add(x.dataset.id));if(!ready){ready=fresh.length>0;return}if(log.offsetParent===null||fresh.length>5)return;
-  fresh.forEach(x=>{const me=x.classList.contains('me');x.animate([{opacity:0,transform:'translateX('+(me?120:-120)+'px) scale(.4) rotate('+(me?8:-8)+'deg)',filter:'brightness(2.5)'},{opacity:1,transform:'none',filter:'none'}],{duration:600,easing:spring});
-    const r=x.getBoundingClientRect();sparks(me?r.right-40:r.left+40,r.top+r.height/2,12,70,['✨','⭐'])})}).observe(log,{childList:true,subtree:true});
+const ease='cubic-bezier(.22,.8,.24,1)';
+/* только transform, scale и opacity: они не заставляют телефон пересчитывать страницу */
+const move=(el,from,ms,delay=0)=>el&&el.animate([from,{opacity:1,transform:'none'}],{duration:ms,delay,easing:ease,fill:'backwards'});
+/* нажатие: лёгкий отклик */
+addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled)b.animate([{scale:'1'},{scale:'.95'},{scale:'1'}],{duration:180,easing:'ease-out'})},true);
+/* вкладки: новая страница выезжает с той стороны, куда переключились */
+const nav=document.querySelector('nav');let cur=0;
+nav?.addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=[...nav.children].indexOf(b);if(i===cur)return;const dir=i>cur?1:-1;cur=i;
+  requestAnimationFrame(()=>{const p=document.getElementById(b.dataset.t);if(p&&!p.hidden)move(p,{opacity:0,transform:'translateX('+dir*24+'px)'},260)})},true);
+/* личные сообщения открываются сбоку, переписка проявляется следом */
+new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)if(n.id==='dm')move(n,{opacity:0,transform:'translateX(32px)'},280)}).observe(document.body,{childList:true});
+/* только что появившееся сообщение мягко поднимается; история не дёргается */
+const log=document.getElementById('log'),seen=new Set();let last=0;
+if(log)new MutationObserver(()=>{const fresh=[];for(const x of log.querySelectorAll('.msg[data-id]')){const id=+x.dataset.id;if(!seen.has(id)){seen.add(id);if(id>last)fresh.push(x)}}
+  const first=!last;for(const id of seen)if(id>last)last=id;
+  if(!first&&fresh.length<4&&log.offsetParent)fresh.forEach(x=>move(x,{opacity:0,transform:'translateY(14px)'},240))}).observe(log,{childList:true,subtree:true});
 })();</script>
 </body></html>
