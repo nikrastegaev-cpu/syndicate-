@@ -3116,7 +3116,7 @@ const dmPoll=async(body)=>{
   const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
   const firstRender=!box.dataset.ready;
   const wasAtBottom=firstRender||box.scrollHeight-box.scrollTop-box.clientHeight<60;
-  const previousTop=box.scrollTop,previousHeight=box.scrollHeight;
+  const previousTop=box.scrollTop;
   {
     const rows=[];let day='';
     for(const src of [...list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))){
@@ -3196,7 +3196,7 @@ const dmPoll=async(body)=>{
     }
     box.replaceChildren(...rows);
     if(wasAtBottom)box.scrollTop=box.scrollHeight;
-    else box.scrollTop=previousTop+(box.scrollHeight-previousHeight);
+    else box.scrollTop=previousTop;
   }
   // Прокручиваем только внутреннюю область сообщений, не всю страницу.
   const scrollToLatest=()=>{
