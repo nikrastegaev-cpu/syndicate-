@@ -2363,7 +2363,7 @@ function render(d){
   }));
   if(!d.news.length)$('#newsList').textContent=t('Новостей пока нет.');
   renderVs(d);
-  const showChatMessageMenu=(m,body,canEdit,canDelete)=>{
+  const showChatMessageMenu=(m,body,canEdit,canDelete)=>{holdBuzz();
     document.querySelector('.chat-message-menu')?.remove();
     const overlay=el('div');overlay.className='chat-message-menu';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
     const card=el('div');card.className='chat-message-menu-card';
@@ -2402,6 +2402,7 @@ function render(d){
       card.append(remove);
     }
     card.append(cancel);overlay.append(card);
+    compactMenu(card,overlay,()=>{setReply({nick:m.nick,text:only?'📷':body});$('#cf [name=body]').focus()});
     overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
     document.addEventListener('keydown',function onKey(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',onKey)}},{once:true});
     document.body.append(overlay);
@@ -2996,12 +2997,13 @@ const dmPoll=async(body)=>{
         },'chat-message-menu-delete');
         addAction('Отмена',close);
         overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
-        overlay.append(card);document.body.append(overlay);
+        overlay.append(card);
+        compactMenu(card,overlay,()=>{const plain=text.trim();dmReply={nick,text:/^(https?:|data:)/i.test(plain)?'📎 Вложение':plain};const rb=$('#dmReply');if(rb){rb.textContent='↩ '+nick+': '+dmReply.text.slice(0,60)+'  ✕';rb.hidden=false}$('#dm form>input:not([type=file])')?.focus()});document.body.append(overlay);
       };
       let holdTimer=null,x0=0,y0=0,swiping=false,longPressed=false,suppressTap=false;
       const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}dmHoldInProgress=false};
       const resetSwipe=()=>{clearHold();row.style.transition='transform 170ms ease-out';row.style.transform='';swiping=false};
-      const openMenu=()=>{clearHold();if(longPressed)return;longPressed=true;suppressTap=true;pick.hidden=true;showDmMessageMenu();rxMenu(a);setTimeout(()=>{suppressTap=false},700)};
+      const openMenu=()=>{holdBuzz();clearHold();if(longPressed)return;longPressed=true;suppressTap=true;pick.hidden=true;showDmMessageMenu();rxMenu(a);setTimeout(()=>{suppressTap=false},700)};
       row.ontouchstart=e=>{if(!e.touches.length)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;suppressTap=false;row.style.transition='none';clearHold();if(!a.contains(e.target)||e.target.closest('.rp,.dm-translate,.voice-wave,.music-track-progress'))return;dmHoldInProgress=true;holdTimer=setTimeout(openMenu,500)};
       row.ontouchmove=e=>{if(!e.touches.length||longPressed)return;const dx=e.touches[0].clientX-x0,dy=e.touches[0].clientY-y0;if(Math.abs(dx)>18||Math.abs(dy)>18)clearHold();if(e.target.closest('.voice-wave,video'))return;if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;if(swiping){if(e.cancelable)e.preventDefault();row.style.transform='translateX('+Math.max(-48,Math.min(48,dx*.85))+'px)'}};
       row.ontouchend=e=>{const c=e.changedTouches[0];if(swiping&&!longPressed&&Math.abs(c.clientX-x0)>55&&Math.abs(c.clientY-y0)<55){const plain=text.trim();dmReply={nick,text:/^(https?:|data:)/i.test(plain)?'📎 Вложение':plain};const rb=$('#dmReply');if(rb){rb.textContent='↩ '+nick+': '+dmReply.text.slice(0,60)+'  ✕';rb.hidden=false}$('#dm form>input:not([type=file])')?.focus()}if(longPressed)suppressTap=true;resetSwipe()};
@@ -5615,5 +5617,32 @@ new MutationObserver(update).observe(log,{childList:true});
 #log#log#log .msg.has-award .award .aw-hail{background:var(--aw)!important;color:#10151d!important}
 #chat#chat#chat .chat-anchor #chatDown{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:6px;width:auto!important;min-width:56px!important;height:28px!important;min-height:0!important;padding:0 14px!important;border-radius:14px!important;border-width:1px!important;font-size:14px!important;line-height:26px!important;white-space:nowrap}
 #chat#chat#chat .chat-anchor #chatDown[hidden]{display:none!important}
+</style>
+<script>
+/* Виброотклик при зажатии сообщения (Android; на iPhone браузер вибрацию не даёт) */
+let holdBuzzAt=0;
+function holdBuzz(){const now=Date.now();if(now-holdBuzzAt<800)return;holdBuzzAt=now;try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+</script>
+<style>.chat-message-menu-card{animation:menu-pop .2s cubic-bezier(.2,1.5,.4,1)}@keyframes menu-pop{from{opacity:0;transform:scale(.9)}}</style>
+<script>
+/* Меню сообщения: «Ответить» и действия значками в один ряд */
+function compactMenu(card,overlay,reply){
+  const row=document.createElement('div');row.className='menu-row';
+  const actions=[...card.querySelectorAll(':scope>button')].filter(b=>b.textContent.includes('  '));
+  const answer=document.createElement('button');answer.type='button';answer.textContent='↩  Ответить';
+  answer.onclick=()=>{overlay.remove();reply()};
+  const short={'Копировать сообщение':'Копия','Редактировать':'Изменить','Удалить сообщение':'Удалить'};
+  card.querySelector(':scope>strong').after(row);
+  for(const b of [answer,...actions]){
+    const [icon,label]=b.textContent.split('  '),i=document.createElement('span'),t=document.createElement('small');
+    i.textContent=icon;t.textContent=short[label]||label;b.setAttribute('aria-label',label);b.replaceChildren(i,t);row.append(b);
+  }
+}
+</script>
+<style>
+.chat-message-menu-card .menu-row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.chat-message-menu-card .menu-row>button.menu-row>button,.chat-message-menu-card.chat-message-menu-card .menu-row>button{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:4px;min-width:0!important;width:auto!important;margin:0!important;padding:8px 2px!important;text-align:center!important}
+.menu-row>button span{font-size:20px;line-height:1}
+.menu-row>button small{font-size:11px;color:inherit!important;white-space:nowrap}
 </style>
 </body></html>
