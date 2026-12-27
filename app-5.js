@@ -78,7 +78,7 @@ let sending=false;const hideKeyboard=()=>document.activeElement?.blur?.();
 const sendSticker=async src=>{if(sending)return;sending=true;try{const to=target;close();hideKeyboard();window.sendSound?.();say('Отправляю стикер…');
  let url=sent.get(src);if(!url){const blob=await blobOf(src),kind=blob.type==='video/webm'?'webm':blob.type==='application/x-tgsticker'?'zip':'png';
   url=await upload(new File([kind==='png'&&blob.type==='image/webp'?await shrink(blob):blob],'sticker.'+kind,{type:kind==='webm'?'video/webm':kind==='zip'?'application/zip':'image/png'}));
-  if(kind==='zip')url=url.split('#')[0]+'#sticker.tgs';sent.set(src,url)}
+  if(kind==='zip')url=url.split('#')[0]+'#sticker.tgs';else if(kind==='webm')url=url.split('#')[0]+'#sticker.webm';sent.set(src,url)}
  if(to==='dm'){await window.dmSticker(url)}else{await api('chat',{body:url});db.functions.invoke('push',{body:{code:ctx().code,action:'send',kind:'chat'}}).catch(()=>{})}remember(src);say('')}finally{hideKeyboard();sending=false}};
 /* импорт статичных стикеров из Telegram по ссылке */
 const importTg=async()=>{const link=prompt('Ссылка на стикерпак Telegram');if(!link?.trim())return;say('Загружаю из Telegram…');
