@@ -2782,6 +2782,60 @@ const upload=async file=>{
   return store.getPublicUrl(data.path).data.publicUrl.replace(URL_DB,RELAY_DB)+'#'+encodeURIComponent([...file.name].slice(-30).join(''));
 };
 window.stickerCtx={db,code,upload,api};
+/* ===== Броски в миниатюры общего чата: бросает только глава, видят все ===== */
+(()=>{
+const FLY=850,LIFE=7500,fx=[];let cv,g,raf=0,aim=false,last=0,audio;
+const rnd=(a,b)=>a+Math.random()*(b-a),ease=t=>t<1?1-Math.pow(1-t,3):1;
+const leader=()=>(data0?.people||[]).find(p=>+(data0?.ranks||{})[p.nick]===5)?.nick||(data0?.owner?data0.nick:'');
+const target=id=>document.querySelector('#chat:not([hidden]) #log .msg[data-id="'+id+'"] .ava');
+const tone=(type,from,to,len,vol,delay=0)=>{try{audio||=new(window.AudioContext||window.webkitAudioContext)();audio.resume();const t=audio.currentTime+delay,o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+len)}catch(_){}};
+const emoji=(x,y,size,rot,sx=1,sy=1,alpha=1)=>{g.save();g.globalAlpha=Math.max(0,alpha);g.translate(x,y);g.rotate(rot);g.scale(sx,sy);g.font=size+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText('💩',0,0);g.restore()};
+const dot=(x,y,r,color)=>{g.fillStyle=color;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fill()};
+const impact=(f,x,y)=>{f.hit=true;
+  for(let i=0;i<70;i++){const a=rnd(0,7),s=rnd(2,13);f.drops.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,r:rnd(1.5,6),life:rnd(.6,1.4)})}
+  tone('sawtooth',220,40,.3,.35);tone('square',90,30,.22,.25,.04);tone('sine',600,120,.12,.2,.1);navigator.vibrate?.([60,30,40]);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.getElementById('log')?.animate([{transform:'none'},{transform:'translate(-9px,5px) rotate(-.8deg)'},{transform:'translate(8px,-5px) rotate(.7deg)'},{transform:'translate(-5px,2px)'},{transform:'none'}],{duration:420})};
+const draw=(f,now)=>{const node=target(f.id),t=now-f.t;if(!node)return t<LIFE;
+  const r=node.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=r.width/2;
+  if(t<FLY){const k=t/FLY,sx=innerWidth*f.from,sy=innerHeight+60,cx=(sx+x)/2,cy=Math.min(y,innerHeight*.35)-160;
+    const at=q=>({x:(1-q)*(1-q)*sx+2*(1-q)*q*cx+q*q*x,y:(1-q)*(1-q)*sy+2*(1-q)*q*cy+q*q*y});
+    for(let i=7;i>0;i--){const q=k-i*.028;if(q<0)continue;const p=at(q);emoji(p.x,p.y,110-78*q,q*14,1,1,.28-i*.033);dot(p.x+rnd(-8,8),p.y+rnd(-8,8),rnd(1,4),'#6b3f16aa')}
+    const p=at(k);g.save();g.shadowColor='#000a';g.shadowBlur=24;g.shadowOffsetY=30*(1-k);emoji(p.x,p.y,110-78*k,k*14);g.restore();return true}
+  if(!f.hit)impact(f,x,y);
+  const h=t-FLY,fade=Math.min(1,Math.max(0,(LIFE-t)/900)),grow=ease(h/220);
+  if(h<160){g.fillStyle='rgba(150,95,30,'+.3*(1-h/160)+')';g.fillRect(0,0,innerWidth,innerHeight)}
+  if(h<550){g.strokeStyle='rgba(190,130,50,'+(1-h/550)+')';g.lineWidth=7*(1-h/550);g.beginPath();g.arc(x,y,R+h*.22,0,7);g.stroke()}
+  g.save();g.globalAlpha=fade;
+  g.fillStyle='#6f4118';g.beginPath();f.blob.forEach((m,i)=>{const a=i/f.blob.length*6.283,d=R*m*grow;i?g.quadraticCurveTo(x+Math.cos(a-.2)*d*1.15,y+Math.sin(a-.2)*d*1.15,x+Math.cos(a)*d,y+Math.sin(a)*d):g.moveTo(x+d,y)});g.fill();
+  for(const q of f.drips){const len=q.len*ease(Math.max(0,h-q.wait)/2600),dx=x+q.x*R;g.strokeStyle='#6f4118';g.lineCap='round';g.lineWidth=q.w;g.beginPath();g.moveTo(dx,y+R*.4);g.lineTo(dx,y+R*.4+len);g.stroke();dot(dx,y+R*.4+len,q.w*.8,'#6f4118')}
+  g.restore();
+  const wob=Math.exp(-h/260)*Math.cos(h/55);
+  emoji(x,y+Math.max(0,h-1200)/260,R*1.5,Math.sin(h/600)*.1,1+wob*.55,1-wob*.45,fade);
+  g.save();
+  for(const p of f.drops){if(p.life<=0)continue;p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.98;p.life-=.016;g.globalAlpha=Math.max(0,Math.min(1,p.life*2))*fade;dot(p.x,p.y,p.r,'#7a481b')}
+  if(h>500){g.globalAlpha=fade*.75;g.strokeStyle='#8fbf4a';g.lineWidth=2.5;for(let i=-1;i<2;i++){g.beginPath();for(let j=0;j<22;j++){const px=x+i*R*.7+Math.sin(j/3+h/160+i)*4,py=y-R-j*1.6-((h/40)%8);j?g.lineTo(px,py):g.moveTo(px,py)}g.stroke()}
+    g.globalAlpha=fade;for(let i=0;i<3;i++){const a=h/(190+i*40)+i*2.1,px=x+Math.cos(a)*R*1.6,py=y+Math.sin(a*1.7)*R*1.1,flap=Math.abs(Math.sin(h/25))*3;dot(px-3,py-3,flap,'#dfe8ffaa');dot(px+3,py-3,flap,'#dfe8ffaa');dot(px,py,3,'#111')}}
+  if(h<900){g.globalAlpha=Math.min(1,(900-h)/250);g.translate(x+R+56,y-R-14);g.rotate(-.18);const z=h<160?.3+h/160*1.1:1.4-Math.min(.4,(h-160)/300);g.scale(z,z);g.font='900 28px system-ui';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#3a1f08';g.strokeText('ШМЯК!',0,0);g.fillStyle='#ffd24a';g.fillText('ШМЯК!',0,0)}
+  g.restore();return t<LIFE};
+const frame=()=>{const now=performance.now();g.clearRect(0,0,innerWidth,innerHeight);
+  for(let i=fx.length-1;i>=0;i--)if(!draw(fx[i],now))fx.splice(i,1);
+  if(fx.length)raf=requestAnimationFrame(frame);else{raf=0;cv.remove();cv=null}};
+const launch=id=>{if(!target(id)||fx.length>5)return;
+  if(!cv){cv=document.createElement('canvas');cv.style.cssText='position:fixed;left:0;top:0;width:'+innerWidth+'px;height:'+innerHeight+'px;pointer-events:none;z-index:2147483000';document.body.append(cv);
+    const k=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*k;cv.height=innerHeight*k;g=cv.getContext('2d');g.scale(k,k)}
+  fx.push({id,t:performance.now(),from:rnd(.15,.85),hit:false,drops:[],blob:Array.from({length:18},(_,i)=>i%2?rnd(1.2,1.7):rnd(.75,1)),drips:Array.from({length:4},(_,i)=>({x:-.7+i*.45+rnd(-.1,.1),len:rnd(20,60),w:rnd(4,8),wait:rnd(0,700)}))});
+  tone('sine',300,1100,FLY/1000,.12);if(!raf)raf=requestAnimationFrame(frame)};
+const channel=db.channel('splat-camp').on('broadcast',{event:'splat'},({payload})=>{if(payload&&payload.by===leader()&&/^\d+$/.test(payload.id))launch(payload.id)}).subscribe();
+const toggle=document.createElement('button');toggle.type='button';toggle.id='splatToggle';toggle.textContent='💩';toggle.hidden=true;toggle.setAttribute('aria-label','Режим бросков');
+const setAim=on=>{aim=on;toggle.classList.toggle('on',on);document.body.classList.toggle('splat-aim',on)};
+toggle.onclick=()=>{setAim(!aim);if(aim){tone('triangle',500,900,.12,.15);say('Нажмите на аватарку, чтобы бросить')}};
+document.body.append(toggle);
+setInterval(()=>{const log=document.getElementById('log'),r=log?.getBoundingClientRect();const show=!!(data0?.owner&&r&&r.height&&!document.getElementById('chat').hidden&&!document.getElementById('dm'));
+  toggle.hidden=!show;if(show){toggle.style.left=(r.left+10)+'px';toggle.style.top=(r.bottom-58)+'px'}else if(aim)setAim(false)},400);
+window.addEventListener('click',e=>{if(!aim||!data0?.owner)return;const a=e.target.closest?.('#log .msg .ava');if(!a)return;e.preventDefault();e.stopImmediatePropagation();
+  const id=a.closest('.msg').dataset.id;if(performance.now()-last<900)return;last=performance.now();launch(id);channel.send({type:'broadcast',event:'splat',payload:{id,by:data0.nick}})},true);
+})();
+
 let reply=null;const tr={};
 const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.textContent=m?'↩ '+m.nick+': '+m.text.slice(0,60)+'  ✕':''};
 $('#reply').onclick=()=>setReply(null);
@@ -6159,5 +6213,11 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-list .roster-perso
 .line-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .member-profile-card .manage summary,#roster#roster .roster-invite{display:flex!important;align-items:center;justify-content:center;gap:8px}
 .member-profile-card .manage summary{opacity:1;min-height:44px;margin:4px 0 8px;border:1px solid var(--line,#8886);border-radius:14px;font-weight:800}
+</style>
+<style id="splat-ui">
+#splatToggle{position:fixed;z-index:900;width:48px;height:48px;padding:0;border-radius:50%;border:2px solid #8a5a2b;background:#1b232e;font-size:24px;box-shadow:0 4px 14px #0008}
+#splatToggle[hidden]{display:none}
+#splatToggle.on{border-color:#ffd24a;box-shadow:0 0 0 5px #ffd24a44,0 0 22px #ffd24a;transform:scale(1.12)}
+body.splat-aim #log .msg .ava{outline:2px dashed #ffd24a;outline-offset:5px;border-radius:50%}
 </style>
 </body></html>
