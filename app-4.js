@@ -1406,7 +1406,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
   try{
     if(file?.size){v.img=await shrink(file);if(action==='chat'&&!v.body.trim())v.body='📷'}
     const d=await api(requestAction,prep(v));
-    if(action==='chat')pushChat(d,v.body);else if(action==='news'&&!editing)db.functions.invoke('push',{body:{code,action:'send',kind:'news'}}).catch(()=>{});
+    if(action==='news'&&!editing)db.functions.invoke('push',{body:{code,action:'send',kind:'news'}}).catch(()=>{});
     const keepNick=action==='profile'?f.elements.nick?.value:null;f.reset();if(action==='profile'&&f.elements.nick){f.elements.nick.value=keepNick||'';$('#nickEdit').hidden=true;$('#profileNickRow').hidden=false}delete f.dataset.editId;
     if(action==='news'){button.textContent='Опубликовать';$('#newsCancelEdit').hidden=true}
     say(action==='chat'?'':t('Готово.'));
@@ -2079,9 +2079,8 @@ window.addEventListener('offline',()=>say('Нет подключения к ин
 window.addEventListener('online',()=>{say('Связь восстановлена. Подключаемся…');api().catch(showNetworkError);pollDm()});
 // музыка и видео
 $('#clip').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;say('Загрузка…');
-  try{const fileUrl=await upload(file),d=await api('chat',{body:fileUrl});pushChat(d,fileUrl);say('');$('#log').scrollTop=1e9}
+  try{const fileUrl=await upload(file);await api('chat',{body:fileUrl});say('');$('#log').scrollTop=1e9}
   catch(err){say(t('Не получилось')+': '+err.message)}};
-const pushChat=(d,body)=>{const rows=Array.isArray(d?.chat)?d.chat:[],row=[...rows].reverse().find(x=>x.nick===d.nick&&(!body||x.body===body))||[...rows].reverse().find(x=>x.nick===d.nick);if(row?.id)db.functions.invoke('push',{body:{code,action:'send',kind:'chat',item_id:row.id}}).catch(e=>console.warn('Chat push:',e))};
 form('#cf','chat',v=>{if(reply){v.body=('↩ '+reply.nick+': '+reply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v.body).slice(0,500);setReply(null)}return v});
 const all=el('button','@все');all.type='button';all.onclick=()=>{const i=$('#cf [name=body]');i.value+='@все ';i.focus()};$('#cf .pick').prepend(all);
 const mentionInput=$('#cf [name=body]');
