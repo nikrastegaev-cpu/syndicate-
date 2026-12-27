@@ -310,7 +310,7 @@ setTimeout(finish,5000);})();</script>
 </div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" onerror="this.onerror=null;document.write('<script src=&quot;https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js&quot;><\/script>')"></script>
-<script charset="utf-8" src="app-4.js?v=175"></script>
+<script charset="utf-8" src="app-4.js?v=176"></script>
 
 <script>
 (()=>{
@@ -2253,8 +2253,8 @@ function holdBuzz(){const now=Date.now();if(now-holdBuzzAt<800)return;holdBuzzAt
 function compactMenu(card,overlay,reply){
   const row=document.createElement('div');row.className='menu-row';
   const actions=[...card.querySelectorAll(':scope>button')].filter(b=>b.textContent.includes('  '));
-  const answer=document.createElement('button');answer.type='button';answer.textContent='↩  Ответить';
-  answer.onclick=()=>{overlay.remove();reply()};
+  const answer=document.createElement('button');answer.type='button';answer.className='menu-reply-action';answer.setAttribute('aria-label','Ответить');answer.textContent='↩  Ответить';
+  answer.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();overlay.remove();reply()},{once:true});
   const short={'Копировать сообщение':'Копия','Редактировать':'Изменить','Удалить сообщение':'Удалить'};
   card.querySelector(':scope>strong').after(row);
   for(const e of card.querySelectorAll(':scope>strong,:scope>button'))e.textContent=tx(e.textContent);
