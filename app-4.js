@@ -1899,33 +1899,64 @@ const openDmTarget=(target,title,group)=>{
   vx.onclick=()=>{if(voiceRecorder?.state==='recording'){voiceLocked=false;voiceCancelRequested=true;voiceRecorder.stop()}else sendVoice()};
   let pushNoticeTimer=0;
   const pushNotice=value=>{console.debug(value);return;status.textContent=value;const notice=++pushNoticeTimer;setTimeout(()=>{if(notice===pushNoticeTimer&&status.textContent===value)status.textContent=''},1000)};
-  const send=async text=>{if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
-    // Persist first. The database acknowledgement is the send confirmation;
-    // rendering and push notifications must not hold the composer hostage.
-    const result=await dmCall(text,target);
-    const messageId=(result?.list||[]).find(m=>m.mine)?.id;
-    dmSeen='';
-    // Refresh immediately in the background. dmPoll also loads reactions/media,
-    // so waiting for it here made a successfully saved message appear late.
-    dmPoll().catch(refreshError=>{
-      console.warn('DM saved; dialog refresh failed:',refreshError);
-      if(dmWith===target)status.textContent='Сообщение отправлено. Обновление переписки повторится автоматически.';
-    });
-    if(messageId){
-      const payload=group
-        ? {code,action:'send',kind:'dm_group',ext:target.slice(6),item_id:messageId}
-        : {code,action:'send',kind:'dm',to:target,item_id:messageId};
-      // Push is a separate best-effort operation and must never delay message display.
-      Promise.resolve().then(()=>db.functions.invoke('push',{body:payload})).then(({data,error})=>{
-        if(error)throw error;
-        if(data?.error)throw new Error(data.error);
-        if(!data?.sent&&data?.reason&& !['already_processed','no_mention','recipient_has_no_push_subscription','group_members_have_no_push_subscriptions','no_active_subscriptions'].includes(data.reason))
-          console.warn('DM push not delivered:',data.reason);
-      }).catch(pushError=>console.warn('DM saved; push delivery failed:',pushError));
+  const send=async text=>{
+    if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
+    const outgoing=String(text||'').slice(0,500);
+    const box=$('#dmLog');
+    let pendingRow=null;
+    // Render immediately; the database request confirms persistence in the background.
+    if(box&&dmWith===target){
+      const quote=outgoing.match(/^↩ (.*)\n/),body=quote?outgoing.slice(quote[0].length):outgoing;
+      const article=el('article'),row=el('div'),col=el('div');
+      article.className='me';row.className='msg me';row.dataset.id='pending-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+      col.className='col';
+      if(quote){const q=el('small',quote[1]);q.className='quote';article.append(q)}
+      const content=el('span');content.append(...rich(body));
+      if(/^([\p{Extended_Pictographic}\uFE0F\u200D]){1,6}$/u.test(body))content.className='big';
+      article.append(content);
+      const footer=el('div'),sentAt=el('time','Отправка…');
+      footer.className='msg-footer';footer.append(sentAt);article.append(footer);
+      col.append(article);row.append(col);pendingRow=row;box.append(row);box.scrollTop=box.scrollHeight;
+    }
+    try{
+      const result=await dmCall(outgoing,target);
+      pendingRow?.remove();
+      const messageId=(result?.list||[]).find(m=>m.mine)?.id;
+      dmSeen='';
+      dmPoll().catch(refreshError=>{
+        console.warn('DM saved; dialog refresh failed:',refreshError);
+        if(dmWith===target)status.textContent='Сообщение отправлено. Обновление переписки повторится автоматически.';
+      });
+      if(messageId){
+        const payload=group
+          ? {code,action:'send',kind:'dm_group',ext:target.slice(6),item_id:messageId}
+          : {code,action:'send',kind:'dm',to:target,item_id:messageId};
+        Promise.resolve().then(()=>db.functions.invoke('push',{body:payload})).then(({data,error})=>{
+          if(error)throw error;
+          if(data?.error)throw new Error(data.error);
+          if(!data?.sent&&data?.reason&& !['already_processed','no_mention','recipient_has_no_push_subscription','group_members_have_no_push_subscriptions','no_active_subscriptions'].includes(data.reason))
+            console.warn('DM push not delivered:',data.reason);
+        }).catch(pushError=>console.warn('DM push delivery failed:',pushError));
+      }
+      return result;
+    }catch(error){
+      pendingRow?.remove();
+      throw error;
     }
   };
   window.dmSticker=send;
-  f.onsubmit=async e=>{e.preventDefault();if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}const v=i.value.trim();if(!v)return;if(b.disabled)return;b.disabled=true;status.textContent='';try{await send(dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v);dmReply=null;replyBar.hidden=true;i.value='';i.blur()}catch(err){status.textContent=t('Не получилось')+': '+err.message}finally{b.disabled=false}};
+  f.onsubmit=e=>{
+    e.preventDefault();
+    if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
+    const v=i.value.trim();if(!v||b.disabled)return;
+    const outgoing=dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v;
+    dmReply=null;replyBar.hidden=true;i.value='';i.blur();status.textContent='';
+    const task=send(outgoing);
+    task.catch(err=>{
+      status.textContent=t('Не получилось')+': '+err.message;
+      if(dmWith===target&&!i.value)i.value=v;
+    });
+  };
   file.onchange=async()=>{const chosen=file.files[0];file.value='';if(!chosen)return;if(target==='VS'){status.textContent='Боту VS нельзя отправлять файлы.';return}file.disabled=true;status.textContent='Загрузка…';
     try{const url=await upload(chosen);if(dmWith!==target)return;await send(url);status.textContent=''}catch(err){status.textContent=t('Не получилось')+': '+err.message}file.disabled=false};
   dmPoll().catch(showNetworkError);
