@@ -2,17 +2,19 @@
 const $=(t,p,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;p&&p.append(e);return e};
 const get=k=>{try{return +localStorage.getItem(k)||0}catch{return 0}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 $('style',document.head,`
-#gzb{position:fixed;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9998;width:52px;height:52px;border-radius:16px;border:2px solid #ffb547;background:#14281f;font-size:26px}
+#gzb{display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;margin:0 0 14px;padding:16px;border:1px solid #ffb547;border-radius:16px;background:#14281f;color:#f2ead3;font:600 17px system-ui;text-align:left}
+#gz h3{font-size:14px;opacity:.7;margin:20px 0 4px}#gz .p1{background:#c9791f}#gz .p2{background:#2f6f9f}#gz .pad{height:28vh;font-size:22px}#gz .flip{transform:rotate(180deg)}#gz .mid{text-align:center;font-size:56px;margin:8px 0;min-height:70px}
 #gz{position:fixed;inset:0;z-index:9999;background:#0f1f19;color:#f2ead3;overflow:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 32px;font:16px system-ui;display:none}
 #gz div.w{max-width:420px;margin:auto}#gz h2{font-size:28px;margin:8px 0 16px}
 #gz button,#gz a.b{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px;border:0;border-radius:12px;background:#24463a;color:inherit;font:600 16px system-ui;text-align:center;text-decoration:none}
 #gz a.b{background:#ffb547;color:#14281f}
 #gz .g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#gz .g button{margin:0;padding:0;aspect-ratio:1;font-size:28px}
 #gz textarea{width:100%;box-sizing:border-box;height:110px;border-radius:12px;padding:10px;font-size:16px}`);
-const open=$('button',document.body,'🎮');open.id='gzb';open.ariaLabel='Игровая зона';
+const open=$('button',null,'🎮 Игровая зона');open.id='gzb';open.type='button';
+const home=document.getElementById('profileHome');home&&home.prepend(open);
 const root=$('div',document.body);root.id='gz';const box=$('div',root,null,'w');
-let timer;
-const screen=title=>{clearInterval(timer);box.textContent='';$('h2',box,title)};
+let timer,wait;
+const screen=title=>{clearInterval(timer);clearTimeout(wait);box.textContent='';$('h2',box,title)};
 const btn=(t,f,p=box)=>{const b=$('button',p,t);b.type='button';b.onclick=f;return b};
 const back=()=>btn('Назад',menu);
 function menu(){screen('Лагерь выживших');
@@ -24,8 +26,31 @@ function menu(){screen('Лагерь выживших');
   $('p',box,'Один раз нажмите эту кнопку и добавьте команду, не меняя название Tiles.');
   const s=$('a',box,'Скачать игру','b');s.href=store;s.target='_blank';s.rel='noopener'}
  if(/Android/.test(navigator.userAgent)){a.removeAttribute('target');a.href='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.funplus.ts.global;S.browser_fallback_url='+encodeURIComponent(a.href)+';end'}
- btn('🌲 Вылазка',raid);btn('🐺 Отбей волков',wolves);btn('🎲 Жребий: кто идёт?',lot);
+ $('h3',box,'Вдвоём на одном телефоне');btn('🗺️ Захват тайлов',capture);btn('⚡ Дуэль на реакцию',duel);
+ $('h3',box,'Одному и для компании');btn('🌲 Вылазка',raid);btn('🐺 Отбей волков',wolves);btn('🎲 Жребий: кто идёт?',lot);
  btn('Вернуться в чат',()=>{clearInterval(timer);root.style.display='none'})}
+function capture(){screen('Захват тайлов');
+ const info=$('p',box),g=$('div',box,null,'g'),own=Array(25).fill(0);let p=1;
+ const name=n=>n===1?'Оранжевый':'Синий';
+ const count=n=>own.filter(x=>x===n).length;
+ const bs=own.map((_,i)=>btn('',()=>{if(own[i])return;own[i]=p;
+  const r=i/5|0,c=i%5;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([y,x])=>{if(y>=0&&y<5&&x>=0&&x<5&&own[y*5+x])own[y*5+x]=p});
+  p=3-p;draw()},g));
+ function draw(){bs.forEach((b,i)=>b.className=own[i]?'p'+own[i]:'');const a=count(1),b=count(2);
+  info.textContent=a+b<25?`Ходит ${name(p)}. Счёт ${a} : ${b}`:`Победил ${name(a>b?1:2)}! Счёт ${a} : ${b}`}
+ $('p',box,'Занимайте клетки по очереди. Соседние клетки соперника переходят к вам. У кого больше в конце, тот победил.');
+ draw();btn('Заново',capture);back()}
+function duel(){screen('Дуэль на реакцию');let a=0,b=0,state=0;
+ const top=btn('Игрок 2',()=>hit(2));top.className='p2 pad flip';
+ const mid=$('div',box,'','mid');
+ const bot=btn('Игрок 1',()=>hit(1));bot.className='p1 pad';
+ const next=()=>{state=1;mid.textContent='⏳';wait=setTimeout(()=>{state=2;mid.textContent='🐺'},1500+Math.random()*3000)};
+ function hit(n){if(!state)return;clearTimeout(wait);const w=state===2?n:3-n;w===1?a++:b++;state=0;
+  top.textContent=`Игрок 2: ${b}`;bot.textContent=`Игрок 1: ${a}`;
+  if(a===5||b===5){mid.textContent=a===5?'🏆 1':'🏆 2';return}
+  mid.textContent='✔️ '+w;wait=setTimeout(next,1200)}
+ $('p',box,'Жмите, когда появится волк. Поторопились, и очко уходит сопернику. До 5.');
+ btn('Начать',()=>{if(!state&&!a&&!b)next()});btn('Заново',duel);back()}
 function raid(){screen('Вылазка');
  const info=$('p',box),g=$('div',box,null,'g');let loot=0,over=false;
  const cells=Array(25).fill('').map((_,i)=>i<5?'🐺':['🪵','🥫','🪨'][i%3]);
