@@ -2479,7 +2479,7 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body #roster .roster-list .roster-cell{padd
 html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body #roster .roster-list .roster-person>.roster-person-info{align-items:flex-start!important;text-align:left!important}
 html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body #roster .roster-list .rank-actions{display:none!important}
 html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body #roster .roster-rank>summary{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:baseline!important;gap:10px!important;min-height:0!important;padding:12px 16px!important}
-body main>.app-credit{background:var(--bg,#10151d)!important;box-shadow:0 40px 0 0 var(--bg,#10151d)!important}
+body main>.app-credit{background:transparent!important;box-shadow:none!important}
 .member-profile .member-profile-card .rank-actions{display:flex;gap:8px;width:100%;margin:4px 0}
 .member-profile .member-profile-card .rank-actions button{flex:1;min-height:38px;margin:0;border-radius:10px;font-weight:800;background:transparent!important;border:1px solid #3f9c6d!important;color:#3fbf7f!important}
 .member-profile .member-profile-card .rank-actions button.down{border-color:#a8606a!important;color:#e0808a!important}
@@ -2624,8 +2624,8 @@ if(log)new MutationObserver(()=>{const fresh=[];for(const x of log.querySelector
 for(const[v,t]of[['full','Эффекты: полные'],['lite','Эффекты: лёгкие'],['off','Эффекты: выключены']])s.add(new Option(t,v));s.value=localStorage.getItem('fxMode')||'full';s.onchange=()=>localStorage.setItem('fxMode',s.value);b.after(s)})();</script>
 <script id="splat-stats">(()=>{const at=document.getElementById('snd');if(!at)return;
 const mk=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
-const open=mk('button','🎯 Статистика бросков');open.type='button';open.setAttribute('aria-label','Статистика бросков');
-open.style.cssText='display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-width:0;min-height:64px;height:64px;box-sizing:border-box;padding:10px 8px;border-radius:22px;white-space:nowrap;word-break:normal;overflow:hidden;font-size:clamp(13px,3.8vw,17px);line-height:1.15;font-weight:800;text-align:center;flex-wrap:nowrap';
+const open=mk('button','Статистика бросков');open.type='button';open.setAttribute('aria-label','Статистика бросков');
+open.style.cssText='display:flex;align-items:center;justify-content:center;width:100%;min-width:0;min-height:58px;height:auto;box-sizing:border-box;padding:8px 7px;border-radius:18px;white-space:normal;word-break:normal;overflow-wrap:anywhere;font-size:clamp(12px,3.4vw,15px);line-height:1.15;font-weight:800;text-align:center;flex-wrap:wrap';
 at.parentNode.append(open);
 open.onclick=async()=>{if(!window.hubDb||!window.stickerCtx?.code)return;open.disabled=true;open.style.opacity='.65';
 let result;try{result=await window.hubDb.rpc('splat_api',{p_code:window.stickerCtx.code})}catch(e){result={error:e}}finally{open.disabled=false;open.style.opacity='1'}
