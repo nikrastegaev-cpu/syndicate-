@@ -3087,7 +3087,7 @@ const dmPoll=async(body)=>{
           bar.replaceChildren();
           const react=emoji=>{
             rxOptimisticToggle(bar,emoji,react);
-            db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji}).then(({error})=>{if(error)throw error;dmSeen='';dmPoll()}).catch(e=>{say('Не удалось поставить реакцию: '+(e?.message||e));dmSeen='';dmPoll()});
+            db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji}).then(({error})=>{if(error)throw error}).catch(e=>{say('Не удалось поставить реакцию: '+(e?.message||e));dmPoll()});
           };
           for(const [emoji,x] of Object.entries(totals)){
             const button=el('button',emoji+' '+x.n);button.type='button';if(x.my)button.className='my';
@@ -3136,7 +3136,7 @@ const dmPoll=async(body)=>{
       const pick=el('div'),bar=el('div');pick.className='rc rp';pick.hidden=true;bar.className='rc';
       const react=emoji=>{
         rxOptimisticToggle(bar,emoji,react);
-        db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji}).then(({error})=>{if(error)throw error;dmSeen='';dmPoll()}).catch(e=>{say('Не удалось поставить реакцию: '+(e?.message||e));dmSeen='';dmPoll()});
+        db.rpc('dm_reaction_toggle',{p_code:code,p_with:w,p_message:Number(m.id),p_emoji:emoji}).then(({error})=>{if(error)throw error}).catch(e=>{say('Не удалось поставить реакцию: '+(e?.message||e));dmPoll()});
       };
       const totals={};for(const r of m.reactions||[]){const x=totals[r.emoji]||(totals[r.emoji]={n:0,my:false});x.n++;if(r.code===code)x.my=true}
       for(const [emoji,x] of Object.entries(totals)){const button=el('button',emoji+' '+x.n);button.type='button';if(x.my)button.className='my';button.onclick=e=>{e.stopPropagation();react(emoji)};bar.append(button)}
