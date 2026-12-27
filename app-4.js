@@ -742,13 +742,9 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     if(canEdit){
       const edit=el('button','✎  Редактировать');edit.type='button';edit.className='chat-message-menu-action';
       edit.onclick=()=>{
-        card.replaceChildren(el('strong','Редактирование сообщения'));
-        const input=el('textarea');input.value=body;input.maxLength=500;input.rows=4;input.className='chat-message-edit-input';
-        const actions=el('div');actions.className='chat-message-menu-buttons';
-        const save=el('button','Сохранить');save.type='button';save.className='main';
-        const back=el('button','Отмена');back.type='button';back.onclick=close;
-        save.onclick=async()=>{const value=input.value.trim();if(!value){input.focus();return}save.disabled=true;try{await api('edit_chat',{id:m.id,body:value});close()}catch(err){save.disabled=false;say('Не удалось изменить сообщение: '+(err?.message||err))}};
-        actions.append(back,save);card.append(input,actions);input.focus();
+        close();const f=$('#cf'),input=f?.elements.body,button=f?.querySelector('.main');if(!f||!input||!button)return;
+        clearChatEdit();f.dataset.editId=String(m.id);input.value=body;input.placeholder='Редактирование сообщения…';button.textContent='✓';
+        const notice=el('div'),label=el('small','✎ Редактирование сообщения'),cancel=el('button','Отмена');notice.id='chatEditNotice';notice.className='chat-edit-indicator';cancel.type='button';cancel.onclick=()=>{clearChatEdit();input.value='';input.focus()};notice.append(label,cancel);f.insertBefore(notice,f.querySelector('.row'));input.focus();input.setSelectionRange(input.value.length,input.value.length);
       };
       card.append(edit);
     }
@@ -1562,6 +1558,7 @@ document.querySelector('nav')?.addEventListener('click',close);
 })();
 
 let reply=null;const tr={};
+const clearChatEdit=()=>{const f=$('#cf');if(!f)return;delete f.dataset.editId;const input=f.elements.body,button=f.querySelector('.main');if(input)input.placeholder='Сообщение союзникам';if(button)button.textContent='➤';f.querySelector('#chatEditNotice')?.remove()};
 const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.textContent=m?'↩ '+m.nick+': '+m.text.slice(0,60)+'  ✕':''};
 $('#reply').onclick=()=>setReply(null);
 const foreign=x=>(['ru','uk','bg'].includes(lang)?/[a-z\u0600-\u06ff\u3040-\u9fff]{2}/i:/[\u0400-\u04ff\u0600-\u06ff\u3040-\u9fff]{2}/).test(x.replace(/https?:\S+|@\S+/g,''));
@@ -1569,7 +1566,7 @@ const translateMsg=async(id,text,box)=>{if(!localStorage.getItem('translateOk'))
 const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
   ev.preventDefault();const f=ev.target,button=f.querySelector('.main');if(button.disabled)return;
   const v=Object.fromEntries(new FormData(f)),file=v.photo;delete v.photo;
-  const editing=action==='news'&&!!f.dataset.editId,requestAction=editing?'edit_news':action;
+  const editing=(action==='news'||action==='chat')&&!!f.dataset.editId,requestAction=editing?(action==='news'?'edit_news':'edit_chat'):action;
   if(editing)v.id=f.dataset.editId;
   if(action==='chat'&&!v.body.trim()&&!file?.size)return;
   button.disabled=true;
@@ -1577,7 +1574,7 @@ const form=(id,action,prep=x=>x)=>$(id).onsubmit=async ev=>{
     if(file?.size){v.img=await shrink(file);if(action==='chat'&&!v.body.trim())v.body='📷'}
     const d=await api(requestAction,prep(v));
     if(action==='news'&&!editing)db.functions.invoke('push',{body:{code,action:'send',kind:'news'}}).catch(()=>{});
-    const keepNick=action==='profile'?f.elements.nick?.value:null;f.reset();if(action==='profile'&&f.elements.nick){f.elements.nick.value=keepNick||'';$('#nickEdit').hidden=true;$('#profileNickRow').hidden=false}delete f.dataset.editId;
+    const keepNick=action==='profile'?f.elements.nick?.value:null;f.reset();if(action==='profile'&&f.elements.nick){f.elements.nick.value=keepNick||'';$('#nickEdit').hidden=true;$('#profileNickRow').hidden=false}delete f.dataset.editId;if(action==='chat'){clearChatEdit();$('#cf [name=body]').placeholder='Сообщение союзникам'}
     if(action==='news'){button.textContent='Опубликовать';$('#newsCancelEdit').hidden=true}
     say(action==='chat'?'':t('Готово.'));
     if(action==='chat'){$('#cf [name=body]')?.blur();const toEnd=()=>{window.scrollTo(0,0);$('#log').scrollTop=1e9};toEnd();[100,350,700].forEach(ms=>setTimeout(toEnd,ms));}
