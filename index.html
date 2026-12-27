@@ -5426,6 +5426,23 @@ setInterval(tick,3000);tick();
 const F={'Искра':['spark','#ff7a2a','Первое сообщение в чате'],'Серебряный знак':['silver','#c4d6ee','50 сообщений в чате'],'Золотая корона':['gold','#ffc933','100 сообщений в чате'],'Королевская печать':['royal','#ff6b57','250 сообщений в чате'],'Легенда союза':['legend','#ffa23a','500 сообщений в чате'],'Неоновый импульс':['neon','#3dffa6','10 изображений'],'Призма':['prism','#c58bff','25 изображений'],'Северное сияние':['aurora','#6fffd2','50 изображений'],'Зомби-режим':['zombie','#7ddc55',''],'Повелитель нежити':['undead','#a070ff',''],'Ночной дозор':['moon','#8fa8ff',''],'Ледяной боец':['frost','#9fe4ff','Участие в 5 событиях'],'Гроза событий':['storm','#7fb6ff','Участие в 10 событиях'],'Титан союза':['titan','#ff8a4a','Участие в 20 событиях']};
 const RE=/Поздравляем, «(.+)» открыл\S* рамку «([^»]+)»/;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+function ceremony(a,card,ava,nick){
+  const id=a.closest('.msg')?.dataset.id||nick;
+  const sparks=mk('span','aw-sparks');
+  for(let i=0;i<16;i++){const p=mk('i'),g=i/16*6.283,r=70+(i%3)*22;p.style.setProperty('--x',Math.cos(g)*r+'px');p.style.setProperty('--y',Math.sin(g)*r+'px');sparks.append(p)}
+  const stage=mk('div','aw-stage');ava.before(stage);stage.append(mk('span','aw-rays'),sparks,ava);
+  const play=()=>{card.classList.remove('lit');void card.offsetWidth;card.classList.add('lit')};
+  stage.onclick=play;
+  const hail=mk('button','aw-hail','🎉 Поздравить');hail.type='button';
+  hail.onclick=()=>{const i=document.querySelector('#cf [name=body]');if(!i)return;const text='@'+nick+' поздравляю с новой рамкой! 🎉';if(!i.value.includes(text))i.value=(i.value?i.value+' ':'')+text;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};
+  card.append(hail);
+  let seen=[];try{seen=JSON.parse(localStorage.getItem('awSeen'))||[]}catch(e){}
+  if(seen.includes(id))return;
+  card.classList.add('sealed');
+  new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();card.classList.remove('sealed');play();
+    try{const v=JSON.parse(localStorage.getItem('awSeen'))||[];localStorage.setItem('awSeen',JSON.stringify([...v,id].slice(-100)))}catch(e){}
+  },{threshold:.6}).observe(stage);
+}
 function dress(a){
   if(a.querySelector(':scope>.award'))return;
   const node=[...a.childNodes].find(n=>RE.test(n.textContent));if(!node)return;
@@ -5437,6 +5454,7 @@ function dress(a){
   if(f[2])card.append(mk('em','',f[2]));
   if(node.nodeType===1)node.classList.add('award-src');else{const s=mk('span','award-src',node.textContent);node.replaceWith(s)}
   a.prepend(card);a.closest('.msg')?.classList.add('has-award');
+  ceremony(a,card,ava,nick);
 }
 const run=()=>document.querySelectorAll('article.frame-announcement').forEach(dress);
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
@@ -5527,4 +5545,24 @@ log.addEventListener('scroll',update,{passive:true});
 new MutationObserver(()=>{filter();update()}).observe(log,{childList:true});
 })();
 </script>
+<style>
+.msg.has-award .col.col{flex-basis:320px!important;width:320px!important;max-width:92%!important}
+.msg.has-award article.frame-announcement{text-align:center!important}
+.msg.has-award article.frame-announcement *{text-align:center}
+.aw-stage{position:relative;width:100%;height:150px;display:grid;place-items:center;overflow:hidden;cursor:pointer}
+.aw-stage .ava.ava.ava{margin:0!important;position:relative;z-index:1}
+.aw-rays{position:absolute;width:260px;height:260px;left:calc(50% - 130px);top:calc(50% - 130px);border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--aw) 30%,transparent) 0 9deg,transparent 9deg 30deg);-webkit-mask:radial-gradient(#000 25%,transparent 68%);mask:radial-gradient(#000 25%,transparent 68%)}
+.aw-sparks i{position:absolute;left:calc(50% - 3px);top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--aw);opacity:0}
+.aw-hail{margin:8px auto 2px;width:100%;min-height:40px;border:0;border-radius:14px;background:var(--aw);color:#10151d!important;font-weight:900;font-size:14px}
+.award.sealed .ava{opacity:0}
+.award.lit .ava{animation:aw-ignite .9s cubic-bezier(.2,1.4,.4,1) both}
+.award.lit .aw-rays{animation:aw-turn 6s ease-out both}
+.award.lit .aw-sparks i{animation:aw-spark 1.1s .35s ease-out both}
+.award.lit>strong{animation:aw-name .5s .5s both}
+@keyframes aw-ignite{0%{opacity:0;transform:scale(2.2) rotate(-90deg);filter:brightness(3)}60%{opacity:1;filter:brightness(1.8)}100%{opacity:1;transform:none;filter:none}}
+@keyframes aw-turn{from{transform:rotate(0) scale(.3);opacity:0}30%{opacity:1}to{transform:rotate(120deg)}}
+@keyframes aw-spark{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+@keyframes aw-name{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.award.lit *{animation:none!important}}
+</style>
 </body></html>
