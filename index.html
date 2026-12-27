@@ -2695,4 +2695,31 @@ html.ios-device body #profile .apk-download-settings{display:flex!important}
 }
 #profile #settingsPage .apk-download-settings:active{transform:scale(.99)}
 </style>
+
+<style id="first-nick-gate-contrast-fix">
+/* First-entry nickname dialog: keep the light card readable in every app theme. */
+html body #firstNickGate .first-nick-card{
+  color-scheme:light!important;background:#fff!important;color:#203553!important;
+  border:2px solid #7ec9f4!important;
+}
+html body #firstNickGate .first-nick-card h2{
+  color:#203553!important;opacity:1!important;text-shadow:none!important;font-weight:800!important;
+}
+html body #firstNickGate .first-nick-card p{
+  color:#536b88!important;opacity:1!important;text-shadow:none!important;
+}
+html body #firstNickGate .first-nick-card input,
+html body #firstNickGate .first-nick-card input[name="nick"]{
+  color:#f5f8ff!important;-webkit-text-fill-color:#f5f8ff!important;
+  background:#203b64!important;border:2px solid #77bff0!important;caret-color:#fff!important;
+}
+html body #firstNickGate .first-nick-card input::placeholder{
+  color:#c6d6e9!important;-webkit-text-fill-color:#c6d6e9!important;opacity:1!important;
+}
+html body #firstNickGate .first-nick-card button{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;background:#65baf0!important;
+  border:1px solid #65baf0!important;font-weight:800!important;min-height:54px!important;
+}
+html body #firstNickGate .first-nick-card button:disabled{opacity:.7!important}
+</style>
 </body></html>
