@@ -1718,9 +1718,9 @@ setTimeout(finish,10000);})();</script>
 <section id="chat" hidden><div class="tabs"><button type="button" class="on" id="chatTab">Чат</button><button type="button" id="toNews">Объявления</button><button type="button" id="dmTab">Личные</button></div><div id="pinnedNotice" hidden></div><div id="log"></div><form id="cf"><div class="pick" hidden></div><small class="fn"></small><button type="button" id="reply" hidden></button><div class="row"><input name="body" placeholder="Сообщение союзникам" maxlength="500" autocomplete="off"><button type="button" class="emo" aria-label="Emoji">😀</button><label aria-label="Прикрепить файл">📎<input type="file" id="clip"></label><button class="main" aria-label="Send">➤</button></div></form></section>
 <section id="adm" hidden>
 <div id="tools" hidden>
-<button type="button" id="me"></button>
+<h3 class="hq-title" id="hqInvite">Приглашения</h3>
 <article id="common"></article>
-<form id="if"><input name="nick" placeholder="Ник союзника" required maxlength="24"><button class="main">Создать приглашение</button></form><input id="link" readonly hidden aria-label="Ссылка-приглашение"><div id="members"></div>
+<form id="if"><input name="nick" placeholder="Ник союзника" required maxlength="24"><button class="main">Создать приглашение</button></form><input id="link" readonly hidden aria-label="Ссылка-приглашение"><h3 class="hq-title">Участники <span id="hqCount"></span></h3><input id="hqSearch" type="search" placeholder="Поиск по нику" aria-label="Поиск по нику" autocomplete="off"><div id="members"></div><button type="button" id="me"></button>
 
 </div></section>
 </main>
@@ -2333,7 +2333,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
   const copy=c=>{navigator.clipboard?.writeText(url(c)).then(()=>say(t('Ссылка скопирована.')),()=>prompt('',url(c)))};
   $('#me').textContent='🔗 '+t('Мой личный вход');$('#me').onclick=()=>{if(confirm('Эта ссылка открывает ваш аккаунт без пароля. Никому её не передавайте. Скопировать?'))copy(code)};
   if(d.join){const box=$('#common');box.replaceChildren(el('h3',t('Общая ссылка-приглашение')),el('p',url('join-'+d.join)),btn(t('Копировать'),()=>copy('join-'+d.join)));if(d.owner)box.append(' ',btn(t('Сменить ссылку'),()=>api('newjoin'),true))}
-  $('#common').hidden=!d.join;
+  $('#common').hidden=!d.join;$('#hqInvite').hidden=!d.join&&!d.owner;
   const people=d.people||[];
   
   notify(d);
@@ -2554,14 +2554,18 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     if(additions.length)log.append(...additions);
   }else log.replaceChildren(...renderedChat);
   if(bottom)log.scrollTop=1e9;
-  $('#members').replaceChildren(...(d.members||[]).map(m=>{
-    const a=el('article',m.nick);
+  const hqRank=m=>+(d.ranks||{})[m.nick]||1;
+  $('#hqCount').textContent=(d.members||[]).length;
+  $('#members').replaceChildren(...[...(d.members||[])].sort((x,y)=>!!y.admin-!!x.admin||hqRank(y)-hqRank(x)||x.nick.localeCompare(y.nick,'ru')).map(m=>{
+    const a=el('article',m.nick);a.dataset.nick=m.nick.toLowerCase();
     if(m.admin){const tag=el('span',t('АДМИН'));tag.className='tag';a.append(tag)}
     a.append(el('br'));
     if(d.owner){const sel=el('select');for(const n of [4,3,2,1]){const o=el('option','Р'+n);o.value=n;sel.append(o)}sel.value=(d.ranks||{})[m.nick]||1;sel.onchange=()=>api('rank',{id:m.nick,rank:+sel.value}).catch(()=>{});a.append(sel,' ')}
     if(d.owner)a.append(btn(t('Передать главу'),()=>api('transfer',{id:m.nick}),true));
-    if(!m.admin)a.append(btn(t('Исключить'),()=>{if(confirm('Исключить игрока «'+m.nick+'»? Его профиль, сообщения, личные переписки, реакции, лайки, фотографии и остальные данные будут удалены без возможности восстановления.'))api('kick',{id:m.nick})}));
-    return a}));
+    if(!m.admin)a.append(' ',btn(t('Исключить'),()=>{if(confirm('Исключить игрока «'+m.nick+'»? Его профиль, сообщения, личные переписки, реакции, лайки, фотографии и остальные данные будут удалены без возможности восстановления.'))api('kick',{id:m.nick})}));
+    if(!m.admin)a.lastChild.classList.add('hq-kick');
+     return a}));
+  hqFilter();
 }
 const ACHIEVEMENTS=[['msgs','💬','Голос союза','Сообщения в общем чате',[10,100,1000]],['photos','📸','Репортёр','Фото в общем чате',[1,25,100]],['got','🔥','Любимчик','Реакции на твои сообщения',[5,50,300]],['gave','🎭','Душа компании','Поставленные реакции',[10,100,500]],['likes','❤️','Уважаемый','Лайки профиля',[5,50,200]],['events','⚔️','Боец','Участие в событиях',[1,10,20]],['votes','🗳️','Избиратель','Голоса в опросах',[1,10,30]],['streak','🔥','Огонёк','Дней подряд в приложении',[7,30,100]],['frames','🖼️','Коллекционер','Открытые рамки',[3,8,14]],['days','🏕️','Старожил','Дней с первого сообщения',[7,30,180]]];
 function renderAchievements(box,stats){
@@ -2765,6 +2769,8 @@ $('#lang').onchange=e=>{lang=e.target.value;localStorage.setItem('lang',lang);tr
 $('#toNews').onclick=()=>document.querySelector('[data-t=news]').click();
 $('#chatTab').onclick=()=>{if($('#dm'))closeDmPanel();document.querySelectorAll('#chat>.tabs button').forEach(b=>b.classList.toggle('on',b.id==='chatTab'));setPageTitle('Чат')};
 form('#pf','profile');
+function hqFilter(){const q=$('#hqSearch').value.trim().toLowerCase();for(const a of $('#members').children)a.hidden=!a.dataset.nick.includes(q)}
+$('#hqSearch').oninput=hqFilter;
 $('#editNick').onclick=()=>{if($('#editNick').disabled)return;$('#profileNickRow').hidden=true;$('#nickEdit').hidden=false;const input=$('#pf [name=nick]');input.value=data0?.nick||input.dataset.saved||'';input.focus()};
 $('#cancelNick').onclick=()=>{$('#nickEdit').hidden=true;$('#profileNickRow').hidden=false};
 
@@ -6055,4 +6061,15 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body button.bell[hidden]:is(#a#b#c#d,*){dis
 html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body button.bell>.ic{margin:0!important}
 </style>
 <script>if(/iPad|iPhone|iPod/.test(navigator.userAgent))document.documentElement.classList.add('ios-device')</script>
+<style id="hq-and-chat-tabs">
+#chat#chat#chat>.tabs #chatTab{display:none!important}
+#chat#chat#chat>.tabs{display:flex}
+#chat#chat#chat>.tabs button{flex:1}
+body:has(#dm) #chat#chat#chat>.tabs{display:none!important}
+#adm#adm .hq-title{margin:8px 2px 0;font-size:13px;font-weight:700;color:var(--mute)}
+#adm#adm [hidden]{display:none!important}
+#adm#adm #hqSearch{width:100%;min-height:44px;padding:10px 12px;box-sizing:border-box}
+#adm#adm #members article .hq-kick{color:#ff6b6b!important}
+#adm#adm #me{margin-top:12px}
+</style>
 </body></html>
