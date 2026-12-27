@@ -2625,7 +2625,7 @@ for(const[v,t]of[['full','Эффекты: полные'],['lite','Эффекты
 <script id="splat-stats">(()=>{const at=document.getElementById('snd');if(!at)return;
 const mk=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
 const open=mk('button','🎯 Статистика бросков');open.type='button';at.parentNode.append(open);
-open.onclick=async()=>{open.disabled=true;const{data,error}=await db.rpc('splat_api',{p_code:code});open.disabled=false;
+open.onclick=async()=>{if(!window.hubDb)return;open.disabled=true;const{data,error}=await window.hubDb.rpc('splat_api',{p_code:window.stickerCtx.code});open.disabled=false;
   const veil=mk('div'),box=mk('div');veil.style.cssText='position:fixed;inset:0;z-index:99999;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px';
   box.style.cssText='background:#1b232e;color:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px;max-height:80vh;overflow:auto';
   box.append(mk('h3','Жертвы за 7 дней'));
