@@ -1,4 +1,4 @@
-const CACHE='syndicate-shell-v176';
+const CACHE='syndicate-shell-v177';
 const SHELL=['./','./index.html','./manifest.json','./flag.png','./syndicate-icon-180.png?v=138','./fonts/Rubik-Variable.woff2'];
 // файлы приложения: без них новая версия не установится
 const APP=['./index.html','./app-1.css?v=162','./app-2.css?v=158','./app-3.css?v=158','./app-4.js?v=173','./app-5.js?v=158','./app-6.css?v=158','./app-7.css?v=158','./app-8.js?v=158','./games.js'];

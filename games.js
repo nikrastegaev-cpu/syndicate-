@@ -20,7 +20,8 @@ function menu(){screen('Лагерь выживших');
  const a=$('a',box,'Открыть Tiles Survive','b');a.target='_blank';a.rel='noopener';
  a.href=ios?'https://apps.apple.com/app/id6738109752':'https://play.google.com/store/apps/details?id=com.funplus.ts.global';
  if(ios){const store=a.href;a.href='shortcuts://run-shortcut?name=Tiles';a.removeAttribute('target');
-  $('p',box,'Один раз: в приложении «Команды» создайте команду с названием Tiles и действием «Открыть приложение» → Tiles Survive.');
+  const add=$('a',box,'Добавить запуск на iPhone','b');add.href='https://www.icloud.com/shortcuts/4d09a95d433141beba3335859783b460';add.target='_blank';add.rel='noopener';
+  $('p',box,'Один раз нажмите эту кнопку и добавьте команду, не меняя название Tiles.');
   const s=$('a',box,'Скачать игру','b');s.href=store;s.target='_blank';s.rel='noopener'}
  if(/Android/.test(navigator.userAgent)){a.removeAttribute('target');a.href='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.funplus.ts.global;S.browser_fallback_url='+encodeURIComponent(a.href)+';end'}
  btn('🌲 Вылазка',raid);btn('🐺 Отбей волков',wolves);btn('🎲 Жребий: кто идёт?',lot);
