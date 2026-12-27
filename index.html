@@ -3006,7 +3006,7 @@ const css=document.createElement('style');css.textContent='#log .msg .ava,#log .
 let pick=null,hold=null,sx=0,sy=0,eat=0;
 const close=()=>{bar.hidden=true;pick=null},stop=()=>{clearTimeout(hold);hold=null};
 for(const k in {...K,...G}){const b=document.createElement('button');b.type='button';b.textContent=G[k]||K[k].e;b.setAttribute('aria-label','Бросить '+b.textContent);
-  b.onclick=()=>{const id=pick;close();if(!id||!data0?.owner||performance.now()-last<900)return;last=performance.now();launch(id,k);channel.send({type:'broadcast',event:'splat',payload:{id,kind:k,by:data0.nick}})};bar.append(b)}
+  b.onclick=()=>{const id=pick;close();if(!id||!data0?.owner||performance.now()-last<900)return;last=performance.now();launch(id,k);channel.send({type:'broadcast',event:'splat',payload:{id,kind:k,by:data0.nick}});db.rpc('splat_api',{p_code:code,p_msg:+id,p_kind:k}).then(x=>{if(x.error)console.warn('splat',x.error.message)})};bar.append(b)}
 const avaOf=e=>data0?.owner&&e.target.closest?.('#log .msg:not(.system) .ava');
 window.addEventListener('pointerdown',e=>{if(!bar.hidden&&!bar.contains(e.target))close();stop();eat=0;const a=avaOf(e);if(!a)return;sx=e.clientX;sy=e.clientY;
   hold=setTimeout(()=>{hold=null;eat=Date.now();pick=a.closest('.msg').dataset.id;bar.hidden=false;const r=a.getBoundingClientRect(),w=bar.offsetWidth,h=bar.offsetHeight;
@@ -6494,4 +6494,16 @@ if(log)new MutationObserver(()=>{const fresh=[];for(const x of log.querySelector
 <style>#log:empty::before,#newsList:empty::before{content:'';display:block;height:220px;border-radius:14px;background:repeating-linear-gradient(#8883 0 56px,transparent 56px 70px);animation:sk 1.2s ease-in-out infinite alternate}@keyframes sk{to{opacity:.35}}@media(prefers-reduced-motion:reduce){#log:empty::before,#newsList:empty::before{animation:none}}</style>
 <script>(()=>{const b=document.getElementById('snd');if(!b)return;const s=document.createElement('select');s.setAttribute('aria-label','Эффекты бросков');
 for(const[v,t]of[['full','Эффекты: полные'],['lite','Эффекты: лёгкие'],['off','Эффекты: выключены']])s.add(new Option(t,v));s.value=localStorage.getItem('fxMode')||'full';s.onchange=()=>localStorage.setItem('fxMode',s.value);b.after(s)})();</script>
+<script id="splat-stats">(()=>{const at=document.getElementById('snd');if(!at)return;
+const mk=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
+const open=mk('button','🎯 Статистика бросков');open.type='button';at.parentNode.append(open);
+open.onclick=async()=>{open.disabled=true;const{data,error}=await db.rpc('splat_api',{p_code:code});open.disabled=false;
+  const veil=mk('div'),box=mk('div');veil.style.cssText='position:fixed;inset:0;z-index:99999;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px';
+  box.style.cssText='background:#1b232e;color:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px;max-height:80vh;overflow:auto';
+  box.append(mk('h3','Жертвы за 7 дней'));
+  if(error)box.append(mk('p','Не удалось загрузить: '+error.message));
+  else if(!data.length)box.append(mk('p','Пока никого не закидали.'));
+  else data.forEach((v,i)=>box.append(mk('p',(i?i+1+'. ':'👑 Жертва недели: ')+v.nick+' — '+v.total+' ('+[['💩',v.poop],['🍅',v.tomato],['🎂',v.cake],['❄️',v.snow],['🌹',v.rose],['🧨',v.boom]].filter(x=>x[1]).map(x=>x.join(' ')).join(', ')+')')));
+  const x=mk('button','Закрыть');x.type='button';x.onclick=()=>veil.remove();box.append(x);veil.append(box);document.body.append(veil)};
+})();</script>
 </body></html>
