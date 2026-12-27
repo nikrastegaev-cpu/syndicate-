@@ -1654,7 +1654,7 @@ setTimeout(finish,10000);})();</script>
 <button type="button" class="nav-item" data-t="chat" aria-label="Чат"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M5 6h22v17H15l-7 5v-5H5z"/><path d="M11 14h.1M16 14h.1M21 14h.1" stroke-width="3"/></svg></span><span class="nav-label">Чат</span></button>
 <button type="button" class="nav-item" data-t="adm" hidden aria-label="Штаб"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 3 27 7v8c0 7-4.7 11.5-11 14C9.7 26.5 5 22 5 15V7z"/><path d="m16 9 2 4 4.5.6-3.3 3.1 1 4.5-4.2-2.3-4.2 2.3 1-4.5-3.3-3.1L13 13z"/></svg></span><span class="nav-label">Штаб</span></button>
 <button type="button" class="nav-item" data-t="profile" aria-label="Профиль"><span class="nav-glyph" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="9.5" r="5"/><path d="M5 28v-2a11 11 0 0 1 22 0v2z"/><path d="M12 10h8"/></svg></span><span class="nav-label">Профиль</span></button>
-</nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.1.5</small>
+</nav><small class="app-credit">Сделано Эль Пабло&nbsp; | &nbsp;Версия 1.4.0</small>
 <p id="status" role="status"></p>
 
 <section id="profile" hidden><div id="profileHome"><form id="pf"><div id="ava"></div><div class="profile-nick-row" id="profileNickRow"><strong id="profileNick"></strong><button type="button" id="editNick" class="nick-edit" aria-label="Изменить ник" title="Изменить ник">✎</button></div><small id="gameIdDisplay" class="profile-game-id"></small><div id="nickEdit" hidden><input name="nick" required maxlength="24" placeholder="Ваш ник в игре" aria-label="Nick"><small id="nickCooldown" class="profile-hint">Имя можно менять один раз в 24 часа.</small><div class="nick-edit-actions"><button class="main" type="submit">Сохранить имя</button><button type="button" id="cancelNick">Отмена</button></div></div></form><button type="button" id="myAch" class="frames-open" style="margin:8px 0"><b>🎖 Мои достижения</b><span>›</span></button><form id="pfPhoto"><label class="file">📷 <span id="avaText">Фото профиля</span><input type="file" name="photo" accept="image/*" onchange="document.getElementById('fname').textContent=this.files[0]?.name||''"> <small id="fname"></small></label><button class="main" type="submit">Загрузить фотографию</button></form><button type="button" id="openFrames" class="frames-open">🏆 Коллекция рамок <span>›</span></button><button type="button" id="settingsOpen" class="frames-open">⚙️ Настройки <span>›</span></button></div><div id="settingsPage" hidden>
@@ -1700,9 +1700,10 @@ setTimeout(finish,10000);})();</script>
 <details><summary>Как открыть новую?</summary><p>Рамки дают за активность: сообщения и фото в чате, участие в событиях. Часть условий секретные, а о новой рамке приходит уведомление.</p></details>
 </section></article>
 <article><section><h3>🎖 Достижения</h3><details><summary>Где посмотреть?</summary><p>В профиле любого участника или через «Мои достижения» в своём профиле.</p></details>
-<details><summary>Как они устроены?</summary><p>9 медалей по три ступени: бронза, серебро, золото. Нажмите на медаль, чтобы увидеть условие и прогресс.</p></details>
-<details><summary>Почему прогресс уменьшился?</summary><p>Медали за чат считаются по сообщениям, которые ещё хранятся. Обычные сообщения удаляются через 24 часа.</p></details>
+<details><summary>Как они устроены?</summary><p>10 медалей по три ступени: бронза, серебро, золото. Нажмите на медаль, чтобы увидеть условие и прогресс.</p></details>
+<details><summary>Пропадает ли прогресс?</summary><p>Нет. Счётчики сохраняются, даже когда старые сообщения удаляются из чата.</p></details>
 </section></article>
+<article><section><h3>🏆 Жизнь союза</h3><details><summary>Где топ, лента и дни рождения?</summary><p>В полосе под карточкой лидера на главной: кнопка «Союз», огонёк или строка с отсчётом.</p></details><details><summary>Что показывает колокольчик?</summary><p>Лайки и реакции, системные сообщения, ваши медали, рамки и смену ранга.</p></details><details><summary>Что такое серия?</summary><p>Число дней подряд, когда вы заходили в приложение. День считается по МСК.</p></details></section></article>
 <article><section><h3>🔐 Настройки и помощь</h3><details><summary>Как сменить тему, язык и звуки?</summary><p>В настройках профиля.</p></details>
 <details><summary>Как включить уведомления?</summary><p>Включите в настройках и разрешите на телефоне. На iPhone сначала добавьте сайт на экран «Домой».</p></details>
 <details><summary>Как сменить пароль?</summary><p>«Настройки» → «Безопасность аккаунта». Минимум 8 символов.</p></details>
@@ -2072,7 +2073,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
 
 if(!code)lock();
 else{
-const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);
+const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);window.hubDb=db;
 let earnedFrames=null,netError=false,seen='',timer,data0;const cache={},ready={};
 const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
 let vsAvatarCache=null,vsAvatarLoaded=false,vsAvatarPromise=null;
@@ -2530,7 +2531,7 @@ function render(d){
     if(!m.admin)a.append(btn(t('Исключить'),()=>{if(confirm('Исключить игрока «'+m.nick+'»? Его профиль, сообщения, личные переписки, реакции, лайки, фотографии и остальные данные будут удалены без возможности восстановления.'))api('kick',{id:m.nick})}));
     return a}));
 }
-const ACHIEVEMENTS=[['msgs','💬','Голос союза','Сообщения в общем чате',[10,100,1000]],['photos','📸','Репортёр','Фото в общем чате',[1,25,100]],['got','🔥','Любимчик','Реакции на твои сообщения',[5,50,300]],['gave','🎭','Душа компании','Поставленные реакции',[10,100,500]],['likes','❤️','Уважаемый','Лайки профиля',[5,50,200]],['events','⚔️','Боец','Участие в событиях',[1,10,20]],['votes','🗳️','Избиратель','Голоса в опросах',[1,10,30]],['frames','🖼️','Коллекционер','Открытые рамки',[3,8,14]],['days','🏕️','Старожил','Дней с первого сообщения',[7,30,180]]];
+const ACHIEVEMENTS=[['msgs','💬','Голос союза','Сообщения в общем чате',[10,100,1000]],['photos','📸','Репортёр','Фото в общем чате',[1,25,100]],['got','🔥','Любимчик','Реакции на твои сообщения',[5,50,300]],['gave','🎭','Душа компании','Поставленные реакции',[10,100,500]],['likes','❤️','Уважаемый','Лайки профиля',[5,50,200]],['events','⚔️','Боец','Участие в событиях',[1,10,20]],['votes','🗳️','Избиратель','Голоса в опросах',[1,10,30]],['streak','🔥','Огонёк','Дней подряд в приложении',[7,30,100]],['frames','🖼️','Коллекционер','Открытые рамки',[3,8,14]],['days','🏕️','Старожил','Дней с первого сообщения',[7,30,180]]];
 function renderAchievements(box,stats){
   const head=el('div'),grid=el('div'),note=el('p');head.className='ach-head';grid.className='ach-grid';note.className='ach-note';
   let total=0;
@@ -2545,6 +2546,11 @@ function renderAchievements(box,stats){
   head.append(el('strong','🎖 Достижения'),el('span',total+' / '+ACHIEVEMENTS.length*3));
   box.replaceChildren(head,grid,note);
 }
+// Пуш о лайках: ждём конца серии и шлём одно уведомление
+const likeQueue=new Map();
+const sendLikePush=to=>{clearTimeout(likeQueue.get(to));if(likeQueue.delete(to))db.functions.invoke('like-push',{body:{code,to}}).catch(()=>{})};
+const queueLikePush=to=>{clearTimeout(likeQueue.get(to));likeQueue.set(to,setTimeout(()=>sendLikePush(to),20000))};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)[...likeQueue.keys()].forEach(sendLikePush)});
 const openMemberProfile=async nick=>{
   $('.member-profile')?.remove();
   const overlay=el('div');overlay.className='member-profile';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
@@ -2597,6 +2603,7 @@ const openMemberProfile=async nick=>{
         try{
           const{error}=await db.rpc('profile_api',{p_code:code,p_action:'like',p_target:nick});
           if(error)throw error;
+          queueLikePush(p.nick);
           await refresh();
         }catch(e){say(e.message==='daily_limit'?'На сегодня все 10 лайков использованы.':t('Не получилось')+': '+e.message);await refresh()}
       };
@@ -5292,5 +5299,116 @@ setInterval(()=>{const l=document.getElementById('newsList');if(!document.hidden
 .member-profile .member-profile-card.member-profile-card{position:relative!important}
 .member-profile .member-profile-card.is-own-profile :is(.member-profile-remaining,.member-profile-actions){display:none!important}
 .member-profile .member-profile-card.is-own-profile .own-profile-actions button{min-height:30px!important}
+</style>
+<script>
+/* Жизнь союза: отсчёт, топ недели, лента, серия, дни рождения */
+(()=>{
+let data=null,tab='top',stamp=0;
+const mk=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const home=document.querySelector('#home .hero');
+const strip=mk('div',undefined,'hub-strip');strip.hidden=true;
+const main=mk('button'),fire=mk('button'),cup=mk('button','🏆 Союз');
+[main,fire,cup].forEach(b=>b.type='button');strip.append(main,fire,cup);home.after(strip);
+const veil=mk('div',undefined,'hub-veil'),card=mk('div',undefined,'hub-card');veil.hidden=true;veil.append(card);document.body.append(veil);
+veil.onclick=e=>{if(e.target===veil)veil.hidden=true};
+const call=async(act='load',payload={})=>{
+  if(typeof code==='undefined'||!code||!window.hubDb)return;
+  const r=await window.hubDb.rpc('hub',{p_code:code,p_act:act,p_data:payload});
+  if(r.error)return false;
+  data=r.data;stamp=Date.now();paint();if(!veil.hidden)sheet();return true;
+};
+function paint(){
+  if(!data)return;strip.hidden=false;fire.textContent='🔥 '+data.streak;
+  const b=data.bdays.filter(x=>x.days===0);
+  if(b.length){main.textContent='🎂 День рождения: '+b.map(x=>x.nick).join(', ');return}
+  const wd=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Moscow'})).getDay();
+  const vs=wd?'VS день '+wd:'VS выходной';
+  if(!data.event){main.textContent='⚔️ '+vs+' · событий пока нет';return}
+  const m=Math.max(0,Math.floor((new Date(data.event.starts)-Date.now())/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);
+  main.textContent='⏳ '+(d?d+'д '+h+'ч':h?h+'ч '+m%60+'м':m+'м')+' · '+data.event.title+' · '+vs;
+}
+function sheet(){
+  const tabs=mk('div',undefined,'hub-tabs'),body=mk('div',undefined,'hub-body'),close=mk('button','Закрыть','hub-close');
+  for(const [k,n] of [['top','🏆 Топ'],['feed','📣 Лента'],['fire','🔥 Серия'],['bday','🎂 ДР']]){
+    const b=mk('button',n,k===tab?'on':'');b.type='button';b.onclick=()=>{tab=k;sheet()};tabs.append(b);
+  }
+  if(!data)body.append(mk('p','Загружаю…'));
+  else if(tab==='top'){
+    body.append(mk('p','Активность за 7 дней','hub-hint'));
+    data.top.forEach((p,i)=>{const r=mk('div',undefined,'hub-row p'+i);r.append(mk('b',['🥇','🥈','🥉'][i]||String(i+1)),mk('span',p.nick),mk('em',p.score));body.append(r)});
+    if(!data.top.length)body.append(mk('p','Пока пусто. Напиши первым!'));
+    body.append(mk('p','Событие 10 очков, фото и полученная реакция 2, сообщение, реакция и голос 1.','hub-hint'));
+  }else if(tab==='feed'){
+    for(const f of data.feed){const r=mk('div',undefined,'hub-row'),t=mk('span',f.body),b=mk('button','🎉 '+(f.cheers||''),f.mine?'on':'');
+      t.append(mk('small',new Date(f.at).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})));b.type='button';b.disabled=f.mine;b.onclick=()=>call('cheer',{id:f.id});r.append(t,b);body.append(r)}
+    if(!data.feed.length)body.append(mk('p','Здесь появятся новые рамки, медали, ранги и новички.'));
+  }else if(tab==='fire'){
+    body.append(mk('div','🔥 '+data.streak,'hub-big'),mk('p','Дней подряд в приложении'));
+    for(const [n,name] of [[7,'Огонёк'],[30,'Пламя'],[100,'Вечный огонь']]){const r=mk('div',undefined,'hub-row');r.append(mk('b',data.streak>=n?'✅':'🔒'),mk('span',name),mk('em',Math.min(data.streak,n)+' / '+n));body.append(r)}
+  }else{
+    for(const p of data.bdays){const r=mk('div',undefined,'hub-row');r.append(mk('b','🎂'),mk('span',p.nick+' · '+String(p.d).padStart(2,'0')+'.'+String(p.m).padStart(2,'0')),mk('em',p.days?'через '+p.days+' дн.':'сегодня!'));body.append(r)}
+    const form=mk('form'),day=mk('input'),mon=mk('input'),ok=mk('button','Сохранить мой'),msg=mk('p','Год не нужен.','hub-hint');
+    for(const [i,ph,max] of [[day,'День',31],[mon,'Месяц',12]]){i.type='number';i.placeholder=ph;i.min=1;i.max=max;i.required=true}
+    form.append(day,mon,ok);form.onsubmit=async e=>{e.preventDefault();if(!await call('bday',{d:+day.value,m:+mon.value}))msg.textContent='Такой даты нет, проверь.'};
+    body.append(form,msg);
+  }
+  close.type='button';close.onclick=()=>veil.hidden=true;card.replaceChildren(tabs,body,close);
+}
+const open=k=>{tab=k;veil.hidden=false;sheet();call()};
+main.onclick=()=>open('feed');fire.onclick=()=>open('fire');cup.onclick=()=>open('top');
+const tick=()=>{if(document.hidden)return;if(Date.now()-stamp>120000)call().catch(()=>{});else paint()};
+setInterval(tick,5000);tick();
+})();
+</script>
+<style>
+.hub-strip{display:flex;gap:6px;margin:0 0 8px}.hub-strip[hidden],.hub-veil[hidden]{display:none!important}
+.hub-strip button{height:40px;min-height:0!important;margin:0!important;padding:0 10px!important;font-size:12px!important;border-radius:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;width:auto!important}
+.hub-strip button:first-child{flex:1 1 0;min-width:0;text-align:left}
+.hub-veil{position:fixed;inset:0;z-index:9995;background:#000a;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.hub-card{width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:20px;background:var(--card,#1b232e);border:1px solid #8884}
+.hub-card button{margin:0!important;min-height:36px!important;width:auto!important}
+.hub-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.hub-tabs button{font-size:11px!important;padding:0!important;width:100%!important}
+.hub-card button.on{border-color:#e3b75a!important;color:#e3b75a!important}
+.hub-body{overflow-y:auto;min-height:120px;text-align:center}
+.hub-row{display:flex;align-items:center;gap:10px;padding:9px 10px;margin-bottom:6px;border-radius:12px;background:#8881;text-align:left;font-size:14px}
+.hub-row span{flex:1;min-width:0}.hub-row small{display:block;opacity:.55;font-size:10px}.hub-row em{font-style:normal;font-weight:900}
+.hub-row.p0{background:#f2c14e2b}.hub-row.p1{background:#b9cbe02b}.hub-row.p2{background:#c9814a2b}
+.hub-hint{font-size:11px;opacity:.65}.hub-big{font-size:48px;font-weight:900}
+.hub-body form{display:flex;gap:6px;margin-top:8px}.hub-body input{flex:1;min-width:0;width:0;margin:0!important}
+</style>
+<script>
+/* Центр уведомлений */
+(()=>{
+let data={unread:0,items:[]},tab='all';
+const mk=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+const head=document.querySelector('header');
+const bell=mk('button','🔔','bell'),dot=mk('b');bell.type='button';bell.setAttribute('aria-label','Уведомления');dot.hidden=true;bell.append(dot);head.append(bell);
+const veil=mk('div',undefined,'hub-veil'),card=mk('div',undefined,'hub-card');veil.hidden=true;veil.append(card);document.body.append(veil);
+veil.onclick=e=>{if(e.target===veil)veil.hidden=true};
+const call=async(read=false)=>{
+  if(typeof code==='undefined'||!code||!window.hubDb)return;
+  const r=await window.hubDb.rpc('notes',{p_code:code,p_read:read});if(r.error)return;
+  data=r.data;const n=read?0:data.unread;dot.hidden=!n;dot.textContent=n>99?'99+':n;
+  if(!veil.hidden)sheet();
+};
+function sheet(){
+  const tabs=mk('div',undefined,'hub-tabs'),body=mk('div',undefined,'hub-body'),close=mk('button','Закрыть');close.type='button';close.onclick=()=>veil.hidden=true;
+  for(const [k,n] of [['all','Все'],['like','❤️ Лайки'],['system','📢 Система'],['ach','🎖 Мои']]){const b=mk('button',n,k===tab?'on':'');b.type='button';b.onclick=()=>{tab=k;sheet()};tabs.append(b)}
+  const list=data.items.filter(x=>tab==='all'||x.kind===tab);
+  for(const x of list){const r=mk('div',undefined,'hub-row'+(x.fresh?' fresh':'')),s=mk('span',x.body+(x.n>1?' ×'+x.n:''));s.append(mk('small',new Date(x.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));r.append(s);body.append(r)}
+  if(!list.length)body.append(mk('p','Пока ничего нового.','hub-hint'));
+  card.replaceChildren(tabs,body,close);
+}
+bell.onclick=()=>{veil.hidden=false;sheet();call(true)};
+let last=0;const tick=()=>{if(document.hidden||Date.now()-last<30000)return;if(window.hubDb){last=Date.now();call().catch(()=>{})}};
+setInterval(tick,3000);tick();
+})();
+</script>
+<style>
+header{position:relative}
+header .bell{position:absolute!important;right:14px;bottom:10px;width:42px!important;height:42px;min-height:0!important;margin:0!important;padding:0!important;border-radius:14px!important;font-size:19px!important;z-index:5}
+header .bell b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e5484d;color:#fff;font-size:10px;line-height:18px}
+header .bell b[hidden]{display:none}
+.hub-row.fresh{border:1px solid #e3b75a88}
 </style>
 </body></html>
