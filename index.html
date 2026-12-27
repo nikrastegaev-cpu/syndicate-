@@ -5680,4 +5680,29 @@ lock();check();
 })();
 </script>
 <style>body:has(#dm) #chatDown{display:none!important}</style>
+<style>
+:root:root #profile#profile#profile,:root:root #profile#profile :is(#profileHome,#pf){background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+#profile#profile#profile #pfPhoto{display:none!important}
+#profile#profile #pf{position:relative;margin:0!important;padding-top:4px!important;padding-bottom:4px!important}
+#profile#profile .ph-anchor{position:relative;height:0;z-index:5}
+#profile#profile#profile #phBtn{position:absolute;left:calc(50% + 52px);bottom:0;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0!important;border-radius:50%!important;font-size:19px!important}
+#profile#profile #profileNickRow{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:0!important}
+#profile#profile #profileNickRow::before{content:'';flex:0 0 36px}
+#profile#profile #profileNickRow .nick-edit{flex:0 0 36px;width:36px!important;height:36px!important;min-height:0!important;padding:0!important}
+#profile#profile #gameIdDisplay{display:block;text-align:center;cursor:pointer;padding:6px}
+#profile#profile #profileHome>.frames-open{margin:0 0 8px!important}
+</style>
+<script>
+/* Профиль: фото значком у аватара, ID копируется нажатием */
+(()=>{
+const ava=document.getElementById('ava'),form=document.getElementById('pfPhoto'),id=document.getElementById('gameIdDisplay');
+if(!ava||!form||!id)return;
+try{for(const [k,v] of Object.entries({'Изменить фото':['Змінити фото','Change photo','Foto ändern','Смени снимката','تغيير الصورة'],'ID скопирован':['ID скопійовано','ID copied','ID kopiert','ID е копиран','تم نسخ المعرف']})){L[k]??=v.slice(0,2);X[k]??=v.slice(2)}}catch(e){}
+const file=form.querySelector('input[type=file]'),box=document.createElement('div'),b=document.createElement('button');
+box.className='ph-anchor';b.type='button';b.id='phBtn';b.textContent='📷';b.setAttribute('aria-label',tx('Изменить фото'));
+b.onclick=()=>file.click();box.append(b);ava.after(box);
+file.addEventListener('change',()=>{if(file.files.length)form.requestSubmit()});
+id.onclick=async()=>{const old=id.textContent,n=old.replace(/\D/g,'');if(!n)return;try{await navigator.clipboard.writeText(n)}catch(e){return}id.textContent=tx('ID скопирован')+' ✓';setTimeout(()=>{id.textContent=old},1500)};
+})();
+</script>
 </body></html>
