@@ -2178,19 +2178,36 @@ function renderRoster(d){
       const info=el('span');info.className='roster-person-info';
       const nickname=el('strong',person.nick);if(person.nick===d.nick)nickname.classList.add('is-current-user');
       const meta=el('small');meta.className=person.online?'roster-online':'roster-offline';
-      meta.append(el('i',person.online?'●':'○'),document.createTextNode(person.online?' В сети':' Не в сети'));
+      meta.append(el('i',person.online?'●':'○'),' ',person.online?'В сети':seenEl(person.nick,'В сети','Не в сети'));
       info.append(nickname,meta);
-      row.append(avatar,info);row.onclick=()=>openMemberProfile(person.nick);list.append(rankCell(d,row,person,rank));
+      const gid=el('small');gid.className='roster-id';gid.dataset.nick=person.nick;showId(gid,person.game_id);info.append(gid);
+      row.append(avatar,info);row.onclick=()=>openMemberProfile(person.nick);
+      const cell=rankCell(d,row,person,rank);
+      if(person.nick!==d.nick){const w=el('button','✉️');w.type='button';w.className='roster-write';w.setAttribute('aria-label','Написать: '+person.nick);w.onclick=()=>openDm(person.nick);cell.append(w)}
+      list.append(cell);
     }
     if(!members.length)list.append(el('small','Пока нет участников этого ранга.'));
     section.append(summary,list);groups.append(section);
   }
   root.replaceChildren(leaderBox,groups);
+  if(d.owner===true){
+    const inv=el('button','➕ Пригласить');inv.type='button';inv.className='roster-invite';
+    inv.onclick=()=>{document.querySelector('nav button[data-t="adm"]')?.click();$('#if input[name="nick"]')?.focus()};root.append(inv);
+    if(presence&&!presence.querySelector('[value=away]')){const o=el('option','Не заходили 3+ дня');o.value='away';presence.append(o)}
+  }else presence?.querySelector('[value=away]')?.remove();
   const online=ranked.filter(p=>p.online).length;
   $('#rosterTotal').textContent=String(ranked.length);
   $('#rosterOnline').textContent=String(online);
   filterRoster();
 }
+const gameIds=new Map();
+function showId(x,id){if(id)gameIds.set(x.dataset.nick,String(id));const v=gameIds.get(x.dataset.nick);x.textContent=v?'ID: '+v:'';if(v===undefined)idWatcher.observe(x)}
+/* ID подгружаем только для тех, кто виден на экране, по одному разу */
+const idWatcher=new IntersectionObserver(list=>list.forEach(async({target:x,isIntersecting})=>{
+  if(!isIntersecting)return;idWatcher.unobserve(x);const nick=x.dataset.nick;
+  if(!gameIds.has(nick)){gameIds.set(nick,'');
+    try{const{data,error}=await db.rpc('profile_api',{p_code:code,p_action:'load',p_target:nick});if(error)throw error;gameIds.set(nick,String(data.profile.game_id||''))}catch(_){gameIds.delete(nick);return}}
+  document.querySelectorAll('.roster-id').forEach(y=>{const v=gameIds.get(y.dataset.nick);if(v)y.textContent='ID: '+v})}));
 function filterRoster(){
   const root=$('#rosterList');if(!root)return;
   const query=($('#rosterSearch')?.value||'').trim().toLocaleLowerCase('ru');
@@ -2198,8 +2215,9 @@ function filterRoster(){
   let visible=0;
   root.querySelectorAll('.roster-entry').forEach(row=>{
     const matchesName=(row.dataset.nick||'').toLocaleLowerCase('ru').includes(query);
-    const matchesPresence=mode==='all'||(mode==='online'?row.dataset.online==='1':row.dataset.online!=='1');
-    const show=matchesName&&matchesPresence;row.hidden=!show;if(show)visible++;
+    const last=mode==='away'?Date.parse(seenMap[row.dataset.nick]||''):0;
+    const matchesPresence=mode==='all'||(mode==='online'?row.dataset.online==='1':row.dataset.online!=='1'&&(mode!=='away'||Date.now()-last>=3*864e5));
+    const show=matchesName&&matchesPresence;row.hidden=!show;const cell=row.closest('.roster-cell');if(cell)cell.hidden=!show;if(show)visible++;
   });
   root.querySelectorAll('.roster-rank').forEach(section=>{
     const hasVisible=[...section.querySelectorAll('.roster-entry')].some(row=>!row.hidden);
@@ -2633,7 +2651,7 @@ const openMemberProfile=async nick=>{
       meta.textContent=(p.rank===5?'👑 Глава союза':p.rank===4?'🛡️ Руководство':'Участник')+' · '+(p.online?'● В сети':'Не в сети');
       if(!p.online)meta.append(seenEl(p.nick));
       // Повысить и понизить: только для главы, в карточке участника
-      card.querySelectorAll('.rank-actions').forEach(x=>x.remove());
+      const wasOpen=card.querySelector('.manage')?.open;card.querySelectorAll('.manage,.rank-actions').forEach(x=>x.remove());
       const rank=memberRank(data0,p.nick,p)??1,rankBar=rank<5&&rankCell(data0,el('span'),{nick:p.nick},rank).querySelector('.rank-actions');
       if(rankBar){rankBar.onDone=()=>openMemberProfile(p.nick);card.insertBefore(rankBar,actions)}
       if(data0.owner===true&&!own&&p.nick!=='VS'){
@@ -2643,6 +2661,7 @@ const openMemberProfile=async nick=>{
         add('Передать главу','up','transfer','Передать главу игроку «'+p.nick+'»? Вы перестанете быть главой.');
         if(!(data0.members||[]).find(m=>m.nick===p.nick)?.admin)add('Исключить','down','kick','Исключить игрока «'+p.nick+'»? Его профиль, сообщения, переписки, реакции, лайки, фото и остальные данные будут удалены без возможности восстановления.');
         card.insertBefore(box,actions)}
+      {const bars=card.querySelectorAll('.rank-actions');if(bars.length){const d=el('details');d.className='manage';d.open=!!wasOpen;d.append(el('summary','⚙️ Управление'));card.insertBefore(d,actions);d.append(...bars)}}
       likes.textContent='❤️  '+p.likes+' лайков';
       likes.disabled=own||data.remaining<=0;
       likes.onclick=async()=>{
@@ -2654,7 +2673,10 @@ const openMemberProfile=async nick=>{
           await refresh();
         }catch(e){say(e.message==='daily_limit'?'На сегодня все 10 лайков использованы.':t('Не получилось')+': '+e.message);await refresh()}
       };
-      db.rpc('member_stats',{p_code:code,p_nick:p.nick}).then(r=>{if(r.error)achBox.textContent='Достижения не загрузились';else renderAchievements(achBox,{...r.data,likes:p.likes})});
+      db.rpc('member_stats',{p_code:code,p_nick:p.nick}).then(r=>{if(r.error)achBox.textContent='Достижения не загрузились';else{renderAchievements(achBox,{...r.data,likes:p.likes});
+        const head=achBox.querySelector('.ach-head'),set=open=>{achBox.dataset.open=open?'1':'';head.setAttribute('aria-expanded',open)};
+        head.setAttribute('role','button');head.tabIndex=0;set(achBox.dataset.open==='1');
+        head.onclick=()=>set(achBox.dataset.open!=='1');head.onkeydown=e=>{if(e.key==='Enter')head.click()}}});
       remaining.textContent=own?'Ваш личный счётчик поддержки':'Осталось лайков сегодня: '+data.remaining+' из 10';
       if(own){message.hidden=true;likes.disabled=true;done.textContent='Готово'}
       else{message.hidden=false;done.textContent='Закрыть'}
@@ -3159,7 +3181,7 @@ const fillSeen=x=>{const person=(data0?.people||[]).find(p=>p.nick===x.dataset.s
   x.textContent=person?.online?(x.dataset.online||''):(iso?seenText(iso):(x.dataset.offline||''))};
 const seenEl=(nick,online,offline)=>{const x=el('small');x.className='last-seen';x.dataset.seen=nick;if(online)x.dataset.online=online;if(offline)x.dataset.offline=offline;fillSeen(x);return x};
 const syncSeen=()=>{if(seenBusy||document.hidden||!data0)return;seenBusy=true;
-  Promise.resolve(db.rpc('presence_seen',{p_code:code})).then(({data,error})=>{if(!error&&data){seenMap=data;document.querySelectorAll('.last-seen').forEach(fillSeen)}},()=>{}).finally(()=>{seenBusy=false})};
+  Promise.resolve(db.rpc('presence_seen',{p_code:code})).then(({data,error})=>{if(!error&&data){seenMap=data;document.querySelectorAll('.last-seen').forEach(fillSeen);if($('#rosterPresence')?.value==='away')filterRoster()}},()=>{}).finally(()=>{seenBusy=false})};
 setInterval(syncSeen,60000);(function first(){if(data0)syncSeen();else setTimeout(first,1000)})();document.addEventListener('visibilitychange',syncSeen);
 const openDm=nick=>openDmTarget(nick,nick,false);
 const openGroup=(id,title)=>openDmTarget('group:'+id,title,true);
@@ -6079,5 +6101,30 @@ body:has(#dm) #chat#chat#chat>.tabs{display:none!important}
 #adm#adm #hqSearch{width:100%;min-height:44px;padding:10px 12px;box-sizing:border-box}
 #adm#adm #members article .hq-kick{color:#ff6b6b!important}
 #adm#adm #me{margin-top:12px}
+</style>
+<style id="profile-compact">
+.member-profile-card .ach-head{cursor:pointer;min-height:40px;align-items:center}
+.member-profile-card .ach-head span::after{content:' ▾'}
+.member-profile-card [data-open="1"] .ach-head span::after{content:' ▴'}
+.member-profile-card :has(>.ach-head):not([data-open="1"]) :is(.ach-grid,.ach-note){display:none!important}
+.member-profile-card .manage summary{list-style:none;cursor:pointer;text-align:center;padding:12px;opacity:.75}
+.member-profile-card .manage summary::-webkit-details-marker{display:none}
+.member-profile-card .manage .rank-actions{margin:0 0 8px;display:flex;flex-direction:column;gap:8px}
+</style>
+<style id="roster-compact">
+#roster .roster-person-info .last-seen{display:inline;margin:0;font:inherit;color:inherit}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-leader.roster-leader{padding:6px 10px!important;row-gap:1px!important;min-height:0!important;height:auto!important;grid-template-rows:auto auto auto!important;align-content:center!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-leader.roster-leader>.ava.ava.ava.ava{width:48px!important;height:48px!important;min-width:48px!important;flex-basis:48px!important;margin:8px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-leader.roster-leader>strong{font-size:17px!important;margin:0!important;line-height:1.2!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #roster .roster-leader.roster-leader>small{margin:0!important;line-height:1.3!important}
+</style>
+<style id="roster-actions">
+#roster#roster .roster-cell{position:relative}
+#roster#roster .roster-cell[hidden]{display:none!important}
+#roster#roster .roster-list .roster-person{padding-right:60px!important}
+#roster#roster .roster-write{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;z-index:2}
+#roster#roster .roster-id{display:block;opacity:.7;font-size:11px}
+#roster#roster .roster-id:empty{display:none}
+#roster#roster .roster-invite{width:100%;min-height:48px;margin-top:12px;border-radius:14px}
 </style>
 </body></html>
