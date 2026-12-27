@@ -1004,7 +1004,7 @@ const rich=text=>{
   });
 };
 const attachment=url=>{
-  const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{if(tail)name=decodeURIComponent(tail)}catch(e){}
+  const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{name=decodeURIComponent(new URL(src).pathname.split('/').pop()||name)}catch(e){}try{if(tail)name=decodeURIComponent(tail)}catch(e){}
   const moving=/^sticker\.(webm|tgs)$/i.exec(name);if(moving&&window.stickerEl)return window.stickerEl(src,moving[1].toLowerCase());
   if(/^(jpe?g|png|gif|webp)$/.test(ext)){const i=el('img');i.src=src;i.alt=name;i.style.cssText='max-width:100%;max-height:260px;border-radius:8px;display:block';if(/^sticker\.png$/i.test(name)){i.style.cssText='';i.className='sticker';i.draggable=false}else i.onclick=()=>window.open(i.src);return i}
   const isVoice=/^голосовое сообщение\.(?:webm|m4a)$/i.test(name);
