@@ -1670,7 +1670,8 @@ setTimeout(finish,10000);})();</script>
 <div class="hero"><img class="flag" src="flag.png" alt="[1st] Syndicate"><div class="stats"><div class="home-leader"><div class="ava" id="hLeaderAvatar">👑</div><div><small>Лидер союза</small><strong id="hMe"></strong></div></div><div class="home-stat" id="hMembers"></div><div class="home-stat" id="hOnline"></div></div></div>
 <article class="note" id="hNews"></article>
 <div class="tiles"></div></section>
-<section id="faq" hidden><div class="roster-heading"><button type="button" id="faqBack" class="frames-back">‹ Назад в союз</button><h2>❓ FAQ</h2><p>Справочник по функциям и возможностям 1st Syndicate</p></div><div id="faqList"><article><section><h3>📲 Начало</h3><details><summary>Как вступить в союз?</summary><p>Только по приглашению. Попросите ссылку у главы союза или администратора.</p></details>
+<section id="faq" hidden><div class="roster-heading"><button type="button" id="faqBack" class="frames-back">‹ Назад в союз</button><h2>❓ FAQ</h2><p>Справочник по функциям и возможностям 1st Syndicate</p></div><div id="faqList"><article><section><h3 class="i18n">✨ Что нового</h3><details><summary class="i18n">Что есть в меню сообщения?</summary><p class="i18n">Зажмите сообщение: реакции, ответ, копия, изменение и удаление. Набор зависит от ваших прав.</p></details><details><summary class="i18n">Что делает кнопка «↓»?</summary><p class="i18n">Возвращает к последним сообщениям общего чата и показывает число новых.</p></details><details><summary class="i18n">Как повторить анимацию новой рамки?</summary><p class="i18n">Нажмите на рамку в карточке в чате. «Поздравить» подставит текст, отправьте его сами.</p></details><details><summary class="i18n">Почему нет вибрации при зажатии?</summary><p class="i18n">На iPhone браузер не даёт вибрацию. На Android проверьте настройки вибрации телефона.</p></details><details><summary class="i18n">Что значат красные числа?</summary><p class="i18n">Это непрочитанное. Если больше 99, показывается «99+».</p></details></section></article>
+<article><section><h3>📲 Начало</h3><details><summary>Как вступить в союз?</summary><p>Только по приглашению. Попросите ссылку у главы союза или администратора.</p></details>
 <details><summary>Как установить на Android?</summary><p>«Профиль» → «Настройки» → «Скачать APK для Android». Запустите Syndicate.apk из «Загрузок» и, если телефон спросит, разрешите установку. Аккаунт остаётся тот же.</p></details>
 <details><summary>Как установить на iPhone?</summary><p>Откройте сайт в Safari, нажмите «Поделиться» → «На экран Домой».</p></details>
 </section></article>
@@ -1964,7 +1965,9 @@ label();const statics=[];
 let theme=localStorage.getItem('theme')||'game';
 if(theme==='dark'&&!localStorage.getItem('theme-migrated-3')){theme='game';localStorage.setItem('theme','game');localStorage.setItem('theme-migrated-3','1')}
 function themeLabel(){const colors={light:'#edf2f6',dark:'#10151d',game:'#142b55'};if(!colors[theme])theme='game';document.documentElement.dataset.theme=theme;document.querySelector('meta[name=theme-color]').content=colors[theme];const names={game:['🎮 Игровая','🎮 Ігрова','🎮 Game','🎮 Spiel','🎮 Игрова','🎮 لعبة'],dark:['🌙 Тёмная','🌙 Темна','🌙 Dark','🌙 Dunkel','🌙 Тъмна','🌙 داكن'],light:['☀️ Светлая','☀️ Світла','☀️ Light','☀️ Hell','☀️ Светла','☀️ فاتح']};const li=Math.max(0,langs.indexOf(lang));document.querySelectorAll('[data-theme-choice]').forEach(x=>{const k=x.dataset.themeChoice,on=k===theme;x.textContent=names[k][li];x.classList.toggle('selected',on);x.setAttribute('aria-pressed',on)})}
-document.querySelectorAll('#framesTitle,.tabs button,nav button .nav-label,form button.main,header small,#avaText,#passwordLabel,input[placeholder],textarea[placeholder]').forEach(e=>{const a=e.placeholder?'placeholder':'textContent';statics.push([e,a,e[a]])});
+function tx(k){try{return t(k)}catch(e){return k}}
+for(const [k,v] of Object.entries({"Новая рамка":["Нова рамка","New frame","Neuer Rahmen","Нова рамка","إطار جديد"],"🎉 Поздравить":["🎉 Привітати","🎉 Congratulate","🎉 Gratulieren","🎉 Поздрави","🎉 تهنئة"],"поздравляю с новой рамкой! 🎉":["вітаю з новою рамкою! 🎉","congrats on the new frame! 🎉","Glückwunsch zum neuen Rahmen! 🎉","честита нова рамка! 🎉","مبروك الإطار الجديد! 🎉"],"Закрыть":["Закрити","Close","Schließen","Затвори","إغلاق"],"Следующая цель":["Наступна мета","Next goal","Nächstes Ziel","Следваща цел","الهدف التالي"],"Это высшая рамка на этом пути 👑":["Це найвища рамка на цьому шляху 👑","The top frame on this path 👑","Höchster Rahmen auf diesem Weg 👑","Най-високата рамка по този път 👑","أعلى إطار في هذا المسار 👑"],"Первое сообщение в чате":["Перше повідомлення в чаті","First chat message","Erste Chatnachricht","Първо съобщение в чата","أول رسالة في الدردشة"],"50 сообщений в чате":["50 повідомлень у чаті","50 chat messages","50 Chatnachrichten","50 съобщения в чата","50 رسالة في الدردشة"],"100 сообщений в чате":["100 повідомлень у чаті","100 chat messages","100 Chatnachrichten","100 съобщения в чата","100 رسالة في الدردشة"],"250 сообщений в чате":["250 повідомлень у чаті","250 chat messages","250 Chatnachrichten","250 съобщения в чата","250 رسالة في الدردشة"],"500 сообщений в чате":["500 повідомлень у чаті","500 chat messages","500 Chatnachrichten","500 съобщения в чата","500 رسالة في الدردشة"],"10 изображений":["10 зображень","10 images","10 Bilder","10 изображения","10 صور"],"25 изображений":["25 зображень","25 images","25 Bilder","25 изображения","25 صورة"],"50 изображений":["50 зображень","50 images","50 Bilder","50 изображения","50 صورة"],"Участие в 5 событиях":["Участь у 5 подіях","Join 5 events","Teilnahme an 5 Events","Участие в 5 събития","المشاركة في 5 أحداث"],"Участие в 10 событиях":["Участь у 10 подіях","Join 10 events","Teilnahme an 10 Events","Участие в 10 събития","المشاركة في 10 أحداث"],"Участие в 20 событиях":["Участь у 20 подіях","Join 20 events","Teilnahme an 20 Events","Участие в 20 събития","المشاركة في 20 حدثًا"],"Действия с сообщением":["Дії з повідомленням","Message actions","Nachrichtenaktionen","Действия със съобщението","إجراءات الرسالة"],"Ответить":["Відповісти","Reply","Antworten","Отговори","رد"],"Копия":["Копія","Copy","Kopieren","Копирай","نسخ"],"Изменить":["Змінити","Edit","Ändern","Редактирай","تعديل"],"Удалить":["Видалити","Delete","Löschen","Изтрий","حذف"],"Отмена":["Скасувати","Cancel","Abbrechen","Отказ","إلغاء"],"＋ Написать новость":["＋ Написати новину","＋ Write news","＋ News schreiben","＋ Напиши новина","＋ كتابة خبر"],"✕ Свернуть":["✕ Згорнути","✕ Collapse","✕ Einklappen","✕ Свий","✕ طي"],"✨ Что нового":["✨ Що нового","✨ What’s new","✨ Neu","✨ Какво ново","✨ الجديد"],"Что есть в меню сообщения?":["Що є в меню повідомлення?","What is in the message menu?","Was bietet das Nachrichtenmenü?","Какво има в менюто на съобщението?","ماذا في قائمة الرسالة؟"],"Зажмите сообщение: реакции, ответ, копия, изменение и удаление. Набор зависит от ваших прав.":["Утримуйте повідомлення: реакції, відповідь, копія, зміна та видалення. Набір залежить від ваших прав.","Press and hold a message: reactions, reply, copy, edit and delete. Options depend on your rights.","Nachricht gedrückt halten: Reaktionen, Antworten, Kopieren, Ändern, Löschen. Je nach Ihren Rechten.","Задръжте съобщение: реакции, отговор, копиране, редакция и изтриване. Зависи от правата ви.","اضغط مطولًا على الرسالة: تفاعلات ورد ونسخ وتعديل وحذف، حسب صلاحياتك."],"Что делает кнопка «↓»?":["Що робить кнопка «↓»?","What does the “↓” button do?","Was macht die Taste „↓“?","Какво прави бутонът „↓“?","ما وظيفة الزر «↓»؟"],"Возвращает к последним сообщениям общего чата и показывает число новых.":["Повертає до останніх повідомлень загального чату та показує кількість нових.","Jumps to the latest messages in the general chat and shows how many are new.","Springt zu den neuesten Nachrichten im Gruppenchat und zeigt die Anzahl neuer.","Връща към последните съобщения в общия чат и показва броя на новите.","ينقلك إلى أحدث رسائل الدردشة العامة ويعرض عدد الجديدة."],"Как повторить анимацию новой рамки?":["Як повторити анімацію нової рамки?","How do I replay the new frame animation?","Wie spiele ich die Rahmen-Animation erneut ab?","Как да пусна отново анимацията на рамката?","كيف أعيد حركة الإطار الجديد؟"],"Нажмите на рамку в карточке в чате. «Поздравить» подставит текст, отправьте его сами.":["Натисніть на рамку в картці в чаті. «Привітати» підставить текст, надішліть його самі.","Tap the frame on the card in chat. “Congratulate” fills in the text; you send it.","Tippen Sie auf den Rahmen in der Chatkarte. „Gratulieren“ fügt Text ein, Sie senden ihn.","Докоснете рамката в картата в чата. „Поздрави“ попълва текст, изпратете го сами.","اضغط على الإطار في البطاقة. زر التهنئة يكتب النص وأنت ترسله."],"Почему нет вибрации при зажатии?":["Чому немає вібрації при утриманні?","Why is there no vibration on long press?","Warum vibriert es beim Halten nicht?","Защо няма вибрация при задържане?","لماذا لا يهتز الهاتف عند الضغط المطول؟"],"На iPhone браузер не даёт вибрацию. На Android проверьте настройки вибрации телефона.":["На iPhone браузер не дає вібрацію. На Android перевірте налаштування вібрації телефону.","The iPhone browser does not allow vibration. On Android, check your vibration settings.","Der iPhone-Browser erlaubt keine Vibration. Bei Android die Vibrationseinstellungen prüfen.","Браузърът на iPhone не позволява вибрация. На Android проверете настройките.","متصفح iPhone لا يسمح بالاهتزاز. في Android تحقق من إعدادات الاهتزاز."],"Что значат красные числа?":["Що означають червоні числа?","What do the red numbers mean?","Was bedeuten die roten Zahlen?","Какво означават червените числа?","ماذا تعني الأرقام الحمراء؟"],"Это непрочитанное. Если больше 99, показывается «99+».":["Це непрочитане. Якщо більше 99, показується «99+».","Unread items. Anything over 99 shows as “99+”.","Ungelesenes. Über 99 wird als „99+“ angezeigt.","Непрочетени. Над 99 се показва „99+“.","عناصر غير مقروءة. ما يزيد على 99 يظهر «99+»."],"Участники":["Учасники","Members","Mitglieder","Участници","الأعضاء"],"Личные":["Особисті","Direct","Privat","Лични","الخاصة"]})){L[k]??=v.slice(0,2);X[k]??=v.slice(2)}
+document.querySelectorAll('#framesTitle,#faqList .i18n,.tabs button,nav button .nav-label,form button.main,header small,#avaText,#passwordLabel,input[placeholder],textarea[placeholder]').forEach(e=>{const a=e.placeholder?'placeholder':'textContent';statics.push([e,a,e[a]])});
 const translate=()=>{statics.forEach(([e,a,k])=>e[a]=t(k));document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';themeLabel()};
 $('#lang').value=lang;translate();
 const shrink=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{let max=1000,q=.75,out;const c=document.createElement('canvas');do{const k=Math.min(1,max/Math.max(i.width,i.height));c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);max*=.8}while(out.length>390000);URL.revokeObjectURL(u);ok(out)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('Не удалось прочитать изображение'))};i.src=u});
@@ -3478,6 +3481,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshApp
 refreshApp();timer=setInterval(refreshApp,5000);
 }
 </script>
+
 <script>
 (()=>{
   const lockPortrait=()=>{
@@ -5433,12 +5437,12 @@ function show(card,title,nick,done){
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const color=card.style.getPropertyValue('--aw');
   const o=mk('div','awx'),cv=mk('canvas'),box=mk('div','awx-box'),hero=mk('div','awx-hero');
-  o.style.setProperty('--aw',color);o.setAttribute('role','dialog');o.setAttribute('aria-label','Новая рамка: '+title);
+  o.style.setProperty('--aw',color);o.setAttribute('role','dialog');o.setAttribute('aria-label',tx('Новая рамка')+': '+title);
   const slam=mk('div','awx-slam');slam.append(card.querySelector('.ava').cloneNode(true));
   hero.append(mk('span','awx-rays'),mk('span','awx-ring'),mk('span','awx-ring two'),slam);
   const name=mk('h2','awx-name');Array.from(title).forEach((c,i)=>{const l=mk('span','',c===' '?'\u00a0':c);l.style.animationDelay=1250+i*45+'ms';name.append(l)});
-  const hail=mk('button','awx-hail','🎉 Поздравить'),close=mk('button','awx-close','Закрыть');hail.type=close.type='button';
-  box.append(mk('p','awx-kicker','Новая рамка'),hero,name,mk('p','awx-nick',nick));
+  const hail=mk('button','awx-hail',tx('🎉 Поздравить')),close=mk('button','awx-close',tx('Закрыть'));hail.type=close.type='button';
+  box.append(mk('p','awx-kicker',tx('Новая рамка')),hero,name,mk('p','awx-nick',nick));
   for(const c of ['em','.aw-next']){const x=card.querySelector(c);if(x)box.append(mk('p',c==='em'?'awx-why':'awx-goal',x.textContent))}
   box.append(hail,close);o.append(cv,mk('span','awx-flash'),box);document.body.append(o);
   let raf=0;
@@ -5469,8 +5473,8 @@ function show(card,title,nick,done){
 function ceremony(a,card,ava,nick){
   const id=a.closest('.msg')?.dataset.id||nick,title=card.querySelector('strong').textContent;
   const stage=mk('div','aw-stage');ava.before(stage);stage.append(ava);
-  const hail=mk('button','aw-hail','🎉 Поздравить');hail.type='button';
-  hail.onclick=()=>{const i=document.querySelector('#cf [name=body]');if(!i)return;const text='@'+nick+' поздравляю с новой рамкой! 🎉';if(!i.value.includes(text))i.value=(i.value?i.value+' ':'')+text;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};
+  const hail=mk('button','aw-hail',tx('🎉 Поздравить'));hail.type='button';
+  hail.onclick=()=>{const i=document.querySelector('#cf [name=body]');if(!i)return;const text='@'+nick+' '+tx('поздравляю с новой рамкой! 🎉');if(!i.value.includes(text))i.value=(i.value?i.value+' ':'')+text;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};
   card.append(hail);
   stage.onclick=()=>show(card,title,nick);
   const read=()=>{try{return JSON.parse(localStorage.getItem('awShow'))||[]}catch(e){return[]}};
@@ -5488,10 +5492,10 @@ function dress(a){
   const card=mk('div','award'),ava=mk('div','ava f-'+f[0]);card.style.setProperty('--aw',f[1]);
   const photo=[...document.querySelectorAll('#log .msg:not(.system)')].find(r=>r.querySelector('.who')?.textContent.includes(nick))?.querySelector('.ava img');
   ava.append(photo?photo.cloneNode():mk('span','',Array.from(nick)[0].toUpperCase()));
-  card.append(mk('small','','Новая рамка'),ava,mk('strong','',title),mk('span','aw-nick',nick));
-  if(f[2])card.append(mk('em','',f[2]));
+  card.append(mk('small','',tx('Новая рамка')),ava,mk('strong','',tx(title)),mk('span','aw-nick',nick));
+  if(f[2])card.append(mk('em','',tx(f[2])));
   const track=[['Искра','Серебряный знак','Золотая корона','Королевская печать','Легенда союза'],['Неоновый импульс','Призма','Северное сияние'],['Ледяной боец','Гроза событий','Титан союза']].find(x=>x.includes(title));
-  if(track){const next=track[track.indexOf(title)+1];card.append(mk('span','aw-next',next?'Следующая цель: «'+next+'», '+F[next][2].replace(/^Участие в/,'участие в'):'Это высшая рамка на этом пути 👑'))}
+  if(track){const next=track[track.indexOf(title)+1];card.append(mk('span','aw-next',next?tx('Следующая цель')+': «'+tx(next)+'», '+tx(F[next][2]):tx('Это высшая рамка на этом пути 👑')))}
   if(node.nodeType===1)node.classList.add('award-src');else{const s=mk('span','award-src',node.textContent);node.replaceWith(s)}
   a.prepend(card);a.closest('.msg')?.classList.add('has-award');
   ceremony(a,card,ava,nick);
@@ -5521,7 +5525,7 @@ const f=document.getElementById('nf'),cancel=document.getElementById('newsCancel
 const b=document.createElement('button');b.type='button';b.id='nfToggle';document.getElementById('newsList').before(b);b.after(f);
 const vs=document.getElementById('vsPanel');
 let open=false;
-const paint=()=>{f.classList.toggle('open',open);b.textContent=open?'✕ Свернуть':'＋ Написать новость';b.hidden=f.hidden||(vs&&!vs.hidden)};
+const paint=()=>{f.classList.toggle('open',open);b.textContent=tx(open?'✕ Свернуть':'＋ Написать новость');b.hidden=f.hidden||(vs&&!vs.hidden)};
 b.onclick=()=>{open=!open;paint()};
 f.addEventListener('reset',()=>{open=false;paint()});
 if(cancel)new MutationObserver(()=>{if(!cancel.hidden){open=true;paint();f.scrollIntoView({block:'nearest'})}}).observe(cancel,{attributes:true,attributeFilter:['hidden']});
@@ -5633,9 +5637,10 @@ function compactMenu(card,overlay,reply){
   answer.onclick=()=>{overlay.remove();reply()};
   const short={'Копировать сообщение':'Копия','Редактировать':'Изменить','Удалить сообщение':'Удалить'};
   card.querySelector(':scope>strong').after(row);
+  for(const e of card.querySelectorAll(':scope>strong,:scope>button'))e.textContent=tx(e.textContent);
   for(const b of [answer,...actions]){
     const [icon,label]=b.textContent.split('  '),i=document.createElement('span'),t=document.createElement('small');
-    i.textContent=icon;t.textContent=short[label]||label;b.setAttribute('aria-label',label);b.replaceChildren(i,t);row.append(b);
+    i.textContent=icon;t.textContent=tx(short[label]||label);b.setAttribute('aria-label',label);b.replaceChildren(i,t);row.append(b);
   }
 }
 </script>
@@ -5644,5 +5649,12 @@ function compactMenu(card,overlay,reply){
 .chat-message-menu-card .menu-row>button.menu-row>button,.chat-message-menu-card.chat-message-menu-card .menu-row>button{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:4px;min-width:0!important;width:auto!important;margin:0!important;padding:8px 2px!important;text-align:center!important}
 .menu-row>button span{font-size:20px;line-height:1}
 .menu-row>button small{font-size:11px;color:inherit!important;white-space:nowrap}
+</style>
+<style>
+:root:root #news#news#news :is(#vsPanel#vsPanel,#vsList#vsList,#vsEditor#vsEditor){background:transparent!important;background-image:none!important;border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#news#news#news :is(#vsPanel,#vsList,#vsEditor)::before,#news#news#news :is(#vsPanel,#vsList,#vsEditor)::after{display:none!important}
+#news#news#news #vsEditor{padding:0!important}
+#syndicate-bottom-nav#syndicate-bottom-nav .nav-item{padding-left:0!important;padding-right:0!important;min-width:0!important}
+#syndicate-bottom-nav#syndicate-bottom-nav .nav-label{font-size:clamp(8px,2.4vw,10px)!important;letter-spacing:-.02em;text-overflow:clip!important}
 </style>
 </body></html>
