@@ -758,7 +758,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
       card.append(remove);
     }
     card.append(cancel);overlay.append(card);
-    compactMenu(card,overlay,()=>{setReply({nick:m.nick,text:only?'📷':body});$('#cf [name=body]').focus()});
+    compactMenu(card,overlay,()=>{const replyText=m.img&&body==='📷'?'📷':body;setReply({nick:m.nick,text:replyText});const input=$('#cf [name=body]');if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length)}});
     overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
     document.addEventListener('keydown',function onKey(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',onKey)}},{once:true});
     document.body.append(overlay);
@@ -806,14 +806,14 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
       if(system||!e.touches.length)return;
       const c=e.touches[0],dx=c.clientX-x0,dy=c.clientY-y0;
       if(Math.abs(dx)>18||Math.abs(dy)>18)clearHold();
-      if(!swiping&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.2)swiping=true;
+      if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;
       if(swiping){if(e.cancelable)e.preventDefault();dragX=Math.max(-48,Math.min(48,dx*.85));row.style.transform='translateX('+dragX+'px)'}
     };
     row.ontouchend=e=>{
       clearHold();if(system)return;
       if(longPressed){resetSwipe();return}
       const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;
-      if(swiping&&Math.abs(dx)>42&&Math.abs(dy)<60){setReply({nick:m.nick,text:only?'📷':body});const input=$('#cf [name=body]');if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length)}}
+      if(swiping&&Math.abs(dx)>55&&Math.abs(dy)<55){setReply({nick:m.nick,text:only?'📷':body});const input=$('#cf [name=body]');if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length)}}
       resetSwipe();
     };
     row.ontouchcancel=resetSwipe;
