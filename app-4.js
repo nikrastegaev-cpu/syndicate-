@@ -1371,6 +1371,7 @@ $('#pfPhoto [name=photo]').addEventListener('change',e=>{const input=e.target,fi
 const DM_TEST_BOT='Тест-бот';
 let dmWith=null,dmSeen='',unread={},dmReady=false,lastIn=null,listSeen='',dmHoldInProgress=false,dmReply=null,dmContactsOpen=false;
 let dmListCache=null;
+const dmPendingByTarget=Object.create(null);
 const dmTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
 paintDm=()=>{const n=dmTotal(),label=t('Личные');
   if(n)$('#dmTab').dataset.n=n>99?'99+':n;else delete $('#dmTab').dataset.n;
@@ -1569,6 +1570,7 @@ const dmPoll=async(body)=>{
   }
   if(!same||(!body&&[...box.querySelectorAll('audio,video')].some(x=>!x.paused)))return;
   if(dmHoldInProgress)return;
+  if(dmPendingByTarget[w])return;
   const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
   const firstRender=!box.dataset.ready;
   const wasAtBottom=firstRender||box.scrollHeight-box.scrollTop-box.clientHeight<60;
@@ -1903,6 +1905,7 @@ const openDmTarget=(target,title,group)=>{
     if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
     const outgoing=String(text||'').slice(0,500);
     const box=$('#dmLog');
+    dmPendingByTarget[target]=(dmPendingByTarget[target]||0)+1;
     let pendingRow=null;
     // Render immediately; the database request confirms persistence in the background.
     if(box&&dmWith===target){
@@ -1920,6 +1923,7 @@ const openDmTarget=(target,title,group)=>{
     }
     try{
       const result=await dmCall(outgoing,target);
+      dmPendingByTarget[target]=Math.max(0,(dmPendingByTarget[target]||1)-1);
       pendingRow?.remove();
       const messageId=(result?.list||[]).find(m=>m.mine)?.id;
       dmSeen='';
@@ -1940,7 +1944,9 @@ const openDmTarget=(target,title,group)=>{
       }
       return result;
     }catch(error){
+      dmPendingByTarget[target]=Math.max(0,(dmPendingByTarget[target]||1)-1);
       pendingRow?.remove();
+      dmPoll().catch(()=>{});
       throw error;
     }
   };
