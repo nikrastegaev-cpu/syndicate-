@@ -27,7 +27,16 @@ $('style',document.head,`
 #gz .card{width:54px;height:80px;margin:0;padding:6px;border-radius:9px;border:0;background:#f7f7f4;color:#151a22;font-size:19px;line-height:1.25}
 #gz .card.r{color:#c9283e}#gz .pair{display:flex;flex-direction:column}#gz .pair .card+.card{margin:-52px 0 0 14px;box-shadow:0 0 8px #0009}`);
 const open=$('button',null,'Игры');open.id='gzb';open.type='button';
-const home=document.getElementById('profileHome');home&&home.prepend(open);
+const home=document.getElementById('profileHome');home&&(document.getElementById('pf')?.after(open)??home.append(open));
+const row=document.getElementById('profileNickRow'),cam=document.getElementById('phBtn');
+if(row&&cam){row.prepend(cam);$('style',document.head,`
+#profile#profile #profileNickRow{display:flex;justify-content:center;align-items:center;gap:12px}
+#profile#profile #profileNickRow::before{content:none}
+#profile#profile #profileNickRow #phBtn,#profile#profile #profileNickRow .nick-edit{position:static!important;transform:none!important;flex:0 0 40px;display:grid;place-items:center;width:40px!important;height:40px!important;min-height:0!important;margin:0!important;padding:0!important;border-radius:50%;border:1px solid #353d4d;background:#212836;color:#f2f4f8;box-shadow:none}
+#profile#profile #profileNickRow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+#profile#profile #profileNickRow #editNick{font-size:0!important}
+#profile#profile #profileNickRow #editNick svg{display:block}`);
+ const pen=document.getElementById('editNick');pen.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>'}
 const root=$('div',document.body);root.id='gz';const box=$('div',root,null,'w');
 let ch,timer;
 const stop=()=>{clearInterval(timer);if(ch){db.removeChannel(ch);ch=null}};
@@ -35,7 +44,7 @@ const screen=t=>{box.textContent='';$('h2',box,t)};
 const btn=(t,f,p=box,c)=>{const b=$('button',p,t,c);b.type='button';b.onclick=f;return b};
 const link=(t,h,c)=>{const a=$('a',box,t,c);a.href=h;return a};
 function menu(){stop();screen('Игры');
- btn('Дурак по сети',lobby);btn('Вернуться в чат',()=>{stop();root.style.display='none'})}
+ btn('Дурак по сети',lobby);if(!android)btn('Настроить запуск игры',setup);btn('Вернуться в чат',()=>{stop();root.style.display='none'})}
 function lobby(){stop();screen('Дурак');btn('Создать стол',host);
  const i=$('input',box);i.placeholder='Код стола';i.inputMode='numeric';i.maxLength=6;
  btn('Сесть за стол',()=>{if(/^\d{6}$/.test(i.value))join(i.value)});btn('Назад',menu)}
@@ -75,7 +84,8 @@ function setup(){stop();root.style.display='block';screen('Настройка з
  link('1. Добавить команду','https://www.icloud.com/shortcuts/e59f4e70539749f9b9dcad53a5286cc5','b').target='_blank';
  link('2. Запустить игру',RUN,'b main').onclick=()=>{try{localStorage.setItem('gz_ts','1')}catch{}root.style.display='none'};
  btn('Закрыть',()=>{root.style.display='none'})}
-if(!android){tsb.onclick=e=>{if(!ready()){e.preventDefault();setup()}};const r=$('a',wrap,'Игра не запускается? Настроить заново');r.id='tsr';r.href='#';r.onclick=e=>{e.preventDefault();setup()}}
-document.getElementById('home')?.prepend(wrap);
+if(!android)tsb.onclick=e=>{if(!ready()){e.preventDefault();setup()}};
+$('style',document.head,`#home #hNews{display:none!important}#home #tsb{margin:12px 0;padding:19px}`);
+document.getElementById('hNews')?.before(wrap);
 open.onclick=()=>{root.style.display='block';menu()};
 })();
