@@ -2633,9 +2633,16 @@ const openMemberProfile=async nick=>{
       meta.textContent=(p.rank===5?'👑 Глава союза':p.rank===4?'🛡️ Руководство':'Участник')+' · '+(p.online?'● В сети':'Не в сети');
       if(!p.online)meta.append(seenEl(p.nick));
       // Повысить и понизить: только для главы, в карточке участника
-      card.querySelector('.rank-actions')?.remove();
+      card.querySelectorAll('.rank-actions').forEach(x=>x.remove());
       const rank=memberRank(data0,p.nick,p)??1,rankBar=rank<5&&rankCell(data0,el('span'),{nick:p.nick},rank).querySelector('.rank-actions');
       if(rankBar){rankBar.onDone=()=>openMemberProfile(p.nick);card.insertBefore(rankBar,actions)}
+      if(data0.owner===true&&!own&&p.nick!=='VS'){
+        const box=el('div');box.className='rank-actions owner-actions';
+        const add=(text,cls,action,question)=>{const b=el('button',t(text));b.type='button';b.className=cls;
+          b.onclick=()=>{if(!confirm(question))return;b.disabled=true;api(action,{id:p.nick}).then(()=>closeOverlay()).catch(e=>{b.disabled=false;say('Не получилось: '+(e?.message||e))})};box.append(b)};
+        add('Передать главу','up','transfer','Передать главу игроку «'+p.nick+'»? Вы перестанете быть главой.');
+        if(!(data0.members||[]).find(m=>m.nick===p.nick)?.admin)add('Исключить','down','kick','Исключить игрока «'+p.nick+'»? Его профиль, сообщения, переписки, реакции, лайки, фото и остальные данные будут удалены без возможности восстановления.');
+        card.insertBefore(box,actions)}
       likes.textContent='❤️  '+p.likes+' лайков';
       likes.disabled=own||data.remaining<=0;
       likes.onclick=async()=>{
@@ -6062,6 +6069,7 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j,*) body button.bell>.ic{margin:0!important}
 </style>
 <script>if(/iPad|iPhone|iPod/.test(navigator.userAgent))document.documentElement.classList.add('ios-device')</script>
 <style id="hq-and-chat-tabs">
+#adm#adm #members,#adm#adm #hqSearch,#adm#adm h3.hq-title:not(#hqInvite){display:none!important}
 #chat#chat#chat>.tabs #chatTab{display:none!important}
 #chat#chat#chat>.tabs{display:flex}
 #chat#chat#chat>.tabs button{flex:1}
