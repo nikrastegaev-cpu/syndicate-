@@ -5545,21 +5545,19 @@ nav [data-n]{position:relative}
 #dmTab[data-n]::after{content:attr(data-n);margin-left:4px}
 .chat-anchor{position:relative;height:0;flex:0 0 0;z-index:5}
 .chat-anchor button{position:absolute;right:6px;min-width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--surface2,#1b232e);color:var(--text,#fff);font-size:17px}
-.chat-anchor [hidden],#chatFind[hidden],#log .find-miss{display:none!important}
-#chatFind{width:100%;box-sizing:border-box;margin:4px 0;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface2,#1b232e);color:var(--text,#fff);font-size:16px}
+.chat-anchor [hidden]{display:none!important}
 #chatDown{bottom:8px}
 #chatDown[data-new]::after{content:attr(data-new);margin-left:6px;font-size:12px;font-weight:900;color:#e5484d}
 </style>
 <script>
-/* Чат: поиск по загруженным сообщениям и кнопка «вниз» */
+/* Чат: кнопка «вниз» с числом новых */
 (()=>{
 const log=document.getElementById('log');if(!log)return;
 const make=(tag,props)=>Object.assign(document.createElement(tag),props);
-const input=make('input',{id:'chatFind',type:'search',hidden:true,placeholder:'Поиск по сообщениям'});
-const top=make('div',{className:'chat-anchor'}),bottom=make('div',{className:'chat-anchor'});
-const find=make('button',{type:'button',textContent:'🔍'}),down=make('button',{type:'button',id:'chatDown',textContent:'↓',hidden:true});
-find.style.top='4px';find.setAttribute('aria-label','Поиск по сообщениям');down.setAttribute('aria-label','Вниз, к новым сообщениям');
-top.append(find);bottom.append(down);log.before(input,top);log.after(bottom);
+const bottom=make('div',{className:'chat-anchor'});
+const down=make('button',{type:'button',id:'chatDown',textContent:'↓',hidden:true});
+down.setAttribute('aria-label','Вниз, к новым сообщениям');
+bottom.append(down);log.after(bottom);
 let seen=0;
 const msgs=()=>[...log.querySelectorAll('.msg[data-id]')];
 const atEnd=()=>log.scrollHeight-log.scrollTop-log.clientHeight<60;
@@ -5571,16 +5569,9 @@ const update=()=>{
   down.hidden=end;
   if(n)down.dataset.new=n>99?'99+':n;else delete down.dataset.new;
 };
-const filter=()=>{
-  const q=input.value.trim().toLowerCase();
-  for(const m of msgs())m.classList.toggle('find-miss',!!q&&!m.textContent.toLowerCase().includes(q));
-  for(const d of log.querySelectorAll('.day'))d.classList.toggle('find-miss',!!q);
-};
-find.onclick=()=>{input.hidden=!input.hidden;find.textContent=input.hidden?'🔍':'✕';if(input.hidden)input.value='';else input.focus();filter();update()};
-input.oninput=()=>{filter();update()};
 down.onclick=()=>{log.scrollTop=log.scrollHeight;update()};
 log.addEventListener('scroll',update,{passive:true});
-new MutationObserver(()=>{filter();update()}).observe(log,{childList:true});
+new MutationObserver(update).observe(log,{childList:true});
 })();
 </script>
 <style>
