@@ -1800,7 +1800,14 @@ const createGroup=box=>{
 };
 const dmPoll=async(body)=>{
   syncDmPresence();
-  const w=body||!document.hidden?dmWith:null,d=await dmCall(body,w),before=unread,had=dmTotal();
+  const w=body||!document.hidden?dmWith:null;
+  let d;
+  try{d=await dmCall(body,w)}catch(error){
+    // Собеседник мог быть удалён или переименован: закрываем устаревший диалог и возвращаем список.
+    if(error?.message!=='nobody'||!w||body)throw error;
+    dmWith=null;syncDmPresence();d=await dmCall(null,null);
+  }
+  const before=unread,had=dmTotal();
   if(!w&&Array.isArray(d.conversations))dmListCache=d;
   unread={...(d.unread||{})};
   if(!w&&d.groups)for(const g of d.groups)unread[g.id]=+g.unread||0;
