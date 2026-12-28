@@ -2003,7 +2003,27 @@ const dmPoll=async(body)=>{
           catch(_){const area=el('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(ok){close();status.textContent='Сообщение скопировано'}else status.textContent='Не удалось скопировать сообщение'}
         });
         const canEdit=mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&!m.body.startsWith('data:');
-        if(canEdit)addAction('✎  Редактировать',()=>{close();editingMessage={id:Number(m.id),prefix:quoteHead};dmReply=null;replyBar.hidden=true;editBar.hidden=false;status.textContent='';i.value=String(m.body||'');b.textContent='✓';i.focus();i.setSelectionRange(i.value.length,i.value.length)});
+        if(canEdit){
+          const editButton=addAction('✎  Редактировать',()=>{
+            try{
+              close();
+              editingMessage={id:Number(m.id),prefix:quoteHead};
+              dmReply=null;
+              replyBar.hidden=true;
+              emojiPicker.hidden=true;
+              status.textContent='';
+              i.value=String(m.body||'');
+              b.textContent='✓';
+              editBar.hidden=false;
+              editLabel.textContent='Редактирование сообщения';
+              f.classList.add('dm-editing');
+              requestAnimationFrame(()=>{try{f.scrollIntoView({block:'nearest',behavior:'smooth'});i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(_){i.focus()}});
+            }catch(error){
+              status.textContent='Не удалось открыть редактор: '+(error?.message||error);
+            }
+          });
+          editButton.addEventListener('click',()=>{if(!editingMessage)status.textContent='Не удалось открыть редактор. Попробуйте ещё раз.'});
+        }
         if(mine)addAction('⌫  Удалить сообщение',async e=>{
           const button=e.currentTarget;if(!confirm('Удалить это сообщение?'))return;button.disabled=true;
           try{const{error}=await db.rpc('dm_message_delete',{p_code:code,p_with:w,p_message:Number(m.id)});if(error)throw error;close();dmSeen='';await dmPoll()}
