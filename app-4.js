@@ -380,13 +380,13 @@ const paste=()=>{const i=el('input');i.placeholder=t('Вставьте ссыл�
 const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main');
   const f=el('form'),n=el('input'),p=el('input'),remember=el('input'),rememberLabel=el('label'),b=el('button',t('Войти'));
   n.placeholder=t('Игровой ID');n.required=true;n.maxLength=40;n.autocomplete='username';
-  p.type='password';p.placeholder=t('Пароль');p.required=true;p.autocomplete='current-password';
+  p.type='password';p.placeholder='Пароль (тестовый аккаунт — без пароля)';p.required=false;p.autocomplete='current-password';
   remember.type='checkbox';remember.checked=true;rememberLabel.className='remember-row';rememberLabel.append(remember,el('span',t('Запомнить меня')));
   b.className='main';f.append(n,p,rememberLabel,b);
   let remembered={};try{remembered=JSON.parse(localStorage.getItem('lastAccount')||'{}')}catch(_){}
   if(remembered.gameId){const quick=el('button',`Войти как ${remembered.nick||remembered.gameId}?`);quick.type='button';quick.className='secondary';quick.onclick=()=>{n.value=remembered.gameId;p.focus()};f.append(quick)}
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;try{
-    const{data,error}=await supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS).rpc('login_camp',{p_game_id:n.value.trim(),p_password:p.value});
+    const{data,error}=await supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS).rpc('login_camp',{p_game_id:n.value.trim(),p_password:p.value||''});
     if(error)throw error;
     if(data?.ok&&data.code){if(remember.checked)localStorage.setItem('lastLoginId',n.value.trim());persistAuth(data.code,remember.checked);location.hash=data.code;return}
     say(t(data?.error==='login_locked'?'Слишком много попыток. Попробуйте через 15 минут.':'Неверный игровой ID или пароль.'));
