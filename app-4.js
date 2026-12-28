@@ -774,6 +774,38 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
       }
     };
     card.append(copy);
+    const openForward=message=>{
+      const payload=String(message||'').trim();if(!payload){say('Это сообщение нельзя переслать');return}
+      const layer=el('div'),sheet=el('div');layer.className='chat-message-menu';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');
+      sheet.className='chat-message-menu-card chat-forward-card';sheet.append(el('strong','Переслать сообщение'));
+      const preview=el('div',payload.slice(0,180));preview.className='chat-forward-preview';sheet.append(preview);
+      const search=el('input');search.type='search';search.className='chat-forward-search';search.placeholder='Найти участника…';search.autocomplete='off';sheet.append(search);
+      const list=el('div');list.className='chat-forward-list';sheet.append(list);
+      const contacts=[...new Map((d.people||[]).filter(p=>p&&p.nick&&p.nick!==d.nick&&p.nick!=='VS'&&p.nick!=='🏆 СИСТЕМА').map(p=>[p.nick,p])).values()];
+      const done=()=>layer.remove();
+      const paint=()=>{
+        const q=search.value.trim().toLocaleLowerCase();list.replaceChildren();
+        const found=contacts.filter(p=>String(p.nick).toLocaleLowerCase().includes(q));
+        if(!found.length){list.append(el('div','Участники не найдены.'));return}
+        for(const person of found){
+          const target=el('button',person.nick);target.type='button';target.className='chat-forward-recipient';
+          target.onclick=async()=>{target.disabled=true;try{const{error}=await db.rpc('dm',{p_code:code,p_with:person.nick,p_body:payload});if(error)throw error;done();say('Переслано: '+person.nick)}catch(err){target.disabled=false;say('Не удалось переслать: '+(err?.message||err))}};
+          list.append(target);
+        }
+      };
+      search.addEventListener('input',paint);paint();
+      const cancel=el('button','Отмена');cancel.type='button';cancel.className='chat-forward-cancel';cancel.onclick=done;sheet.append(cancel);
+      layer.addEventListener('click',e=>{if(e.target===layer)done()});
+      document.addEventListener('keydown',function onKey(e){if(e.key==='Escape'){done();document.removeEventListener('keydown',onKey)}},{once:true});
+      layer.append(sheet);document.body.append(layer);search.focus();
+    };
+    const forward=el('button','↗  Переслать сообщение');forward.type='button';forward.className='chat-message-menu-action';
+    forward.onclick=()=>{close();openForward(m.img||m.body||body)};card.append(forward);
+    if(admin){
+      const pin=el('button',(m.pinned?'📌  Открепить сообщение':'📌  Закрепить сообщение'));pin.type='button';pin.className='chat-message-menu-action';
+      pin.onclick=async()=>{pin.disabled=true;close();try{await api('pin',{id:Number(m.id)});say(m.pinned?'Сообщение откреплено':'Сообщение закреплено')}catch(err){say('Не удалось изменить закрепление: '+(err?.message||err))}};
+      card.append(pin);
+    }
     const cancel=el('button','Отмена');cancel.type='button';cancel.onclick=close;
     if(canEdit){
       const edit=el('button','✎  Редактировать');edit.type='button';edit.className='chat-message-menu-action';
@@ -1717,10 +1749,26 @@ const dmCall=async(body,w)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_
     paintPin(box);
   };
   const forwardDm=text=>{
-    const overlay=el('div'),card=el('div');overlay.className='chat-message-menu';card.className='chat-message-menu-card';card.append(el('strong','Переслать'));
-    for(const c of dmListCache?.conversations||[]){const nick=c.nick||c.with;if(!nick)continue;const x=el('button',nick);x.type='button';
-      x.onclick=async()=>{overlay.remove();try{await dmCall(text,nick);say('Переслано: '+nick)}catch(e){say('Не удалось переслать: '+e.message)}};card.append(x)}
-    overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};overlay.append(card);document.body.append(overlay);
+    const overlay=el('div'),card=el('div');overlay.className='chat-message-menu';card.className='chat-message-menu-card chat-forward-card';
+    card.append(el('strong','Переслать сообщение'));
+    const preview=el('div',String(text||'Вложение').slice(0,180));preview.className='chat-forward-preview';card.append(preview);
+    const search=el('input');search.type='search';search.className='chat-forward-search';search.placeholder='Найти получателя…';search.autocomplete='off';card.append(search);
+    const list=el('div');list.className='chat-forward-list';card.append(list);
+    const contacts=[...new Map((dmListCache?.conversations||[]).map(c=>{const nick=c.nick||c.with;return[nick,{nick}]}).filter(x=>x[0])).values()];
+    const close=()=>overlay.remove();
+    const paint=()=>{
+      const q=search.value.trim().toLocaleLowerCase();list.replaceChildren();
+      const found=contacts.filter(c=>c.nick.toLocaleLowerCase().includes(q));
+      if(!found.length){list.append(el('div','Нет подходящих диалогов.'));return}
+      for(const c of found){const b=el('button',c.nick);b.type='button';b.className='chat-forward-recipient';
+        b.onclick=async()=>{b.disabled=true;try{await dmCall(text,c.nick);close();say('Переслано: '+c.nick)}catch(e){b.disabled=false;say('Не удалось переслать: '+(e?.message||e))}};
+        list.append(b)}
+    };
+    search.addEventListener('input',paint);paint();
+    const cancel=el('button','Отмена');cancel.type='button';cancel.className='chat-forward-cancel';cancel.onclick=close;card.append(cancel);
+    overlay.onclick=e=>{if(e.target===overlay)close()};
+    document.addEventListener('keydown',function onKey(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',onKey)}},{once:true});
+    overlay.append(card);document.body.append(overlay);search.focus();
   };
   let typingSent=0,typingFrom=null,typingTimer=0;
   const listenTyping=()=>{
