@@ -702,7 +702,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
   notify(d);
   countUnread(d);
   const pinned=d.pinned||d.chat.find(m=>m.pinned);const pinBox=$('#pinnedNotice');if(pinBox){const expanded=pinBox.dataset.pinId===String(pinned?.id)&&pinBox.dataset.expanded==='1';pinBox.hidden=!pinned;pinBox.replaceChildren();if(pinned){pinBox.dataset.pinId=String(pinned.id);pinBox.dataset.expanded=expanded?'1':'0';const weekday=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',weekday:'long'}).format(new Date());const dayName=weekday.charAt(0).toUpperCase()+weekday.slice(1);const head=el('button','Сегодня · VS · '+dayName);head.type='button';head.className='pin-head';const arrow=el('span',expanded?'Свернуть':'Развернуть');arrow.className='pin-arrow';head.append(arrow);head.onclick=()=>{pinBox.dataset.expanded=pinBox.dataset.expanded==='1'?'0':'1';const body=pinBox.querySelector('.pin-body');if(body)body.hidden=pinBox.dataset.expanded!=='1';arrow.textContent=pinBox.dataset.expanded==='1'?'Свернуть':'Развернуть'};const body=el('div');body.className='pin-body';body.hidden=!expanded;body.append(el('div',pinned.body||''),el('small',pinned.nick+' · '+when(pinned.created_at)));if(d.admin){const actions=el('div');actions.className='pin-actions';const unpin=el('button','Открепить');unpin.type='button';unpin.className='pin-unpin';unpin.onclick=()=>{if(confirm('Открепить сообщение?'))api('pin',{id:pinned.id})};actions.append(unpin);body.append(actions)}pinBox.append(head,body)}}
-  const preserveChatPlayback=[...document.querySelectorAll('#log audio,#log video')].some(x=>!x.paused);
+  const preserveChatPlayback=[...document.querySelectorAll('#log audio:not(.sticker),#log video:not(.sticker)')].some(x=>!x.paused);
   const state=JSON.stringify({...d,code:0});if(state===seen)return;seen=state;
   const admin=!!(d.admin||d.owner);
   const hqAccess=d.owner===true||memberRank(d,d.nick,(d.people||[]).find(p=>p.nick===d.nick))>=4;
@@ -2012,7 +2012,7 @@ const dmPoll=async(body)=>{
       const byMessage={};for(const r of reactions||[])(byMessage[r.message_id]??=[]).push(r);
       for(const m of list)m.reactions=byMessage[m.id]||[];
       const current=$('#dmLog');
-      if(dmWith===w&&current&&!document.hidden&&!([...current.querySelectorAll('audio,video')].some(x=>!x.paused))){
+      if(dmWith===w&&current&&!document.hidden&&!([...current.querySelectorAll('audio:not(.sticker),video:not(.sticker)')].some(x=>!x.paused))){
         for(const m of list){
           const row=current.querySelector('.msg[data-id="'+Number(m.id)+'"]');
           const article=row?.querySelector('article'),bar=article?.querySelector('.msg-footer > .rc'),pick=article?.querySelector('.rp');
@@ -2051,7 +2051,7 @@ const dmPoll=async(body)=>{
     }
     return
   }
-  if(!same||(!body&&[...box.querySelectorAll('audio,video')].some(x=>!x.paused)))return;
+  if(!same||(!body&&[...box.querySelectorAll('audio:not(.sticker),video:not(.sticker)')].some(x=>!x.paused)))return;
   if(dmHoldInProgress)return;
   if(dmPendingByTarget[w])return;
   listenTyping();
@@ -2683,14 +2683,14 @@ if(!group&&title!=='VS'){
   vx.onclick=()=>{if(voiceRecorder?.state==='recording'){voiceLocked=false;voiceCancelRequested=true;voiceRecorder.stop()}else sendVoice()};
   let pushNoticeTimer=0;
   const pushNotice=value=>{console.debug(value);return;status.textContent=value;const notice=++pushNoticeTimer;setTimeout(()=>{if(notice===pushNoticeTimer&&status.textContent===value)status.textContent=''},1000)};
-  const send=async text=>{
-    if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
+  const send=async(text,recipient=target)=>{
+    if(recipient==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
     const outgoing=String(text||'').slice(0,500);
     const box=$('#dmLog');
-    dmPendingByTarget[target]=(dmPendingByTarget[target]||0)+1;
+    dmPendingByTarget[recipient]=(dmPendingByTarget[recipient]||0)+1;
     let pendingRow=null;
     // Render immediately; the database request confirms persistence in the background.
-    if(box&&dmWith===target){
+    if(box&&dmWith===recipient){
       const quote=outgoing.match(/^↩ (.*)\n/),body=quote?outgoing.slice(quote[0].length):outgoing;
       const article=el('article'),row=el('div'),col=el('div');
       article.className='me';row.className='msg me';row.dataset.id='pending-'+Date.now()+'-'+Math.random().toString(36).slice(2);
@@ -2704,19 +2704,19 @@ if(!group&&title!=='VS'){
       col.append(article);row.append(col);pendingRow=row;box.append(row);box.scrollTop=box.scrollHeight;
     }
     try{
-      const result=await dmCall(outgoing,target);
-      dmPendingByTarget[target]=Math.max(0,(dmPendingByTarget[target]||1)-1);
+      const result=await dmCall(outgoing,recipient);
+      dmPendingByTarget[recipient]=Math.max(0,(dmPendingByTarget[recipient]||1)-1);
       const pendingTime=pendingRow?.querySelector('time');if(pendingTime)pendingTime.textContent=new Date().toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'});
       const messageId=(result?.list||[]).find(m=>m.mine)?.id;
       dmSeen='';
       dmPoll().catch(refreshError=>{
         console.warn('DM saved; dialog refresh failed:',refreshError);
-        if(dmWith===target)status.textContent='Сообщение отправлено. Обновление переписки повторится автоматически.';
+        if(dmWith===recipient)status.textContent='Сообщение отправлено. Обновление переписки повторится автоматически.';
       });
       if(messageId){
-        const payload=group
-          ? {code,action:'send',kind:'dm_group',ext:target.slice(6),item_id:messageId}
-          : {code,action:'send',kind:'dm',to:target,item_id:messageId};
+        const payload=recipient.startsWith('group:')
+          ? {code,action:'send',kind:'dm_group',ext:recipient.slice(6),item_id:messageId}
+          : {code,action:'send',kind:'dm',to:recipient,item_id:messageId};
         Promise.resolve().then(()=>db.functions.invoke('push',{body:payload})).then(({data,error})=>{
           if(error)throw error;
           if(data?.error)throw new Error(data.error);
@@ -2726,13 +2726,14 @@ if(!group&&title!=='VS'){
       }
       return result;
     }catch(error){
-      dmPendingByTarget[target]=Math.max(0,(dmPendingByTarget[target]||1)-1);
+      dmPendingByTarget[recipient]=Math.max(0,(dmPendingByTarget[recipient]||1)-1);
       pendingRow?.remove();
       dmPoll().catch(()=>{});
       throw error;
     }
   };
-  window.dmSticker=send;
+  window.dmSticker=(url,recipient)=>send(url,recipient);
+  window.dmStickerTarget=()=>target;
   f.onsubmit=async e=>{
     e.preventDefault();
     if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
