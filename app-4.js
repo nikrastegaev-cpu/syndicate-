@@ -803,8 +803,8 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     const expires=system&&/открыл\S* рамку «/.test(m.body)?+date+FRAME_TTL:0;
     if(expires&&Date.now()>=expires)return out;
     if(key!==day){day=key;prev='';const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';out.push(sep)}
-    const a=el('article');a.className=system?'frame-announcement':mine?'me':'';
-    const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',system?'🏆 Награды':m.nick);
+    const rankEvent=system&&/^(?:📈 ПОВЫШЕНИЕ|📉 ПОНИЖЕНИЕ)/.test(m.body);const a=el('article');a.className=rankEvent?'rank-announcement':system?'frame-announcement':mine?'me':'';
+    const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',rankEvent?'🏆 SYNDICATE':system?'🏆 Награды':m.nick);
     row.className=system?'msg system':mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';who.disabled=system;
     if(expires)row.dataset.expires=expires;
     if(!system&&frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
