@@ -83,7 +83,7 @@ const sendSticker=async src=>{if(sending)return;sending=true;try{const to=target
  let url=sent.get(src);if(!url){const blob=await blobOf(src),hint=(()=>{try{return decodeURIComponent(new URL(src,location.href).hash.slice(1)).toLowerCase()}catch(_){return''}})(),kind=blob.type==='video/webm'||/\\.webm$/.test(hint)?'webm':blob.type==='application/x-tgsticker'||/\\.tgs$/.test(hint)?'zip':'png';
   url=await upload(new File([kind==='png'&&blob.type==='image/webp'?await shrink(blob):blob],'sticker.'+kind,{type:kind==='webm'?'video/webm':kind==='zip'?'application/zip':'image/png'}));
   if(kind==='zip')url=url.split('#')[0]+'#sticker.tgs';else if(kind==='webm')url=url.split('#')[0]+'#sticker.webm';sent.set(src,url)}
- if(to==='dm'){if(!dmRecipient)throw new Error(tr('Не удалось определить получателя'));await window.dmSticker(url,dmRecipient)}else{await api('chat',{body:url});db.functions.invoke('push',{body:{code:ctx().code,action:'send',kind:'chat'}}).catch(()=>{})}remember(src);say('')}finally{hideKeyboard();sending=false}};
+ if(to==='dm'){if(!dmRecipient)throw new Error(tr('Не удалось определить получателя'));await window.dmSticker(url,dmRecipient)}else{await api('chat',{body:url});db.functions.invoke('push',{body:{code:ctx().code,action:'send',kind:'chat'}}).catch(()=>{})}remember(url);say('')}finally{hideKeyboard();sending=false}};
 /* импорт статичных стикеров из Telegram по ссылке */
 const importTg=async()=>{const link=prompt(tr('Ссылка на стикерпак Telegram'));if(!link?.trim())return;say(tr('Загружаю из Telegram…'));
  const r=await db.functions.invoke('tg-stickers',{body:{code:ctx().code,link}});if(r.error)throw new Error(tr('сервер импорта недоступен'));if(r.data.error)throw new Error(r.data.error);
@@ -104,7 +104,7 @@ const sync=async n=>{const on=seen.has(n)&&!document.hidden;
  }catch(e){n.textContent='🧩'}finally{n.loading=false}};
 const watcher=new IntersectionObserver(list=>list.forEach(x=>{x.isIntersecting?seen.add(x.target):seen.delete(x.target);sync(x.target)}));
 document.addEventListener('visibilitychange',()=>seen.forEach(sync));
-const stickerEl=(src,kind)=>{kind||=src.startsWith('data:video/')?'webm':src.startsWith('data:application/x-tgsticker')?'tgs':'img';
+const stickerEl=(src,kind)=>{kind||=src.startsWith('data:video/')?'webm':src.startsWith('data:application/x-tgsticker')?'tgs':(()=>{try{const u=new URL(src,location.href),name=decodeURIComponent(u.hash.slice(1)||u.pathname.split('/').pop()||'');if(/\\.webm$/i.test(name))return'webm';if(/\\.tgs$/i.test(name))return'tgs'}catch(_){}return'img'})();
  const n=el(kind==='webm'?'video':kind==='tgs'?'div':'img');n.className='sticker';
  if(kind==='img'){n.src=src;n.draggable=false;return n}
  if(kind==='webm'){n.muted=n.loop=n.playsInline=true;n.preload='metadata';n.src=src}else n.dataset.src=src;
