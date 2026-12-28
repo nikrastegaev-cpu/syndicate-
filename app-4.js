@@ -2135,122 +2135,191 @@ const openDmTarget=(target,title,group)=>{
   emojiButton.onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;if(!emojiPicker.hidden)i.blur()};
   f.append(clip,i,emojiButton,record,b);if(target==='VS'){f.hidden=true;status.textContent='Бот VS · личные сообщения отключены'}dmReply=null;const replyBar=el('button');replyBar.type='button';replyBar.id='dmReply';replyBar.hidden=true;
 replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,emojiPicker,status,vx,replyBar,editBar,f);
-/* Персональные обои личного чата: отдельное IndexedDB-хранилище для каждого диалога. */
+/* Полноэкранный редактор обоев личного чата + предложения собеседнику. */
 if(!group&&title!=='VS'){
   const wallpaperKey='syndicate-dm-wallpaper:'+String(code)+':'+String(target);
   const wallpaperButton=el('button','🎨');wallpaperButton.type='button';wallpaperButton.className='dm-wallpaper-button';
   wallpaperButton.title='Оформление чата';wallpaperButton.setAttribute('aria-label','Оформление чата');
   wallpaperButton.style.cssText='flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:12px;font-size:19px';
   head.append(wallpaperButton);
-  let activeWallpaperUrl='',previewUrl='';
+  let activeWallpaperUrl='',previewUrl='',wallpaperLayer=null;
+  const defaultWallpaperSettings={blur:0,dim:30,motion:false};
   const openWallpaperDb=()=>new Promise((resolve,reject)=>{
-    if(!('indexedDB'in window)){reject(new Error('Браузер не поддерживает локальное хранилище изображений'));return}
+    if(!('indexedDB'in window)){reject(new Error('Браузер не поддерживает хранилище изображений'));return}
     const request=indexedDB.open('syndicate-chat-wallpapers',1);
     request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('wallpapers'))db.createObjectStore('wallpapers',{keyPath:'key'})};
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error||new Error('Не удалось открыть хранилище обоев'));
+    request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Не удалось открыть хранилище обоев'));
   });
   const wallpaperDbAction=async(action,value)=>{
     const db=await openWallpaperDb();
     return new Promise((resolve,reject)=>{
-      const tx=db.transaction('wallpapers',action==='get'?'readonly':'readwrite');
-      const store=tx.objectStore('wallpapers');
+      const tx=db.transaction('wallpapers',action==='get'?'readonly':'readwrite'),store=tx.objectStore('wallpapers');
       const request=action==='get'?store.get(wallpaperKey):action==='put'?store.put(value):store.delete(wallpaperKey);
-      request.onsuccess=()=>resolve(request.result);
-      request.onerror=()=>reject(request.error||new Error('Ошибка хранилища обоев'));
-      tx.onabort=()=>reject(tx.error||new Error('Не удалось сохранить обои'));
-      tx.oncomplete=()=>db.close();
+      request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Ошибка хранилища обоев'));
+      tx.onabort=()=>reject(tx.error||new Error('Не удалось сохранить обои'));tx.oncomplete=()=>db.close();
     });
   };
-  const applyWallpaper=blob=>{
-    if(activeWallpaperUrl){URL.revokeObjectURL(activeWallpaperUrl);activeWallpaperUrl=''}
-    if(blob instanceof Blob){
-      activeWallpaperUrl=URL.createObjectURL(blob);
-      /* В теме Syndicate у #dmLog есть background-image:none!important.
-         Обычное присваивание style.backgroundImage проигрывает этому правилу. */
-      log.style.setProperty('background-image','linear-gradient(rgba(7,12,19,.30),rgba(7,12,19,.30)),url("'+activeWallpaperUrl+'")','important');
-      log.style.setProperty('background-size','cover','important');
-      log.style.setProperty('background-position','center','important');
-      log.style.setProperty('background-repeat','no-repeat','important');
-      log.style.setProperty('background-attachment','local','important');
-      log.style.setProperty('background-color','#17212d','important');
-    }else{
-      log.style.removeProperty('background-image');log.style.removeProperty('background-size');
-      log.style.removeProperty('background-position');log.style.removeProperty('background-repeat');
-      log.style.removeProperty('background-attachment');log.style.removeProperty('background-color');
-    }
+  const ensureWallpaperLayer=()=>{
+    if(wallpaperLayer?.isConnected)return wallpaperLayer;
+    wallpaperLayer=el('div');wallpaperLayer.className='dm-wallpaper-layer';
+    wallpaperLayer.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none;background:#17212d center/cover no-repeat;transition:filter .18s ease,background-position .3s ease';
+    log.style.position='relative';log.insertBefore(wallpaperLayer,log.firstChild);
+    Array.from(log.children).forEach(node=>{if(node!==wallpaperLayer)node.style.position='relative';if(node!==wallpaperLayer)node.style.zIndex='1'});
+    return wallpaperLayer;
   };
+  const applyWallpaper=(blob,settings={})=>{
+    const cfg={...defaultWallpaperSettings,...(settings||{})},layer=ensureWallpaperLayer();
+    if(activeWallpaperUrl){URL.revokeObjectURL(activeWallpaperUrl);activeWallpaperUrl=''}
+    if(blob instanceof Blob)activeWallpaperUrl=URL.createObjectURL(blob);
+    layer.style.backgroundImage=blob instanceof Blob?'url("'+activeWallpaperUrl+'")':'none';
+    layer.style.backgroundColor=blob instanceof Blob?'#17212d':'#17212d';
+    layer.style.backgroundSize='cover';layer.style.backgroundPosition='center';layer.style.backgroundRepeat='no-repeat';
+    layer.style.filter='blur('+Math.max(0,Math.min(12,Number(cfg.blur)||0))+'px) brightness('+(1-Math.max(0,Math.min(80,Number(cfg.dim)||0))/100)+')';
+    layer.style.transform=(Number(cfg.blur)>0?'scale(1.04) ':'')+(cfg.motion?'translate3d(0,0,0)':'');
+    layer.style.animation=cfg.motion?'syndicateWallpaperDrift 18s ease-in-out infinite alternate':'none';
+    log.style.setProperty('background-image','none','important');log.style.backgroundColor='#17212d';
+  };
+  if(!document.getElementById('syndicate-wallpaper-motion-style')){
+    const st=el('style');st.id='syndicate-wallpaper-motion-style';st.textContent='@keyframes syndicateWallpaperDrift{0%{background-position:48% 50%}100%{background-position:54% 50%}}';document.head.append(st);
+  }
+  const blobFromDataUrl=data=>fetch(data).then(r=>r.blob());
+  const dataUrlFromBlob=blob=>new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('Не удалось подготовить изображение'));reader.readAsDataURL(blob);
+  });
   const loadWallpaper=async()=>{
     try{
       const saved=await wallpaperDbAction('get');
-      if(saved?.blob){applyWallpaper(saved.blob);return saved.blob}
-      // Переносим ранее сохранённые Base64-обои в IndexedDB без потери настройки.
+      if(saved?.blob){applyWallpaper(saved.blob,saved.settings);return saved}
       let legacy='';try{legacy=localStorage.getItem(wallpaperKey)||''}catch(_){}
-      if(legacy){
-        const response=await fetch(legacy),blob=await response.blob();
-        await wallpaperDbAction('put',{key:wallpaperKey,blob,updatedAt:Date.now()});
-        try{localStorage.removeItem(wallpaperKey)}catch(_){}
-        applyWallpaper(blob);return blob;
-      }
+      if(legacy){const blob=await blobFromDataUrl(legacy);await wallpaperDbAction('put',{key:wallpaperKey,blob,settings:defaultWallpaperSettings,updatedAt:Date.now()});try{localStorage.removeItem(wallpaperKey)}catch(_){}applyWallpaper(blob);return{blob,settings:defaultWallpaperSettings}}
     }catch(error){console.warn('DM wallpaper load failed:',error)}
     applyWallpaper(null);return null;
   };
-  loadWallpaper();
-  wallpaperButton.onclick=()=>{
-    document.querySelector('.dm-wallpaper-modal')?.remove();
-    const overlay=el('div');overlay.className='dm-wallpaper-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Оформление чата');
-    overlay.style.cssText='position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:rgba(0,0,0,.76)';
-    const card=el('section');card.style.cssText='width:min(390px,100%);padding:18px;box-sizing:border-box;border:1px solid #52677e;border-radius:20px;background:#1b2838;color:#f5f7fb;box-shadow:0 18px 55px #000a;display:flex;flex-direction:column;gap:12px';
-    const titleEl=el('strong','Оформление чата');titleEl.style.cssText='font-size:18px';
-    const hint=el('small','Обои видны только вам и только в этой переписке.');hint.style.cssText='color:#b9c7d8;line-height:1.4';
-    const preview=el('div');preview.style.cssText='height:132px;border-radius:13px;border:1px solid #ffffff30;background:#111c2a center/cover no-repeat;display:grid;place-items:center;color:#d7e2ef;font-size:13px;text-align:center;overflow:hidden';
-    preview.textContent='Загрузка текущих обоев…';
-    const showPreview=blob=>{
-      if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=''}
-      if(blob instanceof Blob){previewUrl=URL.createObjectURL(blob);preview.style.backgroundImage='linear-gradient(#0003,#0003),url("'+previewUrl+'")';preview.textContent=''}
-      else{preview.style.backgroundImage='';preview.textContent='Стандартный фон'}
-    };
-    loadWallpaper().then(showPreview);
+  const saveWallpaper=(blob,settings)=>wallpaperDbAction('put',{key:wallpaperKey,blob,settings:{...defaultWallpaperSettings,...settings},updatedAt:Date.now()});
+  const showIncomingWallpaper=async(item)=>{
+    const answer=await new Promise(resolve=>{
+      const shade=el('div');shade.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000b;display:grid;place-items:center;padding:20px;box-sizing:border-box';
+      const panel=el('section');panel.style.cssText='width:min(360px,100%);padding:20px;border-radius:20px;background:#1b2838;color:#f5f7fb;display:flex;flex-direction:column;gap:12px';
+      const h=el('strong','Новые обои от '+item.sender_nick);h.style.fontSize='19px';
+      const p=el('div','Собеседник предлагает установить общие обои для этой переписки.');p.style.cssText='color:#bac7d7;line-height:1.4';
+      const yes=el('button','Принять обои'),no=el('button','Отклонить');yes.style.cssText='min-height:46px;font-weight:800';no.style.cssText='min-height:42px';
+      yes.onclick=()=>{shade.remove();resolve(true)};no.onclick=()=>{shade.remove();resolve(false)};
+      panel.append(h,p,yes,no);shade.append(panel);document.body.append(shade);
+    });
+    try{
+      const result=await db.rpc('dm_wallpaper_share_respond',{p_code:code,p_id:item.id,p_accept:answer});
+      if(result.error)throw result.error;
+      if(answer){const blob=await blobFromDataUrl(item.image_data),settings={...defaultWallpaperSettings,...(item.settings||{})};await saveWallpaper(blob,settings);applyWallpaper(blob,settings);say('Общие обои приняты.')}
+      else say('Предложение обоев отклонено.');
+    }catch(error){say('Не удалось обработать предложение обоев: '+(error?.message||error))}
+  };
+  const syncSharedWallpaper=async()=>{
+    try{
+      const latest=await db.rpc('dm_wallpaper_share_latest',{p_code:code,p_with:target});
+      if(latest.error)throw latest.error;
+      const item=latest.data;
+      if(item?.image_data){
+        const saved=await wallpaperDbAction('get');
+        const remoteTime=Date.parse(item.created_at||'')||0;
+        if(!saved||remoteTime>(saved.sharedAt||0)){
+          const blob=await blobFromDataUrl(item.image_data),settings={...defaultWallpaperSettings,...(item.settings||{})};
+          await saveWallpaper(blob,settings);await wallpaperDbAction('put',{key:wallpaperKey,blob,settings,updatedAt:Date.now(),sharedAt:remoteTime});applyWallpaper(blob,settings);
+        }
+      }
+      const inbox=await db.rpc('dm_wallpaper_share_inbox',{p_code:code});
+      if(inbox.error)throw inbox.error;
+      for(const item of (inbox.data||[]).filter(x=>x.sender_nick===target))await showIncomingWallpaper(item);
+    }catch(error){console.warn('DM shared wallpaper sync failed:',error)}
+  };
+  loadWallpaper();syncSharedWallpaper();
+  wallpaperButton.onclick=async()=>{
+    document.querySelector('.dm-wallpaper-editor')?.remove();
+    const saved=await wallpaperDbAction('get').catch(()=>null);
+    let draftBlob=saved?.blob||null,draftSettings={...defaultWallpaperSettings,...(saved?.settings||{})};
+    const overlay=el('div');overlay.className='dm-wallpaper-editor';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+    overlay.style.cssText='position:fixed;inset:0;z-index:2147483002;background:#070b12;display:flex;flex-direction:column;overflow:auto;color:#fff;font-family:inherit';
+    const style=el('style');style.textContent='.dm-wallpaper-editor input[type=range]{width:100%;accent-color:#dce9f7}.dm-wallpaper-editor button{cursor:pointer}.dm-wallpaper-editor .wallpaper-glass{background:#ffffff22;border:1px solid #ffffff38;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;border-radius:28px;min-height:48px;font-weight:800;padding:10px 16px}';overlay.append(style);
+    const stage=el('div');stage.style.cssText='position:relative;flex:1 1 auto;min-height:390px;overflow:hidden;background:#14202c center/cover no-repeat';
+    const bg=el('div');bg.style.cssText='position:absolute;inset:-12px;background:#14202c center/cover no-repeat;transition:filter .2s ease';
+    const messages=el('div');messages.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:18px 14px 24px;overflow:hidden;pointer-events:none';
+    const sourceMessages=Array.from(log.querySelectorAll('.msg')).slice(-4);
+    if(sourceMessages.length){sourceMessages.forEach((node,index)=>{const clone=node.cloneNode(true);clone.style.cssText='position:relative;z-index:1;max-width:82%;align-self:'+(node.classList.contains('me')?'flex-end':'flex-start')+';margin:0;opacity:.96;';messages.append(clone)})}
+    else{const sample=el('div','Так будет выглядеть ваша переписка');sample.style.cssText='align-self:flex-start;background:#263746;padding:12px 16px;border-radius:18px;max-width:82%';messages.append(sample)}
+    const top=el('div');top.style.cssText='position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;z-index:3';
+    const closeBtn=el('button','✕'),moon=el('div','☾');closeBtn.className='wallpaper-glass';closeBtn.style.cssText='width:52px;height:52px';moon.className='wallpaper-glass';moon.style.cssText='width:52px;height:52px;display:grid;place-items:center;font-size:22px';
+    top.append(closeBtn,moon);
+    const controls=el('div');controls.style.cssText='position:relative;z-index:4;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:13px;background:linear-gradient(transparent,#08111de8 16%)';
+    const toggles=el('div');toggles.style.cssText='display:flex;gap:10px;justify-content:center';
+    const blurLabel=el('label','◯  Размытие'),motionLabel=el('label','◯  Движение');
+    [blurLabel,motionLabel].forEach(x=>x.className='wallpaper-glass');
+    const blurToggle=el('input');blurToggle.type='checkbox';blurToggle.checked=Number(draftSettings.blur)>0;
+    const motionToggle=el('input');motionToggle.type='checkbox';motionToggle.checked=!!draftSettings.motion;
+    blurLabel.prepend(blurToggle);motionLabel.prepend(motionToggle);toggles.append(blurLabel,motionLabel);
+    const blurRange=el('input');blurRange.type='range';blurRange.min='0';blurRange.max='12';blurRange.step='1';blurRange.value=String(draftSettings.blur||0);
+    const dimRange=el('input');dimRange.type='range';dimRange.min='0';dimRange.max='80';dimRange.step='1';dimRange.value=String(draftSettings.dim??30);
+    const rangeWrap=el('div');rangeWrap.style.cssText='display:flex;flex-direction:column;gap:5px;padding:0 8px';
+    const blurCaption=el('small','Сила размытия'),dimCaption=el('small','Яркость фона');blurCaption.style.color=dimCaption.style.color='#d5e0eb';
+    rangeWrap.append(blurCaption,blurRange,dimCaption,dimRange);
+    const applyMine=el('button','Применить у меня');applyMine.className='wallpaper-glass';applyMine.style.minHeight='58px';
+    const applyBoth=el('button','Применить у меня и '+target);applyBoth.className='wallpaper-glass';applyBoth.style.minHeight='58px';
+    const note=el('small','Общие обои появятся у собеседника только после его согласия.');note.style.cssText='text-align:center;color:#d0dbe7;line-height:1.35';
+    const choose=el('button','Выбрать фотографию');choose.className='wallpaper-glass';choose.style.minHeight='46px';
     const picker=el('input');picker.type='file';picker.accept='image/*';picker.hidden=true;
-    const choose=el('button','Выбрать изображение');choose.type='button';choose.style.cssText='min-height:46px;border-radius:12px;font-weight:800';
-    const remove=el('button','Вернуть стандартный фон');remove.type='button';remove.style.cssText='min-height:44px;border-radius:12px';
-    const cancel=el('button','Закрыть');cancel.type='button';cancel.style.cssText='min-height:42px;border:0;background:transparent;color:#c7d3e1';
-    const close=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=''}overlay.remove()};
+    const updatePreview=()=>{
+      const blur=blurToggle.checked?Number(blurRange.value):0,dim=Number(dimRange.value),motion=motionToggle.checked;
+      draftSettings={blur,dim,motion};
+      bg.style.filter='blur('+blur+'px) brightness('+(1-dim/100)+')';bg.style.transform=blur?'scale(1.05)':'none';
+      bg.style.animation=motion?'syndicateWallpaperDrift 18s ease-in-out infinite alternate':'none';
+    };
+    const showDraft=blob=>{
+      if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=''}
+      if(blob instanceof Blob){previewUrl=URL.createObjectURL(blob);bg.style.backgroundImage='url("'+previewUrl+'")';}
+      else bg.style.backgroundImage='none';
+      updatePreview();
+    };
+    showDraft(draftBlob);
+    blurToggle.onchange=updatePreview;motionToggle.onchange=updatePreview;blurRange.oninput=updatePreview;dimRange.oninput=updatePreview;
     choose.onclick=()=>picker.click();
-    picker.onchange=async()=>{
+    picker.onchange=()=>{
       const file=picker.files?.[0];picker.value='';if(!file)return;
       if(file.type&&!file.type.startsWith('image/')){say('Выберите файл изображения.');return}
-      choose.disabled=true;choose.textContent='Обработка изображения…';
-      const fileUrl=URL.createObjectURL(file),image=new Image();
-      image.onload=()=>{
+      const url=URL.createObjectURL(file),img=new Image();
+      img.onload=()=>{
         try{
-          const max=1600,scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));
-          const canvas=el('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+          const max=1280,scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),canvas=el('canvas');
+          canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
           const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Не удалось обработать изображение');
-          ctx.drawImage(image,0,0,canvas.width,canvas.height);
-          canvas.toBlob(async blob=>{
-            URL.revokeObjectURL(fileUrl);
-            if(!blob){choose.disabled=false;choose.textContent='Выбрать изображение';say('Не удалось преобразовать фотографию. Попробуйте другое изображение.');return}
-            try{
-              await wallpaperDbAction('put',{key:wallpaperKey,blob,updatedAt:Date.now()});
-              applyWallpaper(blob);showPreview(blob);choose.disabled=false;choose.textContent='Выбрать другое изображение';say('Обои чата установлены. Теперь можно сразу выбрать другие.');
-            }catch(error){
-              choose.disabled=false;choose.textContent='Выбрать изображение';
-              say('Не удалось сохранить обои в памяти телефона: '+(error?.message||'ошибка хранилища'));
-            }
-          },'image/jpeg',.82);
-        }catch(error){URL.revokeObjectURL(fileUrl);choose.disabled=false;choose.textContent='Выбрать изображение';say('Не удалось обработать изображение. Выберите другое фото.')}
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob){say('Не удалось подготовить фотографию.');return}draftBlob=blob;showDraft(blob)},'image/jpeg',.68);
+        }catch(error){URL.revokeObjectURL(url);say('Ошибка обработки фотографии: '+(error?.message||error))}
       };
-      image.onerror=()=>{URL.revokeObjectURL(fileUrl);choose.disabled=false;choose.textContent='Выбрать изображение';say('Телефон не смог открыть этот формат изображения. Выберите фото в JPG или PNG.');};
-      image.src=fileUrl;
+      img.onerror=()=>{URL.revokeObjectURL(url);say('Не удалось открыть эту фотографию. Попробуйте JPG или PNG.')};img.src=url;
     };
-    remove.onclick=async()=>{
-      remove.disabled=true;
-      try{await wallpaperDbAction('delete');try{localStorage.removeItem(wallpaperKey)}catch(_){}applyWallpaper(null);showPreview(null);close();say('Стандартный фон восстановлен.')}
-      catch(error){remove.disabled=false;say('Не удалось удалить обои: '+(error?.message||'ошибка хранилища'))}
+    const close=()=>{if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=''}overlay.remove()};
+    closeBtn.onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+    applyMine.onclick=async()=>{
+      if(!draftBlob){say('Сначала выберите фотографию.');return}
+      applyMine.disabled=true;applyMine.textContent='Сохранение…';
+      try{await saveWallpaper(draftBlob,draftSettings);applyWallpaper(draftBlob,draftSettings);say('Обои применены только у вас.');close()}
+      catch(error){say('Не удалось сохранить обои: '+(error?.message||error))}
+      finally{applyMine.disabled=false;applyMine.textContent='Применить у меня'}
     };
-    cancel.onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
-    card.append(titleEl,hint,preview,choose,remove,cancel);overlay.append(card,picker);document.body.append(overlay);
+    applyBoth.onclick=async()=>{
+      if(!draftBlob){say('Сначала выберите фотографию.');return}
+      applyBoth.disabled=true;applyBoth.textContent='Отправка предложения…';
+      try{
+        const data=await dataUrlFromBlob(draftBlob);
+        if(data.length>400000)throw new Error('Фотография слишком большая. Выберите другое изображение.');
+        const result=await db.rpc('dm_wallpaper_share_request',{p_code:code,p_with:target,p_image:data,p_settings:draftSettings});
+        if(result.error)throw result.error;
+        await saveWallpaper(draftBlob,draftSettings);applyWallpaper(draftBlob,draftSettings);
+        say('Обои применены у вас. Собеседнику отправлено предложение.');
+        close();
+      }catch(error){say('Не удалось отправить предложение: '+(error?.message||error))}
+      finally{applyBoth.disabled=false;applyBoth.textContent='Применить у меня и '+target}
+    };
+    controls.append(toggles,rangeWrap,choose,applyMine,applyBoth,note,picker);
+    stage.append(bg,messages,top);overlay.append(stage,controls);document.body.append(overlay);
   };
 }
   let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceFile=null,voiceStarted=0,voiceTimer=null,voiceDisposed=false;
