@@ -1048,7 +1048,7 @@ const rich=text=>{
   const names=[...new Set([...(data0?.people||[]).map(x=>x.nick),data0?.nick].filter(x=>typeof x==='string'&&x.trim()))].sort((a,b)=>b.length-a.length);
   const escapeRe=s=>Array.from(s).map(c=>'\\^$.*+?()[]{}|'.includes(c)?'\\'+c:c).join('');
   const mention=names.length?'@(?:'+names.map(escapeRe).join('|')+'|[\p{L}\p{N}_-]+)(?=$|[\s,!?;:.)])':'@[\p{L}\p{N}_-]+';
-  return String(text).split(new RegExp('(https?:\\/\\/[^\s]+|'+mention+')','giu')).map((p,n)=>{
+  return String(text).split(new RegExp('(https?:\\/\\/[^\\s]+|'+mention+')','giu')).map((p,n)=>{
     if(!(n%2))return p;
     if(p[0]==='@')return el('u',p);
     if(p.startsWith(URL_DB+'/storage/v1/object/public/files/')||p.startsWith(RELAY_DB+'/storage/v1/object/public/files/'))return attachment(p);
