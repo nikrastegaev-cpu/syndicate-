@@ -594,7 +594,7 @@ function render(d){
   // Данные не изменились: экран не перестраиваем, только лёгкие обновления
   if(lightTick&&seen&&JSON.stringify({...d,code:0})===seen){lightTick(d);return}
   $('#myAch').onclick=()=>openMemberProfile(data0.nick);
-  const frames=d.frames||{},got=d.mine||[],isFrameTestOwner=String(d.game_id||'')==='25121335';
+  const frames=d.frames||{},earned=d.mine||[],isFrameOwner=d.owner===true,isFrameTestOwner=String(d.game_id||'')==='25121335';
   
   const frameCatalog=[
     ['spark','Искра','Первое сообщение в общем чате','✨'],
@@ -612,8 +612,9 @@ function render(d){
     ['storm','Гроза событий','Участие в 10 событиях','⚡'],
     ['titan','Титан союза','Участие в 20 событиях','🛡️']
   ];
-  if(isFrameTestOwner)frameCatalog.push(['test','Божественная','Только для владельца','👑']);
-  if(got.includes('tester'))frameCatalog.push(['tester','Лучшему тестировщику','Лучшему тестировщику','🐞']);
+  if(isFrameTestOwner||isFrameOwner)frameCatalog.push(['test','Божественная','Только для владельца','👑']);
+  if(earned.includes('tester')||isFrameOwner)frameCatalog.push(['tester','Лучшему тестировщику','Лучшему тестировщику','🐞']);
+  const got=isFrameOwner?[...new Set([...earned,...frameCatalog.map(x=>x[0])])]:earned;
   if(earnedFrames!==null){const fresh=got.filter(id=>!earnedFrames.includes(id));if(fresh.length){const meta=frameCatalog.find(x=>x[0]===fresh[0]);if(meta){showFrameUnlockToast(meta[1],meta[2],meta[3],fresh.length-1);beep(660,880,1100,1320)}}}earnedFrames=[...got];
   const frameTestControls=[];
   if(isFrameTestOwner){const testButton=el('button','🧪 Проверить уведомление об открытии рамки');testButton.type='button';testButton.className='frames-open';testButton.style.marginBottom='10px';testButton.onclick=()=>{showFrameUnlockToast('Легенда союза','Тестовый запуск. Рамка не выдаётся, прогресс не меняется.','🏅');beep(660,880,1100,1320)};frameTestControls.push(testButton)}
