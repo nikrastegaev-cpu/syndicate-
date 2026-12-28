@@ -1671,9 +1671,28 @@ paintDm=()=>{const n=dmTotal(),label=t('Личные');
   $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
   const nav=$('nav [data-t=chat]');if(chatN+n)nav.dataset.n=chatN+n>99?'99+':chatN+n;else delete nav.dataset.n};
 const dmCall=async(body,w)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:w,p_body:body||null});if(error)throw error;return data};
+
+Object.assign(L,{
+'Кого пригласить?':['Кого запросити?','Who to invite?'],
+'Найти участника':['Знайти учасника','Find a member'],
+'В сети':['У мережі','Online'],
+'Не в сети':['Не в мережі','Offline'],
+'Нет доступных контактов для отправки.':['Немає доступних контактів для надсилання.','No contacts available to send to.'],
+'🃏 Приглашаю сыграть в Дурака! Код стола: ':['🃏 Запрошую зіграти в Дурня! Код столу: ','🃏 Join me for a game of Durak! Table code: '],
+'. Нажми на это сообщение, чтобы сесть за стол.':['. Натисни на це повідомлення, щоб сісти за стіл.','. Tap this message to join the table.']
+});
+Object.assign(X,{
+'Кого пригласить?':['Wen einladen?','Кого да поканя?','من تريد دعوته؟'],
+'Найти участника':['Mitglied suchen','Намери участник','البحث عن عضو'],
+'В сети':['Online','На линия','متصل'],
+'Не в сети':['Offline','Извън линия','غير متصل'],
+'Нет доступных контактов для отправки.':['Keine Kontakte zum Senden verfügbar.','Няма налични контакти за изпращане.','لا توجد جهات اتصال متاحة للإرسال إليها.'],
+'🃏 Приглашаю сыграть в Дурака! Код стола: ':['🃏 Komm zu einer Durak-Runde! Tischcode: ','🃏 Каня те на игра на Дурак! Код на масата: ','🃏 أدعوك للعب دوراك! رمز الطاولة: '],
+'. Нажми на это сообщение, чтобы сесть за стол.':['. Tippe auf diese Nachricht, um dem Tisch beizutreten.','. Натисни това съобщение, за да се присъединиш към масата.','. اضغط على هذه الرسالة للانضمام إلى الطاولة.']
+});
 window.syndicateSendGameInvite=async tableCode=>{
   const people=(data0?.people||[]).filter(p=>p.nick!==data0?.nick&&p.nick!=='VS');
-  if(!people.length){say('Нет доступных контактов для отправки.');return}
+  if(!people.length){say(t('Нет доступных контактов для отправки.'));return}
   document.querySelector('.game-invite-backdrop')?.remove();
   const backdrop=el('div');backdrop.className='game-invite-backdrop';
   Object.assign(backdrop.style,{position:'fixed',inset:'0',zIndex:'2147483000',display:'flex',alignItems:'center',justifyContent:'center',padding:'18px',background:'rgba(0,0,0,.72)'});
@@ -1686,17 +1705,17 @@ window.syndicateSendGameInvite=async tableCode=>{
   modal.style.setProperty('bottom','auto','important');
   modal.style.setProperty('transform','translate(-50%,-50%)','important');
   const head=el('div');head.className='dm-modal-head';
-  const heading=el('h3','Кого пригласить?');
+  const heading=el('h3',t('Кого пригласить?'));
   const close=el('button','✕');close.type='button';close.className='dm-modal-close';close.onclick=()=>backdrop.remove();
   head.append(heading,close);modal.append(head);
-  const search=el('input');search.type='search';search.placeholder='Найти участника';search.className='dm-group-search';search.autocomplete='off';modal.append(search);
+  const search=el('input');search.type='search';search.placeholder=t('Найти участника');search.className='dm-group-search';search.autocomplete='off';modal.append(search);
   const list=el('div');list.className='dm-contacts';Object.assign(list.style,{display:'flex',flexDirection:'column',gap:'6px',overflowY:'auto',minHeight:'90px',maxHeight:'38vh'});modal.append(list);
-  const invite='🃏 Приглашаю сыграть в Дурака! Код стола: '+String(tableCode)+'. Нажми на это сообщение, чтобы сесть за стол.';
+  const invite=t('🃏 Приглашаю сыграть в Дурака! Код стола: ')+String(tableCode)+t('. Нажми на это сообщение, чтобы сесть за стол.');
   const rows=[];
   for(const person of people){
     const row=el('button');row.type='button';row.className='dm-contact';row.style.width='100%';
     const name=el('span',person.nick);name.className='dm-contact-name';
-    const status=el('small',person.online?'В сети':'Не в сети');status.className='dm-contact-status';
+    const status=el('small',t(person.online?'В сети':'Не в сети'));status.className='dm-contact-status';
     row.append(name,status);row.onclick=async()=>{
       row.disabled=true;status.textContent='Отправка…';
       try{

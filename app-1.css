@@ -916,3 +916,10 @@ body:has(#home:not([hidden])) .home-stat{
 
 
 .apk-download-wrap{display:flex;justify-content:center;padding:8px 12px 2px;background:var(--bg)}.apk-download{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:min(100%,420px);padding:11px 16px;border-radius:13px;background:linear-gradient(135deg,#237fc4,#17649f);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 3px 12px #1675b522}.apk-download-settings{display:flex;width:100%;margin:12px 0}.apk-download:active{transform:scale(.99)}.apk-download small{color:#e7f3ff;font-size:11px;font-weight:500}
+
+/* Локализация системного экрана скрытых личных сообщений */
+html[lang="uk"] #dm.dm-protected::after{content:"Особисті повідомлення приховано"}
+html[lang="en"] #dm.dm-protected::after{content:"Direct messages are hidden"}
+html[lang="de"] #dm.dm-protected::after{content:"Direktnachrichten sind ausgeblendet"}
+html[lang="bg"] #dm.dm-protected::after{content:"Личните съобщения са скрити"}
+html[lang="ar"] #dm.dm-protected::after{content:"الرسائل الخاصة مخفية"}
