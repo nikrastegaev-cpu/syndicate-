@@ -10,19 +10,19 @@
   "theme_color": "#f4f6fa",
   "icons": [
     {
-      "src": "https://syndicatehub.ru/syndicate-touch-icon-20261228.png",
+      "src": "syndicate-touch-icon-20261228.png",
       "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://syndicatehub.ru/syndicate-icon-192-20261228.png",
+      "src": "syndicate-icon-192-20261228.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://syndicatehub.ru/syndicate-icon-512-20261228.png",
+      "src": "syndicate-icon-512-20261228.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
