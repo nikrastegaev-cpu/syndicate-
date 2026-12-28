@@ -75,14 +75,15 @@ const shrink=async file=>{const u=URL.createObjectURL(file),i=new Image();i.src=
 const newPack=async()=>{const name=prompt(tr('Название стикерпака'));if(!name?.trim())return null;current=await rpc('create',{name});return{id:current,name:name.trim()}};
 /* недавние и уже загруженные стикеры: повторная отправка не грузит файл заново */
 const sent=new Map();
-const recents=()=>{try{return(JSON.parse(localStorage.getItem('stickerRecent'))||[]).filter(x=>!x.startsWith('data:image/webp'))}catch(_){return[]}};
-const remember=src=>{try{localStorage.setItem('stickerRecent',JSON.stringify([src,...recents().filter(x=>x!==src)].slice(0,12)))}catch(_){}};
+const recents=()=>{try{return(JSON.parse(localStorage.getItem('stickerRecent'))||[]).filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x)).slice(0,12)}catch(_){return[]}};
+// localStorage stores only compact URL references, never base64 sticker payloads.
+const remember=src=>{if(typeof src!=='string'||!/^https?:\/\//i.test(src))return;try{localStorage.setItem('stickerRecent',JSON.stringify([src,...recents().filter(x=>x!==src)].slice(0,12)))}catch(_){}};
 let sending=false;const hideKeyboard=()=>document.activeElement?.blur?.();
-const sendSticker=async src=>{if(sending)return;sending=true;try{const to=target;close();hideKeyboard();window.sendSound?.();say(tr('Отправляю стикер…'));
+const sendSticker=async src=>{if(sending)return;sending=true;try{const to=target,dmRecipient=to==='dm'?(window.dmStickerTarget?.()||null):null;close();hideKeyboard();window.sendSound?.();say(tr('Отправляю стикер…'));
  let url=sent.get(src);if(!url){const blob=await blobOf(src),kind=blob.type==='video/webm'?'webm':blob.type==='application/x-tgsticker'?'zip':'png';
   url=await upload(new File([kind==='png'&&blob.type==='image/webp'?await shrink(blob):blob],'sticker.'+kind,{type:kind==='webm'?'video/webm':kind==='zip'?'application/zip':'image/png'}));
   if(kind==='zip')url=url.split('#')[0]+'#sticker.tgs';else if(kind==='webm')url=url.split('#')[0]+'#sticker.webm';sent.set(src,url)}
- if(to==='dm'){await window.dmSticker(url)}else{await api('chat',{body:url});db.functions.invoke('push',{body:{code:ctx().code,action:'send',kind:'chat'}}).catch(()=>{})}remember(src);say('')}finally{hideKeyboard();sending=false}};
+ if(to==='dm'){if(!dmRecipient)throw new Error(tr('Не удалось определить получателя'));await window.dmSticker(url,dmRecipient)}else{await api('chat',{body:url});db.functions.invoke('push',{body:{code:ctx().code,action:'send',kind:'chat'}}).catch(()=>{})}remember(src);say('')}finally{hideKeyboard();sending=false}};
 /* импорт статичных стикеров из Telegram по ссылке */
 const importTg=async()=>{const link=prompt(tr('Ссылка на стикерпак Telegram'));if(!link?.trim())return;say(tr('Загружаю из Telegram…'));
  const r=await db.functions.invoke('tg-stickers',{body:{code:ctx().code,link}});if(r.error)throw new Error(tr('сервер импорта недоступен'));if(r.data.error)throw new Error(r.data.error);
