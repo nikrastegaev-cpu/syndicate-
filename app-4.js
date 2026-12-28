@@ -822,7 +822,16 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
     if(m.img)a.append(photo(m.img));
     const only=m.img&&body==='📷';
-    if(!only){const text=el('span');text.append(...rich(body));if(!m.img&&/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(body))text.className='big';a.append(text)}
+    if(rankEvent&&!m.img){
+      const match=body.match(/^(📈 ПОВЫШЕНИЕ|📉 ПОНИЖЕНИЕ)\\s*\\nИгрок «(.+?)»\\s*\\n(.+?)\\s*→\\s*(.+)$/s);
+      if(match){
+        const promoted=match[1].startsWith('📈'),content=el('div'),head=el('div'),symbol=el('span',promoted?'↗':'↘'),copy=el('div'),eyebrow=el('small','ИЗМЕНЕНИЕ СТАТУСА'),title=el('strong',promoted?'ПОВЫШЕНИЕ':'ПОНИЖЕНИЕ'),player=el('div',match[2]),transition=el('div'),from=el('span',match[3]),arrow=el('span','→'),to=el('span',match[4]);
+        content.className='rank-event-content '+(promoted?'is-promotion':'is-demotion');
+        head.className='rank-event-head';symbol.className='rank-event-symbol';copy.className='rank-event-heading';eyebrow.className='rank-event-eyebrow';title.className='rank-event-title';
+        player.className='rank-event-player';transition.className='rank-event-transition';from.className='rank-event-rank rank-event-from';arrow.className='rank-event-arrow';to.className='rank-event-rank rank-event-to';
+        copy.append(eyebrow,title);head.append(symbol,copy);transition.append(from,arrow,to);content.append(head,player,transition);a.append(content);
+      }else{const text=el('span');text.append(...rich(body));a.append(text)}
+    }else if(!only){const text=el('span');text.append(...rich(body));if(!m.img&&/^(\\p{Extended_Pictographic}|\\uFE0F|\\u200D){1,6}$/u.test(body))text.className='big';a.append(text)}
     let x0=0,y0=0,swiping=false,dragX=0,holdTimer=null,longPressed=false,suppressChatTap=false;
     const canEdit=mine&&!m.img&&!m.poll&&!/^https?:\/\//i.test(body);
     const canDelete=admin;
