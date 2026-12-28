@@ -2327,8 +2327,8 @@ if(!group&&title!=='VS'){
         const result=await db.rpc('dm_wallpaper_share_request',{p_code:code,p_with:target,p_image:data,p_settings:draftSettings});
         if(result.error)throw result.error;
         const shareId=Number(result.data);if(!shareId)throw new Error('Сервер не вернул ID предложения');
-        await dmCall('[[SYNDICATE_WALLPAPER:'+shareId+']]',target);
         await saveWallpaper(draftBlob,draftSettings);applyWallpaper(draftBlob,draftSettings);
+        await dmCall('[[SYNDICATE_WALLPAPER:'+shareId+']]',target);
         say('Обои применены у вас. Карточка отправлена в переписку.');
         close();
       }catch(error){say('Не удалось отправить предложение: '+(error?.message||error))}
