@@ -331,3 +331,10 @@
   border-radius:50%!important;
   object-fit:cover!important;
 }
+
+/* Локализация заголовка расписания VS */
+html[lang="uk"] #vsList article:before{content:"РОЗКЛАД VS"}
+html[lang="en"] #vsList article:before{content:"VS SCHEDULE"}
+html[lang="de"] #vsList article:before{content:"VS-ZEITPLAN"}
+html[lang="bg"] #vsList article:before{content:"ГРАФИК VS"}
+html[lang="ar"] #vsList article:before{content:"جدول VS"}
