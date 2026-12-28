@@ -2242,9 +2242,7 @@ if(!group&&title!=='VS'){
           await saveWallpaper(blob,settings);await wallpaperDbAction('put',{key:wallpaperKey,blob,settings,updatedAt:Date.now(),sharedAt:remoteTime});applyWallpaper(blob,settings);
         }
       }
-      const inbox=await db.rpc('dm_wallpaper_share_inbox',{p_code:code});
-      if(inbox.error)throw inbox.error;
-      for(const item of (inbox.data||[]).filter(x=>x.sender_nick===target))await showIncomingWallpaper(item);
+      /* Предложения теперь отображаются карточками прямо в истории личного чата. */
     }catch(error){console.warn('DM shared wallpaper sync failed:',error)}
   };
   loadWallpaper();syncSharedWallpaper();
