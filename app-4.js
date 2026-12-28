@@ -1667,6 +1667,39 @@ paintDm=()=>{const n=dmTotal(),label=t('Личные');
   $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
   const nav=$('nav [data-t=chat]');if(chatN+n)nav.dataset.n=chatN+n>99?'99+':chatN+n;else delete nav.dataset.n};
 const dmCall=async(body,w)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:w,p_body:body||null});if(error)throw error;return data};
+window.syndicateSendGameInvite=async tableCode=>{
+  const people=(data0?.people||[]).filter(p=>p.nick!==data0?.nick&&p.nick!=='VS');
+  if(!people.length){say('Нет доступных контактов для отправки.');return}
+  document.querySelector('.game-invite-modal')?.remove();
+  const modal=el('div');modal.className='dm-modal game-invite-modal';
+  const head=el('div');head.className='dm-modal-head';head.append(el('h3','Отправить код в личку'));
+  const close=el('button','✕');close.type='button';close.className='dm-modal-close';close.onclick=()=>modal.remove();head.append(close);modal.append(head);
+  const search=el('input');search.type='search';search.placeholder='Найти участника';search.className='dm-group-search';modal.append(search);
+  const list=el('div');list.className='dm-contacts';modal.append(list);
+  const invite='🃏 Приглашаю сыграть в Дурака! Код стола: '+String(tableCode)+'. Открой раздел «Игры» → «Дурак» → «Сесть за стол» и введи этот код.';
+  const rows=[];
+  for(const person of people){
+    const row=el('button');row.type='button';row.className='dm-contact';row.style.width='100%';
+    const name=el('span',person.nick);name.className='dm-contact-name';
+    const status=el('small',person.online?'В сети':'Не в сети');status.className='dm-contact-status';
+    row.append(name,status);row.onclick=async()=>{
+      row.disabled=true;status.textContent='Отправка…';
+      try{
+        const result=await dmCall(invite,person.nick);
+        const messageId=(result?.list||[]).find(m=>m.mine)?.id;
+        if(messageId)Promise.resolve().then(()=>db.functions.invoke('push',{body:{code,action:'send',kind:'dm',to:person.nick,item_id:messageId}})).catch(e=>console.warn('Game invite push failed:',e));
+        modal.remove();say('Приглашение отправлено: '+person.nick);
+        dmSeen='';listSeen='';dmPoll().catch(showNetworkError);
+      }catch(error){status.textContent='Не отправлено';row.disabled=false;say('Не удалось отправить приглашение: '+(error?.message||error))}
+    };
+    rows.push({row,nick:person.nick.toLocaleLowerCase()});list.append(row);
+  }
+  search.oninput=()=>{const q=search.value.trim().toLocaleLowerCase();for(const x of rows)x.row.hidden=!x.nick.includes(q)};
+  const cancel=el('button','Отмена');cancel.type='button';cancel.onclick=()=>modal.remove();modal.append(cancel);
+  document.body.append(modal);
+  search.focus();
+};
+
 let dmPresenceBusy=false;
 const syncDmPresence=()=>{
   if(dmPresenceBusy)return;
