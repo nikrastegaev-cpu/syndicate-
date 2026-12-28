@@ -923,3 +923,8 @@ html[lang="en"] #dm.dm-protected::after{content:"Direct messages are hidden"}
 html[lang="de"] #dm.dm-protected::after{content:"Direktnachrichten sind ausgeblendet"}
 html[lang="bg"] #dm.dm-protected::after{content:"Личните съобщения са скрити"}
 html[lang="ar"] #dm.dm-protected::after{content:"الرسائل الخاصة مخفية"}
+
+/* Служебное сообщение о смене обоев: по центру, без пузыря, времени и галочки */
+html:root #dmLog .msg.wall-service{display:flex!important;justify-content:center!important;width:100%!important;max-width:100%!important;margin:8px 0!important}
+html:root #dmLog .msg.wall-service>.col{align-items:center!important;width:100%!important;max-width:100%!important;margin:0!important;padding:0!important}
+html:root #dmLog .msg.wall-service button{float:none!important;position:static!important;display:block!important;width:auto!important;margin:0 auto!important;transform:none}

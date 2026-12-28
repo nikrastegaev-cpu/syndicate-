@@ -1957,15 +1957,16 @@ const dmPoll=async(body)=>{
       const sig=JSON.stringify([src.body,src.edited_at,src.seen,src.nick]),kept=box.querySelector('.msg[data-id="'+Number(src.id)+'"]');
       if(kept&&kept.dataset.sig===sig){rows.push(kept);continue}
       const nick=String(m.nick||(mine?data0?.nick:(String(w).startsWith('group:')?'':w))||'?');
-      const a=el('article'),row=el('div'),col=el('div');
+      const wallpaperMatch=text.match(/^\[\[SYNDICATE_WALLPAPER:(\d+)\]\]$/);
+      const a=el(wallpaperMatch?'div':'article'),row=el('div'),col=el('div');
       a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';row.dataset.sig=sig;col.className='col';
       if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e)}
-      const wallpaperMatch=text.match(/^\[\[SYNDICATE_WALLPAPER:(\d+)\]\]$/);
       if(wallpaperMatch){
+        row.classList.add('wall-service');
         a.classList.add('dm-wallpaper-announcement');
         const card=el('div');card.style.cssText='width:min(280px,78vw);margin:4px auto;padding:18px 16px 14px;border-radius:22px;background:linear-gradient(145deg,#12364b,#102b40);color:#f5f8fc;text-align:center;box-shadow:0 10px 30px #0003';
         const thumb=el('div');thumb.style.cssText='width:112px;height:112px;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:#24394b center/cover no-repeat;border:3px solid #ffffff28';
-        const caption=el('div','установил(а) новые обои в этом чате');caption.style.cssText='font-size:15px;line-height:1.35;margin:0 auto 12px';
+        const caption=el('div',mine?'Вы установили новые обои в этом чате':nick+' установил(а) новые обои в этом чате');caption.style.cssText='font-size:15px;line-height:1.35;margin:0 auto 12px';
         const action=el('button','Загрузка…');action.type='button';action.style.cssText='border:0;border-radius:24px;padding:10px 26px;background:#ffffff20;color:#fff;font-weight:800;min-width:130px';
         card.append(thumb,caption,action);a.append(card);
         const localKey='syndicate-dm-wallpaper:'+String(code)+':'+String(w);
@@ -1973,7 +1974,7 @@ const dmPoll=async(body)=>{
         const localAction=(mode,value)=>openLocalDb().then(dbx=>new Promise((resolve,reject)=>{const tx=dbx.transaction('wallpapers',mode==='get'?'readonly':'readwrite'),store=tx.objectStore('wallpapers'),q=mode==='get'?store.get(localKey):mode==='put'?store.put(value):store.delete(localKey);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>dbx.close();tx.onerror=()=>reject(tx.error)}));
         const paint=(blob,settings={})=>paintDmWallpaper(box,blob,settings);
         let info=null,installed=false;
-        const refresh=async()=>{try{const [res,saved]=await Promise.all([db.rpc('dm_wallpaper_share_card',{p_code:code,p_id:Number(wallpaperMatch[1])}),localAction('get')]);if(res.error)throw res.error;info=res.data;if(!info?.image_data)throw new Error('Обои недоступны');const imageUrl=URL.createObjectURL(await fetch(info.image_data).then(x=>x.blob()));thumb.style.backgroundImage='url("'+imageUrl+'")';caption.textContent=(info.sender_nick||nick)+' установил(а) новые обои в этом чате';installed=Number(saved?.shareId)===Number(wallpaperMatch[1]);action.textContent=installed?'Удалить':'Применить'}catch(error){caption.textContent='Не удалось загрузить обои';action.textContent='Недоступно';action.disabled=true;console.warn('Wallpaper card:',error)}};
+        const refresh=async()=>{try{const [res,saved]=await Promise.all([db.rpc('dm_wallpaper_share_card',{p_code:code,p_id:Number(wallpaperMatch[1])}),localAction('get')]);if(res.error)throw res.error;info=res.data;if(!info?.image_data)throw new Error('Обои недоступны');const imageUrl=URL.createObjectURL(await fetch(info.image_data).then(x=>x.blob()));thumb.style.backgroundImage='url("'+imageUrl+'")';caption.textContent=mine?'Вы установили новые обои в этом чате':(info.sender_nick||nick)+' установил(а) новые обои в этом чате';installed=Number(saved?.shareId)===Number(wallpaperMatch[1]);action.textContent=installed?'Удалить':'Применить'}catch(error){caption.textContent='Не удалось загрузить обои';action.textContent='Недоступно';action.disabled=true;console.warn('Wallpaper card:',error)}};
         action.onclick=async()=>{if(!info||action.disabled)return;action.disabled=true;try{if(installed){await localAction('delete');paint(null);installed=false;action.textContent='Применить'}else{const blob=await fetch(info.image_data).then(x=>x.blob()),settings={blur:0,dim:30,motion:false,...(info.settings||{})};await localAction('put',{key:localKey,blob,settings,shareId:Number(wallpaperMatch[1]),updatedAt:Date.now()});paint(blob,settings);installed=true;action.textContent='Удалить'}}catch(error){say('Не удалось изменить обои: '+(error?.message||error))}finally{action.disabled=false}};
         refresh();
       }else{const content=el('span');content.append(...rich(text));if(/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(text))content.className='big';a.append(content);}
@@ -2046,6 +2047,7 @@ const dmPoll=async(body)=>{
       a.addEventListener('click',e=>{if(suppressTap&&e.target!==a){e.preventDefault();e.stopPropagation()}},true);
       a.onclick=e=>{if(suppressTap){suppressTap=false;return}if(reactionPickerDismissedOnPointerDown)return;if(e.target.closest('a,button,img:not(.sticker),audio,video,.voice-play,.voice-wave,.voice-speed'))return;rxToggle(pick)};
       const voicePlayer=a.querySelector('.voice-player');
+      if(wallpaperMatch){col.append(a);row.append(col);rows.push(row);continue}
       const footer=el('div');footer.className='msg-footer';footer.append(bar,sentAt);
       {const by={};for(const r of m.reactions||[])(by[r.emoji]||(by[r.emoji]=[])).push(r.nick);rxSetup(a,bar,pick,react,Object.entries(by))}
       if(voicePlayer){
