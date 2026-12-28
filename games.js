@@ -146,7 +146,42 @@ $('style',document.head,`#home #hNews{display:none!important}#home #tsb{margin:1
 document.getElementById('hNews')?.before(wrap);
 open.onclick=()=>{root.style.display='block';menu()};
 // тап по приглашению в личке сажает за стол
-document.addEventListener('click',e=>{const el=e.target;if(root.contains(el)||el.closest('button,a,input,textarea,.dm-conversation-row'))return;
- const text=el.textContent||'',m=text.length<300&&text.match(/Приглашаю сыграть в Дурака! Код стола: (\d{6})/);
- if(m&&m[1]!==myCode){root.style.display='block';join(m[1])}});
+// Помечаем целое сообщение-приглашение, а не отдельный текстовый фрагмент.
+const markGameInvites=()=>{
+ document.querySelectorAll('#dmLog .msg').forEach(row=>{
+  const article=row.querySelector('article');if(!article)return;
+  const text=article.textContent||'',m=text.match(/Приглашаю сыграть в Дурака!\\s*Код стола:\\s*(\\d{6})/);
+  if(!m)return;
+  row.classList.add('dm-game-invite');row.dataset.gameCode=m[1];
+  article.classList.add('dm-game-invite-bubble');
+  article.setAttribute('role','button');article.setAttribute('tabindex','0');
+  article.setAttribute('aria-label','Войти за игровой стол '+m[1]);
+ });
+};
+const inviteObserver=new MutationObserver(markGameInvites);
+inviteObserver.observe(document.body,{childList:true,subtree:true});
+markGameInvites();
+$('style',document.head,`
+#dmLog .msg.dm-game-invite article.dm-game-invite-bubble{cursor:pointer!important;outline-offset:3px}
+#dmLog .msg.dm-game-invite article.dm-game-invite-bubble:active{filter:brightness(1.12)}
+#dmLog .msg.dm-game-invite article.dm-game-invite-bubble:focus-visible{outline:2px solid #78c8ff}
+`);
+// Нажатие в любой части пузыря приглашения открывает именно этот стол.
+const openGameInvite=target=>{
+ const row=target?.closest?.('#dmLog .msg.dm-game-invite');
+ if(!row||target.closest('button,a,input,textarea,.msg-footer,.rc'))return false;
+ const code=row.dataset.gameCode;
+ if(!/^\\d{6}$/.test(code)||code===myCode)return false;
+ root.style.display='block';join(code);return true;
+};
+document.addEventListener('click',e=>{
+ const target=e.target instanceof Element?e.target:e.target?.parentElement;
+ if(!target||root.contains(target))return;
+ if(openGameInvite(target)){e.preventDefault();e.stopPropagation()}
+},true);
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const target=e.target instanceof Element?e.target:null;
+ if(target&&openGameInvite(target)){e.preventDefault();e.stopPropagation()}
+},true);
 })();
