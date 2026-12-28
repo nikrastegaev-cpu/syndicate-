@@ -1970,7 +1970,7 @@ const dmPoll=async(body)=>{
         const localKey='syndicate-dm-wallpaper:'+String(code)+':'+String(w);
         const openLocalDb=()=>new Promise((resolve,reject)=>{const q=indexedDB.open('syndicate-chat-wallpapers',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('wallpapers'))q.result.createObjectStore('wallpapers',{keyPath:'key'})};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
         const localAction=(mode,value)=>openLocalDb().then(dbx=>new Promise((resolve,reject)=>{const tx=dbx.transaction('wallpapers',mode==='get'?'readonly':'readwrite'),store=tx.objectStore('wallpapers'),q=mode==='get'?store.get(localKey):mode==='put'?store.put(value):store.delete(localKey);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>dbx.close();tx.onerror=()=>reject(tx.error)}));
-        const paint=(blob,settings={})=>{const chatLog=box;if(!chatLog)return;if(window.__dmWallpaperCardUrl)URL.revokeObjectURL(window.__dmWallpaperCardUrl);window.__dmWallpaperCardUrl=blob?URL.createObjectURL(blob):'';if(blob){if(!document.getElementById('syndicate-dm-wallpaper-css')){const st=el('style');st.id='syndicate-dm-wallpaper-css';st.textContent='#dmLog.dm-wallpaper-active{position:relative!important;isolation:isolate!important;background-color:#17212d!important}#dmLog.dm-wallpaper-active::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:var(--dm-wallpaper-image);background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(var(--dm-wallpaper-blur,0px)) brightness(var(--dm-wallpaper-brightness,.7));transform:scale(1.04);animation:var(--dm-wallpaper-animation,none)}#dmLog.dm-wallpaper-active>*{position:relative;z-index:1}@keyframes syndicateWallpaperDrift{0%{background-position:48% 50%}100%{background-position:54% 50%}}';document.head.append(st)}chatLog.classList.add('dm-wallpaper-active');chatLog.style.setProperty('--dm-wallpaper-image','url("'+window.__dmWallpaperCardUrl+'")');chatLog.style.setProperty('--dm-wallpaper-blur',Math.max(0,Math.min(12,Number(settings.blur)||0))+'px');chatLog.style.setProperty('--dm-wallpaper-brightness',String(.2+Math.max(0,Math.min(80,Number(settings.dim??30)||0))/80*.8));chatLog.style.setProperty('--dm-wallpaper-animation',settings.motion?'syndicateWallpaperDrift 18s ease-in-out infinite alternate':'none')}else{chatLog.classList.remove('dm-wallpaper-active');['--dm-wallpaper-image','--dm-wallpaper-blur','--dm-wallpaper-brightness','--dm-wallpaper-animation'].forEach(k=>chatLog.style.removeProperty(k))}};
+        const paint=(blob,settings={})=>paintDmWallpaper(box,blob,settings);
         let info=null,installed=false;
         const refresh=async()=>{try{const [res,saved]=await Promise.all([db.rpc('dm_wallpaper_share_card',{p_code:code,p_id:Number(wallpaperMatch[1])}),localAction('get')]);if(res.error)throw res.error;info=res.data;if(!info?.image_data)throw new Error('Обои недоступны');const imageUrl=URL.createObjectURL(await fetch(info.image_data).then(x=>x.blob()));thumb.style.backgroundImage='url("'+imageUrl+'")';caption.textContent=(info.sender_nick||nick)+' установил(а) новые обои в этом чате';installed=Number(saved?.shareId)===Number(wallpaperMatch[1]);action.textContent=installed?'Удалить':'Применить'}catch(error){caption.textContent='Не удалось загрузить обои';action.textContent='Недоступно';action.disabled=true;console.warn('Wallpaper card:',error)}};
         action.onclick=async()=>{if(!info||action.disabled)return;action.disabled=true;try{if(installed){await localAction('delete');paint(null);installed=false;action.textContent='Применить'}else{const blob=await fetch(info.image_data).then(x=>x.blob()),settings={blur:0,dim:30,motion:false,...(info.settings||{})};await localAction('put',{key:localKey,blob,settings,shareId:Number(wallpaperMatch[1]),updatedAt:Date.now()});paint(blob,settings);installed=true;action.textContent='Удалить'}}catch(error){say('Не удалось изменить обои: '+(error?.message||error))}finally{action.disabled=false}};
@@ -2126,6 +2126,53 @@ const seenEl=(nick,online,offline)=>{const x=el('small');x.className='last-seen'
 const syncSeen=()=>{if(seenBusy||document.hidden||!data0)return;seenBusy=true;
   Promise.resolve(db.rpc('presence_seen',{p_code:code})).then(({data,error})=>{if(!error&&data){seenMap=data;document.querySelectorAll('.last-seen').forEach(fillSeen);if($('#rosterPresence')?.value==='away')filterRoster()}},()=>{}).finally(()=>{seenBusy=false})};
 setInterval(syncSeen,60000);(function first(){if(data0)syncSeen();else setTimeout(first,1000)})();document.addEventListener('visibilitychange',syncSeen);
+/* Обои личного чата: фон лежит за прокручиваемым списком и не уезжает вместе с сообщениями. */
+let dmWallpaperUrl='';
+const ensureDmWallpaperStage=log=>{
+  if(!document.getElementById('syndicate-dm-wallpaper-css')){
+    const st=el('style');st.id='syndicate-dm-wallpaper-css';
+    st.textContent='.dm-wall-stage{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;isolation:isolate;border-radius:17px}.dm-wall-stage>#dmLog{position:relative;z-index:1;flex:1;min-height:0}.dm-wall-layer{position:absolute;inset:-14px;z-index:0;pointer-events:none;background-color:#17212d;background-position:center;background-size:cover;background-repeat:no-repeat}@keyframes syndicateWallpaperDrift{0%{background-position:48% 50%}100%{background-position:54% 50%}}';
+    document.head.append(st);
+  }
+  if(log.parentElement?.classList.contains('dm-wall-stage'))return log.parentElement;
+  const stage=el('div'),layer=el('div');stage.className='dm-wall-stage';layer.className='dm-wall-layer';layer.hidden=true;
+  log.before(stage);stage.append(layer,log);
+  return stage;
+};
+const paintDmWallpaper=(log,blob,settings={})=>{
+  if(!log?.isConnected&&!log?.parentElement)return;
+  const layer=ensureDmWallpaperStage(log).querySelector('.dm-wall-layer');
+  if(dmWallpaperUrl){URL.revokeObjectURL(dmWallpaperUrl);dmWallpaperUrl=''}
+  if(blob instanceof Blob){
+    dmWallpaperUrl=URL.createObjectURL(blob);
+    const blur=Math.max(0,Math.min(12,Number(settings?.blur)||0)),dim=Math.max(0,Math.min(80,Number(settings?.dim??30)||0));
+    layer.style.backgroundImage='url("'+dmWallpaperUrl+'")';
+    layer.style.filter='blur('+blur+'px) brightness('+(.2+dim/80*.8)+')';
+    layer.style.animation=settings?.motion?'syndicateWallpaperDrift 18s ease-in-out infinite alternate':'none';
+    layer.hidden=false;
+    log.style.setProperty('background','transparent','important');
+  }else{
+    layer.hidden=true;layer.style.backgroundImage='';
+    log.style.removeProperty('background');
+  }
+};
+/* Сжимает фото, пока data URL не уложится в лимит сервера. */
+const fitDmWallpaper=async(blob,limit=400000)=>{
+  const read=b=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>reject(r.error||new Error('Не удалось подготовить изображение'));r.readAsDataURL(b)});
+  let data=await read(blob);if(data.length<=limit)return data;
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    for(const [max,quality] of [[1280,.55],[1080,.55],[960,.5],[800,.5],[640,.45]]){
+      const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),canvas=el('canvas');
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      data=canvas.toDataURL('image/jpeg',quality);
+      if(data.length<=limit)return data;
+    }
+    throw new Error('Фотография слишком большая. Выберите другое изображение.');
+  }finally{URL.revokeObjectURL(url)}
+};
 const openDm=nick=>openDmTarget(nick,nick,false);
 const openGroup=(id,title)=>openDmTarget('group:'+id,title,true);
 const openDmTarget=(target,title,group)=>{
@@ -2158,7 +2205,8 @@ if(!group&&title!=='VS'){
   wallpaperButton.title='Оформление чата';wallpaperButton.setAttribute('aria-label','Оформление чата');
   wallpaperButton.style.cssText='flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:12px;font-size:19px';
   head.append(wallpaperButton);
-  let activeWallpaperUrl='',previewUrl='',wallpaperLayer=null;
+  let previewUrl='';
+  ensureDmWallpaperStage(log);
   const defaultWallpaperSettings={blur:0,dim:30,motion:false};
   const openWallpaperDb=()=>new Promise((resolve,reject)=>{
     if(!('indexedDB'in window)){reject(new Error('Браузер не поддерживает хранилище изображений'));return}
@@ -2175,37 +2223,8 @@ if(!group&&title!=='VS'){
       tx.onabort=()=>reject(tx.error||new Error('Не удалось сохранить обои'));tx.oncomplete=()=>db.close();
     });
   };
-  const ensureWallpaperLayer=()=>{
-    if(!document.getElementById('syndicate-dm-wallpaper-css')){
-      const st=el('style');st.id='syndicate-dm-wallpaper-css';
-      st.textContent='#dmLog.dm-wallpaper-active{position:relative!important;isolation:isolate!important;background-color:#17212d!important;background-image:none!important}#dmLog.dm-wallpaper-active::before{content:"";position:absolute;inset:-10px;z-index:0;pointer-events:none;background-image:var(--dm-wallpaper-image);background-position:center;background-size:cover;background-repeat:no-repeat;filter:blur(var(--dm-wallpaper-blur,0px)) brightness(var(--dm-wallpaper-brightness,.7));transform:scale(1.04);animation:var(--dm-wallpaper-animation,none)}#dmLog.dm-wallpaper-active>*{position:relative;z-index:1}@keyframes syndicateWallpaperDrift{0%{background-position:48% 50%}100%{background-position:54% 50%}}';
-      document.head.append(st);
-    }
-    log.style.position='relative';log.style.isolation='isolate';
-    return log;
-  };
-  const applyWallpaper=(blob,settings={})=>{
-    const cfg={...defaultWallpaperSettings,...(settings||{})},surface=ensureWallpaperLayer();
-    if(activeWallpaperUrl){URL.revokeObjectURL(activeWallpaperUrl);activeWallpaperUrl=''}
-    if(blob instanceof Blob)activeWallpaperUrl=URL.createObjectURL(blob);
-    if(blob instanceof Blob){
-      surface.classList.add('dm-wallpaper-active');
-      surface.style.setProperty('--dm-wallpaper-image','url("'+activeWallpaperUrl+'")');
-      surface.style.setProperty('--dm-wallpaper-blur',Math.max(0,Math.min(12,Number(cfg.blur)||0))+'px');
-      surface.style.setProperty('--dm-wallpaper-brightness',String(.2+Math.max(0,Math.min(80,Number(cfg.dim)||0))/80*.8));
-      surface.style.setProperty('--dm-wallpaper-animation',cfg.motion?'syndicateWallpaperDrift 18s ease-in-out infinite alternate':'none');
-      surface.style.setProperty('background-image','none','important');
-      surface.style.setProperty('background-color','#17212d','important');
-    }else{
-      surface.classList.remove('dm-wallpaper-active');
-      ['--dm-wallpaper-image','--dm-wallpaper-blur','--dm-wallpaper-brightness','--dm-wallpaper-animation'].forEach(k=>surface.style.removeProperty(k));
-      surface.style.removeProperty('background-image');surface.style.removeProperty('background-color');
-    }
-  };
+  const applyWallpaper=(blob,settings={})=>paintDmWallpaper(log,blob,{...defaultWallpaperSettings,...(settings||{})});
   const blobFromDataUrl=data=>fetch(data).then(r=>r.blob());
-  const dataUrlFromBlob=blob=>new Promise((resolve,reject)=>{
-    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('Не удалось подготовить изображение'));reader.readAsDataURL(blob);
-  });
   const loadWallpaper=async()=>{
     try{
       const saved=await wallpaperDbAction('get');
@@ -2216,39 +2235,6 @@ if(!group&&title!=='VS'){
     applyWallpaper(null);return null;
   };
   const saveWallpaper=(blob,settings)=>wallpaperDbAction('put',{key:wallpaperKey,blob,settings:{...defaultWallpaperSettings,...settings},updatedAt:Date.now()});
-  const showIncomingWallpaper=async(item)=>{
-    const answer=await new Promise(resolve=>{
-      const shade=el('div');shade.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000b;display:grid;place-items:center;padding:20px;box-sizing:border-box';
-      const panel=el('section');panel.style.cssText='width:min(360px,100%);padding:20px;border-radius:20px;background:#1b2838;color:#f5f7fb;display:flex;flex-direction:column;gap:12px';
-      const h=el('strong','Новые обои от '+item.sender_nick);h.style.fontSize='19px';
-      const p=el('div','Собеседник предлагает установить общие обои для этой переписки.');p.style.cssText='color:#bac7d7;line-height:1.4';
-      const yes=el('button','Принять обои'),no=el('button','Отклонить');yes.style.cssText='min-height:46px;font-weight:800';no.style.cssText='min-height:42px';
-      yes.onclick=()=>{shade.remove();resolve(true)};no.onclick=()=>{shade.remove();resolve(false)};
-      panel.append(h,p,yes,no);shade.append(panel);document.body.append(shade);
-    });
-    try{
-      const result=await db.rpc('dm_wallpaper_share_respond',{p_code:code,p_id:item.id,p_accept:answer});
-      if(result.error)throw result.error;
-      if(answer){const blob=await blobFromDataUrl(item.image_data),settings={...defaultWallpaperSettings,...(item.settings||{})};await saveWallpaper(blob,settings);applyWallpaper(blob,settings);say('Общие обои приняты.')}
-      else say('Предложение обоев отклонено.');
-    }catch(error){say('Не удалось обработать предложение обоев: '+(error?.message||error))}
-  };
-  const syncSharedWallpaper=async()=>{
-    try{
-      const latest=await db.rpc('dm_wallpaper_share_latest',{p_code:code,p_with:target});
-      if(latest.error)throw latest.error;
-      const item=latest.data;
-      if(item?.image_data){
-        const saved=await wallpaperDbAction('get');
-        const remoteTime=Date.parse(item.created_at||'')||0;
-        if(!saved||remoteTime>(saved.sharedAt||0)){
-          const blob=await blobFromDataUrl(item.image_data),settings={...defaultWallpaperSettings,...(item.settings||{})};
-          await saveWallpaper(blob,settings);await wallpaperDbAction('put',{key:wallpaperKey,blob,settings,updatedAt:Date.now(),sharedAt:remoteTime});applyWallpaper(blob,settings);
-        }
-      }
-      /* Предложения теперь отображаются карточками прямо в истории личного чата. */
-    }catch(error){console.warn('DM shared wallpaper sync failed:',error)}
-  };
   loadWallpaper();
   wallpaperButton.onclick=async()=>{
     document.querySelector('.dm-wallpaper-editor')?.remove();
@@ -2343,8 +2329,7 @@ if(!group&&title!=='VS'){
       if(!draftBlob){say('Сначала выберите фотографию.');return}
       applyBoth.disabled=true;applyBoth.textContent='Отправка предложения…';
       try{
-        const data=await dataUrlFromBlob(draftBlob);
-        if(data.length>400000)throw new Error('Фотография слишком большая. Выберите другое изображение.');
+        const data=await fitDmWallpaper(draftBlob);
         const result=await db.rpc('dm_wallpaper_share_request',{p_code:code,p_with:target,p_image:data,p_settings:draftSettings});
         if(result.error)throw result.error;
         const shareId=Number(result.data);if(!shareId)throw new Error('Сервер не вернул ID предложения');
