@@ -154,7 +154,7 @@ open.onclick=()=>{root.style.display='block';menu()};
 const markGameInvites=()=>{
  document.querySelectorAll('#dmLog .msg').forEach(row=>{
   const article=row.querySelector('article');if(!article)return;
-  const text=article.textContent||'',m=text.match(/Приглашаю сыграть в Дурака!\s*Код стола:\s*(\d{6})/);
+  const text=article.textContent||'',m=text.match(/(?:Приглашаю сыграть в Дурака!\s*Код стола|Join me for a game of Durak!\s*Table code|Запрошую зіграти в Дурня!\s*Код столу|Komm zu einer Durak-Runde!\s*Tischcode|Каня те на игра на Дурак!\s*Код на масата|أدعوك للعب دوراك!\s*رمز الطاولة):\s*(\d{6})/);
   if(!m)return;
   row.classList.add('dm-game-invite');row.dataset.gameCode=m[1];
   article.classList.add('dm-game-invite-bubble');
