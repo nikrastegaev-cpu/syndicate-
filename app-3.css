@@ -301,6 +301,7 @@
 
 /* FIX: квадратные миниатюры в списке личных сообщений */
 #dm .dm-avatar{
+  position:relative!important;
   width:52px!important;
   height:52px!important;
   min-width:52px!important;
@@ -313,6 +314,10 @@
   align-self:center!important;
 }
 #dm .dm-avatar>img{
+  position:absolute!important;
+  inset:0!important;
+  left:0!important;
+  top:0!important;
   display:block!important;
   width:100%!important;
   height:100%!important;
@@ -320,6 +325,9 @@
   min-height:0!important;
   max-width:none!important;
   max-height:none!important;
+  margin:0!important;
+  border:0!important;
   aspect-ratio:1/1!important;
+  border-radius:50%!important;
   object-fit:cover!important;
 }
