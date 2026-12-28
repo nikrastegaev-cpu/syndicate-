@@ -38,7 +38,8 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j#k,*) body #profile #profileHome #profileNickRo
  const pen=document.getElementById('editNick');pen.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>'}
 const root=$('div',document.body);root.id='gz';const box=$('div',root,null,'w');
 let ch,timer;
-const stop=()=>{clearInterval(timer);if(ch){db.removeChannel(ch);ch=null}};
+const gameDb=()=>window.hubDb||null;
+const stop=()=>{clearInterval(timer);if(ch){const client=gameDb();if(client)client.removeChannel(ch);ch=null}};
 const screen=t=>{box.textContent='';$('h2',box,t)};
 const btn=(t,f,p=box,c)=>{const b=$('button',p,t,c);b.type='button';b.onclick=f;return b};
 const link=(t,h,c)=>{const a=$('a',box,t,c);a.href=h;return a};
@@ -47,7 +48,17 @@ function menu(){stop();screen('Игры');
 function lobby(){stop();screen('Дурак');btn('Создать стол',host);
  const i=$('input',box);i.placeholder='Код стола';i.inputMode='numeric';i.maxLength=6;
  btn('Сесть за стол',()=>{if(/^\d{6}$/.test(i.value))join(i.value)});btn('Назад',menu)}
-function connect(code,on,ready){ch=db.channel('durak-'+code).on('broadcast',{event:'d'},e=>on(e.payload)).subscribe(s=>{if(s==='SUBSCRIBED')ready&&ready()})}
+function connect(code,on,ready){
+ const client=gameDb();
+ if(!client){wait('Не удалось подключиться: клиент базы данных не инициализирован. Вернитесь в профиль и откройте игру снова.');return}
+ ch=client.channel('durak-'+code).on('broadcast',{event:'d'},e=>on(e.payload)).subscribe(status=>{
+  if(status==='SUBSCRIBED'){ready&&ready();return}
+  if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+   clearInterval(timer);
+   $('p',box,'Нет соединения с игровым сервером ('+status+'). Проверьте сеть и попробуйте войти снова.');
+  }
+ })
+}
 const send=p=>ch&&ch.send({type:'broadcast',event:'d',payload:p});
 function wait(text){screen('Дурак');$('p',box,text);btn('Выйти из-за стола',lobby)}
 function host(){stop();const code=String(100000+Math.random()*900000|0);let g,guest;
