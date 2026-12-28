@@ -150,7 +150,7 @@ open.onclick=()=>{root.style.display='block';menu()};
 const markGameInvites=()=>{
  document.querySelectorAll('#dmLog .msg').forEach(row=>{
   const article=row.querySelector('article');if(!article)return;
-  const text=article.textContent||'',m=text.match(/Приглашаю сыграть в Дурака!\\s*Код стола:\\s*(\\d{6})/);
+  const text=article.textContent||'',m=text.match(/Приглашаю сыграть в Дурака!\s*Код стола:\s*(\d{6})/);
   if(!m)return;
   row.classList.add('dm-game-invite');row.dataset.gameCode=m[1];
   article.classList.add('dm-game-invite-bubble');
@@ -171,7 +171,7 @@ const openGameInvite=target=>{
  const row=target?.closest?.('#dmLog .msg.dm-game-invite');
  if(!row||target.closest('button,a,input,textarea,.msg-footer,.rc'))return false;
  const code=row.dataset.gameCode;
- if(!/^\\d{6}$/.test(code)||code===myCode)return false;
+ if(!/^\d{6}$/.test(code)||code===myCode)return false;
  root.style.display='block';join(code);return true;
 };
 document.addEventListener('click',e=>{
