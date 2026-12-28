@@ -66,13 +66,9 @@ function host(){stop();const code=String(100000+Math.random()*900000|0);let g,gu
  const update=()=>{send({to:guest,v:view(1)});table(view(0),act,()=>{g=deal();update()})};
  const act=(m,c)=>{move(g,0,m,c);update()};
  wait('Код стола: '+code+'. Оставайтесь на этом экране, пока второй игрок подключается.');
- btn('Скопировать код '+code,async()=>{
-  try{await navigator.clipboard.writeText(code);$('p',box,'Код '+code+' скопирован. Отправьте его второму игроку, не закрывая стол.')}
-  catch{const field=$('input',box);field.value=code;field.readOnly=true;field.select();$('p',box,'Не удалось скопировать автоматически. Выделите код выше и скопируйте его вручную.')}
- });
- btn('Поделиться кодом',async()=>{
-  try{if(navigator.share)await navigator.share({title:'Стол в Дурака',text:'Подключайся к моему столу в Syndicate. Код: '+code});else{await navigator.clipboard.writeText(code);$('p',box,'Код скопирован: '+code)}}
-  catch(e){if(e?.name!=='AbortError')$('p',box,'Не удалось открыть отправку. Используйте кнопку копирования.')}
+ btn('Отправить код в личку',()=>{
+  if(typeof window.syndicateSendGameInvite==='function')window.syndicateSendGameInvite(code);
+  else $('p',box,'Личные сообщения ещё загружаются. Попробуйте через секунду.');
  });
  connect(code,m=>{if(m.join){if(!guest){guest=m.id;g=deal();update()}else if(m.id===guest)send({to:guest,v:view(1)})}
   else if(m.id===guest&&g){move(g,1,m.m,m.c);update()}})}
