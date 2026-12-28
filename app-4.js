@@ -1959,7 +1959,23 @@ const dmPoll=async(body)=>{
       const a=el('article'),row=el('div'),col=el('div');
       a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';row.dataset.sig=sig;col.className='col';
       if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e)}
-      const content=el('span');content.append(...rich(text));if(/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(text))content.className='big';a.append(content);
+      const wallpaperMatch=text.match(/^\[\[SYNDICATE_WALLPAPER:(\d+)\]\]$/);
+      if(wallpaperMatch){
+        a.classList.add('dm-wallpaper-announcement');
+        const card=el('div');card.style.cssText='width:min(280px,78vw);margin:4px auto;padding:18px 16px 14px;border-radius:22px;background:linear-gradient(145deg,#12364b,#102b40);color:#f5f8fc;text-align:center;box-shadow:0 10px 30px #0003';
+        const thumb=el('div');thumb.style.cssText='width:112px;height:112px;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:#24394b center/cover no-repeat;border:3px solid #ffffff28';
+        const caption=el('div','установил(а) новые обои в этом чате');caption.style.cssText='font-size:15px;line-height:1.35;margin:0 auto 12px';
+        const action=el('button','Загрузка…');action.type='button';action.style.cssText='border:0;border-radius:24px;padding:10px 26px;background:#ffffff20;color:#fff;font-weight:800;min-width:130px';
+        card.append(thumb,caption,action);a.append(card);
+        const localKey='syndicate-dm-wallpaper:'+String(code)+':'+String(w);
+        const openLocalDb=()=>new Promise((resolve,reject)=>{const q=indexedDB.open('syndicate-chat-wallpapers',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('wallpapers'))q.result.createObjectStore('wallpapers',{keyPath:'key'})};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});
+        const localAction=(mode,value)=>openLocalDb().then(dbx=>new Promise((resolve,reject)=>{const tx=dbx.transaction('wallpapers',mode==='get'?'readonly':'readwrite'),store=tx.objectStore('wallpapers'),q=mode==='get'?store.get(localKey):mode==='put'?store.put(value):store.delete(localKey);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);tx.oncomplete=()=>dbx.close();tx.onerror=()=>reject(tx.error)}));
+        const paint=(blob,settings={})=>{const chatLog=box.querySelector('#dmLog');if(!chatLog)return;let layer=chatLog.querySelector('.dm-wallpaper-layer');if(!layer){layer=el('div');layer.className='dm-wallpaper-layer';layer.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none;background:#17212d center/cover no-repeat';chatLog.style.position='relative';chatLog.insertBefore(layer,chatLog.firstChild)}if(window.__dmWallpaperCardUrl)URL.revokeObjectURL(window.__dmWallpaperCardUrl);window.__dmWallpaperCardUrl=blob?URL.createObjectURL(blob):'';layer.style.backgroundImage=blob?'url("'+window.__dmWallpaperCardUrl+'")':'none';layer.style.backgroundSize='cover';layer.style.backgroundPosition='center';layer.style.filter=blob?'blur('+(settings.blur||0)+'px) brightness('+(1-(settings.dim??30)/100)+')':'none'};
+        let info=null,installed=false;
+        const refresh=async()=>{try{const [res,saved]=await Promise.all([db.rpc('dm_wallpaper_share_card',{p_code:code,p_id:Number(wallpaperMatch[1])}),localAction('get')]);if(res.error)throw res.error;info=res.data;if(!info?.image_data)throw new Error('Обои недоступны');const imageUrl=URL.createObjectURL(await fetch(info.image_data).then(x=>x.blob()));thumb.style.backgroundImage='url("'+imageUrl+'")';caption.textContent=(info.sender_nick||nick)+' установил(а) новые обои в этом чате';installed=!!saved?.blob;action.textContent=installed?'Удалить':'Применить'}catch(error){caption.textContent='Не удалось загрузить обои';action.textContent='Недоступно';action.disabled=true;console.warn('Wallpaper card:',error)}};
+        action.onclick=async()=>{if(!info||action.disabled)return;action.disabled=true;try{if(installed){await localAction('delete');paint(null);installed=false;action.textContent='Применить'}else{const blob=await fetch(info.image_data).then(x=>x.blob()),settings={blur:0,dim:30,motion:false,...(info.settings||{})};await localAction('put',{key:localKey,blob,settings,updatedAt:Date.now()});paint(blob,settings);installed=true;action.textContent='Удалить'}}catch(error){say('Не удалось изменить обои: '+(error?.message||error))}finally{action.disabled=false}};
+        refresh();
+      }else{const content=el('span');content.append(...rich(text));if(/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(text))content.className='big';a.append(content);}
       if(!mine&&text.trim()&&!/^https?:\/\//i.test(text.trim())&&foreign(text)){const tbox=el('span'),go=el('button','⇄');tbox.className='tr';tbox.hidden=true;go.type='button';go.className='dm-translate';go.onclick=()=>{if(!tbox.hidden){tbox.hidden=true;return}translateMsg('dm-'+m.id,text,tbox)};a.append(tbox,go)}
       const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
       if(m.edited_at){const edited=el('small','ред.');edited.className='edited-label';sentAt.append(edited)}
@@ -2312,8 +2328,10 @@ if(!group&&title!=='VS'){
         if(data.length>400000)throw new Error('Фотография слишком большая. Выберите другое изображение.');
         const result=await db.rpc('dm_wallpaper_share_request',{p_code:code,p_with:target,p_image:data,p_settings:draftSettings});
         if(result.error)throw result.error;
+        const shareId=Number(result.data);if(!shareId)throw new Error('Сервер не вернул ID предложения');
+        await dmCall('[[SYNDICATE_WALLPAPER:'+shareId+']]',target);
         await saveWallpaper(draftBlob,draftSettings);applyWallpaper(draftBlob,draftSettings);
-        say('Обои применены у вас. Собеседнику отправлено предложение.');
+        say('Обои применены у вас. Карточка отправлена в переписку.');
         close();
       }catch(error){say('Не удалось отправить предложение: '+(error?.message||error))}
       finally{applyBoth.disabled=false;applyBoth.textContent='Применить у меня и '+target}
