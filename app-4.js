@@ -683,7 +683,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
   renderRoster(d);
   rankNotice(d);
   $('#hNews').replaceChildren(...(d.news[0]?[el('h3',d.news[0].title),el('p',d.news[0].body.slice(0,140))]:[el('p',t('Новостей пока нет.'))]));
-  $('.tiles').replaceChildren(...[['roster','👥','Участники'],['news','📋','Новости'],['faq','❓','FAQ'],['chat','💬','Чат'],['profile','🪪','Профиль'],['dm','✉️','Личные'],['adm','🛡️','Штаб']].filter(x=>x[0]!=='adm'||d.admin).map(([id,icon,name])=>{const b=el('button'),i=el('i',icon);b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>{if(id==='dm'){dmList();return}if(id==='faq'){document.querySelectorAll('main>section').forEach(x=>x.hidden=true);$('#faq').hidden=false;setPageTitle('FAQ');document.body.classList.remove('chat');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));return}document.querySelector('[data-t='+id+']').click()};return b}));
+  $('.tiles').replaceChildren(...[['roster','👥','Участники'],['news','📋','Новости'],['faq','❓','FAQ'],['chat','💬','Чат'],['profile','🪪','Профиль'],['dm','✉️','Личные']].map(([id,icon,name])=>{const b=el('button'),i=el('i',icon);b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>{if(id==='dm'){dmList();return}if(id==='faq'){document.querySelectorAll('main>section').forEach(x=>x.hidden=true);$('#faq').hidden=false;setPageTitle('FAQ');document.body.classList.remove('chat');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));return}document.querySelector('[data-t='+id+']').click()};return b}));
   dot();
   const mine=(d.people||[]).find(p=>p.nick===d.nick),nickInput=$('#pf [name=nick]');
   if(nickInput.dataset.saved!==d.nick){nickInput.value=nickInput.dataset.saved=d.nick}
