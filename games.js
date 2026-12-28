@@ -40,7 +40,7 @@ const root=$('div',document.body);root.id='gz';const box=$('div',root,null,'w');
 let ch,timer;
 const gameDb=()=>window.hubDb||null;
 const stop=()=>{clearInterval(timer);if(ch){const client=gameDb();if(client)client.removeChannel(ch);ch=null}};
-const screen=t=>{box.textContent='';$('h2',box,t)};
+const screen=t=>{root.classList.remove('dkg');box.textContent='';$('h2',box,t)};
 const btn=(t,f,p=box,c)=>{const b=$('button',p,t,c);b.type='button';b.onclick=f;return b};
 const link=(t,h,c)=>{const a=$('a',box,t,c);a.href=h;return a};
 function menu(){stop();screen('Игры');
@@ -60,7 +60,7 @@ function connect(code,on,ready){
  })
 }
 const send=p=>ch&&ch.send({type:'broadcast',event:'d',payload:p});
-function wait(text){screen('Дурак');$('p',box,text);btn('Выйти из-за стола',lobby)}
+function wait(text){prev=null;screen('Дурак');$('p',box,text);btn('Выйти из-за стола',lobby)}
 function host(){stop();const code=String(100000+Math.random()*900000|0);let g,guest;
  const view=p=>({hand:g.h[p],other:g.h[1-p].length,t:g.t,trump:g.trump,deck:g.d.length,att:g.att===p,win:g.win===null?null:g.win<0?'draw':g.win===p?'you':'other'});
  const update=()=>{send({to:guest,v:view(1)});table(view(0),act,()=>{g=deal();update()})};
@@ -77,17 +77,61 @@ function join(code){stop();const id=Math.random().toString(36).slice(2);let last
  wait('Подключаюсь к столу '+code+'…');
  connect(code,m=>{if(m.to!==id)return;const s=JSON.stringify(m.v);if(s!==last){last=s;table(m.v,(mv,c)=>send({id,m:mv,c}))}},hello);
  timer=setInterval(hello,3000)}
-function card(c,p,f){const s=S(c),b=btn('',f||null,p,'card'+(s%2?' r':''));b.textContent=['6','7','8','9','10','В','Д','К','Т'][R(c)]+' '+'♠♥♣♦'[s]+'\uFE0E';return b}
-function table(v,act,again){screen('Дурак');
- $('p',box,`Козырь ${'♠♥♣♦'[v.trump]}\uFE0E   В колоде: ${v.deck}   У соперника: ${v.other}`);
- const t=$('div',box,null,'row');v.t.forEach(([a,d])=>{const x=$('div',t,null,'pair');card(a,x);if(d!==null)card(d,x)});
- const open=v.t.some(x=>x[1]===null);
- $('p',box,v.win?{you:'Вы выиграли',other:'Вы остались в дураках',draw:'Ничья'}[v.win]:v.att?(open?'Соперник отбивается':'Ваш ход'):(open?'Отбивайтесь':'Ход соперника'));
- const h=$('div',box,null,'row');[...v.hand].sort((a,b)=>(S(a)===v.trump)-(S(b)===v.trump)||R(a)-R(b)).forEach(c=>card(c,h,()=>act('card',c)));
- if(!v.win&&v.att&&v.t.length&&!open)btn('Бито',()=>act('done'));
- if(!v.win&&!v.att&&open)btn('Взять',()=>act('take'));
- if(v.win&&again)btn('Сыграть ещё',again);
- btn('Выйти из-за стола',lobby)}
+$('style',document.head,`
+#gz.dkg{background:radial-gradient(120% 75% at 50% 40%,#1fa46c,#0b5a45 55%,#062a2b)}
+#gz.dkg h2{text-align:center;color:#ffd66b;text-shadow:0 3px 0 #0006;margin:0 0 10px}
+#gz .dk{position:relative;flex:none;width:62px;height:92px;margin:0;padding:0;border:2px solid #fff;border-radius:10px;background:linear-gradient(160deg,#fff,#f3ead6);color:#17213a;box-shadow:0 6px 12px #0007;opacity:1;transition:transform .18s}
+#gz .dk.r{color:#e0234e}#gz .dk.tr{border-color:#ffbe2e;box-shadow:0 0 12px #ffbe2eaa,0 6px 12px #0007}
+#gz .dk b{position:absolute;left:5px;top:3px;font:800 17px/1 Rubik,system-ui;text-align:center}
+#gz .dk b small{display:block;font-size:13px}#gz .dk i{position:absolute;right:5px;bottom:5px;font:normal 36px/1 system-ui}
+#gz .dk.ok{transform:translateY(-12px)}#gz .dk.ok:active{transform:translateY(-22px) scale(1.06)}#gz .dk.no{filter:brightness(.68)}
+#gz .back{display:inline-block;width:34px;height:50px;margin-left:-12px;border:2px solid #fff;border-radius:6px;background:repeating-linear-gradient(45deg,#7b2ff7 0 5px,#f02d8a 5px 10px);box-shadow:0 3px 7px #0006}
+#gz .opp,#gz .info{display:flex;justify-content:center;align-items:center;min-height:54px;gap:10px;font-weight:700}#gz .opp{gap:0;padding-left:12px}
+#gz .info span{padding:6px 12px;border-radius:20px;background:#0005}#gz .info .t{background:#ffbe2e;color:#2a1a00}
+#gz .field{display:grid;grid-template-columns:repeat(3,82px);justify-content:center;align-content:center;gap:16px 10px;min-height:236px}
+#gz .duo{position:relative;height:110px}#gz .duo .dk{position:absolute;left:0;top:0}#gz .duo .dk+.dk{left:18px;top:18px;transform:rotate(9deg)}
+#gz p.say{width:max-content;max-width:100%;margin:8px auto;padding:8px 20px;border-radius:30px;background:#0006;color:#fff;font-weight:700}
+#gz p.say.me{background:#ffd66b;color:#2a1a00;animation:dkp 1.1s ease-in-out infinite alternate}
+#gz .hand{display:flex;justify-content:center;padding:18px 0 14px}#gz .slot{flex:0 1 68px;min-width:0;height:92px}#gz .slot:last-child{flex:0 0 62px}
+#gz.dkg button:not(.dk){background:#0004;border-color:#fff4}#gz.dkg button.go{background:linear-gradient(135deg,#ffd66b,#ff7a3d);color:#2a1300;border:0;font-weight:800}
+#gz .new{animation:dkin .45s cubic-bezier(.2,1.4,.4,1) backwards}#gz .shake{animation:dkno .3s}
+#gz p.end{font-size:30px;font-weight:900;color:#ffd66b;animation:dkin .7s cubic-bezier(.2,1.8,.4,1)}
+.dkf{position:fixed;z-index:10000;pointer-events:none;top:-20px;width:9px;height:14px;animation:dkfall 2.4s ease-in forwards}
+@keyframes dkin{from{opacity:0;translate:0 -70px;scale:1.35;rotate:-18deg}}
+@keyframes dkp{to{scale:1.06}}@keyframes dkno{25%{translate:-7px}75%{translate:7px}}
+@keyframes dkfall{to{translate:0 105vh;rotate:720deg}}
+@media(prefers-reduced-motion:reduce){#gz *,.dkf{animation:none!important;transition:none!important}.dkf{display:none}}`);
+const SU='♠♥♣♦',RK=['6','7','8','9','10','В','Д','К','Т'];
+let prev=null;
+function card(c,p,trump,f){const s=S(c),b=btn('',f||null,p,'dk'+(s%2?' r':'')+(s===trump?' tr':'')),u=SU[s]+'\uFE0E';
+ $('small',$('b',b,RK[R(c)]),u);$('i',b,u);b.dataset.c=c;b.setAttribute('aria-label',RK[R(c)]+' '+u);return b}
+function fly(mine,other){const up=prev&&other>prev.other;
+ box.querySelectorAll('.field .dk').forEach((e,i)=>{const r=e.getBoundingClientRect(),g=e.cloneNode(true);
+  g.classList.remove('new');root.append(g);
+  Object.assign(g.style,{position:'fixed',left:r.left+'px',top:r.top+'px',zIndex:10000,pointerEvents:'none'});
+  const y=mine.includes(+e.dataset.c)?innerHeight-r.top:up?-r.top-100:0;
+  g.animate?.([{},{transform:`translate(${y?0:innerWidth}px,${y}px) rotate(${y?20:200}deg)`,opacity:0}],{duration:550,delay:i*45,easing:'ease-in',fill:'forwards'});
+  setTimeout(()=>g.remove(),1100)})}
+function table(v,act,again){const cur=v.t.flat().filter(x=>x!==null);
+ if(prev&&prev.t.length&&!cur.length)fly(v.hand,v.other);
+ screen('Дурак');root.classList.add('dkg');
+ const fresh=(e,c,old,i=0)=>{if(!prev||!old.includes(c)){e.classList.add('new');e.style.animationDelay=i*70+'ms'}};
+ const opp=$('div',box,null,'opp');for(let i=0;i<Math.min(v.other,12);i++)$('span',opp,null,'back');
+ const info=$('div',box,null,'info');$('span',info,`Козырь ${SU[v.trump]}\uFE0E`,'t');$('span',info,`Колода ${v.deck}`);$('span',info,`Соперник ${v.other}`);
+ const t=$('div',box,null,'field');v.t.forEach(([a,d])=>{const x=$('div',t,null,'duo');[a,d].forEach(c=>{if(c!==null)fresh(card(c,x,v.trump),c,prev?.t||[])})});
+ const open=v.t.find(x=>x[1]===null),my=!v.win&&(v.att?!open:!!open);
+ $('p',box,v.win?{you:'🏆 Вы выиграли!',other:'🃏 Вы остались в дураках',draw:'🤝 Ничья'}[v.win]:v.att?(open?'Соперник отбивается':'Ваш ход'):(open?'Отбивайтесь!':'Ход соперника'),v.win?'end':'say'+(my?' me':''));
+ const can=c=>!v.win&&(v.att?v.t.length<6&&v.t.filter(x=>x[1]===null).length<v.other&&(!v.t.length||cur.some(x=>R(x)===R(c))):!!open&&beats(c,open[0],v.trump));
+ const h=$('div',box,null,'hand');
+ [...v.hand].sort((a,b)=>(S(a)===v.trump)-(S(b)===v.trump)||R(a)-R(b)).forEach((c,i)=>{const ok=can(c),e=card(c,$('div',h,null,'slot'),v.trump,()=>{
+   if(ok){act('card',c);return}e.classList.remove('new','shake');e.offsetWidth;e.style.animationDelay='0ms';e.classList.add('shake')});
+  e.classList.add(ok?'ok':'no');fresh(e,c,prev?.hand||[],i)});
+ if(!v.win&&v.att&&v.t.length&&!open)btn('Бито',()=>act('done'),box,'go');
+ if(!v.win&&!v.att&&open)btn('Взять',()=>act('take'),box,'go');
+ if(v.win&&again)btn('Сыграть ещё',again,box,'go');
+ btn('Выйти из-за стола',lobby);
+ if(v.win==='you'&&prev?.win!=='you')for(let i=0;i<60;i++){const f=$('span',document.body,null,'dkf');f.style.cssText=`left:${Math.random()*100}vw;background:hsl(${i*47},90%,60%);animation-delay:${Math.random()}s`;setTimeout(()=>f.remove(),3600)}
+ prev={t:cur,hand:[...v.hand],other:v.other,win:v.win}}
 //tiles
 const android=/Android/.test(navigator.userAgent);
 const RUN=android?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.funplus.ts.global;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.funplus.ts.global')+';end':'shortcuts://run-shortcut?name=Tiles';
