@@ -44,10 +44,9 @@ const screen=t=>{root.classList.remove('dkg');box.textContent='';$('h2',box,t)};
 const btn=(t,f,p=box,c)=>{const b=$('button',p,t,c);b.type='button';b.onclick=f;return b};
 const link=(t,h,c)=>{const a=$('a',box,t,c);a.href=h;return a};
 function menu(){stop();screen('Игры');
- btn('Дурак по сети',lobby);if(!android)btn('Настроить запуск игры',setup);btn('Вернуться в чат',()=>{stop();root.style.display='none'})}
-function lobby(){stop();screen('Дурак');btn('Создать стол',host);
- const i=$('input',box);i.placeholder='Код стола';i.inputMode='numeric';i.maxLength=6;
- btn('Сесть за стол',()=>{if(/^\d{6}$/.test(i.value))join(i.value)});btn('Назад',menu)}
+ btn('Дурак по сети',host);if(!android)btn('Настроить запуск игры',setup);btn('Вернуться в чат',()=>{stop();root.style.display='none'})}
+function lobby(){menu()}
+let myCode;
 function connect(code,on,ready){
  const client=gameDb();
  if(!client){wait('Не удалось подключиться: клиент базы данных не инициализирован. Вернитесь в профиль и откройте игру снова.');return}
@@ -60,17 +59,17 @@ function connect(code,on,ready){
  })
 }
 const send=p=>ch&&ch.send({type:'broadcast',event:'d',payload:p});
-function wait(text){prev=null;screen('Дурак');$('p',box,text);btn('Выйти из-за стола',lobby)}
+function wait(text){prev=null;screen('Дурак');root.classList.add('dkg');$('p',box,text);btn('Выйти из-за стола',lobby)}
 function host(){stop();const code=String(100000+Math.random()*900000|0);let g,guest;
  const view=p=>({hand:g.h[p],other:g.h[1-p].length,t:g.t,trump:g.trump,deck:g.d.length,att:g.att===p,win:g.win===null?null:g.win<0?'draw':g.win===p?'you':'other'});
  const update=()=>{send({to:guest,v:view(1)});table(view(0),act,()=>{g=deal();update()})};
  const act=(m,c)=>{move(g,0,m,c);update()};
- wait('Код стола: '+code+'. Оставайтесь на этом экране, пока второй игрок подключается.');
- btn('Отправить код в личку',()=>{
-  if(typeof window.syndicateSendGameInvite==='function')window.syndicateSendGameInvite(code);
-  else $('p',box,'Личные сообщения ещё загружаются. Попробуйте через секунду.');
- });
- connect(code,m=>{if(m.join){if(!guest){guest=m.id;g=deal();update()}else if(m.id===guest)send({to:guest,v:view(1)})}
+ myCode=code;wait('Вы за столом. Пригласите соперника и не закрывайте этот экран.');
+  const invite=btn('Пригласить',()=>{
+   if(typeof window.syndicateSendGameInvite==='function')window.syndicateSendGameInvite(code);
+   else $('p',box,'Личные сообщения ещё загружаются. Попробуйте через секунду.');
+  },box,'go');box.insertBefore(invite,invite.previousSibling);
+connect(code,m=>{if(m.join){if(!guest){guest=m.id;g=deal();update()}else if(m.id===guest)send({to:guest,v:view(1)})}
   else if(m.id===guest&&g){move(g,1,m.m,m.c);update()}})}
 function join(code){stop();const id=Math.random().toString(36).slice(2);let last;
  const hello=()=>send({join:1,id});
@@ -146,4 +145,8 @@ if(!android)tsb.onclick=e=>{if(!ready()){e.preventDefault();setup()}};
 $('style',document.head,`#home #hNews{display:none!important}#home #tsb{margin:12px 0;padding:19px}`);
 document.getElementById('hNews')?.before(wrap);
 open.onclick=()=>{root.style.display='block';menu()};
+// тап по приглашению в личке сажает за стол
+document.addEventListener('click',e=>{const el=e.target;if(root.contains(el)||el.closest('button,a,input,textarea,.dm-conversation-row'))return;
+ const text=el.textContent||'',m=text.length<300&&text.match(/Приглашаю сыграть в Дурака! Код стола: (\d{6})/);
+ if(m&&m[1]!==myCode){root.style.display='block';join(m[1])}});
 })();

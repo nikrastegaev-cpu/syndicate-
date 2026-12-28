@@ -594,7 +594,7 @@ function render(d){
   // Данные не изменились: экран не перестраиваем, только лёгкие обновления
   if(lightTick&&seen&&JSON.stringify({...d,code:0})===seen){lightTick(d);return}
   $('#myAch').onclick=()=>openMemberProfile(data0.nick);
-  const frames=d.frames||{},earned=d.mine||[],isFrameOwner=d.owner===true,isFrameTestOwner=String(d.game_id||'')==='25121335';
+  const frames=d.frames||{},got=d.mine||[],isFrameTestOwner=String(d.game_id||'')==='25121335';
   
   const frameCatalog=[
     ['spark','Искра','Первое сообщение в общем чате','✨'],
@@ -612,9 +612,8 @@ function render(d){
     ['storm','Гроза событий','Участие в 10 событиях','⚡'],
     ['titan','Титан союза','Участие в 20 событиях','🛡️']
   ];
-  if(isFrameTestOwner||isFrameOwner)frameCatalog.push(['test','Божественная','Только для владельца','👑']);
-  if(earned.includes('tester')||isFrameOwner)frameCatalog.push(['tester','Лучшему тестировщику','Лучшему тестировщику','🐞']);
-  const got=isFrameOwner?[...new Set([...earned,...frameCatalog.map(x=>x[0])])]:earned;
+  if(isFrameTestOwner)frameCatalog.push(['test','Божественная','Только для владельца','👑']);
+  if(got.includes('tester'))frameCatalog.push(['tester','Лучшему тестировщику','Лучшему тестировщику','🐞']);
   if(earnedFrames!==null){const fresh=got.filter(id=>!earnedFrames.includes(id));if(fresh.length){const meta=frameCatalog.find(x=>x[0]===fresh[0]);if(meta){showFrameUnlockToast(meta[1],meta[2],meta[3],fresh.length-1);beep(660,880,1100,1320)}}}earnedFrames=[...got];
   const frameTestControls=[];
   if(isFrameTestOwner){const testButton=el('button','🧪 Проверить уведомление об открытии рамки');testButton.type='button';testButton.className='frames-open';testButton.style.marginBottom='10px';testButton.onclick=()=>{showFrameUnlockToast('Легенда союза','Тестовый запуск. Рамка не выдаётся, прогресс не меняется.','🏅');beep(660,880,1100,1320)};frameTestControls.push(testButton)}
@@ -1683,12 +1682,12 @@ window.syndicateSendGameInvite=async tableCode=>{
   modal.style.setProperty('bottom','auto','important');
   modal.style.setProperty('transform','translate(-50%,-50%)','important');
   const head=el('div');head.className='dm-modal-head';
-  const heading=el('h3','Отправить код в личку');
+  const heading=el('h3','Кого пригласить?');
   const close=el('button','✕');close.type='button';close.className='dm-modal-close';close.onclick=()=>backdrop.remove();
   head.append(heading,close);modal.append(head);
   const search=el('input');search.type='search';search.placeholder='Найти участника';search.className='dm-group-search';search.autocomplete='off';modal.append(search);
   const list=el('div');list.className='dm-contacts';Object.assign(list.style,{display:'flex',flexDirection:'column',gap:'6px',overflowY:'auto',minHeight:'90px',maxHeight:'38vh'});modal.append(list);
-  const invite='🃏 Приглашаю сыграть в Дурака! Код стола: '+String(tableCode)+'. Открой раздел «Игры» → «Дурак» → «Сесть за стол» и введи этот код.';
+  const invite='🃏 Приглашаю сыграть в Дурака! Код стола: '+String(tableCode)+'. Нажми на это сообщение, чтобы сесть за стол.';
   const rows=[];
   for(const person of people){
     const row=el('button');row.type='button';row.className='dm-contact';row.style.width='100%';
