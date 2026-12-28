@@ -230,7 +230,7 @@ $('#installApp').onclick=async()=>{
     installPrompt=null;return;
   }
   if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
-    alert('Чтобы добавить Syndicate на экран домой:\\n1. Нажмите «Поделиться» в Safari.\\n2. Выберите «На экран Домой».\\n3. Нажмите «Добавить».');
+    alert('Чтобы добавить Syndicate на экран домой:\n1. Нажмите «Поделиться» в Safari.\n2. Выберите «На экран Домой».\n3. Нажмите «Добавить».');
   }else{
     alert('Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран».');
   }
@@ -823,7 +823,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     if(m.img)a.append(photo(m.img));
     const only=m.img&&body==='📷';
     if(rankEvent&&!m.img){
-      const match=body.match(/^(📈 ПОВЫШЕНИЕ|📉 ПОНИЖЕНИЕ)\\s*\\nИгрок «(.+?)»\\s*\\n(.+?)\\s*→\\s*(.+)$/s);
+      const match=body.match(/^(📈 ПОВЫШЕНИЕ|📉 ПОНИЖЕНИЕ)\s*\nИгрок «(.+?)»\s*\n(.+?)\s*→\s*(.+)$/s);
       if(match){
         const promoted=match[1].startsWith('📈'),content=el('div'),head=el('div'),symbol=el('span',promoted?'↗':'↘'),copy=el('div'),eyebrow=el('small','ИЗМЕНЕНИЕ СТАТУСА'),title=el('strong',promoted?'ПОВЫШЕНИЕ':'ПОНИЖЕНИЕ'),player=el('div',match[2]),transition=el('div'),from=el('span',match[3]),arrow=el('span','→'),to=el('span',match[4]);
         content.className='rank-event-content '+(promoted?'is-promotion':'is-demotion');
@@ -831,7 +831,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
         player.className='rank-event-player';transition.className='rank-event-transition';from.className='rank-event-rank rank-event-from';arrow.className='rank-event-arrow';to.className='rank-event-rank rank-event-to';
         copy.append(eyebrow,title);head.append(symbol,copy);transition.append(from,arrow,to);content.append(head,player,transition);a.append(content);
       }else{const text=el('span');text.append(...rich(body));a.append(text)}
-    }else if(!only){const text=el('span');text.append(...rich(body));if(!m.img&&/^(\\p{Extended_Pictographic}|\\uFE0F|\\u200D){1,6}$/u.test(body))text.className='big';a.append(text)}
+    }else if(!only){const text=el('span');text.append(...rich(body));if(!m.img&&/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(body))text.className='big';a.append(text)}
     let x0=0,y0=0,swiping=false,dragX=0,holdTimer=null,longPressed=false,suppressChatTap=false;
     const canEdit=mine&&!m.img&&!m.poll&&!/^https?:\/\//i.test(body);
     const canDelete=admin;
@@ -1047,8 +1047,8 @@ const openMemberProfile=async nick=>{
 const rich=text=>{
   const names=[...new Set([...(data0?.people||[]).map(x=>x.nick),data0?.nick].filter(x=>typeof x==='string'&&x.trim()))].sort((a,b)=>b.length-a.length);
   const escapeRe=s=>Array.from(s).map(c=>'\\^$.*+?()[]{}|'.includes(c)?'\\'+c:c).join('');
-  const mention=names.length?'@(?:'+names.map(escapeRe).join('|')+'|[\\p{L}\\p{N}_-]+)(?=$|[\\s,!?;:.)])':'@[\\p{L}\\p{N}_-]+';
-  return String(text).split(new RegExp('(https?:\\/\\/[^\\s]+|'+mention+')','giu')).map((p,n)=>{
+  const mention=names.length?'@(?:'+names.map(escapeRe).join('|')+'|[\p{L}\p{N}_-]+)(?=$|[\s,!?;:.)])':'@[\p{L}\p{N}_-]+';
+  return String(text).split(new RegExp('(https?:\\/\\/[^\s]+|'+mention+')','giu')).map((p,n)=>{
     if(!(n%2))return p;
     if(p[0]==='@')return el('u',p);
     if(p.startsWith(URL_DB+'/storage/v1/object/public/files/')||p.startsWith(RELAY_DB+'/storage/v1/object/public/files/'))return attachment(p);
@@ -1817,7 +1817,7 @@ const syncDmPresence=()=>{
 document.addEventListener('visibilitychange',syncDmPresence);
 const personByNick=nick=>(data0?.people||[]).find(p=>p.nick===nick);
 const fmtDmTime=value=>value?new Date(value).toLocaleString(lang,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Новый чат';
-const dmPreview=value=>{const raw=String(value||'').trim();const attach=/^((?:[^\n:]{1,40}: )?)(?:https?:\/\/\S+\/storage\/v1\/object\/\S*|data:\S+)$/i;let decoded=raw;try{decoded=decodeURIComponent(raw)}catch(_){}if(/голосовое сообщение\.(?:webm|m4a)(?:$|[?#])/i.test(decoded))return'🎤 Голосовое сообщение';const hit=raw.match(attach);if(hit)return hit[1]+'📎 Вложение';return raw.replace(/\r/g,'').replace(/\\n/g,'\n').split('\n').map(line=>line.trim()).find(Boolean)?.replace(/^⚔️\s*/u,'').slice(0,100)||''};
+const dmPreview=value=>{const raw=String(value||'').trim();const attach=/^((?:[^\n:]{1,40}: )?)(?:https?:\/\/\S+\/storage\/v1\/object\/\S*|data:\S+)$/i;let decoded=raw;try{decoded=decodeURIComponent(raw)}catch(_){}if(/голосовое сообщение\.(?:webm|m4a)(?:$|[?#])/i.test(decoded))return'🎤 Голосовое сообщение';const hit=raw.match(attach);if(hit)return hit[1]+'📎 Вложение';return raw.replace(/\r/g,'').replace(/\n/g,'\n').split('\n').map(line=>line.trim()).find(Boolean)?.replace(/^⚔️\s*/u,'').slice(0,100)||''};
 const applyVsAvatar=(node,src)=>{node.classList.add('vs-avatar');node.style.background='linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)';if(src){const img=el('img');img.alt='VS';img.src=src;node.replaceChildren(img)}else{const mark=el('span','VS');mark.className='vs-mark';node.replaceChildren(mark)}return node}; const groupAvatars={};
 const showGroupAvatar=(node,id,at)=>{node.dataset.at=at||'';if(!at)return;const key=id+'|'+at;
   groupAvatars[key]??=db.rpc('dm_group_avatar',{p_code:code,p_group:id}).then(r=>{if(r.error||!r.data){delete groupAvatars[key];return''}return r.data});
