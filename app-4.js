@@ -613,12 +613,12 @@ function render(d){
     ['titan','Титан союза','Участие в 20 событиях','🛡️']
   ];
   if(isFrameTestOwner)frameCatalog.push(['test','Божественная','Только для владельца','👑']);
-  if(got.includes('tester'))frameCatalog.push(['tester','Лучшему тестировщику','Лучшему тестировщику','🐞']);
+  if(got.includes('tester')||isFrameTestOwner)frameCatalog.push(['tester','Лучшему тестировщику','Лучшему тестировщику','🐞']);
   if(earnedFrames!==null){const fresh=got.filter(id=>!earnedFrames.includes(id));if(fresh.length){const meta=frameCatalog.find(x=>x[0]===fresh[0]);if(meta){showFrameUnlockToast(meta[1],meta[2],meta[3],fresh.length-1);beep(660,880,1100,1320)}}}earnedFrames=[...got];
   const frameTestControls=[];
   if(isFrameTestOwner){const testButton=el('button','🧪 Проверить уведомление об открытии рамки');testButton.type='button';testButton.className='frames-open';testButton.style.marginBottom='10px';testButton.onclick=()=>{showFrameUnlockToast('Легенда союза','Тестовый запуск. Рамка не выдаётся, прогресс не меняется.','🏅');beep(660,880,1100,1320)};frameTestControls.push(testButton)}
   const frameItems=frameCatalog.map(([id,name,goal,icon])=>{
-    const open=got.includes(id)||(id==='test'&&isFrameTestOwner),selected=frames[d.nick]===id,item=el('div');item.className='frame-item '+(open?'unlocked':'locked');
+    const open=isFrameTestOwner||got.includes(id),selected=frames[d.nick]===id,item=el('div');item.className='frame-item '+(open?'unlocked':'locked');
     const b=el('button',open?'':'🔒');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:' locked-frame')+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
     b.onclick=()=>api('frame',{frame:selected?null:id});
     const info=el('div');info.className='frame-info';info.append(el('strong',name),el('small',(isFrameTestOwner||open)?goal:'Секретное достижение'),el('small',open?(selected?'✓ Установлена':'✓ Открыта'):'🔒 Секретная'));
