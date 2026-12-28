@@ -2233,7 +2233,7 @@ if(!group&&title!=='VS'){
             if(!blob){choose.disabled=false;choose.textContent='Выбрать изображение';say('Не удалось преобразовать фотографию. Попробуйте другое изображение.');return}
             try{
               await wallpaperDbAction('put',{key:wallpaperKey,blob,updatedAt:Date.now()});
-              applyWallpaper(blob);showPreview(blob);close();say('Обои чата установлены.');
+              applyWallpaper(blob);showPreview(blob);choose.disabled=false;choose.textContent='Выбрать другое изображение';say('Обои чата установлены. Теперь можно сразу выбрать другие.');
             }catch(error){
               choose.disabled=false;choose.textContent='Выбрать изображение';
               say('Не удалось сохранить обои в памяти телефона: '+(error?.message||'ошибка хранилища'));
