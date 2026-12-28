@@ -64,20 +64,28 @@ async function syndicateFetch(input,init){
   else if(route==='relay'&&Date.now()-probeAt>30000)probeDirect(); // в фоне, запрос не ждёт
   const method=String((init&&init.method)||'GET').toUpperCase();
   const isPush=target.pathname==='/functions/v1/push';
+  let pushAction='';
+  if(isPush){try{pushAction=JSON.parse(init&&init.body||'{}').action||''}catch(_){}}
+  // Получение VAPID-ключа и сохранение подписки безопасно повторять:
+  // сначала обращаемся напрямую к Supabase, чтобы холодный Render relay
+  // не блокировал открытие настроек уведомлений.
+  const safePush=isPush&&['key','sub','unsub'].includes(pushAction);
   const read=isRead(method,target.pathname,init&&init.body);
   const file=target.pathname.startsWith('/storage/'); // большие файлы по времени не обрываем
-  // отправка в личке и загрузка вложений всегда начинаются с резервного сервера
-  const first=isPush||(!read&&(target.pathname==='/rest/v1/rpc/dm'||file))?'relay':route;
-  const attempt=via=>sendVia(via,target,init,file?0:read?(via==='relay'?25000:8000):30000);
+  // Отправку уведомлений оставляем через relay, чтобы не повторить побочный эффект.
+  const first=isPush?(safePush?'direct':'relay'):(!read&&(target.pathname==='/rest/v1/rpc/dm'||file))?'relay':route;
+  const attempt=via=>sendVia(via,target,init,safePush&&via==='direct'?8000:file?0:read?(via==='relay'?25000:8000):30000);
   const down=r=>r.status>=502&&r.status<=524;
   const fail=via=>{if(navigator.onLine!==false&&!isPush)setRoute(otherRoute(via))};
   if(read&&!file&&!isPush)return raceRoutes(first,attempt,down,init&&init.signal);
   try{
     const response=await attempt(first);
     if(!down(response))return response;
+    if(safePush)return attempt('relay');
     fail(first);
     if(!read)return response;
   }catch(error){
+    if(safePush)return attempt('relay');
     if((init&&init.signal&&init.signal.aborted)||navigator.onLine===false)throw error;
     fail(first);
     if(!read)throw error;
