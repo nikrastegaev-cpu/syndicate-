@@ -3,7 +3,7 @@ import express from "express";
 const app = express();
 const PORT = Number(process.env.PORT || 10000);
 const SUPABASE = "https://brtrtmszenajmdxzthgn.supabase.co";
-const ALLOWED_ORIGINS = new Set(["https://nikrastegaev-cpu.github.io"]);
+const ALLOWED_ORIGINS = new Set(["https://syndicatehub.ru", "https://www.syndicatehub.ru", "https://nikrastegaev-cpu.github.io"]);
 const ALLOWED_PREFIXES = ["/rest/v1/", "/auth/v1/", "/storage/v1/", "/functions/v1/"];
 const ALLOWED_METHODS = new Set(["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"]);
 const WINDOW_MS = 60_000;
