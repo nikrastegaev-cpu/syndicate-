@@ -2245,9 +2245,14 @@ replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,emoji
 /* Полноэкранный редактор обоев личного чата + предложения собеседнику. */
 if(!group&&title!=='VS'){
   const wallpaperKey='syndicate-dm-wallpaper:'+String(code)+':'+String(target);
-  const wallpaperButton=el('button','🎨');wallpaperButton.type='button';wallpaperButton.className='dm-wallpaper-button';
-  wallpaperButton.title='Оформление чата';wallpaperButton.setAttribute('aria-label','Оформление чата');
-  wallpaperButton.style.cssText='flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:12px;font-size:19px';
+  const wallpaperButton=el('button');wallpaperButton.type='button';wallpaperButton.className='dm-wallpaper-button';
+  wallpaperButton.title='Обои чата';wallpaperButton.setAttribute('aria-label','Обои чата');
+  wallpaperButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.9-.9 1.9-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.600 17 3 12 3z"/><circle cx="7.6" cy="11.5" r="1.2"/><circle cx="10" cy="7.6" r="1.2"/><circle cx="14.4" cy="7.6" r="1.2"/></svg>';
+  if(!document.getElementById('dm-wallpaper-button-css')){
+    const st=el('style');st.id='dm-wallpaper-button-css';
+    st.textContent='html:root .dm-head button.dm-wallpaper-button.dm-wallpaper-button{display:grid;place-items:center;flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;margin:0 0 0 auto!important;padding:0!important;border:0!important;border-radius:50%!important;background:color-mix(in srgb,var(--acc,#55b4ff) 18%,transparent)!important;box-shadow:none!important;color:var(--acc,#55b4ff)!important;-webkit-tap-highlight-color:transparent;transition:transform .15s}html:root .dm-head button.dm-wallpaper-button.dm-wallpaper-button:active{transform:scale(.92)}.dm-wallpaper-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dm-wallpaper-button svg circle{fill:currentColor;stroke:none}html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:has(.dm-head .dm-wallpaper-button) button.bell{display:none!important}';
+    document.head.append(st);
+  }
   head.append(wallpaperButton);
   let previewUrl='';
   ensureDmWallpaperStage(log);
