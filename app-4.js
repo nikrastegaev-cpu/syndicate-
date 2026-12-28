@@ -326,6 +326,8 @@ function join(){
   remember.type='checkbox';remember.checked=true;rememberLabel.className='remember-row';rememberLabel.append(remember,el('span',t('Запомнить меня')));
   b.className='main';f.append(g,pw,rememberLabel,b);
   f.onsubmit=async e=>{e.preventDefault();b.disabled=true;
+    const label=b.textContent;b.textContent='Входим…';
+    const slowHint=setTimeout(()=>say('Сервер отвечает дольше обычного, подождите до минуты и не закрывайте страницу.'),5000);
     try{
       const client=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);
       const provisional='__pending__'+crypto.randomUUID().replace(/-/g,'');
@@ -337,8 +339,10 @@ function join(){
     }catch(err){
       const msg=err?.message||'';
       say(t(msg==='taken'?'Этот ник уже занят.':msg==='game_id_taken'?'Этот игровой ID уже зарегистрирован.':msg==='game_id_required'?'Укажите игровой ID (от 3 до 40 символов).':msg==='invite'?'Ссылка больше не действует.':msg==='password_length'?'Пароль должен содержать не менее 8 символов.':'Не получилось')+(msg&& !['taken','game_id_taken','game_id_required','invite','password_length'].includes(msg)?': '+msg:''));
-    }finally{b.disabled=false}
+    }finally{b.disabled=false;b.textContent=label;clearTimeout(slowHint)}
   };
+  /* будим резервный сервер заранее: на бесплатном тарифе он засыпает и просыпается около минуты */
+  fetch(RELAY_DB+'/healthz',{mode:'no-cors',cache:'no-store'}).catch(()=>{});
   document.querySelector('main').replaceChildren(el('h3',t('Регистрация в Syndicate')),f,$('#status'));
 }
 const paste=()=>{const i=el('input');i.placeholder=t('Вставьте ссылку-приглашение');i.style.width='100%';i.onchange=()=>{const c=i.value.trim().split('#').pop();if(c)location.hash=c};return i};
