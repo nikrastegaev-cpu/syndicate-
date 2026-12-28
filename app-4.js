@@ -386,7 +386,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
   const forgot=el('button','Забыли пароль?');forgot.type='button';forgot.className='secondary';forgot.style.width='100%';forgot.onclick=()=>{const reset=el('form'),game=el('input'),recovery=el('input'),next=el('input'),submit=el('button','Сбросить пароль'),back=el('button','Назад ко входу');game.placeholder='Игровой ID';game.required=true;game.autocomplete='username';recovery.placeholder='Код восстановления';recovery.required=true;recovery.autocomplete='one-time-code';next.type='password';next.placeholder='Новый пароль (минимум 8 символов)';next.minLength=8;next.maxLength=72;next.required=true;next.autocomplete='new-password';submit.className='main';back.type='button';back.onclick=()=>lock();reset.append(game,recovery,next,submit);reset.onsubmit=async ev=>{ev.preventDefault();submit.disabled=true;try{const{data,error}=await supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS).rpc('reset_camp_password',{p_game_id:game.value.trim(),p_recovery_code:recovery.value.trim(),p_new_password:next.value});if(error)throw error;if(data!==true)throw new Error('Не удалось подтвердить код. Проверьте ID и код восстановления; после нескольких ошибок вход временно блокируется.');say('Пароль обновлён. Теперь войдите с новым паролем.');lock()}catch(err){say(err?.message||'Не удалось восстановить пароль.')}finally{submit.disabled=false}};m.replaceChildren(el('h3','Восстановление пароля'),el('p','Введите игровой ID, сохранённый код восстановления и новый пароль.'),reset,back,$('#status'));game.focus()};m.replaceChildren(el('h3',t('Вход в Syndicate')),f,forgot,el('p',t('Есть приглашение? Вставьте ссылку ниже.')),paste(),$('#status'));
 };
 
-if(!code)lock();
+if(!code){lock();window.dispatchEvent(new Event('syndicate:app-ready'))}
 else{
 const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);window.hubDb=db;
 let lightTick=null,memberStats=null,memberStatsAt=0,frameStats=null,frameStatsAt=0,earnedFrames=null,netError=false,seen='',timer,data0;const cache={},ready={};
@@ -399,13 +399,14 @@ const api=async(action='load',data={})=>{
   if(!vsAvatarLoaded&&!vsAvatarPromise)vsAvatarPromise=db.rpc('vs_bot_avatar',{p_code:code});
   const{data:d,error}=await db.rpc('api',{p_code:code,p_action:action,p_data:data});
   if(error){
+    if(action==='load')window.dispatchEvent(new Event('syndicate:app-ready'));
     if(error.message==='invite'){localStorage.removeItem('homeCache');clearInterval(timer);localStorage.removeItem('code');sessionStorage.removeItem('code');lock()}
     else if(error.message!=='taken'){netError=true;say(t('Не получилось')+': '+error.message)}
     throw error;
   }
   if(!vsAvatarLoaded&&vsAvatarPromise)Promise.resolve(vsAvatarPromise).then(v=>{if(!v.error){vsAvatarCache=v.data;vsAvatarLoaded=true}vsAvatarPromise=null},()=>{vsAvatarPromise=null});
   d.vs_avatar=vsAvatarCache;
-  if(netError){netError=false;say()}render(d);if(action==='load'&&localStorage.getItem('code')===code)try{localStorage.setItem('homeCache',JSON.stringify({c:code,d:{...d,vs_avatar:null}}))}catch(_){}
+  if(netError){netError=false;say()}render(d);if(action==='load')window.dispatchEvent(new Event('syndicate:app-ready'));if(action==='load'&&localStorage.getItem('code')===code)try{localStorage.setItem('homeCache',JSON.stringify({c:code,d:{...d,vs_avatar:null}}))}catch(_){}
   maybeDeliverVsBroadcast();return d;
 };
 const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.dataset.s){b.dataset.s=1;b.textContent=t('Точно?');return}fn()};return b};
@@ -2521,6 +2522,6 @@ $('#vsPublishNow').onclick=async()=>{
 form('#nf','news');$('#newsCancelEdit').onclick=()=>{const f=$('#nf');f.reset();delete f.dataset.editId;f.querySelector('.main').textContent='Опубликовать';$('#newsCancelEdit').hidden=true;say('Редактирование отменено.')};form('#if','invite');
 const refreshApp=poller(()=>{lastAppLoad=Date.now();return api()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshApp()});
-try{const c=JSON.parse(localStorage.getItem('homeCache'));if(c&&c.c===code)render(c.d)}catch(e){console.warn('cache',e)}
+try{const c=JSON.parse(localStorage.getItem('homeCache'));if(c&&c.c===code){render(c.d);window.dispatchEvent(new Event('syndicate:app-ready'))}}catch(e){console.warn('cache',e)}
   refreshApp();timer=setInterval(()=>{if(!live.sync||Date.now()-lastAppLoad>=SLOW_POLL)refreshApp()},5000);
 }
