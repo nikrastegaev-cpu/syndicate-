@@ -1,4 +1,8 @@
 (()=>{
+const gameTranslations={"en":{"Игры":"Games","Дурак по сети":"Online Durak","Настроить запуск игры":"Set up game launch","Вернуться в чат":"Return to chat","Не удалось подключиться: клиент базы данных не инициализирован. Вернитесь в профиль и откройте игру снова.":"Could not connect: database client is not initialized. Return to your profile and reopen the game.","Нет соединения с игровым сервером (":"No connection to game server (","). Проверьте сеть и попробуйте войти снова.":"). Check your connection and try again.","Дурак":"Durak","Выйти из-за стола":"Leave table","Вы за столом. Пригласите соперника и не закрывайте этот экран.":"You are at the table. Invite an opponent and keep this screen open.","Пригласить":"Invite","Личные сообщения ещё загружаются. Попробуйте через секунду.":"Direct messages are still loading. Try again shortly.","Подключаюсь к столу ":"Joining table ","Козырь ":"Trump ","Колода ":"Deck ","Соперник ":"Opponent ","Вы выиграли!":"You won!","Вы остались в дураках":"You lost","Ничья":"Draw","Соперник отбивается":"Opponent is defending","Ваш ход":"Your turn","Отбивайтесь!":"Defend!","Ход соперника":"Opponent's turn","Бито":"Beaten","Взять":"Take cards","Сыграть ещё":"Play again","Запустить Tiles Survive":"Launch Tiles Survive","Настройка запуска":"Launch setup","Нужна один раз. Добавьте команду, не меняя название Tiles, и вернитесь сюда.":"Required once. Add the shortcut without changing the name Tiles, then return here.","1. Добавить команду":"1. Add shortcut","2. Запустить игру":"2. Launch game","Закрыть":"Close"},"uk":{"Игры":"Ігри","Дурак по сети":"Дурень онлайн","Настроить запуск игры":"Налаштувати запуск гри","Вернуться в чат":"Повернутися до чату","Не удалось подключиться: клиент базы данных не инициализирован. Вернитесь в профиль и откройте игру снова.":"Не вдалося підключитися: клієнт бази даних не ініціалізовано. Поверніться до профілю та відкрийте гру знову.","Нет соединения с игровым сервером (":"Немає з’єднання з ігровим сервером (","). Проверьте сеть и попробуйте войти снова.":"). Перевірте мережу та спробуйте ще раз.","Дурак":"Дурень","Выйти из-за стола":"Вийти зі столу","Вы за столом. Пригласите соперника и не закрывайте этот экран.":"Ви за столом. Запросіть суперника й не закривайте цей екран.","Пригласить":"Запросити","Личные сообщения ещё загружаются. Попробуйте через секунду.":"Особисті повідомлення ще завантажуються. Спробуйте за мить.","Подключаюсь к столу ":"Підключаюся до столу ","Козырь ":"Козир ","Колода ":"Колода ","Соперник ":"Суперник ","Вы выиграли!":"Ви перемогли!","Вы остались в дураках":"Ви залишилися в дурнях","Ничья":"Нічия","Соперник отбивается":"Суперник відбивається","Ваш ход":"Ваш хід","Отбивайтесь!":"Відбивайтеся!","Ход соперника":"Хід суперника","Бито":"Бито","Взять":"Взяти","Сыграть ещё":"Зіграти ще","Запустить Tiles Survive":"Запустити Tiles Survive","Настройка запуска":"Налаштування запуску","Нужна один раз. Добавьте команду, не меняя название Tiles, и вернитесь сюда.":"Потрібно лише один раз. Додайте команду, не змінюючи назву Tiles, і поверніться сюди.","1. Добавить команду":"1. Додати команду","2. Запустить игру":"2. Запустити гру","Закрыть":"Закрити"},"de":{"Игры":"Spiele","Дурак по сети":"Durak online","Настроить запуск игры":"Spielstart einrichten","Вернуться в чат":"Zum Chat zurückkehren","Не удалось подключиться: клиент базы данных не инициализирован. Вернитесь в профиль и откройте игру снова.":"Verbindung fehlgeschlagen: Datenbank-Client nicht initialisiert. Kehre zum Profil zurück und öffne das Spiel erneut.","Нет соединения с игровым сервером (":"Keine Verbindung zum Spielserver (","). Проверьте сеть и попробуйте войти снова.":"). Prüfe deine Verbindung und versuche es erneut.","Дурак":"Durak","Выйти из-за стола":"Tisch verlassen","Вы за столом. Пригласите соперника и не закрывайте этот экран.":"Du sitzt am Tisch. Lade einen Gegner ein und lasse diesen Bildschirm geöffnet.","Пригласить":"Einladen","Личные сообщения ещё загружаются. Попробуйте через секунду.":"Direktnachrichten werden noch geladen. Versuche es gleich erneut.","Подключаюсь к столу ":"Verbinde mit Tisch ","Козырь ":"Trumpf ","Колода ":"Stapel ","Соперник ":"Gegner ","Вы выиграли!":"Du hast gewonnen!","Вы остались в дураках":"Du bist der Durak","Ничья":"Unentschieden","Соперник отбивается":"Der Gegner wehrt ab","Ваш ход":"Du bist dran","Отбивайтесь!":"Wehre ab!","Ход соперника":"Der Gegner ist dran","Бито":"Geschlagen","Взять":"Nehmen","Сыграть ещё":"Noch einmal spielen","Запустить Tiles Survive":"Tiles Survive starten","Настройка запуска":"Starteinrichtung","Нужна один раз. Добавьте команду, не меняя название Tiles, и вернитесь сюда.":"Nur einmal erforderlich. Füge den Kurzbefehl hinzu, ohne den Namen Tiles zu ändern, und kehre hierher zurück.","1. Добавить команду":"1. Kurzbefehl hinzufügen","2. Запустить игру":"2. Spiel starten","Закрыть":"Schließen"},"bg":{"Игры":"Игри","Дурак по сети":"Дурак онлайн","Настроить запуск игры":"Настройване на стартиране","Вернуться в чат":"Връщане към чата","Не удалось подключиться: клиент базы данных не инициализирован. Вернитесь в профиль и откройте игру снова.":"Неуспешно свързване: клиентът на базата данни не е инициализиран. Върнете се в профила и отворете играта отново.","Нет соединения с игровым сервером (":"Няма връзка със сървъра на играта (","). Проверьте сеть и попробуйте войти снова.":"). Проверете мрежата и опитайте отново.","Дурак":"Дурак","Выйти из-за стола":"Напускане на масата","Вы за столом. Пригласите соперника и не закрывайте этот экран.":"Вие сте на масата. Поканете противник и не затваряйте този екран.","Пригласить":"Покани","Личные сообщения ещё загружаются. Попробуйте через секунду.":"Личните съобщения все още се зареждат. Опитайте след малко.","Подключаюсь к столу ":"Свързване към масата ","Козырь ":"Коз ","Колода ":"Тесте ","Соперник ":"Противник ","Вы выиграли!":"Спечелихте!","Вы остались в дураках":"Загубихте","Ничья":"Равенство","Соперник отбивается":"Противник се защитава","Ваш ход":"Ваш ред","Отбивайтесь!":"Защитавайте се!","Ход соперника":"Ред на противника","Бито":"Бито","Взять":"Вземи","Сыграть ещё":"Играй отново","Запустить Tiles Survive":"Стартиране на Tiles Survive","Настройка запуска":"Настройка на стартиране","Нужна один раз. Добавьте команду, не меняя название Tiles, и вернитесь сюда.":"Необходимо е само веднъж. Добавете командата, без да променяте името Tiles, и се върнете тук.","1. Добавить команду":"1. Добавяне на команда","2. Запустить игру":"2. Стартиране на играта","Закрыть":"Затвори"},"ar":{"Игры":"الألعاب","Дурак по сети":"دوراك عبر الإنترنت","Настроить запуск игры":"إعداد تشغيل اللعبة","Вернуться в чат":"العودة إلى الدردشة","Не удалось подключиться: клиент базы данных не инициализирован. Вернитесь в профиль и откройте игру снова.":"تعذر الاتصال: لم تتم تهيئة عميل قاعدة البيانات. ارجع إلى ملفك الشخصي وافتح اللعبة مجددًا.","Нет соединения с игровым сервером (":"لا يوجد اتصال بخادم اللعبة (","). Проверьте сеть и попробуйте войти снова.":"). تحقق من اتصالك وحاول مجددًا.","Дурак":"دوراك","Выйти из-за стола":"مغادرة الطاولة","Вы за столом. Пригласите соперника и не закрывайте этот экран.":"أنت على الطاولة. ادعُ منافسًا ولا تغلق هذه الشاشة.","Пригласить":"دعوة","Личные сообщения ещё загружаются. Попробуйте через секунду.":"لا تزال الرسائل الخاصة قيد التحميل. حاول بعد لحظة.","Подключаюсь к столу ":"جارٍ الانضمام إلى الطاولة ","Козырь ":"الورقة الرابحة ","Колода ":"الرزمة ","Соперник ":"الخصم ","Вы выиграли!":"لقد فزت!","Вы остались в дураках":"لقد خسرت","Ничья":"تعادل","Соперник отбивается":"الخصم يتصدى","Ваш ход":"دورك","Отбивайтесь!":"تصدَّ!","Ход соперника":"دور الخصم","Бито":"تم التصدي","Взять":"اسحب","Сыграть ещё":"العب مجددًا","Запустить Tiles Survive":"تشغيل Tiles Survive","Настройка запуска":"إعداد التشغيل","Нужна один раз. Добавьте команду, не меняя название Tiles, и вернитесь сюда.":"مطلوب مرة واحدة. أضف الاختصار دون تغيير اسم Tiles، ثم عد إلى هنا.","1. Добавить команду":"1. إضافة اختصار","2. Запустить игру":"2. تشغيل اللعبة","Закрыть":"إغلاق"}};
+const gameLang=localStorage.getItem('lang')||'ru';
+const gt=s=>gameTranslations[gameLang]?.[s]||s;
+
 //rules
 const R=c=>c%9,S=c=>c/9|0;
 function deal(){const d=[...Array(36).keys()];for(let i=35;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
@@ -26,7 +30,7 @@ $('style',document.head,`
 #gz .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:92px;margin:8px 0}
 #gz .card{width:54px;height:80px;margin:0;padding:6px;border-radius:9px;border:0;background:#f7f7f4;color:#151a22;font-size:19px;line-height:1.25}
 #gz .card.r{color:#c9283e}#gz .pair{display:flex;flex-direction:column}#gz .pair .card+.card{margin:-52px 0 0 14px;box-shadow:0 0 8px #0009}`);
-const open=$('button',null,'Игры');open.id='gzb';open.type='button';
+const open=$('button',null,gt('Игры'));open.id='gzb';open.type='button';
 const home=document.getElementById('profileHome');home&&(document.getElementById('pf')?.after(open)??home.append(open));
 const row=document.getElementById('profileNickRow'),cam=document.getElementById('phBtn');
 if(row&&cam){row.prepend(cam);$('style',document.head,`
@@ -43,37 +47,37 @@ const stop=()=>{clearInterval(timer);if(ch){const client=gameDb();if(client)clie
 const screen=t=>{root.classList.remove('dkg');box.textContent='';$('h2',box,t)};
 const btn=(t,f,p=box,c)=>{const b=$('button',p,t,c);b.type='button';b.onclick=f;return b};
 const link=(t,h,c)=>{const a=$('a',box,t,c);a.href=h;return a};
-function menu(){stop();screen('Игры');
- btn('Дурак по сети',host);if(!android)btn('Настроить запуск игры',setup);btn('Вернуться в чат',()=>{stop();root.style.display='none'})}
+function menu(){stop();screen(gt('Игры'));
+ btn(gt('Дурак по сети'),host);if(!android)btn(gt('Настроить запуск игры'),setup);btn(gt('Вернуться в чат'),()=>{stop();root.style.display='none'})}
 function lobby(){menu()}
 let myCode;
 function connect(code,on,ready){
  const client=gameDb();
- if(!client){wait('Не удалось подключиться: клиент базы данных не инициализирован. Вернитесь в профиль и откройте игру снова.');return}
+ if(!client){wait(gt('Не удалось подключиться: клиент базы данных не инициализирован. Вернитесь в профиль и откройте игру снова.'));return}
  ch=client.channel('durak-'+code).on('broadcast',{event:'d'},e=>on(e.payload)).subscribe(status=>{
   if(status==='SUBSCRIBED'){ready&&ready();return}
   if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
    clearInterval(timer);
-   $('p',box,'Нет соединения с игровым сервером ('+status+'). Проверьте сеть и попробуйте войти снова.');
+   $('p',box,gt('Нет соединения с игровым сервером (')+status+gt('). Проверьте сеть и попробуйте войти снова.'));
   }
  })
 }
 const send=p=>ch&&ch.send({type:'broadcast',event:'d',payload:p});
-function wait(text){prev=null;screen('Дурак');root.classList.add('dkg');$('p',box,text);btn('Выйти из-за стола',lobby)}
+function wait(text){prev=null;screen(gt('Дурак'));root.classList.add('dkg');$('p',box,text);btn(gt('Выйти из-за стола'),lobby)}
 function host(){stop();const code=String(100000+Math.random()*900000|0);let g,guest;
  const view=p=>({hand:g.h[p],other:g.h[1-p].length,t:g.t,trump:g.trump,deck:g.d.length,att:g.att===p,win:g.win===null?null:g.win<0?'draw':g.win===p?'you':'other'});
  const update=()=>{send({to:guest,v:view(1)});table(view(0),act,()=>{g=deal();update()})};
  const act=(m,c)=>{move(g,0,m,c);update()};
- myCode=code;wait('Вы за столом. Пригласите соперника и не закрывайте этот экран.');
-  const invite=btn('Пригласить',()=>{
+ myCode=code;wait(gt('Вы за столом. Пригласите соперника и не закрывайте этот экран.'));
+  const invite=btn(gt('Пригласить'),()=>{
    if(typeof window.syndicateSendGameInvite==='function')window.syndicateSendGameInvite(code);
-   else $('p',box,'Личные сообщения ещё загружаются. Попробуйте через секунду.');
+   else $('p',box,gt('Личные сообщения ещё загружаются. Попробуйте через секунду.'));
   },box,'go');box.insertBefore(invite,invite.previousSibling);
 connect(code,m=>{if(m.join){if(!guest){guest=m.id;g=deal();update()}else if(m.id===guest)send({to:guest,v:view(1)})}
   else if(m.id===guest&&g){move(g,1,m.m,m.c);update()}})}
 function join(code){stop();const id=Math.random().toString(36).slice(2);let last;
  const hello=()=>send({join:1,id});
- wait('Подключаюсь к столу '+code+'…');
+ wait(gt('Подключаюсь к столу ')+code+'…');
  connect(code,m=>{if(m.to!==id)return;const s=JSON.stringify(m.v);if(s!==last){last=s;table(m.v,(mv,c)=>send({id,m:mv,c}))}},hello);
  timer=setInterval(hello,3000)}
 $('style',document.head,`
@@ -100,7 +104,7 @@ $('style',document.head,`
 @keyframes dkp{to{scale:1.06}}@keyframes dkno{25%{translate:-7px}75%{translate:7px}}
 @keyframes dkfall{to{translate:0 105vh;rotate:720deg}}
 @media(prefers-reduced-motion:reduce){#gz *,.dkf{animation:none!important;transition:none!important}.dkf{display:none}}`);
-const SU='♠♥♣♦',RK=['6','7','8','9','10','В','Д','К','Т'];
+const SU='♠♥♣♦',RK=gameLang==='ru'||gameLang==='uk'?['6','7','8','9','10','В','Д','К','Т']:gameLang==='de'?['6','7','8','9','10','B','D','K','A']:gameLang==='bg'?['6','7','8','9','10','В','Д','К','А']:['6','7','8','9','10','J','Q','K','A'];
 let prev=null;
 function card(c,p,trump,f){const s=S(c),b=btn('',f||null,p,'dk'+(s%2?' r':'')+(s===trump?' tr':'')),u=SU[s]+'\uFE0E';
  $('small',$('b',b,RK[R(c)]),u);$('i',b,u);b.dataset.c=c;b.setAttribute('aria-label',RK[R(c)]+' '+u);return b}
@@ -113,22 +117,22 @@ function fly(mine,other){const up=prev&&other>prev.other;
   setTimeout(()=>g.remove(),1100)})}
 function table(v,act,again){const cur=v.t.flat().filter(x=>x!==null);
  if(prev&&prev.t.length&&!cur.length)fly(v.hand,v.other);
- screen('Дурак');root.classList.add('dkg');
+ screen(gt('Дурак'));root.classList.add('dkg');
  const fresh=(e,c,old,i=0)=>{if(!prev||!old.includes(c)){e.classList.add('new');e.style.animationDelay=i*70+'ms'}};
  const opp=$('div',box,null,'opp');for(let i=0;i<Math.min(v.other,12);i++)$('span',opp,null,'back');
  const info=$('div',box,null,'info');$('span',info,`Козырь ${SU[v.trump]}\uFE0E`,'t');$('span',info,`Колода ${v.deck}`);$('span',info,`Соперник ${v.other}`);
  const t=$('div',box,null,'field');v.t.forEach(([a,d])=>{const x=$('div',t,null,'duo');[a,d].forEach(c=>{if(c!==null)fresh(card(c,x,v.trump),c,prev?.t||[])})});
  const open=v.t.find(x=>x[1]===null),my=!v.win&&(v.att?!open:!!open);
- $('p',box,v.win?{you:'🏆 Вы выиграли!',other:'🃏 Вы остались в дураках',draw:'🤝 Ничья'}[v.win]:v.att?(open?'Соперник отбивается':'Ваш ход'):(open?'Отбивайтесь!':'Ход соперника'),v.win?'end':'say'+(my?' me':''));
+ $('p',box,v.win?{you:'🏆 Вы выиграли!',other:'🃏 Вы остались в дураках',draw:'🤝 Ничья'}[v.win]:v.att?(open?gt('Соперник отбивается'):gt('Ваш ход')):(open?gt('Отбивайтесь!'):gt('Ход соперника')),v.win?'end':'say'+(my?' me':''));
  const can=c=>!v.win&&(v.att?v.t.length<6&&v.t.filter(x=>x[1]===null).length<v.other&&(!v.t.length||cur.some(x=>R(x)===R(c))):!!open&&beats(c,open[0],v.trump));
  const h=$('div',box,null,'hand');
  [...v.hand].sort((a,b)=>(S(a)===v.trump)-(S(b)===v.trump)||R(a)-R(b)).forEach((c,i)=>{const ok=can(c),e=card(c,$('div',h,null,'slot'),v.trump,()=>{
    if(ok){act('card',c);return}e.classList.remove('new','shake');e.offsetWidth;e.style.animationDelay='0ms';e.classList.add('shake')});
   e.classList.add(ok?'ok':'no');fresh(e,c,prev?.hand||[],i)});
- if(!v.win&&v.att&&v.t.length&&!open)btn('Бито',()=>act('done'),box,'go');
- if(!v.win&&!v.att&&open)btn('Взять',()=>act('take'),box,'go');
- if(v.win&&again)btn('Сыграть ещё',again,box,'go');
- btn('Выйти из-за стола',lobby);
+ if(!v.win&&v.att&&v.t.length&&!open)btn(gt('Бито'),()=>act('done'),box,'go');
+ if(!v.win&&!v.att&&open)btn(gt('Взять'),()=>act('take'),box,'go');
+ if(v.win&&again)btn(gt('Сыграть ещё'),again,box,'go');
+ btn(gt('Выйти из-за стола'),lobby);
  if(v.win==='you'&&prev?.win!=='you')for(let i=0;i<60;i++){const f=$('span',document.body,null,'dkf');f.style.cssText=`left:${Math.random()*100}vw;background:hsl(${i*47},90%,60%);animation-delay:${Math.random()}s`;setTimeout(()=>f.remove(),3600)}
  prev={t:cur,hand:[...v.hand],other:v.other,win:v.win}}
 //tiles
@@ -136,11 +140,11 @@ const android=/Android/.test(navigator.userAgent);
 const RUN=android?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.funplus.ts.global;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.funplus.ts.global')+';end':'shortcuts://run-shortcut?name=Tiles';
 const ready=()=>{try{return !!localStorage.getItem('gz_ts')}catch{return false}};
 $('style',document.head,`#tsb{display:block;box-sizing:border-box;width:100%;margin:0 0 6px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#ffc45c,#f08a24);color:#171006;font:800 18px Rubik,system-ui;text-align:center;text-decoration:none}#tsr{display:block;text-align:center;color:#9aa3b5;font:13px Rubik,system-ui;margin:0 0 14px}`);
-const wrap=$('div'),tsb=$('a',wrap,'Запустить Tiles Survive');tsb.id='tsb';tsb.href=RUN;
-function setup(){stop();root.style.display='block';screen('Настройка запуска');$('p',box,'Нужна один раз. Добавьте команду, не меняя название Tiles, и вернитесь сюда.');
- link('1. Добавить команду','https://www.icloud.com/shortcuts/e59f4e70539749f9b9dcad53a5286cc5','b').target='_blank';
- link('2. Запустить игру',RUN,'b main').onclick=()=>{try{localStorage.setItem('gz_ts','1')}catch{}root.style.display='none'};
- btn('Закрыть',()=>{root.style.display='none'})}
+const wrap=$('div'),tsb=$('a',wrap,gt('Запустить Tiles Survive'));tsb.id='tsb';tsb.href=RUN;
+function setup(){stop();root.style.display='block';screen(gt('Настройка запуска'));$('p',box,gt('Нужна один раз. Добавьте команду, не меняя название Tiles, и вернитесь сюда.'));
+ link(gt('1. Добавить команду'),'https://www.icloud.com/shortcuts/e59f4e70539749f9b9dcad53a5286cc5','b').target='_blank';
+ link(gt('2. Запустить игру'),RUN,'b main').onclick=()=>{try{localStorage.setItem('gz_ts','1')}catch{}root.style.display='none'};
+ btn(gt('Закрыть'),()=>{root.style.display='none'})}
 if(!android)tsb.onclick=e=>{if(!ready()){e.preventDefault();setup()}};
 $('style',document.head,`#home #hNews{display:none!important}#home #tsb{margin:12px 0;padding:19px}`);
 document.getElementById('hNews')?.before(wrap);
