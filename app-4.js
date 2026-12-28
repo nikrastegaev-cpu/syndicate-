@@ -2166,9 +2166,14 @@ if(!group&&title!=='VS'){
     if(activeWallpaperUrl){URL.revokeObjectURL(activeWallpaperUrl);activeWallpaperUrl=''}
     if(blob instanceof Blob){
       activeWallpaperUrl=URL.createObjectURL(blob);
-      log.style.backgroundImage='linear-gradient(rgba(7,12,19,.30),rgba(7,12,19,.30)),url("'+activeWallpaperUrl+'")';
-      log.style.backgroundSize='cover';log.style.backgroundPosition='center';log.style.backgroundRepeat='no-repeat';
-      log.style.backgroundColor='#17212d';log.style.backgroundAttachment='local';
+      /* В теме Syndicate у #dmLog есть background-image:none!important.
+         Обычное присваивание style.backgroundImage проигрывает этому правилу. */
+      log.style.setProperty('background-image','linear-gradient(rgba(7,12,19,.30),rgba(7,12,19,.30)),url("'+activeWallpaperUrl+'")','important');
+      log.style.setProperty('background-size','cover','important');
+      log.style.setProperty('background-position','center','important');
+      log.style.setProperty('background-repeat','no-repeat','important');
+      log.style.setProperty('background-attachment','local','important');
+      log.style.setProperty('background-color','#17212d','important');
     }else{
       log.style.removeProperty('background-image');log.style.removeProperty('background-size');
       log.style.removeProperty('background-position');log.style.removeProperty('background-repeat');
