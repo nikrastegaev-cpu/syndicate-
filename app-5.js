@@ -104,7 +104,7 @@ const sync=async n=>{const on=seen.has(n)&&!document.hidden;
  }catch(e){n.textContent='🧩'}finally{n.loading=false}};
 const watcher=new IntersectionObserver(list=>list.forEach(x=>{x.isIntersecting?seen.add(x.target):seen.delete(x.target);sync(x.target)}));
 document.addEventListener('visibilitychange',()=>seen.forEach(sync));
-const stickerEl=(src,kind)=>{kind||=src.startsWith('data:video/')?'webm':src.startsWith('data:application/x-tgsticker')?'tgs':(()=>{try{const u=new URL(src,location.href),name=decodeURIComponent(u.hash.slice(1)||u.pathname.split('/').pop()||'');if(/\\.webm$/i.test(name))return'webm';if(/\\.tgs$/i.test(name))return'tgs'}catch(_){}return'img'})();
+const stickerEl=(src,kind)=>{kind||=src.startsWith('data:video/')?'webm':src.startsWith('data:application/x-tgsticker')?'tgs':(()=>{try{const u=new URL(src,location.href),name=decodeURIComponent(u.hash.slice(1)||u.pathname.split('/').pop()||'');if(/\.webm$/i.test(name))return'webm';if(/\.tgs$/i.test(name))return'tgs'}catch(_){}return'img'})();
  const n=el(kind==='webm'?'video':kind==='tgs'?'div':'img');n.className='sticker';
  if(kind==='img'){n.src=src;n.draggable=false;return n}
  if(kind==='webm'){n.muted=n.loop=n.playsInline=true;n.preload='metadata';n.src=src}else n.dataset.src=src;
