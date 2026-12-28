@@ -1680,6 +1680,58 @@ paintDm=()=>{const n=dmTotal(),label=t('Личные');
   $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
   const nav=$('nav [data-t=chat]');if(chatN+n)nav.dataset.n=chatN+n>99?'99+':chatN+n;else delete nav.dataset.n};
 const dmCall=async(body,w)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:w,p_body:body||null});if(error)throw error;return data};
+  /* Личный чат: черновики, переход по цитате, закреп, поиск, пересылка, «печатает» */
+  const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}return''};
+  const dmKey=(kind,w)=>'syndicate-dm-'+kind+':'+code+':'+w;
+  const dmInput=()=>document.querySelector('#dm form>input:not([type=file])');
+  const jumpTo=row=>{if(!row)return;row.scrollIntoView({block:'center',behavior:'smooth'});row.animate([{background:'#55b4ff55'},{background:'transparent'}],{duration:1400})};
+  const paintPin=box=>{
+    document.querySelector('#dmPinBar')?.remove();
+    let pin;try{pin=JSON.parse(store(dmKey('pin',dmWith)))}catch(_){return}
+    const bar=el('div');bar.id='dmPinBar';bar.style.cssText='display:flex;gap:8px;align-items:center;margin:4px 0';
+    const go=el('button','📌 '+pin.text),off=el('button','✕');go.type=off.type='button';
+    go.style.cssText='flex:1;min-width:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis';off.style.cssText='flex:0 0 auto;width:auto';
+    go.onclick=()=>jumpTo(box.querySelector('.msg[data-id="'+Number(pin.id)+'"]'));
+    off.onclick=()=>{store(dmKey('pin',dmWith),'');bar.remove()};
+    bar.append(go,off);(box.closest('.dm-wall-stage')||box).before(bar);
+  };
+  const dmExtras=box=>{
+    const input=dmInput(),head=document.querySelector('#dm .dm-head:not(.dm-navigation)')||box.parentElement?.querySelector('.dm-head');
+    if(input&&!input.dataset.draft){input.dataset.draft='1';if(!input.value)input.value=store(dmKey('draft',dmWith))}
+    if(head&&!head.querySelector('.dm-search')){
+      const s=el('button','🔍');s.type='button';s.className='dm-search';s.style.cssText='flex:0 0 auto;width:auto;margin-left:auto';
+      s.onclick=()=>{const q=(prompt('Поиск по переписке')||'').trim().toLowerCase();if(!q)return;
+        const hit=[...box.querySelectorAll('.msg')].reverse().find(r=>r.querySelector('article>span:not(.tr)')?.textContent.toLowerCase().includes(q));
+        hit?jumpTo(hit):say('Ничего не найдено в загруженных сообщениях')};
+      head.append(s);
+    }
+    paintPin(box);
+  };
+  const forwardDm=text=>{
+    const overlay=el('div'),card=el('div');overlay.className='chat-message-menu';card.className='chat-message-menu-card';card.append(el('strong','Переслать'));
+    for(const c of dmListCache?.conversations||[]){const nick=c.nick||c.with;if(!nick)continue;const x=el('button',nick);x.type='button';
+      x.onclick=async()=>{overlay.remove();try{await dmCall(text,nick);say('Переслано: '+nick)}catch(e){say('Не удалось переслать: '+e.message)}};card.append(x)}
+    overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};overlay.append(card);document.body.append(overlay);
+  };
+  let typingSent=0,typingFrom=null,typingTimer=0;
+  const listenTyping=()=>{
+    if(typingFrom||!data0?.nick)return;
+    typingFrom=db.channel('t:'+data0.nick).on('broadcast',{event:'typing'},({payload})=>{
+      if(payload?.from!==dmWith)return;
+      const x=document.querySelector('.dm-head [data-seen]');if(!x)return;
+      x.dataset.typing='1';x.textContent='печатает…';clearTimeout(typingTimer);
+      typingTimer=setTimeout(()=>{delete x.dataset.typing;fillSeen(x)},3500);
+    }).subscribe();
+  };
+  document.addEventListener('input',e=>{
+    if(e.target!==dmInput()||!dmWith)return;
+    store(dmKey('draft',dmWith),e.target.value);
+    if(!data0?.nick||String(dmWith).startsWith('group:')||!e.target.value||Date.now()-typingSent<2500)return;
+    typingSent=Date.now();
+    const ch=db.channel('t:'+dmWith);ch.send({type:'broadcast',event:'typing',payload:{from:data0.nick}}).finally(()=>{if(ch!==typingFrom)db.removeChannel(ch)});
+  });
+  document.addEventListener('submit',e=>{if(!e.target.closest('#dm'))return;const w=dmWith,i=dmInput();setTimeout(()=>store(dmKey('draft',w),i?.value||''),0)});
+
 
 Object.assign(L,{
 'Кого пригласить?':['Кого запросити?','Who to invite?'],
@@ -1944,6 +1996,7 @@ const dmPoll=async(body)=>{
   if(!same||(!body&&[...box.querySelectorAll('audio,video')].some(x=>!x.paused)))return;
   if(dmHoldInProgress)return;
   if(dmPendingByTarget[w])return;
+  listenTyping();
   const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
   const firstRender=!box.dataset.ready;
   const wasAtBottom=firstRender||box.scrollHeight-box.scrollTop-box.clientHeight<60;
@@ -1960,13 +2013,15 @@ const dmPoll=async(body)=>{
       const wallpaperMatch=text.match(/^\[\[SYNDICATE_WALLPAPER:(\d+)\]\]$/);
       const a=el(wallpaperMatch?'div':'article'),row=el('div'),col=el('div');
       a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';row.dataset.sig=sig;col.className='col';
-      if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e)}
+      if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e);
+        e.onclick=ev=>{ev.stopPropagation();const part=qm[1].slice(qm[1].indexOf(': ')+2).replace(/…$/,''),me=e.closest('.msg'),all=[...box.querySelectorAll('.msg')];
+          jumpTo(all.slice(0,all.indexOf(me)).reverse().find(r=>r.querySelector('article>span:not(.tr)')?.textContent.startsWith(part)))}}
       if(wallpaperMatch){
         row.classList.add('wall-service');
         a.classList.add('dm-wallpaper-announcement');
         const card=el('div');card.style.cssText='width:min(280px,78vw);margin:4px auto;padding:18px 16px 14px;border-radius:22px;background:linear-gradient(145deg,#12364b,#102b40);color:#f5f8fc;text-align:center;box-shadow:0 10px 30px #0003';
-        const thumb=el('div');thumb.style.cssText='width:112px;height:112px;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:#24394b center/cover no-repeat;border:3px solid #ffffff28';
-        const caption=el('div',mine?'Вы установили новые обои в этом чате':nick+' установил(а) новые обои в этом чате');caption.style.cssText='font-size:15px;line-height:1.35;margin:0 auto 12px';
+        const thumb=el('div');thumb.style.cssText='width:112px;height:112px;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:#24394b center/cover no-repeat;box-shadow:0 0 0 3px #ffffff28';
+        const caption=el('div',mine?'Вы установили новые обои в этом чате':nick+' установил(а) новые обои в этом чате');caption.style.cssText='font-size:15px;line-height:1.35;margin:0 auto 12px;text-wrap:balance';
         const action=el('button','Загрузка…');action.type='button';action.style.cssText='border:0;border-radius:24px;padding:10px 26px;background:#ffffff20;color:#fff;font-weight:800;min-width:130px';
         card.append(thumb,caption,action);a.append(card);
         const localKey='syndicate-dm-wallpaper:'+String(code)+':'+String(w);
@@ -2003,6 +2058,10 @@ const dmPoll=async(body)=>{
           try{if(!navigator.clipboard?.writeText)throw new Error('clipboard');await navigator.clipboard.writeText(value);close();status.textContent='Сообщение скопировано'}
           catch(_){const area=el('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(ok){close();status.textContent='Сообщение скопировано'}else status.textContent='Не удалось скопировать сообщение'}
         });
+        if(text&&!wallpaperMatch){
+          addAction('📌  Закрепить у себя',()=>{store(dmKey('pin',w),JSON.stringify({id:m.id,text:/^(https?:|data:)/i.test(text)?'Вложение':text.slice(0,80)}));close();paintPin(box)});
+          addAction('↪  Переслать',()=>{close();forwardDm(text)});
+        }
         const canEdit=mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&!m.body.startsWith('data:');
         if(canEdit){
           const editButton=addAction('✎  Редактировать',()=>{
@@ -2058,6 +2117,7 @@ const dmPoll=async(body)=>{
       col.append(a);row.append(col);rows.push(row);
     }
     box.replaceChildren(...rows);
+    dmExtras(box);
     if(wasAtBottom)box.scrollTop=box.scrollHeight;
     else box.scrollTop=previousTop;
   }
@@ -2143,7 +2203,7 @@ const seenText=iso=>{const t=new Date(iso),min=Math.floor((Date.now()-t)/60000);
   const hm=t.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),day=x=>new Date(x).toDateString();
   if(day(t)===day(Date.now()))return'был(а) сегодня в '+hm;if(day(t)===day(Date.now()-864e5))return'был(а) вчера в '+hm;
   return'был(а) '+t.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+' в '+hm};
-const fillSeen=x=>{const person=(data0?.people||[]).find(p=>p.nick===x.dataset.seen),iso=seenMap[x.dataset.seen];
+const fillSeen=x=>{if(x.dataset.typing)return;const person=(data0?.people||[]).find(p=>p.nick===x.dataset.seen),iso=seenMap[x.dataset.seen];
   x.textContent=person?.online?(x.dataset.online||''):(iso?seenText(iso):(x.dataset.offline||''))};
 const seenEl=(nick,online,offline)=>{const x=el('small');x.className='last-seen';x.dataset.seen=nick;if(online)x.dataset.online=online;if(offline)x.dataset.offline=offline;fillSeen(x);return x};
 const syncSeen=()=>{if(seenBusy||document.hidden||!data0)return;seenBusy=true;
