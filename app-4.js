@@ -1674,7 +1674,13 @@ window.syndicateSendGameInvite=async tableCode=>{
   const backdrop=el('div');backdrop.className='game-invite-backdrop';
   Object.assign(backdrop.style,{position:'fixed',inset:'0',zIndex:'2147483000',display:'flex',alignItems:'center',justifyContent:'center',padding:'18px',background:'rgba(0,0,0,.72)'});
   const modal=el('div');modal.className='dm-modal game-invite-modal';
-  Object.assign(modal.style,{position:'relative',inset:'auto',zIndex:'2147483001',transform:'none',width:'100%',maxWidth:'420px',maxHeight:'min(70vh,560px)',display:'flex',flexDirection:'column',gap:'10px',padding:'16px',overflow:'hidden',background:'#1d2b3c',border:'2px solid #52677e',borderRadius:'18px',boxShadow:'0 16px 48px #000b'});
+  Object.assign(modal.style,{zIndex:'2147483001',width:'calc(100vw - 36px)',maxWidth:'420px',maxHeight:'min(70vh,560px)',minWidth:'0',boxSizing:'border-box',display:'flex',flexDirection:'column',gap:'10px',padding:'16px',overflow:'hidden',background:'#1d2b3c',border:'2px solid #52677e',borderRadius:'18px',boxShadow:'0 16px 48px #000b'});
+  modal.style.setProperty('position','fixed','important');
+  modal.style.setProperty('top','50%','important');
+  modal.style.setProperty('left','50%','important');
+  modal.style.setProperty('right','auto','important');
+  modal.style.setProperty('bottom','auto','important');
+  modal.style.setProperty('transform','translate(-50%,-50%)','important');
   const head=el('div');head.className='dm-modal-head';
   const heading=el('h3','Отправить код в личку');
   const close=el('button','✕');close.type='button';close.className='dm-modal-close';close.onclick=()=>backdrop.remove();
