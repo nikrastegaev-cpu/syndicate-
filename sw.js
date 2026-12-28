@@ -1,5 +1,5 @@
-const CACHE='syndicate-shell-v249';
-const SHELL=['./','./index.html','./manifest.json?v=143','./flag.png','./syndicate-icon-180.png?ios=143','./syndicate-icon-192.png?ios=143','./syndicate-icon-512.png?ios=143','./syndicate-splash.jpg?v=162','./fonts/Rubik-Variable.woff2'];
+const CACHE='syndicate-shell-v250';
+const SHELL=['./','./index.html','./manifest.json?v=144','./flag.png','./syndicate-icon-180.png','./syndicate-icon-192.png','./syndicate-icon-512.png','./syndicate-splash.jpg?v=162','./fonts/Rubik-Variable.woff2'];
 // файлы приложения: без них новая версия не установится
 const APP=['./index.html','./vendor/supabase-2.45.4.js','./app-1.css?v=165','./app-2.css?v=158','./app-3.css?v=161','./app-4.js?v=217','./app-5.js?v=164','./app-6.css?v=158','./app-7.css?v=158','./app-8.js?v=158','./games.js?v=2','./flag-wave.js?v=2'];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
