@@ -2283,6 +2283,7 @@ if(!group&&title!=='VS'){
     [blurRange,dimRange].forEach(x=>x.style.cssText='width:100%;height:24px;accent-color:#58a9ed;margin:0 0 4px');
     rangeWrap.append(blurCaption,blurRange,dimCaption,dimRange);
     const applyMine=el('button','Применить у меня');applyMine.className='wallpaper-glass';applyMine.style.cssText='min-height:52px;border-radius:16px;background:linear-gradient(135deg,#398fce,#2775b5);border:1px solid #6cb8ef;font-size:16px;box-shadow:0 5px 16px #1675bb33';
+    const resetWallpaper=el('button','Вернуть стандартный фон');resetWallpaper.className='wallpaper-glass';resetWallpaper.style.cssText='min-height:48px;border-radius:16px;background:#202b38;border:1px solid #46586b;font-size:14px;color:#e5edf6';
     const applyBoth=el('button','Предложить обои собеседнику');applyBoth.className='wallpaper-glass';applyBoth.style.cssText='min-height:48px;border-radius:16px;background:#1a2a3b;border:1px solid #3b5066;font-size:14px';
     const note=el('small','Общие обои появятся у собеседника после его согласия.');note.style.cssText='text-align:center;color:#91a2b5;line-height:1.35;font-size:11px';
     const choose=el('button','＋  Выбрать фотографию');choose.className='wallpaper-glass';choose.style.cssText='min-height:46px;border-radius:15px;background:#17283a;border:1px solid #3a526a;font-size:14px';
@@ -2326,6 +2327,18 @@ if(!group&&title!=='VS'){
       catch(error){say('Не удалось сохранить обои: '+(error?.message||error))}
       finally{applyMine.disabled=false;applyMine.textContent='Применить у меня'}
     };
+    resetWallpaper.onclick=async()=>{
+      resetWallpaper.disabled=true;const oldText=resetWallpaper.textContent;resetWallpaper.textContent='Возвращаем стандартный фон…';
+      try{
+        await wallpaperDbAction('delete');
+        try{localStorage.removeItem(wallpaperKey)}catch(_){}
+        applyWallpaper(null);
+        draftBlob=null;draftSettings={...defaultWallpaperSettings};showDraft(null);
+        say('Стандартный фон восстановлен.');
+        close();
+      }catch(error){say('Не удалось вернуть стандартный фон: '+(error?.message||error))}
+      finally{resetWallpaper.disabled=false;resetWallpaper.textContent=oldText}
+    };
     applyBoth.onclick=async()=>{
       if(!draftBlob){say('Сначала выберите фотографию.');return}
       applyBoth.disabled=true;applyBoth.textContent='Отправка предложения…';
@@ -2342,7 +2355,7 @@ if(!group&&title!=='VS'){
       }catch(error){say('Не удалось отправить предложение: '+(error?.message||error))}
       finally{applyBoth.disabled=false;applyBoth.textContent='Предложить обои собеседнику'}
     };
-    controls.append(toggles,rangeWrap,choose,applyMine,applyBoth,note,picker);
+    controls.append(toggles,rangeWrap,choose,applyMine,resetWallpaper,applyBoth,note,picker);
     stage.append(bg,messages,top);overlay.append(stage,controls);document.body.append(overlay);
   };
 }
