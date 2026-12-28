@@ -1076,6 +1076,7 @@ const openMemberProfile=async nick=>{
   };
   await refresh();
 };
+const isStorageAttachment=value=>{try{const u=new URL(value);return (u.origin===URL_DB||u.origin===RELAY_DB)&&/^\/storage\/v1\/object\/(?:public|sign|authenticated)\/files\//i.test(u.pathname)}catch(e){return false}};
 const rich=text=>{
   const names=[...new Set([...(data0?.people||[]).map(x=>x.nick),data0?.nick].filter(x=>typeof x==='string'&&x.trim()))].sort((a,b)=>b.length-a.length);
   const escapeRe=s=>Array.from(s).map(c=>'\\^$.*+?()[]{}|'.includes(c)?'\\'+c:c).join('');
@@ -1083,12 +1084,12 @@ const rich=text=>{
   return String(text).split(new RegExp('(https?:\\/\\/[^\\s]+|'+mention+')','giu')).map((p,n)=>{
     if(!(n%2))return p;
     if(p[0]==='@')return el('u',p);
-    if(p.startsWith(URL_DB+'/storage/v1/object/public/files/')||p.startsWith(RELAY_DB+'/storage/v1/object/public/files/'))return attachment(p);
+    if(isStorageAttachment(p))return attachment(p);
     const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a;
   });
 };
 const attachment=url=>{
-  const[rawSrc,tail]=url.split('#'),src=rawSrc.startsWith(URL_DB+'/storage/v1/')?rawSrc.replace(URL_DB,RELAY_DB):rawSrc,ext=src.split('.').pop().split('?')[0].toLowerCase();let name='файл.'+ext;try{name=decodeURIComponent(new URL(src).pathname.split('/').pop()||name)}catch(e){}try{if(tail)name=decodeURIComponent(tail)}catch(e){}
+  const[rawSrc,tail]=url.split('#');let src=rawSrc;try{const parsed=new URL(rawSrc);if(parsed.origin===URL_DB&&/\/storage\/v1\/object\/public\/files\//i.test(parsed.pathname)){parsed.host=new URL(RELAY_DB).host;src=parsed.href}}catch(e){}let name='файл';try{name=decodeURIComponent(new URL(src).pathname.split('/').pop()||name)}catch(e){}try{if(tail)name=decodeURIComponent(tail)}catch(e){}const ext=(name.split('.').pop()||'').split('?')[0].toLowerCase();
   const moving=/^sticker\.(webm|tgs)$/i.exec(name);
   if(moving){
     const kind=moving[1].toLowerCase();
