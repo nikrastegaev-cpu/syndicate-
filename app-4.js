@@ -2133,7 +2133,67 @@ const openDmTarget=(target,title,group)=>{
   const dmEmojiSet=window.EMOJI;
   dmEmojiSet.forEach(value=>{const option=el('button',value);option.type='button';option.onclick=()=>{const start=i.selectionStart??i.value.length,end=i.selectionEnd??start;i.setRangeText(value,start,end,'end');i.blur();emojiPicker.hidden=true};emojiPicker.append(option)});
   emojiButton.onclick=()=>{emojiPicker.hidden=!emojiPicker.hidden;if(!emojiPicker.hidden)i.blur()};
-  f.append(clip,i,emojiButton,record,b);if(target==='VS'){f.hidden=true;status.textContent='Бот VS · личные сообщения отключены'}dmReply=null;const replyBar=el('button');replyBar.type='button';replyBar.id='dmReply';replyBar.hidden=true;replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,emojiPicker,status,vx,replyBar,editBar,f);
+  f.append(clip,i,emojiButton,record,b);if(target==='VS'){f.hidden=true;status.textContent='Бот VS · личные сообщения отключены'}dmReply=null;const replyBar=el('button');replyBar.type='button';replyBar.id='dmReply';replyBar.hidden=true;
+replyBar.onclick=()=>{dmReply=null;replyBar.hidden=true};p.append(head,log,emojiPicker,status,vx,replyBar,editBar,f);
+/* Персональные обои личного чата: локально для текущего игрока и конкретного собеседника. */
+if(!group&&title!=='VS'){
+  const wallpaperKey='syndicate-dm-wallpaper:'+String(code)+':'+String(target);
+  const wallpaperButton=el('button','🎨');wallpaperButton.type='button';wallpaperButton.className='dm-wallpaper-button';
+  wallpaperButton.title='Оформление чата';wallpaperButton.setAttribute('aria-label','Оформление чата');
+  wallpaperButton.style.cssText='flex:0 0 42px;width:42px;height:42px;padding:0;border-radius:12px;font-size:19px';
+  head.append(wallpaperButton);
+  const applyWallpaper=value=>{
+    if(value){
+      const safe=value.replace(/\\/g,'').replace(/"/g,'%22');
+      log.style.backgroundImage='linear-gradient(rgba(7,12,19,.38),rgba(7,12,19,.38)),url("'+safe+'")';
+      log.style.backgroundSize='cover';log.style.backgroundPosition='center';log.style.backgroundRepeat='no-repeat';
+      log.style.backgroundColor='#17212d';log.style.backgroundAttachment='local';
+    }else{
+      log.style.removeProperty('background-image');log.style.removeProperty('background-size');
+      log.style.removeProperty('background-position');log.style.removeProperty('background-repeat');
+      log.style.removeProperty('background-attachment');log.style.removeProperty('background-color');
+    }
+  };
+  const loadWallpaper=()=>{try{return localStorage.getItem(wallpaperKey)||''}catch(_){return''}};
+  applyWallpaper(loadWallpaper());
+  wallpaperButton.onclick=()=>{
+    document.querySelector('.dm-wallpaper-modal')?.remove();
+    const overlay=el('div');overlay.className='dm-wallpaper-modal';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Оформление чата');
+    overlay.style.cssText='position:fixed;inset:0;z-index:2147483002;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;background:rgba(0,0,0,.76)';
+    const card=el('section');card.style.cssText='width:min(390px,100%);padding:18px;box-sizing:border-box;border:1px solid #52677e;border-radius:20px;background:#1b2838;color:#f5f7fb;box-shadow:0 18px 55px #000a;display:flex;flex-direction:column;gap:12px';
+    const titleEl=el('strong','Оформление чата');titleEl.style.cssText='font-size:18px';
+    const hint=el('small','Обои видны только вам и только в этой переписке.');hint.style.cssText='color:#b9c7d8;line-height:1.4';
+    const preview=el('div');preview.style.cssText='height:132px;border-radius:13px;border:1px solid #ffffff30;background:#111c2a center/cover no-repeat;display:grid;place-items:center;color:#d7e2ef;font-size:13px;text-align:center;overflow:hidden';
+    const current=loadWallpaper();if(current){preview.style.backgroundImage='linear-gradient(#0003,#0003),url("'+current.replace(/"/g,'%22')+'")';preview.textContent=''}else preview.textContent='Стандартный фон';
+    const picker=el('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.hidden=true;
+    const choose=el('button','Выбрать изображение');choose.type='button';choose.style.cssText='min-height:46px;border-radius:12px;font-weight:800';
+    const remove=el('button','Вернуть стандартный фон');remove.type='button';remove.style.cssText='min-height:44px;border-radius:12px';
+    const cancel=el('button','Закрыть');cancel.type='button';cancel.style.cssText='min-height:42px;border:0;background:transparent;color:#c7d3e1';
+    const close=()=>overlay.remove();
+    choose.onclick=()=>picker.click();
+    picker.onchange=()=>{
+      const file=picker.files?.[0];picker.value='';if(!file)return;
+      if(!/^image\/(jpeg|png|webp)$/i.test(file.type)){say('Выберите изображение JPG, PNG или WebP.');return}
+      const image=new Image(),url=URL.createObjectURL(file);
+      image.onload=()=>{
+        try{
+          const max=1400,scale=Math.min(1,max/Math.max(image.naturalWidth,image.naturalHeight));
+          const canvas=el('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+          const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          const data=canvas.toDataURL('image/jpeg',.76);URL.revokeObjectURL(url);
+          if(data.length>1800000){say('Изображение слишком большое. Выберите фото поменьше.');return}
+          try{localStorage.setItem(wallpaperKey,data)}catch(_){say('Не удалось сохранить обои: память браузера заполнена.');return}
+          applyWallpaper(data);close();say('Обои чата установлены.');
+        }catch(error){URL.revokeObjectURL(url);say('Не удалось обработать изображение.')}
+      };
+      image.onerror=()=>{URL.revokeObjectURL(url);say('Не удалось открыть изображение.')};
+      image.src=url;
+    };
+    remove.onclick=()=>{try{localStorage.removeItem(wallpaperKey)}catch(_){}applyWallpaper('');close();say('Стандартный фон восстановлен.')};
+    cancel.onclick=close;overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+    card.append(titleEl,hint,preview,choose,remove,cancel);overlay.append(card,picker);document.body.append(overlay);
+  };
+}
   let voiceRecorder=null,voiceStream=null,voiceChunks=[],voiceFile=null,voiceStarted=0,voiceTimer=null,voiceDisposed=false;
   const stopVoiceStream=()=>{if(voiceStream){voiceStream.getTracks().forEach(track=>{try{track.stop()}catch(_){}});voiceStream=null}};
   const clearVoice=()=>{
