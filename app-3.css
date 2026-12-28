@@ -297,3 +297,29 @@
 @media(prefers-reduced-motion:reduce){:is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava)[class*="f-"]:not(#_):not(#__):not(#___)::after,.frame-item .fr[class*="f-"]:not(#_):not(#__):not(#___)::after{display:none!important}}
 
 
+
+
+/* FIX: квадратные миниатюры в списке личных сообщений */
+#dm .dm-avatar{
+  width:52px!important;
+  height:52px!important;
+  min-width:52px!important;
+  min-height:52px!important;
+  max-width:52px!important;
+  max-height:52px!important;
+  flex:0 0 52px!important;
+  aspect-ratio:1/1!important;
+  box-sizing:border-box!important;
+  align-self:center!important;
+}
+#dm .dm-avatar>img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:1/1!important;
+  object-fit:cover!important;
+}
