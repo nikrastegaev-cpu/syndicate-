@@ -5,6 +5,19 @@ const KEY="sb_publishable_H4V6qd6vsuNrx36UaeeNuQ_3-Qgg6ZB"; // только anon
 
 const RELAY_DB="https://syndicate-relay.onrender.com";
 const nativeFetch=window.fetch.bind(window);
+/* Российский шлюз (Yandex API Gateway): только регистрация и вход */
+const YANDEX_DB="https://d5dvkm2te6cir4vkk9tj.pzzsjmlr.apigw.yandexcloud.net";
+const AUTH_RPC=/^\/rest\/v1\/rpc\/(join_camp|set_camp_password|login_camp)$/;
+let yandexCheck=null;
+/* проверяем шлюз безвредным запросом (пустой вход), чтобы не слать регистрацию туда, где он не отвечает */
+function probeYandex(){
+  if(yandexCheck)return yandexCheck;
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),4000);
+  yandexCheck=nativeFetch(YANDEX_DB+'/rest/v1/rpc/login_camp',{method:'POST',headers:{apikey:KEY,authorization:'Bearer '+KEY,'content-type':'application/json','content-profile':'public','x-client-info':'probe'},body:'{"p_game_id":"","p_password":""}',cache:'no-store',signal:controller.signal})
+    .then(r=>r.ok,()=>false)
+    .then(ok=>{clearTimeout(timeout);if(!ok)yandexCheck=null;return ok});
+  return yandexCheck;
+}
 /* Два маршрута: прямой и резервный. Если один не отвечает, переходим на другой */
 let route='',probeAt=0,probing=null;
 try{const saved=localStorage.getItem('syndicate-route');if(saved==='direct'||saved==='relay')route=saved}catch(_){}
@@ -30,7 +43,8 @@ function isRead(method,path,body){
     fn==='dm_reaction_list'||fn==='presence_seen'||(fn==='sticker_edit'&&b.p_action==='list')||(fn==='vs_bot_avatar'&&!b.p_img)||(fn==='dm_group_avatar'&&!b.p_img);
 }
 async function sendVia(via,target,init,limit){
-  const url=via==='relay'?new URL(target.pathname+target.search,RELAY_DB).href:target.href;
+  const base=via==='relay'?RELAY_DB:via==='yandex'?YANDEX_DB:'';
+  const url=base?new URL(target.pathname+target.search,base).href:target.href;
   if(!limit)return nativeFetch(url,init);
   const controller=new AbortController(),outer=init&&init.signal,stop=()=>controller.abort();
   if(outer){if(outer.aborted)stop();else outer.addEventListener('abort',stop,{once:true})}
@@ -42,6 +56,10 @@ async function syndicateFetch(input,init){
   let target;
   try{target=new URL(input instanceof Request?input.url:String(input),location.href)}catch(_){return nativeFetch(input,init)}
   if(target.origin!==URL_DB||input instanceof Request)return nativeFetch(input,init);
+  if(AUTH_RPC.test(target.pathname)&&await probeYandex()){
+    try{const response=await sendVia('yandex',target,init,30000);if(response.status>=502)yandexCheck=null;return response}
+    catch(error){yandexCheck=null;throw error}
+  }
   if(!route)await probeDirect();
   else if(route==='relay'&&Date.now()-probeAt>30000)probeDirect(); // в фоне, запрос не ждёт
   const method=String((init&&init.method)||'GET').toUpperCase();
@@ -343,6 +361,7 @@ function join(){
   };
   /* будим резервный сервер заранее: на бесплатном тарифе он засыпает и просыпается около минуты */
   fetch(RELAY_DB+'/healthz',{mode:'no-cors',cache:'no-store'}).catch(()=>{});
+  probeYandex();
   document.querySelector('main').replaceChildren(el('h3',t('Регистрация в Syndicate')),f,$('#status'));
 }
 const paste=()=>{const i=el('input');i.placeholder=t('Вставьте ссылку-приглашение');i.style.width='100%';i.onchange=()=>{const c=i.value.trim().split('#').pop();if(c)location.hash=c};return i};
