@@ -75,7 +75,7 @@ const shrink=async file=>{const u=URL.createObjectURL(file),i=new Image();i.src=
 const newPack=async()=>{const name=prompt(tr('Название стикерпака'));if(!name?.trim())return null;current=await rpc('create',{name});return{id:current,name:name.trim()}};
 /* недавние и уже загруженные стикеры: повторная отправка не грузит файл заново */
 const sent=new Map();
-const recents=()=>{try{return(JSON.parse(localStorage.getItem('stickerRecent'))||[]).filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x)).slice(0,12)}catch(_){return[]}};
+const recents=()=>{try{const raw=JSON.parse(localStorage.getItem('stickerRecent'))||[],list=raw.filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x)).slice(0,12);if(list.length!==raw.length){try{localStorage.setItem('stickerRecent',JSON.stringify(list))}catch(_){localStorage.removeItem('stickerRecent');if(list.length)localStorage.setItem('stickerRecent',JSON.stringify(list))}}return list}catch(_){return[]}};
 // localStorage stores only compact URL references, never base64 sticker payloads.
 const remember=src=>{if(typeof src!=='string'||!/^https?:\/\//i.test(src))return;try{localStorage.setItem('stickerRecent',JSON.stringify([src,...recents().filter(x=>x!==src)].slice(0,12)))}catch(_){}};
 let sending=false;const hideKeyboard=()=>document.activeElement?.blur?.();
