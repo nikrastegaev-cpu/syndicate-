@@ -1,7 +1,7 @@
-const CACHE='syndicate-shell-v226';
+const CACHE='syndicate-shell-v227';
 const SHELL=['./','./index.html','./manifest.json','./flag.png','./syndicate-icon-180.png?v=138','./syndicate-splash.jpg?v=162','./fonts/Rubik-Variable.woff2'];
 // файлы приложения: без них новая версия не установится
-const APP=['./index.html','./vendor/supabase-2.45.4.js','./app-1.css?v=163','./app-2.css?v=158','./app-3.css?v=160','./app-4.js?v=202','./app-5.js?v=159','./app-6.css?v=158','./app-7.css?v=158','./app-8.js?v=158','./games.js?v=2','./flag-wave.js?v=2'];
+const APP=['./index.html','./vendor/supabase-2.45.4.js','./app-1.css?v=163','./app-2.css?v=158','./app-3.css?v=160','./app-4.js?v=203','./app-5.js?v=159','./app-6.css?v=158','./app-7.css?v=158','./app-8.js?v=158','./games.js?v=2','./flag-wave.js?v=2'];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
