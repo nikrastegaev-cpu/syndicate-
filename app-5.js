@@ -111,7 +111,7 @@ const stickerEl=(src,kind)=>{kind||=src.startsWith('data:video/')?'webm':src.sta
  watcher.observe(n);return n};
 window.stickerEl=stickerEl;
 let removing=false,busy=false,seq=0;const cache=new Map();
-const cached=async(key,load)=>{if(!cache.has(key))cache.set(key,await load());return cache.get(key)};
+const cached=(key,load)=>{if(!cache.has(key)){const pending=Promise.resolve().then(load).catch(error=>{cache.delete(key);throw error});cache.set(key,pending)}return cache.get(key)};
 async function render(){const my=++seq;if(!cache.has('packs'))loading();const packs=(await cached('packs',all)).filter(p=>p.mine),recent=recents();
  const onRecent=current==='recent'&&recent.length,pack=onRecent?null:packs.find(p=>p.id===current)||packs[0];current=onRecent?'recent':pack?pack.id:null;
  if(pack&&!cache.has(pack.id))loading();
