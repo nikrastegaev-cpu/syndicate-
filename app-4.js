@@ -2200,7 +2200,7 @@ const ensureDmWallpaperEditorCss=()=>{
 .dmw-bubble{align-self:flex-start;max-width:80%;padding:9px 14px;border-radius:18px 18px 18px 5px;background:#1c2733;font-size:15px;box-shadow:0 2px 8px #0004}
 .dmw-bubble.me{align-self:flex-end;border-radius:18px 18px 5px 18px;background:#2b6ca8}
 .dmw-sheet{position:relative;flex:none;max-height:68%;overflow-y:auto;overscroll-behavior:contain;margin-top:-20px;padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 14px);border-radius:24px 24px 0 0;background:#141c26;box-shadow:0 -8px 30px #0006;display:flex;flex-direction:column;gap:12px}
-.dmw-gallery{display:flex;flex:none;gap:10px;overflow-x:auto;padding:3px;scrollbar-width:none}
+.dmw-gallery{display:flex;flex:none;gap:10px;overflow-x:auto;padding:3px;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .dm-wallpaper-editor .dmw-tile{flex:0 0 66px;width:66px;height:92px;min-height:92px;padding:0 0 6px;border:0;border-radius:14px;color:#fff;font-size:28px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;text-shadow:0 1px 4px #000c}
 .dmw-tile small{font-size:11px;font-weight:700}
 .dm-wallpaper-editor .dmw-tile.on{box-shadow:0 0 0 3px #55b4ff}
@@ -2214,7 +2214,10 @@ const ensureDmWallpaperEditorCss=()=>{
 .dmw-row output{text-align:right;font-variant-numeric:tabular-nums;color:#fff}
 .dmw-actions{display:flex;flex-direction:column;gap:4px;flex:none}
 .dm-wallpaper-editor .dmw-main{min-height:50px;border:0;border-radius:15px;background:#2f8fdb;color:#fff;font-weight:800;font-size:16px}
-.dm-wallpaper-editor .dmw-second{min-height:40px;border:0;background:transparent;color:#6cc0ff;font-weight:700;font-size:14px}`;
+.dm-wallpaper-editor .dmw-second{min-height:40px;border:0;background:transparent;color:#6cc0ff;font-weight:700;font-size:14px}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) .dm-wallpaper-editor .dmw-chip{border:1.5px solid #33475b!important;background:transparent!important;color:#b8c7d8!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) .dm-wallpaper-editor .dmw-chip[aria-pressed="true"]{border-color:#55b4ff!important;background:#55b4ff40!important;color:#fff!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) .dm-wallpaper-editor .dmw-second{border:0!important;background:transparent!important;color:#6cc0ff!important}`;
   document.head.append(st);
 };
 const openDm=nick=>openDmTarget(nick,nick,false);
