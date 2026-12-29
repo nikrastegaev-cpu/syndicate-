@@ -1870,7 +1870,10 @@ const showDmList=(box,d)=>{
   const list=el('div');list.className='dm-list';
   const head=el('div');head.className='dm-head';head.append(el('h3','Личные сообщения'));
   const create=el('button','＋ Создать группу');create.type='button';create.onclick=()=>createGroup(box);
-  head.append(create);box.replaceChildren(head,list);
+  head.append(create);
+  const search=el('input');search.type='search';search.className='dm-search';search.placeholder='Поиск по переписке';search.setAttribute('aria-label','Поиск по переписке');search.value=window.dmQuery||'';
+  const filter=()=>{const q=(window.dmQuery=search.value).trim().toLowerCase();list.querySelectorAll('.dm-conversation-row').forEach(r=>{r.hidden=!r.textContent.toLowerCase().includes(q)})};
+  search.oninput=filter;box.replaceChildren(head,search,list);
   const groups=d.groups||[],convs=d.conversations||[];
   const items=[
     ...groups.map(g=>({kind:'group',id:g.id,title:g.name,preview:g.preview,time:g.last_at,avatarAt:g.avatar_at,count:+g.unread||0,members:g.members})),
@@ -1914,6 +1917,7 @@ const showDmList=(box,d)=>{
     row.append(conversation);
     list.append(row);
   }
+  filter();
   const actions=el('div');actions.className='dm-actions';
   const contacts=el('button','👤 Контакты');contacts.type='button';contacts.onclick=()=>showContacts(box);
   actions.append(contacts);box.append(actions);
