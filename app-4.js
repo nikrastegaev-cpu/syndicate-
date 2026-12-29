@@ -221,19 +221,41 @@ window.addEventListener('pagehide',protectDm);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)protectDm();else{revealDm();missed=0;document.title='1st Syndicate'}});
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+/* подсказка зависит от браузера: не везде есть системное окно установки, а на iPhone его нет вовсе */
+const installHelp=()=>{
+  const ua=navigator.userAgent;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1); // iPad представляется как Mac
+  const yandex=/YaBrowser|YaApp|YandexSearch/i.test(ua);
+  const inApp=/Instagram|FBAN|FBAV|VKAndroidApp|VKClient|Telegram|\bLine\/|; wv\)/i.test(ua)||(ios&&!/Safari\//.test(ua));
+  if(inApp)return{inApp:true,text:'Вы открыли сайт внутри другого приложения, отсюда его добавить нельзя.\n\nОткройте ссылку в '+(ios?'Safari':'Chrome или Яндекс Браузере')+' и нажмите эту кнопку ещё раз.'};
+  if(yandex)return{text:ios
+    ?'Яндекс Браузер:\n1. Нажмите «⋯» в нижнем меню.\n2. Выберите «Добавить ярлык на телефон».\n3. Нажмите «Добавить на экран „Домой“», затем «Добавить».\n\nЕсли такого пункта нет, откройте сайт в Safari.'
+    :'Яндекс Браузер:\n1. Откройте меню «⋮».\n2. Выберите «Добавить ярлык» (или «Добавить на главный экран»).\n3. Подтвердите добавление.'};
+  if(ios){
+    const safari=!/CriOS|FxiOS|EdgiOS|OPiOS|OPT\//.test(ua);
+    return{text:'Чтобы добавить Syndicate на экран домой:\n1. Нажмите «Поделиться»'+(safari?' в Safari.':' в браузере.')+'\n2. Выберите «На экран „Домой“».\n3. Нажмите «Добавить».'+(safari?'':'\n\nЕсли такого пункта нет, откройте сайт в Safari.')+'\n\nПри первом запуске с ярлыка может понадобиться снова войти.'};
+  }
+  if(/SamsungBrowser/i.test(ua))return{text:'Откройте меню «≡», выберите «Добавить страницу на», затем «Главный экран».'};
+  if(/Firefox/i.test(ua))return{text:'Откройте меню «⋮» и выберите «Установить» или «Добавить на главный экран».'};
+  return{text:'Откройте меню браузера «⋮» и выберите «Установить приложение» или «Добавить на главный экран».'};
+};
+window.addEventListener('appinstalled',()=>{installPrompt=null});
 $('#installApp').onclick=async()=>{
   if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){say('Приложение уже добавлено на экран домой.');return}
   if(installPrompt){
-    installPrompt.prompt();
-    const choice=await installPrompt.userChoice;
-    if(choice?.outcome==='accepted')say('Приложение добавлено на экран домой.');
-    installPrompt=null;return;
+    const prompt=installPrompt;installPrompt=null;
+    try{
+      await prompt.prompt();
+      const choice=await prompt.userChoice;
+      if(choice?.outcome==='accepted')say('Приложение добавлено на экран домой.');
+      return;
+    }catch(_){}
   }
-  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
-    alert('Чтобы добавить Syndicate на экран домой:\n1. Нажмите «Поделиться» в Safari.\n2. Выберите «На экран Домой».\n3. Нажмите «Добавить».');
-  }else{
-    alert('Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран».');
-  }
+  const help=installHelp();
+  if(!help.inApp){alert(help.text);return}
+  if(!confirm(help.text+'\n\nСкопировать ссылку?'))return;
+  const link=location.origin+location.pathname;
+  try{await navigator.clipboard.writeText(link);say('Ссылка скопирована.')}catch(_){prompt('Скопируйте ссылку:',link)}
 };
 const left=at=>{let m=Math.ceil((new Date(at)-Date.now())/6e4);if(m<=0)return t('Началось!');const d=Math.floor(m/1440),h=Math.floor(m%1440/60);return t('Через')+' '+(d?d+' '+t('д')+' ':'')+(h?h+' '+t('ч')+' ':'')+m%60+' '+t('мин')};
 setInterval(()=>document.querySelectorAll('.left').forEach(e=>e.textContent=left(e.dataset.at)),10000);
