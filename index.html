@@ -2866,11 +2866,23 @@ html:root body.chat #log .msg:not(.system) article video:not(.sticker){
   max-height:150px!important;
   object-fit:contain!important;
 }
-/* Composer remains directly below the message list, inside #chat. */
-html:root body.chat #cf{
-  position:relative!important;
-  inset:auto!important;
-  z-index:auto!important;
+/* Place the composer immediately ABOVE the fixed bottom navigation. */
+html:root body.chat #cf:not([hidden]){
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  bottom:calc(78px + env(safe-area-inset-bottom,0px) + 14px)!important;
+  z-index:30!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:54px!important;
+  margin:0!important;
+  padding:6px 8px!important;
+  background:#2f6391!important;
+  border-top:1px solid rgba(255,255,255,.16)!important;
+}
+html:root body.chat #log{
+  padding-bottom:64px!important;
 }
 
 </style>
