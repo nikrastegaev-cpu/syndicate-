@@ -863,11 +863,11 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     }else if(!only){const text=el('span');text.append(...rich(body));if(!m.img&&/^(\p{Extended_Pictographic}|\uFE0F|\u200D){1,6}$/u.test(body))text.className='big';a.append(text)}
     let x0=0,y0=0,swiping=false,dragX=0,holdTimer=null,longPressed=false,suppressChatTap=false;
     const canEdit=mine&&!m.img&&!m.poll&&!/^https?:\/\//i.test(body);
-    const canDelete=admin;
+    const canDelete=admin&&rankEvent;
     const clearHold=()=>{if(holdTimer){clearTimeout(holdTimer);holdTimer=null}};
     const resetSwipe=()=>{clearHold();row.style.transition='transform 170ms ease-out';row.style.transform='translateX(0)';swiping=false;dragX=0};
     row.ontouchstart=e=>{
-      if(system||!e.touches.length)return;
+      if((system&&!canDelete)||!e.touches.length)return;
       x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;dragX=0;row.style.transition='none';
       if(!a.contains(e.target)||e.target.closest('.rp,.voice-wave,.music-track-progress'))return;
       holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)},500);
