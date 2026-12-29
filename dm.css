@@ -1,8 +1,8 @@
 /* Список личных сообщений */
-#dm#dm#dm>.dm-head{display:flex;align-items:center;gap:10px;min-height:0;padding:2px 4px 10px;border:0!important;background:none!important;box-shadow:none!important}
-#dm#dm#dm>.dm-head h3{flex:1;font-size:19px;text-shadow:none}
-#dm#dm#dm>.dm-head button{min-height:36px;padding:0 14px;border:0!important;border-radius:18px!important;background:linear-gradient(135deg,#3f7fd8,#7a52e0)!important;color:#fff!important;font-size:12px;box-shadow:none!important}
-#dm#dm#dm>.dm-search{flex:none;width:100%;box-sizing:border-box;height:40px;margin:0 0 8px;padding:0 16px;border:1px solid #ffffff14;border-radius:20px;background:#1b2330;color:#f4f6fa;font-size:16px}
+#dm#dm#dm .dm-head:not(.dm-navigation){display:flex;align-items:center;gap:10px;min-height:0;padding:2px 4px 10px;border:0!important;background:none!important;box-shadow:none!important}
+#dm#dm#dm .dm-head:not(.dm-navigation) h3{flex:1;font-size:19px;text-shadow:none}
+#dm#dm#dm .dm-head:not(.dm-navigation) button{min-height:36px;padding:0 14px;border:0!important;border-radius:18px!important;background:linear-gradient(135deg,#3f7fd8,#7a52e0)!important;color:#fff!important;font-size:12px;box-shadow:none!important}
+#dm#dm#dm .dm-search{flex:0 0 40px!important;min-height:40px!important;max-height:40px!important;width:100%;box-sizing:border-box;height:40px;margin:0 0 8px;padding:0 16px;border:1px solid #ffffff14;border-radius:20px;background:#1b2330;color:#f4f6fa;font-size:16px}
 #dm#dm#dm .dm-list{gap:6px;padding:0 0 8px}
 #dm#dm#dm .dm-conversation-row{flex:none}
 #dm#dm#dm .dm-conversation-row[hidden]{display:none}
