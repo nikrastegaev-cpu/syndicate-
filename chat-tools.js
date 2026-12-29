@@ -26,55 +26,73 @@
     return s.slice(0,180)||'📎 Вложение';
   };
 
-  /* ---------- Пересылка ---------- */
-  window.openForwardSheet=text=>{
-    const payload=String(text||'').trim();if(!payload){ctx().say('Это сообщение нельзя переслать');return}
+  /* ---------- Пересылка (как в Telegram) ---------- */
+  /* что отправить: фото из общего чата сначала загружаем в хранилище, чтобы получить ссылку */
+  const prepare=async source=>{
+    if(!source.photo)return[source.text];
+    const data=await ctx().image(source.photo);if(!data)throw new Error('фото недоступно');
+    const blob=await(await fetch(data)).blob();
+    const url=await ctx().upload(new File([blob],'photo.jpg',{type:blob.type||'image/jpeg'}));
+    return source.caption?[url,source.caption]:[url];
+  };
+  /* сервер хранит не больше 500 знаков: если шапка не помещается, отправляем без неё, но не обрезаем текст */
+  const withHeader=(body,from)=>{
+    if(!from||/^\[\[/.test(body))return body;
+    const full='↪ Переслано от '+from+'\n'+body;
+    return full.length<=500?full:body;
+  };
+  window.openForwardSheet=(content,from)=>{
+    const source=content&&typeof content==='object'?content:{text:String(content||'').trim()};
+    if(!source.photo&&!source.text){ctx().say('Это сообщение нельзя переслать');return}
     document.querySelector('.ct-overlay')?.remove();
     const overlay=el('div'),sheet=el('div');overlay.className='ct-overlay';sheet.className='ct-sheet';
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Переслать сообщение');
     const head=el('div');head.className='ct-head';
-    const x=button('ct-round','Закрыть',icon('close'));head.append(el('strong','Переслать'),x);
-    const quote=el('div',preview(payload));quote.className='ct-quote';
+    const x=button('ct-round','Закрыть',icon('close'));head.append(x,el('strong','Переслать'));
     const field=el('label');field.className='ct-field';field.innerHTML=icon('search');
-    const search=searchInput('Поиск по нику…','Найти участника');field.append(search);
-    const list=el('div');list.className='ct-list';
-    const send=button('ct-send');
-    sheet.append(head,quote,field,list,send);overlay.append(sheet);
+    const search=searchInput('Поиск','Найти участника');field.append(search);
+    const list=el('div');list.className='ct-grid';
+    const foot=el('div');foot.className='ct-foot';foot.hidden=true;
+    const quote=el('div');quote.className='ct-quote';
+    quote.append(el('b',from?'Переслано от '+from:'Пересылаемое сообщение'),el('span',source.photo?'🖼 Фото'+(source.caption?' · '+source.caption:''):preview(source.text)));
+    const compose=el('div');compose.className='ct-compose';
+    const commentField=el('label');commentField.className='ct-field';
+    const comment=el('input');comment.type='text';comment.name='ct-comment';comment.placeholder='Добавить комментарий…';comment.maxLength=500;comment.autocomplete='off';comment.enterKeyHint='send';comment.setAttribute('aria-label','Комментарий');commentField.append(comment);
+    const send=button('ct-send','Отправить'),badge=el('span');badge.className='ct-badge';
+    send.innerHTML='<svg class="ct-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-3-6z"/></svg>';send.append(badge);
+    compose.append(commentField,send);foot.append(quote,compose);
+    sheet.append(head,field,list,foot);overlay.append(sheet);
 
-    const chosen=new Map();let sending=false;
+    const chosen=new Map();let sending=false,prepared=null;
     const items=()=>{
       const me=ctx().data()?.nick,all=new Map();
-      const add=(key,name,group,recent)=>{if(key&&name&&!all.has(key))all.set(key,{key,name,group,recent})};
+      const add=(key,name,group)=>{if(key&&name&&key!==me&&key!=='VS'&&key!=='🏆 СИСТЕМА'&&!all.has(key))all.set(key,{key,name,group})};
       const convs=[
         ...(ctx().list()?.conversations||[]).map(c=>({key:c.nick||c.with,name:c.nick||c.with,at:c.last_at})),
         ...(ctx().list()?.groups||[]).map(g=>({key:'group:'+g.id,name:g.name,at:g.last_at,group:true}))
       ].sort((a,b)=>new Date(b.at||0)-new Date(a.at||0));
-      for(const c of convs)if(c.key!==me&&c.key!=='VS')add(c.key,c.name,c.group,true);
+      for(const c of convs)add(c.key,c.name,c.group);
       const people=[...(ctx().data()?.people||[])].sort((a,b)=>(!!b.online-!!a.online)||String(a.nick).localeCompare(String(b.nick),'ru'));
-      for(const p of people)if(p.nick&&p.nick!==me&&p.nick!=='VS'&&p.nick!=='🏆 СИСТЕМА')add(p.nick,p.nick,false,false);
+      for(const p of people)add(p.nick,p.nick,false);
       return[...all.values()];
     };
-    const row=item=>{
-      const b=button('ct-person');b.setAttribute('aria-pressed',chosen.has(item.key));
+    const tile=item=>{
+      const b=button('ct-person',item.name);b.setAttribute('aria-pressed',chosen.has(item.key));
       const person=item.group?null:ctx().person(item.name);
       const ava=el('span');ava.className='ct-ava';
       if(item.group)ava.textContent='👥';else if(person?.avatar)ava.append(ctx().photo(person.avatar));else ava.textContent=[...item.name][0].toUpperCase();
       if(person?.online)ava.classList.add('online');
-      const info=el('span');info.className='ct-info';info.append(el('b',item.name));
-      info.append(item.group?el('small','Групповой чат'):ctx().seen(item.name,'в сети','не в сети'));
-      const mark=el('span');mark.className='ct-mark';mark.innerHTML=icon('check');
-      b.append(ava,info,mark);
-      b.onclick=()=>{if(sending)return;chosen.has(item.key)?chosen.delete(item.key):chosen.set(item.key,item);b.setAttribute('aria-pressed',chosen.has(item.key));paintSend()};
+      const mark=el('span');mark.className='ct-mark';mark.innerHTML=icon('check');ava.append(mark);
+      const name=el('span',item.name);name.className='ct-name';
+      b.append(ava,name);
+      b.onclick=()=>{if(sending)return;chosen.has(item.key)?chosen.delete(item.key):chosen.set(item.key,item);b.setAttribute('aria-pressed',chosen.has(item.key));paintFoot()};
       return b;
     };
-    const paintSend=()=>{send.disabled=sending||!chosen.size;send.textContent=sending?'Отправляю…':!chosen.size?'Выберите получателей':'Отправить · '+chosen.size};
+    const paintFoot=()=>{foot.hidden=!chosen.size;badge.textContent=chosen.size;send.disabled=sending||!chosen.size;send.classList.toggle('busy',sending)};
     const paint=()=>{
       const q=fold(search.value.trim()),found=items().filter(i=>fold(i.name).includes(q));
-      list.replaceChildren();
-      if(!found.length){const e=el('div','Никого не нашлось');e.className='ct-empty';list.append(e);return}
-      for(const [title,part] of [['Недавние',found.filter(i=>i.recent)],['Участники',found.filter(i=>!i.recent)]]){
-        if(!part.length)continue;const h=el('div',title);h.className='ct-section';list.append(h,...part.map(row));
-      }
+      list.replaceChildren(...found.map(tile));
+      if(!found.length){const e=el('div','Никого не нашлось');e.className='ct-empty';list.append(e)}
     };
 
     /* окно остаётся над клавиатурой */
@@ -86,21 +104,29 @@
     overlay.onclick=e=>{if(e.target===overlay)close()};
     search.addEventListener('input',paint);
     search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search.blur()}});
+    comment.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send.click()}});
     send.onclick=async()=>{
-      if(sending||!chosen.size)return;sending=true;paintSend();
+      if(sending||!chosen.size)return;sending=true;paintFoot();
       const sent=[],failed=[];let reason='';
+      try{prepared=prepared||await prepare(source)}
+      catch(e){sending=false;paintFoot();ctx().say('Не удалось переслать: '+(e?.message||e));return}
+      const note=comment.value.trim();
       for(const item of [...chosen.values()]){
-        try{await ctx().call(payload,item.key);sent.push(item.name);chosen.delete(item.key)}
-        catch(e){failed.push(item.name);reason=e?.message||String(e)}
+        try{
+          if(note&&!item.noted){await ctx().call(note,item.key);item.noted=true}
+          item.done=item.done||0;
+          while(item.done<prepared.length){await ctx().call(withHeader(prepared[item.done],from),item.key);item.done++}
+          sent.push(item.name);chosen.delete(item.key);
+        }catch(e){failed.push(item.name);reason=e?.message||String(e)}
       }
-      sending=false;
+      sending=false;ctx().refresh();
       if(!failed.length){close();ctx().say('Переслано: '+sent.join(', '));return}
       ctx().say((sent.length?'Переслано: '+sent.join(', ')+'. ':'')+'Не удалось: '+failed.join(', ')+' ('+reason+')');
-      paint();paintSend();
+      paint();paintFoot();
     };
     vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);document.addEventListener('keydown',onKey);
-    paint();paintSend();document.body.append(overlay);fit();
-    /* фокус на поле не ставим: клавиатура открывается только по нажатию на строку поиска */
+    paint();paintFoot();document.body.append(overlay);fit();
+    /* фокус на поля не ставим: клавиатура открывается только по нажатию */
     if(!ctx().list())ctx().call(null,null).then(d=>{if(Array.isArray(d?.conversations))ctx().setList(d);if(overlay.isConnected)paint()},()=>{});
   };
 

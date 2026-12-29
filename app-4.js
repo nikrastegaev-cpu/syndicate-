@@ -775,7 +775,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     };
     card.append(copy);
     const forward=el('button','↗  Переслать сообщение');forward.type='button';forward.className='chat-message-menu-action';
-    forward.onclick=()=>{close();openForwardSheet(m.img||m.body||body)};card.append(forward);
+    forward.onclick=()=>{close();openForwardSheet(m.img?{photo:m.img,caption:body==='📷'?'':body}:(m.body||body),m.nick)};card.append(forward);
     if(admin){
       const pin=el('button',(m.pinned?'📌  Открепить сообщение':'📌  Закрепить сообщение'));pin.type='button';pin.className='chat-message-menu-action';
       pin.onclick=async()=>{pin.disabled=true;close();try{await api('pin',{id:Number(m.id)});say(m.pinned?'Сообщение откреплено':'Сообщение закреплено')}catch(err){say('Не удалось изменить закрепление: '+(err?.message||err))}};
@@ -1697,7 +1697,7 @@ paintDm=()=>{const n=dmTotal(),label=t('Личные');
   $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
   const nav=$('nav [data-t=chat]');if(chatN+n)nav.dataset.n=chatN+n>99?'99+':chatN+n;else delete nav.dataset.n};
 const dmCall=async(body,w)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:w,p_body:body||null});if(error)throw error;return data};
-window.chatCtx={data:()=>data0,list:()=>dmListCache,setList:v=>{dmListCache=v},call:(body,w)=>dmCall(body,w),person:n=>personByNick(n),seen:(...x)=>seenEl(...x),photo:id=>photo(id),say:m=>say(m)};
+window.chatCtx={data:()=>data0,list:()=>dmListCache,setList:v=>{dmListCache=v},call:(body,w)=>dmCall(body,w),person:n=>personByNick(n),seen:(...x)=>seenEl(...x),photo:id=>photo(id),say:m=>say(m),upload:f=>upload(f),image:id=>db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error)throw r.error;return r.data}),refresh:()=>{if(!dmWith)return;dmSeen='';dmPoll().catch(showNetworkError)}};
   /* Личный чат: черновики, переход по цитате, закреп, поиск, пересылка, «печатает» */
   const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(_){}return''};
   const dmKey=(kind,w)=>'syndicate-dm-'+kind+':'+code+':'+w;
@@ -1820,6 +1820,7 @@ const showGroupAvatar=(node,id,at)=>{node.dataset.at=at||'';if(!at)return;const 
   groupAvatars[key]??=db.rpc('dm_group_avatar',{p_code:code,p_group:id}).then(r=>{if(r.error||!r.data){delete groupAvatars[key];return''}return r.data});
   groupAvatars[key].then(src=>{if(!src||node.dataset.at!==at)return;const img=el('img');img.alt='';img.src=src;node.replaceChildren(img)})};
 const dmRow=(title,preview,time,count,person,group,click)=>{
+  preview=String(preview||'').replace(/↪ Переслано от .*\n/,'↪ ');
   const b=el('button');b.type='button';b.className='dm-row';b.onclick=click;
   const av=el('div');av.className='dm-avatar';
   if(group){av.textContent='👥';showGroupAvatar(av,group.id,group.at)}
@@ -1889,7 +1890,7 @@ const showDmList=(box,d)=>{
 };
 const showContacts=box=>{
   dmContactsOpen=true;
-  const head=el('div');head.className='dm-head';const back=el('button','← Назад');back.type='button';back.onclick=()=>{dmContactsOpen=false;dmPoll().catch(showNetworkError)};
+  const head=el('div');head.className='dm-head';const back=el('button','← Назад');back.type='button';back.onclick=()=>{dmContactsOpen=false;listSeen='';if(dmListCache)showDmList(box,dmListCache);dmPoll().catch(showNetworkError)};
   head.append(back,el('h3','Контакты'));const list=el('div');list.className='dm-list';
   for(const p of (data0?.people||[]).filter(p=>p.nick!==data0.nick)){
     list.append(dmRow(p.nick,p.online?'● В сети':'Начать переписку',null,unread[p.nick]||0,p,false,()=>openDm(p.nick)));
@@ -2010,7 +2011,7 @@ const dmPoll=async(body)=>{
   {
     const rows=[];let day='';
     for(const src of [...list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))){
-      const qm=String(src.body||'').match(/^↩ (.*)\n/),quoteHead=qm?qm[0]:'',m=qm?{...src,body:src.body.slice(quoteHead.length)}:src;
+      const qm=String(src.body||'').match(/^↩ (.*)\n/),quoteHead=qm?qm[0]:'',fm=qm?null:String(src.body||'').match(/^↪ Переслано от (.*)\n/),headLength=quoteHead.length||(fm?fm[0].length:0),m=headLength?{...src,body:src.body.slice(headLength)}:src;
       const date=new Date(m.created_at),dayKey=date.toDateString(),mine=!!m.mine,text=String(m.body||'');
       if(dayKey!==day){day=dayKey;const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';rows.push(sep)}
       const sig=JSON.stringify([src.body,src.edited_at,src.seen,src.nick]),kept=box.querySelector('.msg[data-id="'+Number(src.id)+'"]');
@@ -2022,6 +2023,7 @@ const dmPoll=async(body)=>{
       if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e);
         e.onclick=ev=>{ev.stopPropagation();const part=qm[1].slice(qm[1].indexOf(': ')+2).replace(/…$/,''),me=e.closest('.msg'),all=[...box.querySelectorAll('.msg')];
           jumpTo(all.slice(0,all.indexOf(me)).reverse().find(r=>r.querySelector('article>span:not(.tr)')?.textContent.startsWith(part)))}}
+      if(fm){const e=el('small','↪ Переслано от '+fm[1]);e.className='ct-from';a.append(e)}
       if(wallpaperMatch){
         row.classList.add('wall-service');
         a.classList.add('dm-wallpaper-announcement');
@@ -2066,9 +2068,9 @@ const dmPoll=async(body)=>{
         });
         if(text&&!wallpaperMatch){
           addAction('📌  Закрепить у себя',()=>{store(dmKey('pin',w),JSON.stringify({id:m.id,text:/^(https?:|data:)/i.test(text)?'Вложение':text.slice(0,80)}));close();paintPin(box)});
-          addAction('↪  Переслать',()=>{close();openForwardSheet(text)});
+          addAction('↪  Переслать',()=>{close();openForwardSheet(text,fm?fm[1]:nick)});
         }
-        const canEdit=mine&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&!m.body.startsWith('data:');
+        const canEdit=mine&&!fm&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&!m.body.startsWith('data:');
         if(canEdit){
           const editButton=addAction('✎  Редактировать',()=>{
             try{
