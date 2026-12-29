@@ -397,7 +397,7 @@ body.chat #chat>#cf{
 
 /* ===== Unified media sizing: chat photos, previews and thumbnails ===== */
 /* Message photos keep their source proportions and never dominate the chat. */
-:is(#log,#dmLog) .msg article img:not(.sticker){
+:is(#log,#dmLog) .msg:not(.system) article img:not(.sticker){
   display:block!important;
   width:auto!important;
   height:auto!important;
@@ -409,7 +409,7 @@ body.chat #chat>#cf{
   margin:6px 0!important;
 }
 /* Video attachments follow the same footprint without affecting player controls. */
-:is(#log,#dmLog) .msg article video:not(.sticker){
+:is(#log,#dmLog) .msg:not(.system) article video:not(.sticker){
   display:block!important;
   width:min(100%,280px)!important;
   height:auto!important;
@@ -420,7 +420,7 @@ body.chat #chat>#cf{
   border-radius:12px!important;
 }
 /* Stickers are intentionally smaller than photos; picker sizing remains untouched. */
-:is(#log,#dmLog) .msg article .sticker{
+:is(#log,#dmLog) .msg:not(.system) article .sticker{
   display:block!important;
   width:min(112px,42vw)!important;
   height:min(112px,42vw)!important;
@@ -477,15 +477,15 @@ body.chat #chat>#cf{
   flex-shrink:0!important;
 }
 @media(max-width:480px){
-  :is(#log,#dmLog) .msg article img:not(.sticker){
+  :is(#log,#dmLog) .msg:not(.system) article img:not(.sticker){
     max-width:min(100%,230px)!important;
     max-height:190px!important;
   }
-  :is(#log,#dmLog) .msg article video:not(.sticker){
+  :is(#log,#dmLog) .msg:not(.system) article video:not(.sticker){
     width:min(100%,240px)!important;
     max-height:190px!important;
   }
-  :is(#log,#dmLog) .msg article .sticker{
+  :is(#log,#dmLog) .msg:not(.system) article .sticker{
     width:min(104px,38vw)!important;
     height:min(104px,38vw)!important;
     max-width:104px!important;
