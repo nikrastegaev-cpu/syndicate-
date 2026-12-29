@@ -2815,9 +2815,9 @@ html:root body.chat #chat#chat#chat>.tabs button.on{
   color:#fff!important;
   border-color:var(--acc)!important;
 }
-/* Raise the chat area itself; keep the composer position unchanged. */
+/* Restore the original chat-area spacing; do not lift the composer. */
 html:root body.chat main{
-  padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))!important;
+  padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))!important;
 }
 html:root body.chat #chat{
   display:flex!important;
@@ -2871,7 +2871,7 @@ html:root body.chat #cf:not([hidden]){
   position:fixed!important;
   left:0!important;
   right:0!important;
-  bottom:calc(78px + env(safe-area-inset-bottom,0px) + 30px)!important;
+  bottom:calc(78px + env(safe-area-inset-bottom,0px) + 14px)!important;
   z-index:30!important;
   box-sizing:border-box!important;
   width:100%!important;
@@ -2883,6 +2883,10 @@ html:root body.chat #cf:not([hidden]){
 }
 html:root body.chat #log{
   padding-bottom:64px!important;
+}
+/* Keep the scroll-to-latest control above the composer layer. */
+#chat#chat#chat .chat-anchor #chatDown{
+  z-index:40!important;
 }
 
 </style>
