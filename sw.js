@@ -1,7 +1,7 @@
-const CACHE='syndicate-shell-v256';
+const CACHE='syndicate-shell-v257';
 const SHELL=['./','./index.html','./manifest.json?v=147','./flag.png','./syndicate-touch-icon-20261228.png','./syndicate-icon-192-20261228.png','./syndicate-icon-512-20261228.png','./syndicate-splash.jpg?v=162','./fonts/Rubik-Variable.woff2'];
 // файлы приложения: без них новая версия не установится
-const APP=['./index.html','./vendor/supabase-2.45.4.js','./app-1.css?v=166','./app-2.css?v=158','./app-3.css?v=161','./app-4.js?v=219','./chat-tools.css?v=2','./chat-tools.js?v=2','./app-5.js?v=164','./app-6.css?v=158','./app-7.css?v=158','./app-8.js?v=158','./games.js?v=2','./flag-wave.js?v=2'];
+const APP=['./index.html','./vendor/supabase-2.45.4.js','./app-1.css?v=166','./app-2.css?v=158','./app-3.css?v=161','./app-4.js?v=220','./chat-tools.css?v=3','./chat-tools.js?v=3','./app-5.js?v=164','./app-6.css?v=158','./app-7.css?v=158','./app-8.js?v=158','./games.js?v=2','./flag-wave.js?v=2'];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{

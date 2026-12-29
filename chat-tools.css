@@ -40,3 +40,17 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) button.ct-round:disabled{opacity:.3
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) button.ct-person{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:4px 2px!important;border:0!important;box-shadow:none!important;text-shadow:none!important;background:transparent!important;color:var(--text,#fff)!important}
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) button.ct-send{position:relative!important;display:grid!important;place-items:center!important;flex:0 0 46px!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--acc,#2f8fdb)!important;color:#fff!important}
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) button.ct-send.busy{opacity:.45!important}
+/* выбор нескольких сообщений */
+#dm.ct-selecting>:is(form,#dmReply,.dm-emoji-picker,.dm-editing-indicator,#dmStatus){display:none!important}
+.msg.ct-selectable{position:relative;cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:14px}
+.msg.ct-selectable::after{content:'';position:absolute;top:50%;left:4px;width:22px;height:22px;box-sizing:border-box;transform:translateY(-50%);border-radius:50%;border:2px solid var(--mute,#a5b0bd);display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
+.msg.me.ct-selectable::after{left:4px}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) .msg.ct-selectable{padding-left:36px!important;box-sizing:border-box}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) .chat-message-menu-card .menu-row>button:last-child:nth-child(3n+1){grid-column:1/-1!important;width:100%!important}
+.msg.ct-selected{background:color-mix(in srgb,var(--acc,#55b4ff) 16%,transparent)!important}
+.msg.ct-selected::after{content:'✓';background:var(--acc,#55b4ff);border-color:var(--acc,#55b4ff)}
+.ct-selectbar{display:flex;align-items:center;gap:8px;flex:none;margin:8px 0;padding:8px 10px;border-radius:18px;border:1px solid var(--line,#33475b);background:var(--card,#1b2430);color:var(--text,#fff)}
+.ct-selectbar b{flex:1;min-width:0;font-size:13px}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) button.ct-action{flex:none!important;width:auto!important;min-width:0!important;min-height:40px!important;margin:0!important;padding:0 12px!important;border:1px solid var(--line,#33475b)!important;border-radius:12px!important;box-shadow:none!important;text-shadow:none!important;background:transparent!important;color:var(--text,#fff)!important;font-size:13px!important;font-weight:700!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) button.ct-action.ct-primary{border-color:var(--acc,#2f8fdb)!important;background:var(--acc,#2f8fdb)!important;color:#fff!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) button.ct-action:disabled{opacity:.45!important}

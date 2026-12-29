@@ -41,9 +41,11 @@
     const full='↪ Переслано от '+from+'\n'+body;
     return full.length<=500?full:body;
   };
-  window.openForwardSheet=(content,from)=>{
-    const source=content&&typeof content==='object'?content:{text:String(content||'').trim()};
-    if(!source.photo&&!source.text){ctx().say('Это сообщение нельзя переслать');return}
+  /* content: текст, {photo,caption} или список [{text,from}] в порядке переписки */
+  window.openForwardSheet=(content,from,onSent)=>{
+    const sources=(Array.isArray(content)?content:[content&&typeof content==='object'?{...content,from}:{text:String(content||'').trim(),from}]).filter(s=>s&&(s.photo||s.text));
+    if(!sources.length){ctx().say('Это сообщение нельзя переслать');return}
+    const source=sources[0],many=sources.length>1;from=source.from;
     document.querySelector('.ct-overlay')?.remove();
     const overlay=el('div'),sheet=el('div');overlay.className='ct-overlay';sheet.className='ct-sheet';
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Переслать сообщение');
@@ -54,7 +56,8 @@
     const list=el('div');list.className='ct-grid';
     const foot=el('div');foot.className='ct-foot';foot.hidden=true;
     const quote=el('div');quote.className='ct-quote';
-    quote.append(el('b',from?'Переслано от '+from:'Пересылаемое сообщение'),el('span',source.photo?'🖼 Фото'+(source.caption?' · '+source.caption:''):preview(source.text)));
+    const authors=[...new Set(sources.map(s=>s.from).filter(Boolean))];
+    quote.append(el('b',many?'Сообщений: '+sources.length:from?'Переслано от '+from:'Пересылаемое сообщение'),el('span',many?'От: '+authors.join(', '):source.photo?'🖼 Фото'+(source.caption?' · '+source.caption:''):preview(source.text)));
     const compose=el('div');compose.className='ct-compose';
     const commentField=el('label');commentField.className='ct-field';
     const comment=el('input');comment.type='text';comment.name='ct-comment';comment.placeholder='Добавить комментарий…';comment.maxLength=500;comment.autocomplete='off';comment.enterKeyHint='send';comment.setAttribute('aria-label','Комментарий');commentField.append(comment);
@@ -108,19 +111,21 @@
     send.onclick=async()=>{
       if(sending||!chosen.size)return;sending=true;paintFoot();
       const sent=[],failed=[];let reason='';
-      try{prepared=prepared||await prepare(source)}
+      try{
+        if(!prepared){const all=[];for(const s of sources)for(const body of await prepare(s))all.push(withHeader(body,s.from));prepared=all}
+      }
       catch(e){sending=false;paintFoot();ctx().say('Не удалось переслать: '+(e?.message||e));return}
       const note=comment.value.trim();
       for(const item of [...chosen.values()]){
         try{
           if(note&&!item.noted){await ctx().call(note,item.key);item.noted=true}
           item.done=item.done||0;
-          while(item.done<prepared.length){await ctx().call(withHeader(prepared[item.done],from),item.key);item.done++}
+          while(item.done<prepared.length){await ctx().call(prepared[item.done],item.key);item.done++}
           sent.push(item.name);chosen.delete(item.key);
         }catch(e){failed.push(item.name);reason=e?.message||String(e)}
       }
       sending=false;ctx().refresh();
-      if(!failed.length){close();ctx().say('Переслано: '+sent.join(', '));return}
+      if(!failed.length){close();onSent?.();ctx().say('Переслано: '+sent.join(', '));return}
       ctx().say((sent.length?'Переслано: '+sent.join(', ')+'. ':'')+'Не удалось: '+failed.join(', ')+' ('+reason+')');
       paint();paintFoot();
     };
@@ -128,6 +133,53 @@
     paint();paintFoot();document.body.append(overlay);fit();
     /* фокус на поля не ставим: клавиатура открывается только по нажатию */
     if(!ctx().list())ctx().call(null,null).then(d=>{if(Array.isArray(d?.conversations))ctx().setList(d);if(overlay.isConnected)paint()},()=>{});
+  };
+
+  /* ---------- Выбор нескольких сообщений ---------- */
+  const LIMIT=30;
+  let endSelect=null;
+  window.startChatSelect=(box,id)=>{
+    endSelect?.();
+    const panel=box.closest('#dm');if(!panel)return;
+    const chosen=new Set([String(id)]);
+    const bar=el('div');bar.className='ct-selectbar';
+    const x=button('ct-round','Отменить выбор',icon('close')),count=el('b');count.setAttribute('aria-live','polite');
+    const copy=button('ct-action','',null),forward=button('ct-action ct-primary','',null);copy.textContent='Копировать';forward.textContent='Переслать';
+    bar.append(x,count,copy,forward);panel.append(bar);panel.classList.add('ct-selecting');
+    document.activeElement?.blur();
+    const rows=()=>[...box.querySelectorAll('.msg')].filter(r=>r.ctForward);
+    const picked=()=>rows().filter(r=>chosen.has(r.dataset.id));
+    const paint=()=>{
+      const found=picked();
+      for(const r of rows()){r.classList.add('ct-selectable');r.classList.toggle('ct-selected',chosen.has(r.dataset.id))}
+      count.textContent='Выбрано: '+found.length;copy.disabled=forward.disabled=!found.length;
+    };
+    /* пока идёт выбор, нажатие только отмечает сообщение: меню, реакции и ссылки не срабатывают */
+    const block=e=>{
+      e.stopPropagation();
+      if(e.type==='contextmenu'||e.type==='click')e.preventDefault();
+      if(e.type!=='click')return;
+      const r=e.target.closest('.msg');if(!r?.ctForward)return;
+      const key=r.dataset.id;
+      if(chosen.has(key))chosen.delete(key);else if(chosen.size<LIMIT)chosen.add(key);else ctx().say('Можно выбрать не больше '+LIMIT+' сообщений');
+      paint();
+    };
+    const EVENTS=['click','dblclick','contextmenu','pointerdown','pointerup','pointermove','touchstart','touchmove','touchend','mousedown','mouseup'];
+    for(const n of EVENTS)box.addEventListener(n,block,true);
+    const observer=new MutationObserver(()=>{if(bar.isConnected)paint();else end()});
+    observer.observe(box,{childList:true});
+    const end=()=>{
+      observer.disconnect();for(const n of EVENTS)box.removeEventListener(n,block,true);
+      box.querySelectorAll('.ct-selectable').forEach(r=>r.classList.remove('ct-selectable','ct-selected'));
+      panel.classList.remove('ct-selecting');bar.remove();endSelect=null;
+    };
+    endSelect=end;x.onclick=end;
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(picked().map(r=>r.ctForward.from+': '+r.ctForward.text).join('\n'));ctx().say('Скопировано');end()}
+      catch(_){ctx().say('Не удалось скопировать')}
+    };
+    forward.onclick=()=>openForwardSheet(picked().map(r=>r.ctForward),undefined,end);
+    paint();
   };
 
   /* ---------- Поиск по переписке ---------- */

@@ -2023,6 +2023,7 @@ const dmPoll=async(body)=>{
       if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e);
         e.onclick=ev=>{ev.stopPropagation();const part=qm[1].slice(qm[1].indexOf(': ')+2).replace(/…$/,''),me=e.closest('.msg'),all=[...box.querySelectorAll('.msg')];
           jumpTo(all.slice(0,all.indexOf(me)).reverse().find(r=>r.querySelector('article>span:not(.tr)')?.textContent.startsWith(part)))}}
+      if(text&&!wallpaperMatch)row.ctForward={text,from:fm?fm[1]:nick};
       if(fm){const e=el('small','↪ Переслано от '+fm[1]);e.className='ct-from';a.append(e)}
       if(wallpaperMatch){
         row.classList.add('wall-service');
@@ -2069,6 +2070,7 @@ const dmPoll=async(body)=>{
         if(text&&!wallpaperMatch){
           addAction('📌  Закрепить у себя',()=>{store(dmKey('pin',w),JSON.stringify({id:m.id,text:/^(https?:|data:)/i.test(text)?'Вложение':text.slice(0,80)}));close();paintPin(box)});
           addAction('↪  Переслать',()=>{close();openForwardSheet(text,fm?fm[1]:nick)});
+          addAction('☑  Выбрать',()=>{close();startChatSelect(box,m.id)});
         }
         const canEdit=mine&&!fm&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&!m.body.startsWith('data:');
         if(canEdit){
