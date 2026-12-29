@@ -1,0 +1,62 @@
+/* Лента новостей. Префикс перекрывает старые слои оформления только внутри #news. */
+#news#news#news #newsList{gap:12px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#news#news#news #newsList[hidden]{display:none!important}
+body:has(#news:not([hidden])) .app-credit{display:none!important}
+#news#news#news .news-tabs button{transition:background .25s,color .25s,box-shadow .25s,border-color .25s;opacity:.7}
+#news#news#news .news-tabs button.on{opacity:1;background:linear-gradient(135deg,#3f7fd8,#6a55d6)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 4px 14px #4f6ad866!important}
+
+#news#news#news #newsList article.nx{--tone:#4fa8ff;position:relative;overflow:visible;box-sizing:border-box;padding:13px 13px 11px!important;border-radius:20px!important;
+  border:1px solid color-mix(in srgb,var(--tone) 34%,var(--line,#3a4658))!important;
+  background:radial-gradient(130% 110px at 0 0,color-mix(in srgb,var(--tone) 17%,transparent),transparent),var(--card,#1b2330)!important;
+  box-shadow:0 8px 22px #0003!important}
+#news#news#news #newsList article.nx-poll{--tone:#a776ff}
+#news#news#news #newsList article.nx-important{--tone:#ffc247;border-width:1.5px!important;border-color:var(--tone)!important;box-shadow:0 0 22px #ffc24733,0 8px 22px #0003!important}
+#news#news#news #newsList article.nx::before{content:"";position:absolute;top:-1px;left:18%;right:18%;height:2px;background:linear-gradient(90deg,transparent,var(--tone),transparent)}
+#news#news#news #newsList article.nx-in{animation:nx-in .45s cubic-bezier(.16,1,.3,1) both}
+@keyframes nx-in{from{opacity:0;transform:translateY(12px)}}
+
+#news#news#news #newsList .nx-head{display:flex;align-items:center;gap:9px;position:relative;margin:0 0 10px;padding:0;background:none!important;border:0;box-shadow:none}
+#news#news#news .nx-ava{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;overflow:hidden;border-radius:50%;border:2px solid var(--tone);background:color-mix(in srgb,var(--tone) 18%,transparent);font-weight:900}
+#news#news#news .nx-ava img{width:100%!important;height:100%!important;margin:0!important;object-fit:cover}
+#news#news#news .nx-who{display:flex;flex-direction:column;align-items:flex-start;text-align:left!important;min-width:0;flex:1;line-height:1.25}
+#news#news#news #newsList article .nx-who :is(b,time){text-align:left!important}
+#news#news#news .nx-who b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
+#news#news#news .nx-who time{font-size:10px;color:var(--mute,#8d9ab0)}
+#news#news#news .nx-tags{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#news#news#news .nx-tag{padding:2px 8px;border-radius:20px;background:color-mix(in srgb,var(--tone) 18%,transparent);border:1px solid color-mix(in srgb,var(--tone) 55%,transparent);font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+#news#news#news .nx-tag.nx-new{background:#e5484d;border-color:#e5484d;color:#fff!important}
+#news#news#news #newsList article .nx-head>button.nx-more{position:static!important;flex:0 0 32px;width:32px;min-width:32px;height:32px;min-height:32px;margin:0;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--text,#fff)!important;font-size:20px}
+#news#news#news .nx-menu{position:absolute;z-index:6;right:0;top:40px;display:flex;flex-direction:column;min-width:200px;padding:6px;border:1px solid var(--line,#3a4658);border-radius:14px;background:var(--card,#1b2330);box-shadow:0 14px 34px #0007}
+#news#news#news .nx-menu[hidden]{display:none}
+#news#news#news #newsList article .nx-menu button{position:static!important;display:block!important;width:100%!important;height:auto!important;min-height:40px!important;margin:0!important;padding:8px 10px!important;border:0!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;color:var(--text,#fff)!important;font-size:14px!important;text-align:left!important}
+#news#news#news #newsList article .nx-menu .news-edit-icon::after{content:" Редактировать"}
+#news#news#news #newsList article .nx-menu .news-delete-icon{color:#ff7b82!important}
+#news#news#news #newsList article .nx-menu .news-delete-icon:not([data-s])::after{content:" Удалить"}
+
+#news#news#news #newsList article.nx h3{margin:0 0 7px;font-size:18px;line-height:1.25}
+#news#news#news #newsList article.nx>p{margin:0 0 9px;font-size:14px;line-height:1.5;white-space:pre-line}
+#news#news#news #newsList article.nx>.nx-photo{display:block;width:100%!important;height:auto;max-height:230px!important;object-fit:cover;margin:0 0 9px!important;border-radius:14px!important;cursor:zoom-in}
+
+#news#news#news .nx-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:6px}
+#news#news#news #newsList .nx-bar .news-reactions{display:flex;flex-wrap:wrap;gap:5px;margin:0;min-width:0}
+#news#news#news #newsList .nx-bar button{width:auto!important;min-width:40px;min-height:34px!important;height:34px;margin:0;padding:0 10px!important;border-radius:18px!important;border:1px solid var(--line,#3a4658)!important;background:transparent!important;box-shadow:none!important;color:var(--text,#fff)!important;font-size:13px!important}
+#news#news#news #newsList .nx-bar button.my{border-color:var(--tone)!important;background:color-mix(in srgb,var(--tone) 24%,transparent)!important}
+#news#news#news .nx-bar .news-reactions:not(.nx-all) .nx-zero{display:none}
+#news#news#news .nx-bar .nx-count{flex:none;margin-left:auto}
+#news#news#news .news-comments:not(.nx-open){display:none}
+#news#news#news .news-comments>strong{display:none}
+
+/* кнопки форм заменены круглой «＋»; в открытой форме остаётся «Свернуть» */
+#news#news#news #nfToggle:has(+#nf:not(.open)){display:none!important}
+#news#news#news #pollComposer:has(>.poll-form[hidden]){display:none}
+#newsFab{display:none;position:fixed;z-index:40;right:16px;bottom:calc(108px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:flex-end;gap:10px}
+body:has(#news:not([hidden]) #newsList:not([hidden])):has(#nf[data-allowed="1"]):not(.kb) #newsFab{display:flex}
+#newsFab .nx-plus{width:56px;height:56px;min-height:56px;margin:0;padding:0;border:0!important;border-radius:50%!important;background:linear-gradient(135deg,#3f7fd8,#7a52e0)!important;color:#fff!important;font-size:28px;line-height:1;box-shadow:0 8px 24px #5560dd88!important;transition:transform .25s}
+#newsFab.open .nx-plus{transform:rotate(45deg)}
+#newsFab .nx-choices{display:flex;flex-direction:column;gap:8px;animation:nx-in .25s ease}
+#newsFab .nx-choices[hidden]{display:none}
+#newsFab .nx-choices button{margin:0;min-height:44px;padding:0 18px;border:1px solid var(--line,#3a4658)!important;border-radius:22px!important;background:var(--card,#1b2330)!important;color:var(--text,#fff)!important;font-weight:800;box-shadow:0 6px 18px #0005!important}
+.nx-zoom{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:12px;background:#000e}
+.nx-zoom img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:10px}
+.nx-zoom .nx-zoom-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff22;color:#fff;font-size:20px}
+@media(prefers-reduced-motion:reduce){#news#news#news #newsList article.nx-in,#newsFab .nx-choices{animation:none}#newsFab .nx-plus{transition:none}}

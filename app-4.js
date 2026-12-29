@@ -732,7 +732,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
   document.querySelector('[data-t=adm]').hidden=$('#tools').hidden=!hqAccess;
   $('#nf').dataset.allowed=admin?'1':'0';$('#nf').hidden=!admin||!$('#newsTab').classList.contains('on');
   const del=(kind,id)=>btn(t('Удалить'),()=>api('del_'+kind,{id}),true);
-  $('#newsList').replaceChildren(...d.news.map(n=>{
+  $('#newsList').replaceChildren(...[...d.news].sort((x,y)=>!!y.important-!!x.important).map(n=>{
     const a=el('article');
     a.append(el('h3',n.title),(p=>(p.append(...rich(n.body)),p))(el('p')),...(n.img?[photo(n.img)]:[]),el('small',when(n.created_at)));
     const reactions=el('div');reactions.className='news-reactions';
@@ -775,9 +775,11 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     form.onsubmit=e=>{e.preventDefault();const body=input.value.trim();if(!body)return;send.disabled=true;api('news_comment',{id:n.id,body}).then(()=>{input.value=''}).catch(()=>{}).finally(()=>{send.disabled=false})};
     comments.append(form);a.append(comments);
     if(admin){const edit=el('button','✎');edit.type='button';edit.className='news-edit-icon';edit.title='Редактировать новость';edit.setAttribute('aria-label','Редактировать новость');edit.onclick=()=>{const f=$('#nf');f.dataset.editId=String(n.id);f.elements.title.value=n.title;f.elements.body.value=n.body;f.querySelector('.main').textContent='Сохранить изменения';$('#newsCancelEdit').hidden=false;f.scrollIntoView({behavior:'smooth',block:'center'});f.elements.title.focus();say('Редактирование новости №'+n.id)};const trash=btn('🗑',()=>api('del_news',{id:n.id}),true);trash.type='button';trash.className='news-delete-icon';trash.title='Удалить новость';trash.setAttribute('aria-label','Удалить новость');a.append(edit,trash);}
+    window.News?.decorate(a,n,d,{photo,when,important:(id,on)=>db.rpc('news_important',{p_code:code,p_id:id,p_on:on}).then(r=>{if(r.error){say('Не удалось изменить отметку');return false}seen='';api().catch(()=>{});return true})});
     return a
   }));
   if(!d.news.length)$('#newsList').textContent=t('Новостей пока нет.');
+  window.News?.markRead(d.news);
   renderVs(d);
   const showChatMessageMenu=(m,body,canEdit,canDelete)=>{holdBuzz();
     document.querySelector('.chat-message-menu')?.remove();
