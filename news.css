@@ -42,7 +42,17 @@ body:has(#news:not([hidden])) .app-credit{display:none!important}
 #news#news#news #newsList .nx-bar button{width:auto!important;min-width:40px;min-height:34px!important;height:34px;margin:0;padding:0 10px!important;border-radius:18px!important;border:1px solid var(--line,#3a4658)!important;background:transparent!important;box-shadow:none!important;color:var(--text,#fff)!important;font-size:13px!important}
 #news#news#news #newsList .nx-bar button.my{border-color:var(--tone)!important;background:color-mix(in srgb,var(--tone) 24%,transparent)!important}
 #news#news#news .nx-bar .news-reactions:not(.nx-all) .nx-zero{display:none}
-#news#news#news .nx-bar .nx-count{flex:none;margin-left:auto}
+#news#news#news .nx-bar{flex-direction:column;align-items:stretch}
+#news#news#news #newsList .nx-bar>button.nx-count{display:flex;align-items:center;gap:9px;width:100%!important;height:44px;min-height:44px!important;padding:0 14px!important;border-radius:14px!important;text-align:left;font-weight:800!important;
+  border:1px solid color-mix(in srgb,var(--tone) 45%,transparent)!important;background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 24%,transparent),color-mix(in srgb,var(--tone) 6%,transparent))!important;box-shadow:inset 0 1px #ffffff1f!important;transition:transform .15s,background .2s}
+#news#news#news #newsList .nx-bar>button.nx-count:active{transform:scale(.98)}
+/* значок-«облачко» без эмодзи, в цвет карточки */
+#news#news#news .nx-bubble{position:relative;flex:0 0 18px;width:18px;height:15px;border:2px solid var(--tone);border-radius:7px;box-sizing:border-box}
+#news#news#news .nx-bubble::after{content:"";position:absolute;left:2px;bottom:-5px;border-top:5px solid var(--tone);border-right:5px solid transparent}
+#news#news#news .nx-label{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit!important}
+#news#news#news .nx-total{min-width:22px;height:22px;box-sizing:border-box;padding:0 7px;border-radius:11px;background:var(--tone);color:#fff!important;font-size:12px;line-height:22px;text-align:center}
+#news#news#news .nx-chev{flex:0 0 7px;width:7px;height:7px;border-right:2px solid var(--tone);border-bottom:2px solid var(--tone);transform:translateY(-2px) rotate(45deg);transition:transform .25s}
+#news#news#news .nx-count[aria-expanded=true] .nx-chev{transform:translateY(2px) rotate(225deg)}
 #news#news#news .news-comments:not(.nx-open){display:none}
 #news#news#news .news-comments>strong{display:none}
 

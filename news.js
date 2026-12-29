@@ -59,8 +59,12 @@ function decorate(a,n,d,ctx){
     reacts.classList.toggle('nx-all',openReacts.has(key));reacts.append(add);bar.append(reacts);
   }
   if(talk){
-    const count=button('nx-count','💬 '+(n.comments||[]).length,b=>toggle(openTalk,key,talk,'nx-open',b));
-    count.setAttribute('aria-label','Комментарии');count.setAttribute('aria-expanded',openTalk.has(key));
+    const total=(n.comments||[]).length,count=button('nx-count',null,b=>toggle(openTalk,key,talk,'nx-open',b));
+    const icon=el('i','nx-bubble');icon.setAttribute('aria-hidden','true');
+    count.append(icon,el('span','nx-label',total?ctx.t('Комментарии'):ctx.t('Написать комментарий…')));
+    if(total)count.append(el('b','nx-total',total));
+    count.append(el('span','nx-chev'));
+    count.setAttribute('aria-expanded',openTalk.has(key));
     talk.classList.toggle('nx-open',openTalk.has(key));bar.append(count);
     a.append(bar,talk);
   }else a.append(bar);
