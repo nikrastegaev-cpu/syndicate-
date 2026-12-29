@@ -1,579 +1,88 @@
-#log .msg.rank-announcement.rank-announcement{animation:none!important}
-#log article.rank-announcement.rank-announcement{--card:linear-gradient(165deg,#1f2a3d,#111826 70%);--ink:#f5f8fc;--mute:#9caec4;--chip:#0b1220;background:var(--card);color:var(--ink);border-color:#5b6b84}
-:root[data-theme=dark] #log article.rank-announcement.rank-announcement{--card:linear-gradient(165deg,#1b1d24,#0d0e12 70%);border-color:#3b3f4c}
-:root[data-theme=light] #log article.rank-announcement.rank-announcement{--card:linear-gradient(165deg,#fff,#eef2f8 75%);--ink:#151c2b;--mute:#56657b;--chip:#fff;border-color:#c5d0df;box-shadow:0 10px 24px #1c2b4a1f}
-#log .rank-event-content.rk{padding:16px 14px 14px;--e:cubic-bezier(.16,1,.3,1)}
-#log .rk.is-demotion{background:linear-gradient(180deg,#0000002e,transparent 65%)}
-#log .rk:after{display:none}
-#log .rk>*{position:relative;z-index:1}
-#log .rk .rank-event-head{margin-bottom:12px}
-#log .rk .rank-event-eyebrow{color:var(--mute);letter-spacing:.3px;font-size:11px}
-#log .rk .rank-event-title{color:var(--ink)}
-#log .rk .rank-event-symbol{color:var(--new);border-color:var(--new);animation:none}
-#log .rk>.rk-light{position:absolute;z-index:0;left:50%;top:44px;width:300px;height:220px;margin-left:-150px;background:radial-gradient(closest-side,color-mix(in srgb,var(--new) 48%,transparent),transparent);pointer-events:none}
-#log .rk.is-demotion>.rk-light{opacity:.4}
-#log .rk .rk-ava{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 8px;padding:3px;box-sizing:border-box;border-radius:50%;background:conic-gradient(from 210deg,var(--new),#fff8,var(--new),color-mix(in srgb,var(--new) 35%,#000),var(--new));box-shadow:0 0 0 4px color-mix(in srgb,var(--new) 18%,transparent),0 8px 22px #0006}
-#log .rk .rk-ava>*{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--chip);color:var(--ink);font:900 28px/1 system-ui;font-style:normal}
-#log .rk.is-demotion .rk-ava{box-shadow:0 6px 18px #0006;filter:saturate(.65)}
-#log .rk .rank-event-player{color:var(--ink);margin-bottom:12px}
-#log .rk .rank-event-transition{background:color-mix(in srgb,var(--chip) 55%,transparent);border-color:color-mix(in srgb,var(--mute) 25%,transparent)}
-#log .rk .rank-event-rank{background:var(--chip);color:var(--ink);border-color:color-mix(in srgb,var(--old) 45%,transparent)}
-#log .rk .rank-event-from{opacity:.55}
-#log .rk .rank-event-to{font-size:18px;font-weight:950;border:2px solid var(--new);background:color-mix(in srgb,var(--new) 20%,var(--chip));box-shadow:0 0 18px color-mix(in srgb,var(--new) 45%,transparent)}
-#log .rk.is-demotion .rank-event-to{box-shadow:none;border-width:1px}
-#log .rk .rank-event-arrow{color:var(--new);animation:none}
-#log .rank-announcement .msg-footer{border-top-color:color-mix(in srgb,var(--mute) 22%,transparent)}
-#log .rk>.rk-sparks{position:absolute;inset:0;pointer-events:none;z-index:2}
-#log .rk-sparks b{position:absolute;left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--new);opacity:0}
-/* до появления на экране: элементы скрыты, но место под них уже занято */
-#log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition,.rk-light){opacity:0}
-#log .rk-play :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){animation:rk-in .8s var(--e) calc(var(--d,0ms) - var(--t)) both}
-#log .rk-play .rk-ava{--d:250ms}#log .rk-play .rank-event-player{--d:500ms}#log .rk-play .rank-event-transition{--d:750ms}
-#log .rk-play .rank-event-from{animation:rk-old .9s ease calc(1500ms - var(--t)) both}
-#log .rk-play .rank-event-to{animation:rk-new 1.1s var(--e) calc(1800ms - var(--t)) both}
-#log .rk-play.is-demotion .rank-event-to{animation:rk-down 1.3s ease calc(1900ms - var(--t)) both}
-#log .rk-play>.rk-light{animation:rk-light 2s ease calc(1700ms - var(--t)) both}
-#log .rk-play.is-demotion>.rk-light{animation-name:rk-dim}
-#log .rk-play .rk-sparks b{animation:rk-spark 1.3s ease-out calc(1850ms + var(--k) - var(--t)) both}
-@keyframes rk-in{from{opacity:0;transform:translateY(12px) scale(.94)}}
-@keyframes rk-old{from{opacity:1;filter:none}to{opacity:.55;filter:grayscale(.8)}}
-@keyframes rk-new{0%{opacity:0;transform:scale(1.35);filter:brightness(2)}60%{opacity:1;transform:scale(.97)}100%{transform:none;filter:none}}
-@keyframes rk-down{from{opacity:0;transform:translateY(-12px)}}
-@keyframes rk-light{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
-@keyframes rk-dim{from{opacity:0}to{opacity:.4}}
-@keyframes rk-spark{0%{opacity:0;transform:none}25%{opacity:1}100%{opacity:0;transform:translateY(-38px) scale(.3)}}
-@media(prefers-reduced-motion:reduce){#log .rk :is(*){animation:none!important}#log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){opacity:1}#log .rk-wait .rank-event-from{opacity:.55}}
-/* понижение: строгая сталь с приглушённым красным; цвет нового ранга остаётся только на плашке */
-#log article.rank-announcement.rank-announcement:has(.is-demotion){filter:saturate(.8);box-shadow:inset 0 80px 90px -40px #0006,0 8px 20px #0003;border-color:#8a5a62}
-:root[data-theme=light] #log article.rank-announcement.rank-announcement:has(.is-demotion){--card:linear-gradient(165deg,#e4e7ee,#f4f5f8 75%);box-shadow:0 8px 20px #1c2b4a1f}
-#log .rk.is-demotion{background:none}
-#log .rk.is-demotion .rk-ava{background:linear-gradient(160deg,#c9ced8,#5d6370 55%,#8a5a62)}
-#log .rk.is-demotion>.rk-light{background:radial-gradient(closest-side,#a9485866,transparent)}
-#log .rk.is-demotion .rank-event-arrow{color:#d0737f}
-#log .rk .rank-event-symbol{background:var(--chip);color:var(--ink)}
-#log .rk.is-demotion .rank-event-symbol{border-color:#a96570}
-#log .rank-announcement .dm-translate,#log .rank-announcement>button{display:none!important}
+/* Смена ранга в общем чате: единственный файл оформления этих карточек.
+   Префикс из трёх #log перекрывает общие стили статей чата и никуда больше не действует. */
+#log#log#log .msg.system:has(>.col>article.rank-announcement){display:flex!important;justify-content:center!important;width:100%!important;max-width:100%!important;margin:12px 0 14px!important;gap:0!important}
+#log#log#log .msg.system:has(>.col>article.rank-announcement)>:is(.ava,.who){display:none!important}
+#log#log#log .msg.system:has(>.col>article.rank-announcement)>.col{display:flex!important;flex-direction:column!important;align-items:stretch!important;flex:0 1 380px!important;width:380px!important;max-width:calc(100% - 16px)!important;min-width:0!important;margin:0!important;padding:0!important}
 
-/* Rank announcement avatar: keep the portrait square and prevent global image rules from stretching it. */
-#log .rk .rk-ava.rk-ava{
-  display:grid!important;
-  place-items:center!important;
-  box-sizing:border-box!important;
-  width:76px!important;
-  height:76px!important;
-  min-width:76px!important;
-  min-height:76px!important;
-  max-width:76px!important;
-  max-height:76px!important;
-  flex:0 0 76px!important;
-  aspect-ratio:1/1!important;
-  overflow:hidden!important;
-  padding:3px!important;
-  line-height:0!important;
-}
-#log .rk .rk-ava.rk-ava>img{
-  display:block!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  height:100%!important;
-  min-width:0!important;
-  min-height:0!important;
-  max-width:100%!important;
-  max-height:100%!important;
-  flex:none!important;
-  aspect-ratio:1/1!important;
-  object-fit:cover!important;
-  object-position:center!important;
-  border-radius:50%!important;
-  transform:none!important;
-}
+#log#log#log .msg.system article.rank-announcement{
+  --bg:radial-gradient(120% 90% at 50% 0,#232c42,#0e121c 72%);--ink:#f7f8fc;--mute:#98a4ba;--plate:#0b0f18cc;--edge:#ffffff1c;--tone:#fff;
+  position:relative!important;isolation:isolate;overflow:hidden!important;display:block!important;box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
+  border:1px solid var(--edge)!important;border-radius:22px!important;background:var(--bg)!important;color:var(--ink)!important;
+  box-shadow:0 14px 34px #0006,inset 0 1px #ffffff1a!important;filter:none!important;text-align:center!important;font-weight:600!important}
+#log#log#log .msg.system article.rank-announcement:has(.is-demotion){--bg:radial-gradient(120% 90% at 50% 0,#2b222b,#0c0b10 72%);--mute:#a5989f;--edge:#b8606e45}
+:root[data-theme=light] #log#log#log .msg.system article.rank-announcement{--bg:radial-gradient(120% 90% at 50% 0,#fff,#eaeef7 80%);--ink:#141b2d;--mute:#5a667d;--plate:#ffffffd9;--edge:#2a3a5c24;--tone:#000;box-shadow:0 10px 28px #1c2b4a24,inset 0 1px #fff!important}
+:root[data-theme=light] #log#log#log .msg.system article.rank-announcement:has(.is-demotion){--bg:radial-gradient(120% 90% at 50% 0,#f6eef0,#dfe1e8 80%);--mute:#665a63;--edge:#8c3c4c40}
+#log#log#log .msg.system article.rank-announcement::before,#log#log#log .msg.system article.rank-announcement::after{content:none!important}
+#log#log#log .msg.system article.rank-announcement>:is(button,.dm-translate,.tr){display:none!important}
+#log#log#log .msg.system article.rank-announcement .rk *{color:var(--ink)!important;text-shadow:none!important}
 
+/* сцена */
+#log#log#log .msg.system article.rank-announcement .rk{--accent:var(--new);--e:cubic-bezier(.16,1,.3,1);position:relative;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;width:100%;padding:16px 14px 4px}
+#log#log#log .msg.system article.rank-announcement .rk.is-demotion{--accent:#c46674}
+#log#log#log .msg.system article.rank-announcement .rk>*{position:relative;z-index:1;min-width:0}
+/* линия света по верхней кромке */
+#log#log#log .msg.system article.rank-announcement .rk::before{content:"";position:absolute;top:0;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
+/* свечение и лучи за аватаром */
+#log#log#log .msg.system article.rank-announcement .rk>.rk-light{position:absolute;z-index:0;left:50%;top:-44px;width:300px;height:300px;margin-left:-150px;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 38%,transparent),transparent)}
+#log#log#log .msg.system article.rank-announcement .rk.is-promotion>.rk-light::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--accent) 26%,transparent) 0 6deg,transparent 6deg 24deg);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent)}
 
-/* Compact in-chat rank event: preserve the rank data and render it as a slim feed row. */
-#log article.rank-announcement.rank-announcement{
-  width:100%;border-radius:14px!important;text-align:left!important;
-  box-shadow:0 3px 10px #0002,inset 0 1px #ffffff12!important;
-}
-#log article.rank-announcement.rank-announcement:before{height:1px;opacity:.65}
-#log .rank-event-content.rk{
-  display:grid!important;grid-template-columns:38px minmax(0,1fr);
-  grid-template-rows:auto auto auto;column-gap:10px;row-gap:2px;
-  align-items:center;text-align:left!important;padding:8px 10px!important;
-  min-height:0;box-sizing:border-box;--e:cubic-bezier(.2,.75,.25,1);
-}
-#log .rk .rank-event-head{
-  grid-column:2;grid-row:1;justify-content:flex-start;gap:7px;
-  margin:0!important;min-width:0;
-}
-#log .rk .rank-event-symbol{
-  width:23px;height:23px;flex:0 0 23px;border-radius:7px;
-  font-size:14px;box-shadow:none;animation:none!important;
-}
-#log .rk .rank-event-heading{
-  display:flex;flex-direction:row;align-items:center;gap:0;
-}
-#log .rk .rank-event-eyebrow{display:none!important}
-#log .rk .rank-event-title{
-  font-size:10px;line-height:1.1;letter-spacing:.09em;font-weight:900;
-}
-#log .rk .rk-ava.rk-ava{
-  grid-column:1;grid-row:1 / span 2;align-self:center;
-  width:38px!important;height:38px!important;min-width:38px!important;
-  min-height:38px!important;max-width:38px!important;max-height:38px!important;
-  flex:0 0 38px!important;padding:2px!important;margin:0!important;
-  border-radius:50%;box-shadow:0 2px 7px #0003!important;
-}
-#log .rk .rk-ava.rk-ava>img,#log .rk .rk-ava.rk-ava>i,#log .rk .rk-ava.rk-ava>span{
-  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
-  max-width:100%!important;max-height:100%!important;object-fit:cover!important;
-  font-size:16px!important;
-}
-#log .rk .rank-event-player{
-  grid-column:2;grid-row:2;margin:0!important;padding:0!important;
-  font-size:13px!important;line-height:1.2;font-weight:800;
-  text-align:left;overflow-wrap:anywhere;
-}
-#log .rk .rank-event-transition{
-  grid-column:2;grid-row:3;display:flex;align-items:center;justify-content:flex-start;
-  width:fit-content;max-width:100%;gap:5px;margin:2px 0 0;padding:0;
-  border:0;background:none;box-shadow:none;overflow-wrap:anywhere;
-}
-#log .rk .rank-event-rank{
-  display:inline-flex;min-height:0;padding:3px 7px;border-radius:7px;
-  font-size:10px!important;line-height:1.15;font-weight:750;
-  white-space:normal;text-align:center;
-}
-#log .rk .rank-event-from{opacity:.55}
-#log .rk .rank-event-arrow{font-size:13px;line-height:1;animation:none!important}
-#log .rk .rank-event-to{
-  font-size:10px!important;font-weight:900;border-width:1px;
-  box-shadow:none!important;
-}
-#log .rk>.rk-light,#log .rk>.rk-sparks{display:none!important}
-#log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){opacity:0}
-#log .rk-play :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){
-  animation:rk-compact-in .42s var(--e) calc(var(--d,0ms) - var(--t)) both;
-}
-#log .rk-play .rk-ava{--d:60ms}
-#log .rk-play .rank-event-player{--d:110ms}
-#log .rk-play .rank-event-transition{--d:170ms}
-#log .rk-play .rank-event-from{animation:rk-compact-old .35s ease calc(330ms - var(--t)) both}
-#log .rk-play .rank-event-to{animation:rk-compact-new .48s var(--e) calc(390ms - var(--t)) both}
-#log .rk-play.is-demotion .rank-event-to{animation:rk-compact-down .42s ease calc(390ms - var(--t)) both}
-#log .rank-announcement .msg-footer{
-  justify-content:flex-end;min-height:0;margin:0 10px;padding:3px 0 5px;
-  border-top:1px solid color-mix(in srgb,var(--mute) 15%,transparent);
-}
-#log .rank-announcement .msg-footer time{font-size:9px!important}
-@keyframes rk-compact-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@keyframes rk-compact-old{from{opacity:.85}to{opacity:.5}}
-@keyframes rk-compact-new{from{opacity:.25;transform:translateY(3px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes rk-compact-down{from{opacity:.25;transform:translateY(-3px)}to{opacity:1;transform:none}}
-@media(max-width:420px){
-  #log .rank-event-content.rk{grid-template-columns:34px minmax(0,1fr);column-gap:8px;padding:7px 8px!important}
-  #log .rk .rk-ava.rk-ava{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;flex-basis:34px!important}
-  #log .rk .rank-event-player{font-size:12px!important}
-  #log .rk .rank-event-rank{font-size:9px!important;padding:3px 6px}
+#log#log#log .msg.system article.rank-announcement .rank-event-head{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}
+#log#log#log .msg.system article.rank-announcement .rank-event-symbol{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border:1px solid var(--accent);border-radius:7px;background:color-mix(in srgb,var(--accent) 18%,transparent);font-size:13px;font-weight:900}
+#log#log#log .msg.system article.rank-announcement .rank-event-heading{display:block}
+#log#log#log .msg.system article.rank-announcement .rank-event-eyebrow{display:none}
+#log#log#log .msg.system article.rank-announcement .rank-event-title{display:block;font-size:13px;font-weight:900;letter-spacing:.26em;text-indent:.1em;color:color-mix(in srgb,var(--accent) 65%,var(--tone))!important}
+
+#log#log#log .msg.system article.rank-announcement .rk-ava{display:grid;place-items:center;box-sizing:border-box;width:76px;height:76px;flex:0 0 76px;padding:3px;margin:0 0 10px;border-radius:50%;background:conic-gradient(from 200deg,var(--accent),color-mix(in srgb,var(--accent) 30%,#fff),var(--accent),color-mix(in srgb,var(--accent) 45%,#000),var(--accent));box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 14%,transparent),0 0 26px color-mix(in srgb,var(--accent) 45%,transparent)}
+#log#log#log .msg.system article.rank-announcement .rk-ava>*{display:grid;place-items:center;width:70px!important;height:70px!important;max-width:none!important;margin:0!important;border-radius:50%!important;object-fit:cover;background:var(--plate);font:900 28px/1 system-ui}
+#log#log#log .msg.system article.rank-announcement .is-demotion .rk-ava{filter:saturate(.55);box-shadow:0 8px 20px #0005}
+
+#log#log#log .msg.system article.rank-announcement .rank-event-player{max-width:100%;margin:0 0 14px;font-size:19px;font-weight:850;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* было → стало */
+#log#log#log .msg.system article.rank-announcement .rank-event-transition{display:grid;grid-template-columns:minmax(0,1fr) 20px minmax(0,1.35fr);align-items:stretch;gap:6px;width:100%}
+#log#log#log .msg.system article.rank-announcement .rank-event-rank{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;min-height:58px;padding:7px 8px;border-radius:14px;background:var(--plate);line-height:1.2;overflow-wrap:anywhere}
+#log#log#log .msg.system article.rank-announcement .rank-event-rank::before{font-size:8px;font-weight:800;letter-spacing:.18em;margin-bottom:3px;opacity:.65}
+#log#log#log .msg.system article.rank-announcement .rank-event-from{border:1px solid color-mix(in srgb,var(--old) 35%,transparent);font-size:14px;font-weight:750;color:var(--mute)!important}
+#log#log#log .msg.system article.rank-announcement .rank-event-from::before{content:"БЫЛО"}
+#log#log#log .msg.system article.rank-announcement .rank-event-to{border:1.5px solid var(--new);background:linear-gradient(180deg,color-mix(in srgb,var(--new) 28%,transparent),color-mix(in srgb,var(--new) 8%,transparent)),var(--plate);font-size:18px;font-weight:950;box-shadow:0 0 20px color-mix(in srgb,var(--new) 35%,transparent),inset 0 1px #ffffff26}
+#log#log#log .msg.system article.rank-announcement .rank-event-to::before{content:"НОВЫЙ РАНГ"}
+#log#log#log .msg.system article.rank-announcement .is-demotion .rank-event-to{border-width:1px;box-shadow:inset 0 1px #ffffff14;background:var(--plate)}
+#log#log#log .msg.system article.rank-announcement .rank-event-arrow{align-self:center;font-size:18px;font-weight:900;color:var(--accent)!important}
+
+#log#log#log .msg.system article.rank-announcement .msg-footer{display:flex!important;justify-content:center!important;align-items:center!important;width:auto!important;min-width:0!important;max-width:none!important;min-height:0!important;margin:0!important;padding:5px 12px 9px!important;border:0!important}
+#log#log#log .msg.system article.rank-announcement .msg-footer time{margin:0!important;width:auto!important;font-size:10px!important;line-height:1.2!important;color:var(--mute)!important}
+
+/* искры */
+#log#log#log .msg.system article.rank-announcement .rk>.rk-sparks{position:absolute;inset:0;z-index:2;pointer-events:none}
+#log#log#log .rk-sparks b{position:absolute;left:var(--x);top:var(--y);width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--new);opacity:0}
+
+/* Анимация только через opacity/transform: высота ленты не меняется.
+   --t (сколько уже прошло) позволяет перерисовке чата продолжить с того же кадра. */
+#log#log#log .rk-wait>*{opacity:0}
+#log#log#log .rk-play :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-from,.rank-event-arrow){animation:rk-in .7s var(--e) calc(var(--d,0ms) - var(--t)) both}
+#log#log#log .rk-play .rk-ava{--d:150ms}
+#log#log#log .rk-play .rank-event-player{--d:300ms}
+#log#log#log .rk-play .rank-event-from{--d:450ms}
+#log#log#log .rk-play .rank-event-arrow{--d:650ms}
+#log#log#log .rk-play .rank-event-to{animation:rk-reward 1s var(--e) calc(850ms - var(--t)) both}
+#log#log#log .rk-play>.rk-light{animation:rk-glow 2.2s var(--e) calc(0ms - var(--t)) both}
+#log#log#log .rk-play .rk-sparks b{animation:rk-spark 1.4s ease-out calc(1100ms + var(--k) - var(--t)) both}
+#log#log#log .rk-play.is-demotion .rank-event-to{animation:rk-fall 1.1s var(--e) calc(850ms - var(--t)) both}
+#log#log#log .rk-play.is-demotion>.rk-light{animation:rk-dim 2s ease calc(0ms - var(--t)) both}
+@keyframes rk-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes rk-reward{from{opacity:0;transform:scale(.8)}55%{opacity:1;transform:scale(1.05)}}
+@keyframes rk-fall{from{opacity:0;transform:translateY(-14px)}}
+@keyframes rk-glow{from{opacity:0;transform:scale(.5) rotate(-40deg)}}
+@keyframes rk-dim{from{opacity:0}}
+@keyframes rk-spark{25%{opacity:1}to{opacity:0;transform:translateY(-34px) scale(.3)}}
+@media(max-width:360px){
+  #log#log#log .msg.system article.rank-announcement .rk{padding-left:10px;padding-right:10px}
+  #log#log#log .msg.system article.rank-announcement .rank-event-player{font-size:17px}
+  #log#log#log .msg.system article.rank-announcement .rank-event-from{font-size:12px}
+  #log#log#log .msg.system article.rank-announcement .rank-event-to{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){
-  #log .rk-play :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition),
-  #log .rk-play .rank-event-from,#log .rk-play .rank-event-to{animation:none!important}
-  #log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){opacity:1!important}
-}
-
-/* Keep demotion timing compact too; override the legacy long-form keyframe rule. */
-#log .rk-play.is-demotion .rank-event-to{animation:rk-compact-down .42s ease calc(390ms - var(--t)) both}
-
-
-/* Premium compact rank event: one-line status + rank transition, without a tall poster card. */
-#log .msg.rank-announcement.rank-announcement{
-  justify-content:center!important;margin:6px 0 8px!important;
-}
-#log .msg.rank-announcement .col{
-  flex:0 1 360px!important;width:360px!important;max-width:94%!important;
-}
-#log article.rank-announcement.rank-announcement{
-  border-radius:13px!important;border-width:1px!important;
-  box-shadow:0 4px 13px #0002,inset 0 1px #ffffff12!important;
-  text-align:left!important;
-}
-#log article.rank-announcement.rank-announcement:before{
-  height:2px!important;opacity:.8!important;
-}
-#log .rank-event-content.rk{
-  display:grid!important;
-  grid-template-columns:36px minmax(0,1fr) max-content!important;
-  grid-template-rows:17px 19px!important;
-  grid-template-areas:"avatar head transition" "avatar player transition"!important;
-  align-items:center!important;column-gap:9px!important;row-gap:0!important;
-  min-height:54px!important;padding:7px 9px!important;
-  text-align:left!important;box-sizing:border-box!important;
-  border-radius:inherit!important;
-}
-#log .rk .rk-ava.rk-ava{
-  grid-area:avatar!important;align-self:center!important;
-  width:36px!important;height:36px!important;min-width:36px!important;
-  min-height:36px!important;max-width:36px!important;max-height:36px!important;
-  flex:0 0 36px!important;margin:0!important;padding:2px!important;
-  border-radius:50%!important;box-shadow:0 2px 8px #0004!important;
-}
-#log .rk .rk-ava.rk-ava>img,#log .rk .rk-ava.rk-ava>i,#log .rk .rk-ava.rk-ava>span{
-  display:block!important;width:100%!important;height:100%!important;
-  min-width:0!important;min-height:0!important;max-width:100%!important;
-  max-height:100%!important;object-fit:cover!important;border-radius:50%!important;
-}
-#log .rk .rank-event-head{
-  grid-area:head!important;display:flex!important;align-items:center!important;
-  justify-content:flex-start!important;gap:6px!important;margin:0!important;
-  min-width:0!important;
-}
-#log .rk .rank-event-symbol{
-  display:grid!important;place-items:center!important;width:19px!important;height:19px!important;
-  flex:0 0 19px!important;border-radius:6px!important;font-size:12px!important;
-  box-shadow:none!important;animation:none!important;
-}
-#log .rk .rank-event-heading{
-  display:flex!important;flex-direction:row!important;align-items:center!important;
-  gap:0!important;min-width:0!important;
-}
-#log .rk .rank-event-eyebrow{display:none!important}
-#log .rk .rank-event-title{
-  font-size:9px!important;line-height:1!important;letter-spacing:.11em!important;
-  font-weight:950!important;white-space:nowrap!important;
-}
-#log .rk .rank-event-player{
-  grid-area:player!important;min-width:0!important;margin:0!important;padding:0!important;
-  font-size:13px!important;line-height:1.15!important;font-weight:850!important;
-  text-align:left!important;white-space:nowrap!important;text-overflow:ellipsis!important;
-  overflow:hidden!important;
-}
-#log .rk .rank-event-transition{
-  grid-area:transition!important;display:flex!important;flex-direction:row!important;
-  align-items:center!important;justify-content:flex-end!important;gap:4px!important;
-  width:auto!important;max-width:126px!important;min-width:0!important;
-  margin:0!important;padding:0!important;border:0!important;background:none!important;
-  box-shadow:none!important;overflow:hidden!important;
-}
-#log .rk .rank-event-rank{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  min-height:0!important;max-width:56px!important;padding:4px 6px!important;
-  border:1px solid color-mix(in srgb,var(--old) 35%,transparent)!important;
-  border-radius:7px!important;background:color-mix(in srgb,var(--chip) 88%,transparent)!important;
-  color:var(--ink)!important;font-size:9px!important;line-height:1.1!important;
-  font-weight:800!important;text-align:center!important;overflow-wrap:anywhere!important;
-}
-#log .rk .rank-event-from{opacity:.52!important}
-#log .rk .rank-event-arrow{
-  flex:0 0 auto!important;font-size:12px!important;line-height:1!important;
-  color:var(--new)!important;animation:none!important;
-}
-#log .rk .rank-event-to{
-  border-color:color-mix(in srgb,var(--new) 72%,transparent)!important;
-  background:color-mix(in srgb,var(--new) 18%,var(--chip))!important;
-  color:var(--ink)!important;font-weight:950!important;box-shadow:none!important;
-}
-#log .rk.is-promotion .rank-event-to{
-  box-shadow:0 0 10px color-mix(in srgb,var(--new) 18%,transparent)!important;
-}
-#log .rk.is-demotion .rank-event-title{color:#d58b94!important}
-#log .rk.is-demotion .rank-event-symbol{
-  border-color:#a96570!important;color:#d58b94!important;background:#8b465018!important;
-}
-#log .rk.is-demotion .rank-event-arrow{color:#bd7882!important}
-#log .rk.is-demotion .rank-event-to{
-  border-color:#9c6570!important;background:#75434b22!important;
-}
-#log .rk>.rk-light,#log .rk>.rk-sparks{display:none!important}
-#log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){opacity:0}
-#log .rk-play :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){
-  animation:rk-premium-in .38s cubic-bezier(.2,.75,.25,1) calc(var(--d,0ms) - var(--t)) both;
-}
-#log .rk-play .rk-ava{--d:30ms}
-#log .rk-play .rank-event-player{--d:80ms}
-#log .rk-play .rank-event-transition{--d:130ms}
-#log .rk-play .rank-event-from{animation:rk-premium-old .35s ease calc(260ms - var(--t)) both}
-#log .rk-play .rank-event-to{animation:rk-premium-new .42s cubic-bezier(.2,.75,.25,1) calc(300ms - var(--t)) both}
-#log .rk-play.is-demotion .rank-event-to{animation:rk-premium-down .42s ease calc(300ms - var(--t)) both}
-#log .rank-announcement .msg-footer{
-  justify-content:flex-end!important;min-height:0!important;margin:0 9px!important;
-  padding:2px 0 4px!important;border-top:1px solid color-mix(in srgb,var(--mute) 13%,transparent)!important;
-}
-#log .rank-announcement .msg-footer time{font-size:9px!important}
-:root[data-theme=light] #log article.rank-announcement.rank-announcement{
-  box-shadow:0 3px 11px #1c2b4a16,inset 0 1px #ffffff!important;
-}
-:root[data-theme=light] #log .rk.is-demotion .rank-event-to{
-  background:#f3e7e9!important;color:#56343a!important;
-}
-@keyframes rk-premium-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
-@keyframes rk-premium-old{from{opacity:.9}to{opacity:.52}}
-@keyframes rk-premium-new{from{opacity:.3;transform:translateY(2px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes rk-premium-down{from{opacity:.35;transform:translateY(-2px)}to{opacity:1;transform:none}}
-@media(max-width:420px){
-  #log .msg.rank-announcement .col{max-width:96%!important}
-  #log .rank-event-content.rk{
-    grid-template-columns:32px minmax(0,1fr) max-content!important;
-    grid-template-rows:16px 18px!important;column-gap:7px!important;
-    min-height:50px!important;padding:6px 7px!important;
-  }
-  #log .rk .rk-ava.rk-ava{
-    width:32px!important;height:32px!important;min-width:32px!important;
-    min-height:32px!important;max-width:32px!important;max-height:32px!important;
-    flex-basis:32px!important;
-  }
-  #log .rk .rank-event-player{font-size:12px!important}
-  #log .rk .rank-event-transition{max-width:112px!important;gap:3px!important}
-  #log .rk .rank-event-rank{max-width:49px!important;padding:3px 5px!important;font-size:8px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  #log .rk-play :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition),
-  #log .rk-play .rank-event-from,#log .rk-play .rank-event-to{animation:none!important}
-  #log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){opacity:1!important}
-}
-
-
-/* Final integration correction: rank notices are system messages, so neutralize
-   the legacy gold system-message skin and its detached "SYNDICATE" sender label. */
-#log .msg.system.rank-announcement{
-  align-self:center!important;
-  display:flex!important;
-  justify-content:center!important;
-  align-items:flex-start!important;
-  width:100%!important;
-  max-width:100%!important;
-  margin:5px 0 7px!important;
-  gap:0!important;
-}
-#log .msg.system.rank-announcement>.ava{display:none!important}
-#log .msg.system.rank-announcement>.who{display:none!important}
-#log .msg.system.rank-announcement>.col{
-  display:flex!important;
-  flex:0 1 390px!important;
-  flex-direction:column!important;
-  align-items:stretch!important;
-  width:390px!important;
-  max-width:calc(100% - 18px)!important;
-  min-width:0!important;
-  padding:0!important;
-  margin:0 auto!important;
-  gap:0!important;
-}
-#log .msg.system.rank-announcement article.rank-announcement{
-  display:block!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:100%!important;
-  min-width:0!important;
-  margin:0!important;
-  padding:0!important;
-  overflow:hidden!important;
-  text-align:left!important;
-  color:var(--ink)!important;
-  background:var(--card)!important;
-  border:1px solid color-mix(in srgb,var(--mute) 35%,transparent)!important;
-  border-radius:12px!important;
-  box-shadow:0 3px 12px #0002,inset 0 1px #ffffff12!important;
-  font-weight:600!important;
-}
-:root[data-theme=light] #log .msg.system.rank-announcement article.rank-announcement{
-  --card:linear-gradient(160deg,#ffffff,#edf2f8 90%)!important;
-  --ink:#172235!important;
-  --mute:#617086!important;
-  --chip:#ffffff!important;
-  border-color:#cbd5e2!important;
-  box-shadow:0 3px 12px #1c2b4a14,inset 0 1px #fff!important;
-}
-:root[data-theme=dark] #log .msg.system.rank-announcement article.rank-announcement{
-  --card:linear-gradient(160deg,#202631,#111720 90%)!important;
-  --ink:#f2f5fa!important;
-  --mute:#a3afbf!important;
-  --chip:#111923!important;
-  border-color:#465366!important;
-}
-#log .msg.system.rank-announcement article.rank-announcement:before{
-  content:""!important;
-  display:block!important;
-  height:2px!important;
-  background:linear-gradient(90deg,transparent,var(--new),transparent)!important;
-  opacity:.8!important;
-}
-#log .msg.system.rank-announcement .rank-event-content.rk{
-  width:100%!important;
-  min-width:0!important;
-  box-sizing:border-box!important;
-  grid-template-columns:36px minmax(0,1fr) max-content!important;
-  grid-template-rows:17px 19px!important;
-  grid-template-areas:"avatar head transition" "avatar player transition"!important;
-  column-gap:9px!important;
-  row-gap:0!important;
-  min-height:54px!important;
-  padding:7px 9px!important;
-  overflow:hidden!important;
-  background:transparent!important;
-}
-#log .msg.system.rank-announcement .rank-event-content.rk:after{display:none!important}
-#log .msg.system.rank-announcement .rank-event-head,
-#log .msg.system.rank-announcement .rank-event-player,
-#log .msg.system.rank-announcement .rank-event-transition{min-width:0!important}
-#log .msg.system.rank-announcement .rank-event-player{
-  display:block!important;
-  max-width:100%!important;
-  white-space:nowrap!important;
-  overflow:hidden!important;
-  text-overflow:ellipsis!important;
-}
-#log .msg.system.rank-announcement .rank-event-transition{
-  max-width:132px!important;
-  overflow:hidden!important;
-}
-#log .msg.system.rank-announcement .rank-event-rank{
-  max-width:58px!important;
-  min-width:0!important;
-  white-space:normal!important;
-  overflow-wrap:anywhere!important;
-  word-break:normal!important;
-}
-#log .msg.system.rank-announcement .msg-footer{
-  display:flex!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  width:auto!important;
-  min-width:0!important;
-  max-width:none!important;
-  min-height:0!important;
-  margin:0 9px!important;
-  padding:2px 0 4px!important;
-  border-top:1px solid color-mix(in srgb,var(--mute) 18%,transparent)!important;
-}
-#log .msg.system.rank-announcement .msg-footer time{
-  display:block!important;
-  float:none!important;
-  width:auto!important;
-  margin:0!important;
-  color:var(--mute)!important;
-  font-size:9px!important;
-  line-height:1.2!important;
-}
-@media(max-width:420px){
-  #log .msg.system.rank-announcement>.col{
-    flex-basis:390px!important;
-    width:390px!important;
-    max-width:calc(100% - 12px)!important;
-  }
-  #log .msg.system.rank-announcement .rank-event-content.rk{
-    grid-template-columns:32px minmax(0,1fr) max-content!important;
-    grid-template-rows:16px 18px!important;
-    column-gap:7px!important;
-    min-height:50px!important;
-    padding:6px 7px!important;
-  }
-  #log .msg.system.rank-announcement .rk .rk-ava.rk-ava{
-    width:32px!important;height:32px!important;
-    min-width:32px!important;min-height:32px!important;
-    max-width:32px!important;max-height:32px!important;
-    flex-basis:32px!important;
-  }
-  #log .msg.system.rank-announcement .rank-event-transition{
-    max-width:116px!important;
-    gap:3px!important;
-  }
-  #log .msg.system.rank-announcement .rank-event-rank{
-    max-width:51px!important;
-    padding:3px 5px!important;
-    font-size:8px!important;
-  }
-}
-
-
-/* Correct DOM targeting: rank-announcement is the ARTICLE class, not the outer .msg row. */
-#log .msg.system:has(> .col > article.rank-announcement){
-  align-self:center!important;justify-content:center!important;
-  align-items:flex-start!important;width:100%!important;max-width:100%!important;
-  margin:5px 0 7px!important;gap:0!important;
-}
-#log .msg.system:has(> .col > article.rank-announcement)>.ava,
-#log .msg.system:has(> .col > article.rank-announcement)>.who{display:none!important}
-#log .msg.system:has(> .col > article.rank-announcement)>.col{
-  display:flex!important;flex:0 1 390px!important;flex-direction:column!important;
-  align-items:stretch!important;width:390px!important;
-  max-width:calc(100% - 18px)!important;min-width:0!important;
-  padding:0!important;margin:0 auto!important;gap:0!important;
-}
-#log .msg.system:has(> .col > article.rank-announcement)>.col>article.rank-announcement{
-  display:block!important;box-sizing:border-box!important;width:100%!important;
-  max-width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
-  overflow:hidden!important;text-align:left!important;color:var(--ink)!important;
-  background:var(--card)!important;
-  border:1px solid color-mix(in srgb,var(--mute) 35%,transparent)!important;
-  border-radius:12px!important;
-  box-shadow:0 3px 12px #0002,inset 0 1px #ffffff12!important;
-  font-weight:600!important;
-}
-:root[data-theme=light] #log .msg.system:has(> .col > article.rank-announcement)> .col>article.rank-announcement{
-  --card:linear-gradient(160deg,#fff,#edf2f8 90%)!important;
-  --ink:#172235!important;--mute:#617086!important;--chip:#fff!important;
-  border-color:#cbd5e2!important;box-shadow:0 3px 12px #1c2b4a14,inset 0 1px #fff!important;
-}
-:root[data-theme=dark] #log .msg.system:has(> .col > article.rank-announcement)> .col>article.rank-announcement{
-  --card:linear-gradient(160deg,#202631,#111720 90%)!important;
-  --ink:#f2f5fa!important;--mute:#a3afbf!important;--chip:#111923!important;
-  border-color:#465366!important;
-}
-#log .msg.system:has(> .col > article.rank-announcement)> .col>article.rank-announcement:before{
-  content:""!important;display:block!important;height:2px!important;
-  background:linear-gradient(90deg,transparent,var(--new),transparent)!important;opacity:.8!important;
-}
-#log .msg.system:has(> .col > article.rank-announcement) .rank-event-content.rk{
-  display:grid!important;width:100%!important;min-width:0!important;
-  box-sizing:border-box!important;
-  grid-template-columns:36px minmax(0,1fr) max-content!important;
-  grid-template-rows:17px 19px!important;
-  grid-template-areas:"avatar head transition" "avatar player transition"!important;
-  column-gap:9px!important;row-gap:0!important;min-height:54px!important;
-  padding:7px 9px!important;overflow:hidden!important;background:transparent!important;
-}
-#log .msg.system:has(> .col > article.rank-announcement) .rank-event-content.rk:after{display:none!important}
-#log .msg.system:has(> .col > article.rank-announcement) .rank-event-head,
-#log .msg.system:has(> .col > article.rank-announcement) .rank-event-player,
-#log .msg.system:has(> .col > article.rank-announcement) .rank-event-transition{min-width:0!important}
-#log .msg.system:has(> .col > article.rank-announcement) .rank-event-player{
-  display:block!important;max-width:100%!important;white-space:nowrap!important;
-  overflow:hidden!important;text-overflow:ellipsis!important;
-}
-#log .msg.system:has(> .col > article.rank-announcement) .rank-event-transition{
-  max-width:132px!important;overflow:hidden!important;
-}
-#log .msg.system:has(> .col > article.rank-announcement) .rank-event-rank{
-  max-width:58px!important;min-width:0!important;white-space:normal!important;
-  overflow-wrap:anywhere!important;word-break:normal!important;
-}
-#log .msg.system:has(> .col > article.rank-announcement) article.rank-announcement .msg-footer{
-  display:flex!important;align-items:center!important;justify-content:flex-end!important;
-  width:auto!important;min-width:0!important;max-width:none!important;min-height:0!important;
-  margin:0 9px!important;padding:2px 0 4px!important;
-  border-top:1px solid color-mix(in srgb,var(--mute) 18%,transparent)!important;
-}
-#log .msg.system:has(> .col > article.rank-announcement) article.rank-announcement .msg-footer time{
-  display:block!important;float:none!important;width:auto!important;margin:0!important;
-  color:var(--mute)!important;font-size:9px!important;line-height:1.2!important;
-}
-@media(max-width:420px){
-  #log .msg.system:has(> .col > article.rank-announcement)>.col{
-    flex-basis:390px!important;width:390px!important;max-width:calc(100% - 12px)!important;
-  }
-  #log .msg.system:has(> .col > article.rank-announcement) .rank-event-content.rk{
-    grid-template-columns:32px minmax(0,1fr) max-content!important;
-    grid-template-rows:16px 18px!important;column-gap:7px!important;
-    min-height:50px!important;padding:6px 7px!important;
-  }
-  #log .msg.system:has(> .col > article.rank-announcement) .rk .rk-ava.rk-ava{
-    width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
-    max-width:32px!important;max-height:32px!important;flex-basis:32px!important;
-  }
-  #log .msg.system:has(> .col > article.rank-announcement) .rank-event-transition{
-    max-width:116px!important;gap:3px!important;
-  }
-  #log .msg.system:has(> .col > article.rank-announcement) .rank-event-rank{
-    max-width:51px!important;padding:3px 5px!important;font-size:8px!important;
-  }
+  #log#log#log .rk :is(*){animation:none!important}
+  #log#log#log .rk-wait>*{opacity:1}
 }

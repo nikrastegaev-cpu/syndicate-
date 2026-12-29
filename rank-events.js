@@ -1,7 +1,7 @@
 /* Карточки смены ранга в общем чате: только оформление, данные и логика рангов не меняются. */
 (()=>{
 'use strict';
-const COLOR={1:'#9fb0c4',2:'#58d68d',3:'#4fa8ff',4:'#b57bff',5:'#ffc247'},DUR=3600,live=new Map();
+const COLOR={1:'#9fb0c4',2:'#58d68d',3:'#4fa8ff',4:'#b57bff',5:'#ffc247'},DUR=2900,live=new Map();
 let seen;try{seen=JSON.parse(localStorage.getItem('rankSeen'))||[]}catch(_){seen=[]}
 const level=s=>/глав|лидер/i.test(s)?5:+(String(s).match(/[1-5]/)||[1])[0];
 const mk=c=>{const e=document.createElement('i');e.className=c;e.setAttribute('aria-hidden','true');return e};
