@@ -2815,7 +2815,7 @@ html:root body.chat #chat#chat#chat>.tabs button.on{
   color:#fff!important;
   border-color:var(--acc)!important;
 }
-/* Restore the original chat-area spacing; do not lift the composer. */
+/* Keep the composer in the chat layout, just closer to the bottom navigation. */
 html:root body.chat main{
   padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))!important;
 }
@@ -2883,10 +2883,6 @@ html:root body.chat #cf:not([hidden]){
 }
 html:root body.chat #log{
   padding-bottom:64px!important;
-}
-/* Keep the scroll-to-latest control above the composer layer. */
-#chat#chat#chat .chat-anchor #chatDown{
-  z-index:40!important;
 }
 
 </style>
