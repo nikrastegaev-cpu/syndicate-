@@ -180,3 +180,6 @@
   #log .rk-play .rank-event-from,#log .rk-play .rank-event-to{animation:none!important}
   #log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){opacity:1!important}
 }
+
+/* Keep demotion timing compact too; override the legacy long-form keyframe rule. */
+#log .rk-play.is-demotion .rank-event-to{animation:rk-compact-down .42s ease calc(390ms - var(--t)) both}
