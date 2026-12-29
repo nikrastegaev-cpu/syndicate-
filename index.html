@@ -2817,7 +2817,7 @@ html:root body.chat #chat#chat#chat>.tabs button.on{
 }
 /* Keep the composer in the chat layout, just closer to the bottom navigation. */
 html:root body.chat main{
-  padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))!important;
+  padding-bottom:calc(102px + env(safe-area-inset-bottom,0px))!important;
 }
 html:root body.chat #chat{
   display:flex!important;
@@ -2877,6 +2877,10 @@ html:root body.chat #cf{
   z-index:40!important;
 }
 
+/* Клавиатура открыта: меню скрыто, отступ под него не нужен. */
+html:root body.kb.chat main{
+  padding-bottom:4px!important;
+}
 </style>
 
 </body></html>
