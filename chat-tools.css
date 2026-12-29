@@ -24,8 +24,12 @@
 .ct-compose{display:flex;align-items:center;gap:8px}
 .ct-compose .ct-field{flex:1}
 .ct-badge{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;box-sizing:border-box;padding:0 5px;border-radius:10px;border:2px solid var(--card,#1b2430);background:#fff;color:#10233d;font-size:11px;font-weight:800;line-height:16px}
-.dm-wall-stage article>small.ct-from,article>small.ct-from{display:block;margin:0 0 4px;font-size:12px;font-weight:700;font-style:italic;color:var(--acc,#9fd6ff)}
+.dm-wall-stage article>small.ct-from,article>small.ct-from{display:flex;align-items:center;gap:5px;margin:0 0 6px;font-size:12px;font-weight:600;line-height:1.2;color:var(--acc,#9fd6ff)}
+.ct-from b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:800}
+.ct-fwd{display:grid;place-items:center;flex:0 0 18px;height:18px;border-radius:50%;background:color-mix(in srgb,currentColor 22%,transparent)}
+.ct-fwd svg{width:12px;height:12px;fill:currentColor}
 .msg.me article>small.ct-from{color:#dff0ff}
+html[data-theme=light] .msg.me article>small.ct-from{color:#0b63c4}
 .ct-bar{display:flex;align-items:center;gap:6px;flex:none;margin:6px 0}
 .ct-bar .ct-field{flex:1}
 .ct-field{display:flex;align-items:center;gap:8px;flex:none;min-width:0;margin:0;padding:0 12px;border-radius:999px;border:1px solid var(--line,#33475b);background:var(--control,#10233d);color:var(--mute,#a5b0bd)}

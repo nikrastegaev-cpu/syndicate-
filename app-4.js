@@ -2028,7 +2028,7 @@ const dmPoll=async(body)=>{
         e.onclick=ev=>{ev.stopPropagation();const part=qm[1].slice(qm[1].indexOf(': ')+2).replace(/…$/,''),me=e.closest('.msg'),all=[...box.querySelectorAll('.msg')];
           jumpTo(all.slice(0,all.indexOf(me)).reverse().find(r=>r.querySelector('article>span:not(.tr)')?.textContent.startsWith(part)))}}
       if(text&&!wallpaperMatch)row.ctForward={text,from:fm?fm[1]:nick};
-      if(fm){const e=el('small','↪ Переслано от '+fm[1]);e.className='ct-from';a.append(e)}
+      if(fm){const e=el('small'),mark=el('span'),who=el('b',fm[1]);e.className='ct-from';mark.className='ct-fwd';mark.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5 22 12l-8.500 7.500v-4.300c-5.200 0-8.700 1.500-11.500 4.800.8-5.700 4.300-10 11.500-11z"/></svg>';e.append(mark,el('span','Переслано от'),who);a.append(e)}
       if(wallpaperMatch){
         row.classList.add('wall-service');
         a.classList.add('dm-wallpaper-announcement');
