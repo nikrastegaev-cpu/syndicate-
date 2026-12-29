@@ -63,3 +63,26 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) button.ct-action:disabled{opacity:.
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) span.mention{color:#5eb8ff!important;-webkit-text-fill-color:#5eb8ff!important;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:#5eb8ff40}
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) .msg.me span.mention{color:#a8dcff!important;-webkit-text-fill-color:#a8dcff!important}
 html:root[data-theme=light]:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) :is(span.mention,.msg.me span.mention){color:#0b63c4!important;-webkit-text-fill-color:#0b63c4!important}
+
+/* Стабильная компактная панель @упоминаний в общем чате */
+html:root #cf{position:relative!important}
+html:root #cf .mention-picker{
+  position:absolute!important;left:12px!important;right:12px!important;bottom:calc(100% - 2px)!important;
+  z-index:1200!important;display:flex!important;flex-direction:column!important;gap:3px!important;
+  max-height:min(34vh,250px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  box-sizing:border-box!important;padding:7px!important;border:1px solid color-mix(in srgb,var(--acc,#67b7ee) 65%,transparent)!important;
+  border-radius:16px!important;background:var(--card,#202a37)!important;color:var(--text,#f5f7fb)!important;
+  box-shadow:0 12px 32px #0008!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+}
+html:root #cf .mention-picker[hidden]{display:none!important}
+html:root #cf .mention-picker>button{
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;
+  flex:none!important;width:100%!important;min-height:38px!important;margin:0!important;padding:7px 11px!important;
+  border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;
+  color:var(--text,#f5f7fb)!important;text-align:left!important;font-size:14px!important;font-weight:650!important;
+  box-shadow:none!important
+}
+html:root #cf .mention-picker>button:active,
+html:root #cf .mention-picker>button:focus-visible{background:color-mix(in srgb,var(--acc,#67b7ee) 20%,transparent)!important;border-color:var(--acc,#67b7ee)!important}
+html:root #cf .mention-picker>button small{margin-left:4px;color:var(--mute,#a5b0bd)!important;font-size:11px!important;font-weight:500!important}
+html:root #cf .mention-picker>small{padding:12px;color:var(--mute,#a5b0bd)!important;font-size:12px!important}
