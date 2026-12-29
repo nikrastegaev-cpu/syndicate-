@@ -128,3 +128,99 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   #home .tiles button span{font-size:11.5px!important}
   #roster .roster-tools{gap:6px}
 }
+
+
+/* Private-message inbox: consistent surfaces, readable metadata and clearer unread state. */
+:root[data-theme] #dm#dm#dm .dm-conversation-row{
+  gap:0!important;
+  margin:0 0 7px!important;
+  padding:0!important;
+  border:0!important;
+}
+:root[data-theme] #dm#dm#dm .dm-row{
+  box-sizing:border-box!important;
+  min-height:68px!important;
+  padding:9px 11px!important;
+  border:1px solid color-mix(in srgb,var(--line,#52677e) 72%,transparent)!important;
+  border-radius:16px!important;
+  background:color-mix(in srgb,var(--card,#1b2330) 92%,var(--acc,#69b9ed) 8%)!important;
+  color:var(--text,#f4f6fa)!important;
+  box-shadow:0 4px 12px #0002,inset 0 1px #ffffff12!important;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease!important;
+}
+:root[data-theme] #dm#dm#dm .dm-row:has(.dm-unread.count){
+  border-color:color-mix(in srgb,var(--acc,#69b9ed) 55%,var(--line,#52677e))!important;
+  background:color-mix(in srgb,var(--card,#1b2330) 82%,var(--acc,#69b9ed) 18%)!important;
+  box-shadow:0 5px 16px #0002,inset 3px 0 var(--acc,#69b9ed)!important;
+}
+:root[data-theme] #dm#dm#dm .dm-avatar{
+  border-color:color-mix(in srgb,var(--acc,#69b9ed) 58%,var(--line,#52677e))!important;
+  box-shadow:0 2px 8px #0002!important;
+}
+:root[data-theme] #dm#dm#dm .dm-info>span{color:var(--mute,#aab6c8)!important}
+:root[data-theme] #dm#dm#dm .dm-info>small:not(.last-seen){color:var(--mute,#aab6c8)!important;opacity:.82}
+:root[data-theme] #dm#dm#dm .dm-search{
+  border-color:var(--line,#52677e)!important;
+  background:var(--card,#1b2330)!important;
+  color:var(--text,#f4f6fa)!important;
+}
+:root[data-theme] #dm#dm#dm .dm-search::placeholder{color:var(--mute,#aab6c8)!important}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :root[data-theme] #dm#dm#dm .dm-row:hover{
+    border-color:color-mix(in srgb,var(--acc,#69b9ed) 65%,var(--line,#52677e))!important;
+    background:color-mix(in srgb,var(--card,#1b2330) 84%,var(--acc,#69b9ed) 16%)!important;
+  }
+}
+@media(max-width:390px){
+  :root[data-theme] #dm#dm#dm .dm-row{gap:9px!important;min-height:64px!important;padding:8px 9px!important}
+  :root[data-theme] #dm#dm#dm .dm-avatar{width:46px!important;height:46px!important;flex-basis:46px!important}
+}
+
+/* Rank announcements: long rank names wrap instead of squeezing the card. */
+#log#log#log .msg.system article.rank-announcement .rank-event-transition{
+  flex-wrap:wrap!important;
+  row-gap:6px!important;
+  min-width:0!important;
+}
+#log#log#log .msg.system article.rank-announcement .rank-event-rank{
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+#log#log#log .msg.system article.rank-announcement .rank-event-player{
+  min-width:0!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:390px){
+  #log#log#log .msg.system article.rank-announcement .rank-event-transition{gap:5px!important}
+  #log#log#log .msg.system article.rank-announcement .rank-event-to{padding:5px 9px!important}
+}
+
+/* Reward cards and their cinematic overlay respect the available mobile viewport. */
+#log#log#log .msg.has-award article.frame-announcement{
+  background:var(--card,#1b232e)!important;
+  color:var(--text,#f4f7fb)!important;
+  border-color:var(--line,#33465c)!important;
+}
+#log#log#log .msg.has-award .award .aw-nick{
+  color:var(--text,#f4f7fb)!important;
+  border:1px solid color-mix(in srgb,var(--aw) 32%,transparent)!important;
+}
+.awx{
+  box-sizing:border-box!important;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(10px + env(safe-area-inset-bottom,0px))!important;
+}
+.awx-box{
+  box-sizing:border-box!important;
+  width:min(340px,100%)!important;
+  max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:none!important;
+}
+.awx-box::-webkit-scrollbar{display:none}
+@media(max-height:620px){
+  .awx-hero{height:clamp(132px,29vh,190px)!important}
+  .awx-hero .ava.ava{width:88px!important;height:88px!important;min-width:88px!important}
+  .awx-name{font-size:clamp(24px,7vw,32px)!important}
+}
