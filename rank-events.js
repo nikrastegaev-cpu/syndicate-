@@ -24,6 +24,12 @@ window.RankCard=(box,{id,promoted,face})=>{
   player.before(mk('rk-light'),ava);
   if(promoted){const sparks=mk('rk-sparks');for(let i=0;i<12;i++){const s=document.createElement('b'),r=34+(i%3)*11,g=i*Math.PI/6;
     s.style.cssText=`--dx:${Math.round(Math.cos(g)*r)}px;--dy:${Math.round(Math.sin(g)*r)}px;--k:${(i%4)*60}ms`;sparks.append(s)}box.append(sparks)}
+  // фоновые слои: гравировка с новым рангом, стрелки, частицы, уголки
+  const mark=mk('rk-mark');mark.textContent=level(to.textContent)===5?'♛':'Р'+level(to.textContent);
+  const chevrons=mk('rk-chevrons'),embers=mk('rk-embers'),corners=mk('rk-corners');
+  for(let i=0;i<3;i++)chevrons.append(document.createElement('b'));
+  for(let i=0;i<10;i++){const s=document.createElement('b');s.style.cssText=`--x:${(i*41+7)%97}%;--s:${2+i%3}px;--d:${-(i*.43).toFixed(2)}s;--l:${(3+(i%4)*.6).toFixed(1)}s`;embers.append(s)}
+  box.append(mark,chevrons,embers,corners);
   const at=live.get(id);
   if(at){if(Date.now()-at<DUR)play(box,at)}          // перерисовка посреди анимации: продолжаем
   else if(!seen.includes(id)&&watch){box.classList.add('rk-wait');watch.observe(box)}

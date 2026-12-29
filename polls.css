@@ -1,0 +1,27 @@
+/* Опросы. Все правила ограничены своими блоками. */
+#pollPin,#pollComposer,.poll-box{--p-acc:var(--acc,#d9a441);--p-card:var(--card,#1b2330);--p-ink:var(--text,#f3f5f9);--p-line:var(--line,#8884)}
+#pollPin[hidden],#pollComposer[hidden],#pollComposer .poll-form[hidden],#pollComposer .poll-more[hidden]{display:none!important}
+#chat #pollPin{flex:none;margin:6px 8px 2px;border:1px solid color-mix(in srgb,var(--p-acc) 55%,transparent);border-radius:14px;background:var(--p-card);color:var(--p-ink);box-shadow:0 4px 14px #0003;overflow:hidden}
+#chat:has(#dm) #pollPin,body:has(#dm) #chat>#pollPin{display:none}
+#chat #pollPin .poll-head{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0;padding:8px 12px;border:0;background:linear-gradient(100deg,color-mix(in srgb,var(--p-acc) 20%,transparent),transparent 70%);color:var(--p-ink);text-align:left;box-shadow:none}
+#pollPin .poll-head b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+#pollPin .poll-head small{flex:none;font-size:11px;font-weight:800;opacity:.75}
+#chat #pollPin .poll-box{max-height:40vh;overflow:auto;padding:4px 10px 10px}
+.poll-box{display:flex;flex-direction:column;gap:6px;margin:10px 0 4px;text-align:left}
+.poll-box .poll-option.poll-option{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;margin:0;padding:8px 12px;overflow:hidden;border:1px solid var(--p-line);border-radius:12px;background:transparent;color:var(--p-ink);box-shadow:none;text-align:left;font-size:14px;font-weight:700}
+.poll-box .poll-option.mine{border-color:var(--p-acc)}
+.poll-box .poll-fill{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--p-acc) 24%,transparent);pointer-events:none}
+.poll-box .poll-text,.poll-box .poll-share{position:relative;color:var(--p-ink)!important}
+.poll-box .poll-text{min-width:0;overflow-wrap:anywhere}
+.poll-box .poll-share{flex:none;font-size:12px;font-variant-numeric:tabular-nums}
+.poll-box .poll-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.poll-box .poll-foot small{opacity:.7;color:var(--p-ink)}
+.poll-box .poll-pin{margin:0;padding:6px 10px;min-height:32px;border-radius:9px;font-size:12px}
+#pollComposer{margin:0 0 12px}
+#pollComposer .poll-new{width:100%;margin:0;font-weight:800}
+#pollComposer .poll-form{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:12px;border:1px solid var(--p-line);border-radius:16px;background:var(--p-card);color:var(--p-ink)}
+#pollComposer .poll-rows{display:flex;flex-direction:column;gap:8px}
+#pollComposer input:not([type=checkbox]){width:100%;box-sizing:border-box;margin:0}
+#pollComposer .poll-check{display:flex;align-items:center;gap:8px}
+#pollComposer .poll-check input{width:18px;height:18px;margin:0}
+.poll-toast{position:fixed;z-index:99999;left:16px;right:16px;bottom:96px;max-width:360px;margin:auto;padding:12px;border-radius:12px;background:#1b232e;color:#fff;text-align:center;box-shadow:0 8px 24px #0006}

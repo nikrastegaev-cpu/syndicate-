@@ -1,7 +1,7 @@
-const CACHE='syndicate-shell-v272';
+const CACHE='syndicate-shell-v273';
 const SHELL=['./','./index.html','./manifest.json?v=148','./flag.png','./syndicate-touch-icon-20261228.png','./syndicate-icon-192-20261228.png','./syndicate-icon-512-20261228.png','./syndicate-splash.jpg?v=162','./fonts/Rubik-Variable.woff2'];
 // файлы приложения: без них новая версия не установится
-const APP=['./index.html','./vendor/supabase-2.45.4.js','./app-1.css?v=166','./app-2.css?v=158','./app-3.css?v=162','./frame-reveal.js?v=1','./rank-events.css?v=8','./rank-events.js?v=3','./app-4.js?v=227','./chat-tools.css?v=6','./chat-tools.js?v=3','./app-5.js?v=164','./app-6.css?v=158','./app-7.css?v=158','./frames-v6.css?v=1','./app-8.js?v=158','./games.js?v=2','./flag-wave.js?v=2'];
+const APP=['./index.html','./vendor/supabase-2.45.4.js','./app-1.css?v=166','./app-2.css?v=158','./app-3.css?v=162','./frame-reveal.js?v=1','./polls.css?v=1','./polls.js?v=1','./rank-events.css?v=9','./rank-events.js?v=4','./app-4.js?v=228','./chat-tools.css?v=6','./chat-tools.js?v=3','./app-5.js?v=164','./app-6.css?v=158','./app-7.css?v=158','./frames-v6.css?v=1','./app-8.js?v=158','./games.js?v=2','./flag-wave.js?v=2'];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{

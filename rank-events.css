@@ -106,3 +106,52 @@
   #log#log#log .rk,#log#log#log .rk::after,#log#log#log .rk *,#log#log#log .rk *::after{animation:none!important}
   #log#log#log .rk-wait>*{opacity:1}
 }
+
+/* === дополнительные эффекты: фон, гравировка, уголки, постоянные мягкие анимации === */
+#log#log#log .msg.system article.rank-announcement{border-width:1.5px!important}
+#log#log#log .msg.system article.rank-announcement:has(.is-promotion){border-color:color-mix(in srgb,#ffd978 45%,var(--edge))!important}
+#log#log#log .msg.system article.rank-announcement .rk{min-height:96px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--accent) 7%,transparent) 0 1px,transparent 1px 9px)}
+#log#log#log .msg.system article.rank-announcement .rk>:is(.rk-mark,.rk-chevrons,.rk-embers,.rk-corners){position:absolute;z-index:0;pointer-events:none}
+#log#log#log .msg.system article.rank-announcement .rk>.rk-mark{right:30px;top:50%;transform:translateY(-50%) skewX(-8deg);font:950 64px/1 system-ui;font-style:italic;letter-spacing:-.04em;color:color-mix(in srgb,var(--accent) 20%,transparent)!important}
+#log#log#log .msg.system article.rank-announcement .rk>.rk-chevrons{right:9px;top:28px;display:flex;flex-direction:column;gap:2px}
+#log#log#log .msg.system article.rank-announcement .rk-chevrons b{display:block;width:9px;height:9px;margin-bottom:-2px;border-left:2.5px solid var(--accent);border-top:2.5px solid var(--accent);transform:rotate(45deg);opacity:.25}
+#log#log#log .msg.system article.rank-announcement .is-demotion>.rk-chevrons{flex-direction:column-reverse}
+#log#log#log .msg.system article.rank-announcement .is-demotion .rk-chevrons b{transform:rotate(225deg)}
+#log#log#log .msg.system article.rank-announcement .rk>.rk-embers{inset:0;overflow:hidden}
+#log#log#log .msg.system article.rank-announcement .rk-embers b{position:absolute;left:var(--x);bottom:-6px;width:var(--s);height:var(--s);border-radius:50%;background:color-mix(in srgb,var(--accent) 60%,#fff);box-shadow:0 0 6px 1px var(--accent);opacity:0}
+#log#log#log .msg.system article.rank-announcement .is-demotion .rk-embers b{bottom:auto;top:-6px}
+#log#log#log .msg.system article.rank-announcement .rk>.rk-corners{inset:6px;top:6px;background:
+  linear-gradient(var(--accent),var(--accent)) right top/14px 1.5px,linear-gradient(var(--accent),var(--accent)) right top/1.5px 14px,
+  linear-gradient(var(--accent),var(--accent)) left bottom/14px 1.5px,linear-gradient(var(--accent),var(--accent)) left bottom/1.5px 14px;background-repeat:no-repeat;opacity:.7}
+#log#log#log .msg.system article.rank-announcement .rank-event-title{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 70%,var(--tone)) 35%,var(--tone) 50%,color-mix(in srgb,var(--accent) 70%,var(--tone)) 65%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* орбита вокруг аватара */
+#log#log#log .msg.system article.rank-announcement .rk-ava::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--accent) 65%,transparent);pointer-events:none}
+/* живые эффекты: только после первого показа (.rk-wait их не запускает) */
+#log#log#log .rk:not(.rk-wait) .rk-ava::before{animation:rk-orbit 14s linear infinite}
+#log#log#log .rk:not(.rk-wait).is-demotion .rk-ava::before{animation:rk-orbit 30s linear infinite reverse}
+#log#log#log .rk:not(.rk-wait) .rk-embers b{animation:rk-rise var(--l) linear var(--d) infinite}
+#log#log#log .rk:not(.rk-wait).is-demotion .rk-embers b{animation:rk-ash calc(var(--l) * 1.6) linear var(--d) infinite}
+#log#log#log .rk:not(.rk-wait) .rk-chevrons b{animation:rk-chevron 1.8s ease-in-out infinite}
+#log#log#log .rk:not(.rk-wait) .rk-chevrons b:nth-child(2){animation-delay:-1.2s}
+#log#log#log .rk:not(.rk-wait) .rk-chevrons b:nth-child(1){animation-delay:-.6s}
+#log#log#log .rk:not(.rk-wait) .rank-event-title{animation:rk-shimmer 4s linear infinite}
+#log#log#log .rk-play .rank-event-head .rank-event-title{animation:rk-shimmer 4s linear infinite}
+#log#log#log .rk:not(.rk-wait).is-promotion>.rk-corners{animation:rk-breathe 2.4s ease-in-out infinite}
+/* появление: гравировка «впечатывается», карточка отзывается на удар новой плашки */
+#log#log#log .rk-play>.rk-mark{animation:rk-stamp .8s var(--e) calc(1000ms - var(--t)) both}
+#log#log#log .rk-play.is-promotion .rank-event-transition{animation:rk-impact .4s ease calc(1400ms - var(--t)) both}
+#log#log#log .rk-play.is-demotion .rank-event-symbol{animation:rk-shake .5s ease calc(1100ms - var(--t)) both}
+@keyframes rk-orbit{to{transform:rotate(360deg)}}
+@keyframes rk-rise{0%{opacity:0;transform:none}20%{opacity:.9}100%{opacity:0;transform:translate(10px,-105px) scale(.4)}}
+@keyframes rk-ash{0%{opacity:0;transform:none}20%{opacity:.6}100%{opacity:0;transform:translate(-12px,105px) scale(.5)}}
+@keyframes rk-chevron{0%,100%{opacity:.18}45%{opacity:1}}
+@keyframes rk-shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes rk-breathe{50%{opacity:.25}}
+@keyframes rk-stamp{from{opacity:0;transform:translateY(-50%) skewX(-8deg) scale(1.8)}}
+@keyframes rk-impact{30%{transform:translateY(2px)}60%{transform:translateY(-1px)}}
+@keyframes rk-shake{25%{transform:translateX(-3px)}55%{transform:translateX(2px)}80%{transform:translateX(-1px)}}
+@media(prefers-reduced-motion:reduce){
+  #log#log#log .rk :is(*),#log#log#log .rk *::before{animation:none!important}
+  #log#log#log .rk>.rk-embers{display:none}
+}
+#log#log#log .msg.system article.rank-announcement .rank-event-player{padding-right:14px}

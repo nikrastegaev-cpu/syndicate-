@@ -428,6 +428,7 @@ const api=async(action='load',data={})=>{
   // Fetch the optional VS avatar alongside the main payload instead of adding a serial network round-trip.
   if(!vsAvatarLoaded&&!vsAvatarPromise)vsAvatarPromise=db.rpc('vs_bot_avatar',{p_code:code});
   const{data:d,error}=await db.rpc('api',{p_code:code,p_action:action,p_data:data});
+  if(!error&&action!=='img')window.Polls?.sync(db,code);
   if(error){
     if(action==='load')window.dispatchEvent(new Event('syndicate:app-ready'));
     if(error.message==='invite'){localStorage.removeItem('homeCache');clearInterval(timer);localStorage.removeItem('code');sessionStorage.removeItem('code');lock()}
@@ -741,6 +742,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
       b.onclick=()=>api('news_react',{id:n.id,emoji}).catch(()=>{});
       reactions.append(b);
     }
+    if(n.poll)a.insertBefore(window.Polls?.slot(n.id)||el('div'),a.querySelector('small'));
     a.append(reactions);
     const comments=el('div');comments.className='news-comments';
     comments.append(el('strong',t('Комментарии')));
