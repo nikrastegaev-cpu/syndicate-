@@ -1,0 +1,35 @@
+/* Syndicate UI quality layer — restrained, theme-aware, behavior-preserving. */
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+:root[data-theme] :is(button,input,textarea,select,[role="button"]){
+  -webkit-tap-highlight-color:transparent;
+}
+:root[data-theme] :is(button,input,textarea,select,[tabindex]):focus-visible{
+  outline:2px solid var(--acc,#69b9ed)!important;
+  outline-offset:3px!important;
+}
+:root[data-theme] :is(input,textarea,select){accent-color:var(--acc,#69b9ed)}
+:root[data-theme] button:disabled,
+:root[data-theme] input:disabled,
+:root[data-theme] select:disabled,
+:root[data-theme] textarea:disabled{cursor:not-allowed!important}
+:root[data-theme] ::selection{background:color-mix(in srgb,var(--acc,#69b9ed) 36%,transparent);color:var(--text,#f4f6f9)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :root[data-theme] button:not(:disabled){transition:filter .16s ease,border-color .16s ease,box-shadow .16s ease}
+  :root[data-theme] button:not(:disabled):hover{filter:brightness(1.06)}
+  :root[data-theme] #roster .roster-person:hover{
+    background:color-mix(in srgb,var(--acc,#69b9ed) 9%,transparent);
+  }
+  :root[data-theme] #newsList article,
+  :root[data-theme] #faqList article,
+  :root[data-theme] #roster .roster-rank{
+    transition:border-color .18s ease,box-shadow .18s ease;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  :root[data-theme] button{transition:none!important}
+}
+@media(max-width:360px){
+  main{padding-left:9px;padding-right:9px}
+  #roster .roster-tools{gap:6px}
+}
