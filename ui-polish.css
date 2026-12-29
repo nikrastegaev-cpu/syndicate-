@@ -1,4 +1,4 @@
-/* Syndicate UI quality layer — restrained, theme-aware, behavior-preserving. */
+/* Syndicate UI quality layer — theme-aware visual and accessibility refinement. */
 html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 :root[data-theme] :is(button,input,textarea,select,[role="button"]){
   -webkit-tap-highlight-color:transparent;
@@ -12,16 +12,102 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 :root[data-theme] input:disabled,
 :root[data-theme] select:disabled,
 :root[data-theme] textarea:disabled{cursor:not-allowed!important}
-:root[data-theme] ::selection{background:color-mix(in srgb,var(--acc,#69b9ed) 36%,transparent);color:var(--text,#f4f6f9)}
+:root[data-theme] ::selection{
+  background:color-mix(in srgb,var(--acc,#69b9ed) 36%,transparent);
+  color:var(--text,#f4f6f9)
+}
+
+/* Home screen: turn the shortcut grid into a consistent dashboard. */
+:root[data-theme] #home .tiles{
+  gap:10px!important;
+  margin:14px 0 20px!important;
+}
+:root[data-theme] #home .tiles button{
+  display:grid!important;
+  grid-template-columns:40px minmax(0,1fr)!important;
+  align-items:center!important;
+  justify-items:start!important;
+  gap:10px!important;
+  min-height:78px!important;
+  padding:12px!important;
+  border:1px solid var(--tile-border,var(--line))!important;
+  border-radius:16px!important;
+  background:var(--tile-bg,var(--card))!important;
+  color:var(--text)!important;
+  box-shadow:0 7px 18px #0002,inset 0 1px 0 #ffffff20!important;
+  text-shadow:none!important;
+}
+:root[data-theme] #home .tiles button i{
+  display:grid!important;
+  place-items:center!important;
+  width:40px!important;
+  height:40px!important;
+  border:1px solid color-mix(in srgb,var(--acc) 24%,transparent)!important;
+  border-radius:13px!important;
+  background:color-mix(in srgb,var(--acc) 17%,transparent)!important;
+  font-size:24px!important;
+  line-height:1!important;
+}
+:root[data-theme] #home .tiles button span{
+  min-width:0!important;
+  font-size:13px!important;
+  line-height:1.24!important;
+  font-weight:800!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+}
+
+/* Profile shortcuts: one calm card language across achievements, frames and settings. */
+:root[data-theme] #profile #profileHome>.pm-row{
+  min-height:60px!important;
+  margin-top:9px!important;
+  padding:12px 14px!important;
+  border:1px solid var(--line)!important;
+  border-radius:15px!important;
+  background:var(--surface)!important;
+  color:var(--text)!important;
+  box-shadow:0 5px 14px #0002,inset 0 1px 0 #ffffff12!important;
+  text-shadow:none!important;
+}
+:root[data-theme] #profile #profileHome>.pm-row .pm-label b{
+  font-size:13.5px!important;
+  line-height:1.25!important;
+  font-weight:800!important;
+}
+:root[data-theme] #profile #profileHome>.pm-row .pm-go{
+  margin-left:auto!important;
+  color:var(--mute)!important;
+  font-size:22px!important;
+}
+
+/* Member directory: cleaner group surfaces and a more deliberate row rhythm. */
+:root[data-theme] #roster .roster-rank{
+  border:1px solid var(--line)!important;
+  border-radius:15px!important;
+  background:var(--card)!important;
+  box-shadow:0 5px 14px #0002!important;
+}
+:root[data-theme] #roster .roster-rank summary{
+  min-height:52px!important;
+  padding:13px 14px!important;
+}
+:root[data-theme] #roster .roster-list .roster-person{
+  min-height:62px!important;
+  padding:8px 8px!important;
+  border-radius:10px!important;
+}
+
+/* Interaction states are restrained and disabled when reduced motion is requested. */
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
-  :root[data-theme] button:not(:disabled){transition:filter .16s ease,border-color .16s ease,box-shadow .16s ease}
+  :root[data-theme] button:not(:disabled){
+    transition:filter .16s ease,border-color .16s ease,box-shadow .16s ease;
+  }
   :root[data-theme] button:not(:disabled):hover{filter:brightness(1.06)}
   :root[data-theme] #roster .roster-person:hover{
     background:color-mix(in srgb,var(--acc,#69b9ed) 9%,transparent);
   }
   :root[data-theme] #newsList article,
-  :root[data-theme] #faqList article,
-  :root[data-theme] #roster .roster-rank{
+  :root[data-theme] #faqList article{
     transition:border-color .18s ease,box-shadow .18s ease;
   }
 }
@@ -31,5 +117,14 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 }
 @media(max-width:360px){
   main{padding-left:9px;padding-right:9px}
+  #home .tiles{gap:8px!important}
+  #home .tiles button{
+    grid-template-columns:34px minmax(0,1fr)!important;
+    gap:8px!important;
+    min-height:74px!important;
+    padding:9px!important;
+  }
+  #home .tiles button i{width:34px!important;height:34px!important;font-size:21px!important}
+  #home .tiles button span{font-size:11.5px!important}
   #roster .roster-tools{gap:6px}
 }
