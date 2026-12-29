@@ -757,6 +757,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
             if(error)say('Не удалось удалить комментарий: '+error.message);else line.remove()}
           setTimeout(()=>{asking=false},700)};
         line.classList.add('can-del');
+        const del=el('button','Удалить');del.type='button';del.className='news-comment-del';del.onclick=e=>{e.stopPropagation();ask()};line.append(del);
         line.addEventListener('touchstart',e=>{stop();if(e.target.closest('button'))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;timer=setTimeout(ask,500)},{passive:true});
         line.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-x0)>10||Math.abs(e.touches[0].clientY-y0)>10)stop()},{passive:true});
         line.addEventListener('touchend',stop);line.addEventListener('touchcancel',stop);

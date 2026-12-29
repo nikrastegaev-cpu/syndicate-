@@ -99,3 +99,6 @@ body:has(#news:not([hidden]) #newsList:not([hidden])):has(#nf[data-allowed="1"])
 #newsFab .nx-choice-news i{background:linear-gradient(135deg,#46a6ff,#4a63e0)}
 #newsFab .nx-choice-poll i{background:linear-gradient(135deg,#b579ff,#7a3fd6)}
 @media(prefers-reduced-motion:reduce){#news#news#news .nx-typing i{animation:none}}
+
+/* видимая кнопка удаления комментария */
+#news#news#news #newsList .news-comment button.news-comment-del{display:inline-block;width:auto!important;height:auto!important;min-height:28px!important;margin:0 0 0 8px;padding:2px 8px!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#ff7b82!important;font-size:11px;font-weight:700}
