@@ -1,0 +1,78 @@
+name: Validate Syndicate
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - "safe-dev/**"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -type f -name '*.js' -not -path './.git/*' -print0 |
+            xargs -0 -r -n1 node --check
+
+      - name: Check local assets and PWA manifest
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          root = Path(".")
+          index_path = root / "index.html"
+          if not index_path.is_file():
+              raise SystemExit("ERROR: index.html not found")
+
+          html = index_path.read_text(encoding="utf-8")
+          refs = re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+)["']''', html, re.I)
+          missing = []
+
+          for ref in refs:
+              parsed = urlsplit(ref)
+              path = parsed.path
+              if not path or parsed.scheme or path.startswith("//") or path.startswith("#"):
+                  continue
+              if path.lower().endswith((".js", ".css")):
+                  target = root / path.lstrip("/")
+                  if not target.is_file():
+                      missing.append(path)
+
+          manifest_path = root / "manifest.json"
+          if not manifest_path.is_file():
+              raise SystemExit("ERROR: manifest.json not found")
+
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          for item in manifest.get("icons", []):
+              src = item.get("src")
+              if src and not (root / urlsplit(src).path.lstrip("/")).is_file():
+                  missing.append(f"manifest icon: {src}")
+
+          if missing:
+              print("Missing local assets:")
+              for item in sorted(set(missing)):
+                  print(f" - {item}")
+              raise SystemExit(1)
+
+          print("Local JS/CSS references and PWA icons are present.")
+          PY
