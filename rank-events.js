@@ -1,7 +1,7 @@
 /* Карточки смены ранга в общем чате: только оформление, данные и логика рангов не меняются. */
 (()=>{
 'use strict';
-const COLOR={1:'#9fb0c4',2:'#58d68d',3:'#4fa8ff',4:'#b57bff',5:'#ffc247'},DUR=2900,live=new Map();
+const COLOR={1:'#9fb0c4',2:'#58d68d',3:'#4fa8ff',4:'#b57bff',5:'#ffc247'},DUR=2800,live=new Map();
 let seen;try{seen=JSON.parse(localStorage.getItem('rankSeen'))||[]}catch(_){seen=[]}
 const level=s=>/глав|лидер/i.test(s)?5:+(String(s).match(/[1-5]/)||[1])[0];
 const mk=c=>{const e=document.createElement('i');e.className=c;e.setAttribute('aria-hidden','true');return e};
@@ -22,8 +22,8 @@ window.RankCard=(box,{id,promoted,face})=>{
   box.style.setProperty('--old',COLOR[level(from.textContent)]);box.style.setProperty('--new',COLOR[level(to.textContent)]);
   const ava=document.createElement('div');ava.className='rk-ava';ava.append(face);
   player.before(mk('rk-light'),ava);
-  if(promoted){const sparks=mk('rk-sparks');for(let i=0;i<14;i++){const s=document.createElement('b');
-    s.style.cssText=`--x:${(i*37)%100}%;--y:${18+(i*23)%55}%;--k:${(i%5)*90}ms`;sparks.append(s)}box.append(sparks)}
+  if(promoted){const sparks=mk('rk-sparks');for(let i=0;i<12;i++){const s=document.createElement('b'),r=34+(i%3)*11,g=i*Math.PI/6;
+    s.style.cssText=`--dx:${Math.round(Math.cos(g)*r)}px;--dy:${Math.round(Math.sin(g)*r)}px;--k:${(i%4)*60}ms`;sparks.append(s)}box.append(sparks)}
   const at=live.get(id);
   if(at){if(Date.now()-at<DUR)play(box,at)}          // перерисовка посреди анимации: продолжаем
   else if(!seen.includes(id)&&watch){box.classList.add('rk-wait');watch.observe(box)}
