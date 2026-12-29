@@ -1,7 +1,7 @@
-const CACHE='syndicate-shell-v284';
+const CACHE='syndicate-shell-v285';
 const SHELL=['./','./index.html','./manifest.json?v=148','./flag.png','./syndicate-touch-icon-20261228.png','./syndicate-icon-192-20261228.png','./syndicate-icon-512-20261228.png','./syndicate-splash.jpg?v=162','./fonts/Rubik-Variable.woff2'];
 // файлы приложения: без них новая версия не установится
-const APP=["./index.html","./vendor/supabase-2.45.4.js","./app-4.js?v=233","./app-1.css?v=167","./app-2.css?v=158","./app-3.css?v=165","./news.css?v=4","./news.js?v=3","./polls.css?v=1","./polls.js?v=1","./rank-events.css?v=9","./rank-events.js?v=4","./frame-reveal.js?v=1","./chat-tools.css?v=8","./chat-tools.js?v=3","./app-5.js?v=164","./app-6.css?v=158","./app-7.css?v=158","./frames-v6.css?v=1","./dm.css?v=2","./chat-ui.css?v=3","./ui-polish.css?v=1","./app-8.js?v=158","./flag-wave.js?v=2","./games.js?v=2"];
+const APP=["./index.html","./vendor/supabase-2.45.4.js","./app-4.js?v=233","./app-1.css?v=167","./app-2.css?v=158","./app-3.css?v=165","./news.css?v=4","./news.js?v=3","./polls.css?v=1","./polls.js?v=1","./rank-events.css?v=9","./rank-events.js?v=4","./frame-reveal.js?v=1","./chat-tools.css?v=8","./chat-tools.js?v=3","./app-5.js?v=164","./app-6.css?v=158","./app-7.css?v=158","./frames-v6.css?v=1","./dm.css?v=2","./chat-ui.css?v=3","./ui-polish.css?v=2","./app-8.js?v=158","./flag-wave.js?v=2","./games.js?v=2"];
 const OPTIONAL_HOSTS=new Set(['cdn.jsdelivr.net','unpkg.com']);
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
