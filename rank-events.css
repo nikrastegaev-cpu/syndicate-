@@ -87,3 +87,96 @@
   border-radius:50%!important;
   transform:none!important;
 }
+
+
+/* Compact in-chat rank event: preserve the rank data and render it as a slim feed row. */
+#log article.rank-announcement.rank-announcement{
+  width:100%;border-radius:14px!important;text-align:left!important;
+  box-shadow:0 3px 10px #0002,inset 0 1px #ffffff12!important;
+}
+#log article.rank-announcement.rank-announcement:before{height:1px;opacity:.65}
+#log .rank-event-content.rk{
+  display:grid!important;grid-template-columns:38px minmax(0,1fr);
+  grid-template-rows:auto auto auto;column-gap:10px;row-gap:2px;
+  align-items:center;text-align:left!important;padding:8px 10px!important;
+  min-height:0;box-sizing:border-box;--e:cubic-bezier(.2,.75,.25,1);
+}
+#log .rk .rank-event-head{
+  grid-column:2;grid-row:1;justify-content:flex-start;gap:7px;
+  margin:0!important;min-width:0;
+}
+#log .rk .rank-event-symbol{
+  width:23px;height:23px;flex:0 0 23px;border-radius:7px;
+  font-size:14px;box-shadow:none;animation:none!important;
+}
+#log .rk .rank-event-heading{
+  display:flex;flex-direction:row;align-items:center;gap:0;
+}
+#log .rk .rank-event-eyebrow{display:none!important}
+#log .rk .rank-event-title{
+  font-size:10px;line-height:1.1;letter-spacing:.09em;font-weight:900;
+}
+#log .rk .rk-ava.rk-ava{
+  grid-column:1;grid-row:1 / span 2;align-self:center;
+  width:38px!important;height:38px!important;min-width:38px!important;
+  min-height:38px!important;max-width:38px!important;max-height:38px!important;
+  flex:0 0 38px!important;padding:2px!important;margin:0!important;
+  border-radius:50%;box-shadow:0 2px 7px #0003!important;
+}
+#log .rk .rk-ava.rk-ava>img,#log .rk .rk-ava.rk-ava>i,#log .rk .rk-ava.rk-ava>span{
+  width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+  max-width:100%!important;max-height:100%!important;object-fit:cover!important;
+  font-size:16px!important;
+}
+#log .rk .rank-event-player{
+  grid-column:2;grid-row:2;margin:0!important;padding:0!important;
+  font-size:13px!important;line-height:1.2;font-weight:800;
+  text-align:left;overflow-wrap:anywhere;
+}
+#log .rk .rank-event-transition{
+  grid-column:2;grid-row:3;display:flex;align-items:center;justify-content:flex-start;
+  width:fit-content;max-width:100%;gap:5px;margin:2px 0 0;padding:0;
+  border:0;background:none;box-shadow:none;overflow-wrap:anywhere;
+}
+#log .rk .rank-event-rank{
+  display:inline-flex;min-height:0;padding:3px 7px;border-radius:7px;
+  font-size:10px!important;line-height:1.15;font-weight:750;
+  white-space:normal;text-align:center;
+}
+#log .rk .rank-event-from{opacity:.55}
+#log .rk .rank-event-arrow{font-size:13px;line-height:1;animation:none!important}
+#log .rk .rank-event-to{
+  font-size:10px!important;font-weight:900;border-width:1px;
+  box-shadow:none!important;
+}
+#log .rk>.rk-light,#log .rk>.rk-sparks{display:none!important}
+#log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){opacity:0}
+#log .rk-play :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){
+  animation:rk-compact-in .42s var(--e) calc(var(--d,0ms) - var(--t)) both;
+}
+#log .rk-play .rk-ava{--d:60ms}
+#log .rk-play .rank-event-player{--d:110ms}
+#log .rk-play .rank-event-transition{--d:170ms}
+#log .rk-play .rank-event-from{animation:rk-compact-old .35s ease calc(330ms - var(--t)) both}
+#log .rk-play .rank-event-to{animation:rk-compact-new .48s var(--e) calc(390ms - var(--t)) both}
+#log .rk-play.is-demotion .rank-event-to{animation:rk-compact-down .42s ease calc(390ms - var(--t)) both}
+#log .rank-announcement .msg-footer{
+  justify-content:flex-end;min-height:0;margin:0 10px;padding:3px 0 5px;
+  border-top:1px solid color-mix(in srgb,var(--mute) 15%,transparent);
+}
+#log .rank-announcement .msg-footer time{font-size:9px!important}
+@keyframes rk-compact-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes rk-compact-old{from{opacity:.85}to{opacity:.5}}
+@keyframes rk-compact-new{from{opacity:.25;transform:translateY(3px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes rk-compact-down{from{opacity:.25;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media(max-width:420px){
+  #log .rank-event-content.rk{grid-template-columns:34px minmax(0,1fr);column-gap:8px;padding:7px 8px!important}
+  #log .rk .rk-ava.rk-ava{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;flex-basis:34px!important}
+  #log .rk .rank-event-player{font-size:12px!important}
+  #log .rk .rank-event-rank{font-size:9px!important;padding:3px 6px}
+}
+@media(prefers-reduced-motion:reduce){
+  #log .rk-play :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition),
+  #log .rk-play .rank-event-from,#log .rk-play .rank-event-to{animation:none!important}
+  #log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){opacity:1!important}
+}
