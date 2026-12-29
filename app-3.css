@@ -340,3 +340,37 @@ html[lang="bg"] #vsList article:before{content:"ГРАФИК VS"}
 html[lang="ar"] #vsList article:before{content:"جدول VS"}
 
 
+
+
+/* CHAT LAYOUT COMPACT — isolated visual adjustments only */
+body.chat #chat>.tabs{
+  flex:0 0 auto!important;
+  min-height:0!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:6px!important;
+  margin:2px 8px 4px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body.chat #chat>.tabs button{
+  min-height:32px!important;
+  height:32px!important;
+  padding:4px 11px!important;
+  border:1px solid #ffffff35!important;
+  border-radius:10px!important;
+  background:#ffffff12!important;
+  box-shadow:none!important;
+  font-size:12px!important;
+  line-height:1!important;
+}
+body.chat #chat>.tabs button.on{
+  background:#ffffff24!important;
+  border-color:#9edcff!important;
+}
+body.chat #chat>#cf{
+  margin:4px 0 0!important;
+}
