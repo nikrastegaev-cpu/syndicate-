@@ -53,3 +53,37 @@
 #log .rk .rank-event-symbol{background:var(--chip);color:var(--ink)}
 #log .rk.is-demotion .rank-event-symbol{border-color:#a96570}
 #log .rank-announcement .dm-translate,#log .rank-announcement>button{display:none!important}
+
+/* Rank announcement avatar: keep the portrait square and prevent global image rules from stretching it. */
+#log .rk .rk-ava.rk-ava{
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  width:76px!important;
+  height:76px!important;
+  min-width:76px!important;
+  min-height:76px!important;
+  max-width:76px!important;
+  max-height:76px!important;
+  flex:0 0 76px!important;
+  aspect-ratio:1/1!important;
+  overflow:hidden!important;
+  padding:3px!important;
+  line-height:0!important;
+}
+#log .rk .rk-ava.rk-ava>img{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:100%!important;
+  max-height:100%!important;
+  flex:none!important;
+  aspect-ratio:1/1!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:50%!important;
+  transform:none!important;
+}
