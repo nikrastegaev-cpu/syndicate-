@@ -2815,9 +2815,9 @@ html:root body.chat #chat#chat#chat>.tabs button.on{
   color:#fff!important;
   border-color:var(--acc)!important;
 }
-/* Give the conversation a little more vertical room and lower the composer. */
+/* Keep the composer in the chat layout, just closer to the bottom navigation. */
 html:root body.chat main{
-  padding-bottom:60px!important;
+  padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))!important;
 }
 html:root body.chat #chat{
   display:flex!important;
@@ -2866,23 +2866,11 @@ html:root body.chat #log .msg:not(.system) article video:not(.sticker){
   max-height:150px!important;
   object-fit:contain!important;
 }
-/* Keep the message composer anchored to the visible bottom edge. */
-html:root body.chat #cf:not([hidden]){
-  position:fixed!important;
-  left:0!important;
-  right:0!important;
-  bottom:0!important;
-  z-index:80!important;
-  box-sizing:border-box!important;
-  width:100%!important;
-  min-height:54px!important;
-  margin:0!important;
-  padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important;
-  background:#2f6391!important;
-  border-top:1px solid rgba(255,255,255,.16)!important;
-}
-html:root body.chat #log{
-  padding-bottom:64px!important;
+/* Composer remains directly below the message list, inside #chat. */
+html:root body.chat #cf{
+  position:relative!important;
+  inset:auto!important;
+  z-index:auto!important;
 }
 
 </style>
