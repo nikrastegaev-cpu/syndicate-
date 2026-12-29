@@ -52,7 +52,7 @@ jobs:
               return parsed.path.lstrip("./")
 
           # Every local JS/CSS dependency referenced by the page must exist.
-          page_refs = re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+)["']''', html, re.I)
+          page_refs = re.findall(r'''(?:src|href)\s*=\s*["']([^"']+)["']''', html, re.I)
           page_assets = set()
           for ref in page_refs:
               parsed = urlsplit(ref)
@@ -64,7 +64,7 @@ jobs:
                           errors.append(f"Missing page asset: {ref}")
 
           # The service-worker precache must use the exact same versioned URLs.
-          match = re.search(r"const APP\\s*=\\s*\\[(.*?)\\];", sw, re.S)
+          match = re.search(r"const APP\s*=\s*\[(.*?)\];", sw, re.S)
           if not match:
               errors.append("Service worker APP precache list not found")
               app_assets = set()
