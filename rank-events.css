@@ -1,0 +1,55 @@
+#log .msg.rank-announcement.rank-announcement{animation:none!important}
+#log article.rank-announcement.rank-announcement{--card:linear-gradient(165deg,#1f2a3d,#111826 70%);--ink:#f5f8fc;--mute:#9caec4;--chip:#0b1220;background:var(--card);color:var(--ink);border-color:#5b6b84}
+:root[data-theme=dark] #log article.rank-announcement.rank-announcement{--card:linear-gradient(165deg,#1b1d24,#0d0e12 70%);border-color:#3b3f4c}
+:root[data-theme=light] #log article.rank-announcement.rank-announcement{--card:linear-gradient(165deg,#fff,#eef2f8 75%);--ink:#151c2b;--mute:#56657b;--chip:#fff;border-color:#c5d0df;box-shadow:0 10px 24px #1c2b4a1f}
+#log .rank-event-content.rk{padding:16px 14px 14px;--e:cubic-bezier(.16,1,.3,1)}
+#log .rk.is-demotion{background:linear-gradient(180deg,#0000002e,transparent 65%)}
+#log .rk:after{display:none}
+#log .rk>*{position:relative;z-index:1}
+#log .rk .rank-event-head{margin-bottom:12px}
+#log .rk .rank-event-eyebrow{color:var(--mute);letter-spacing:.3px;font-size:11px}
+#log .rk .rank-event-title{color:var(--ink)}
+#log .rk .rank-event-symbol{color:var(--new);border-color:var(--new);animation:none}
+#log .rk>.rk-light{position:absolute;z-index:0;left:50%;top:44px;width:300px;height:220px;margin-left:-150px;background:radial-gradient(closest-side,color-mix(in srgb,var(--new) 48%,transparent),transparent);pointer-events:none}
+#log .rk.is-demotion>.rk-light{opacity:.4}
+#log .rk .rk-ava{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 8px;padding:3px;box-sizing:border-box;border-radius:50%;background:conic-gradient(from 210deg,var(--new),#fff8,var(--new),color-mix(in srgb,var(--new) 35%,#000),var(--new));box-shadow:0 0 0 4px color-mix(in srgb,var(--new) 18%,transparent),0 8px 22px #0006}
+#log .rk .rk-ava>*{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--chip);color:var(--ink);font:900 28px/1 system-ui;font-style:normal}
+#log .rk.is-demotion .rk-ava{box-shadow:0 6px 18px #0006;filter:saturate(.65)}
+#log .rk .rank-event-player{color:var(--ink);margin-bottom:12px}
+#log .rk .rank-event-transition{background:color-mix(in srgb,var(--chip) 55%,transparent);border-color:color-mix(in srgb,var(--mute) 25%,transparent)}
+#log .rk .rank-event-rank{background:var(--chip);color:var(--ink);border-color:color-mix(in srgb,var(--old) 45%,transparent)}
+#log .rk .rank-event-from{opacity:.55}
+#log .rk .rank-event-to{font-size:18px;font-weight:950;border:2px solid var(--new);background:color-mix(in srgb,var(--new) 20%,var(--chip));box-shadow:0 0 18px color-mix(in srgb,var(--new) 45%,transparent)}
+#log .rk.is-demotion .rank-event-to{box-shadow:none;border-width:1px}
+#log .rk .rank-event-arrow{color:var(--new);animation:none}
+#log .rank-announcement .msg-footer{border-top-color:color-mix(in srgb,var(--mute) 22%,transparent)}
+#log .rk>.rk-sparks{position:absolute;inset:0;pointer-events:none;z-index:2}
+#log .rk-sparks b{position:absolute;left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--new);opacity:0}
+/* до появления на экране: элементы скрыты, но место под них уже занято */
+#log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition,.rk-light){opacity:0}
+#log .rk-play :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){animation:rk-in .8s var(--e) calc(var(--d,0ms) - var(--t)) both}
+#log .rk-play .rk-ava{--d:250ms}#log .rk-play .rank-event-player{--d:500ms}#log .rk-play .rank-event-transition{--d:750ms}
+#log .rk-play .rank-event-from{animation:rk-old .9s ease calc(1500ms - var(--t)) both}
+#log .rk-play .rank-event-to{animation:rk-new 1.1s var(--e) calc(1800ms - var(--t)) both}
+#log .rk-play.is-demotion .rank-event-to{animation:rk-down 1.3s ease calc(1900ms - var(--t)) both}
+#log .rk-play>.rk-light{animation:rk-light 2s ease calc(1700ms - var(--t)) both}
+#log .rk-play.is-demotion>.rk-light{animation-name:rk-dim}
+#log .rk-play .rk-sparks b{animation:rk-spark 1.3s ease-out calc(1850ms + var(--k) - var(--t)) both}
+@keyframes rk-in{from{opacity:0;transform:translateY(12px) scale(.94)}}
+@keyframes rk-old{from{opacity:1;filter:none}to{opacity:.55;filter:grayscale(.8)}}
+@keyframes rk-new{0%{opacity:0;transform:scale(1.35);filter:brightness(2)}60%{opacity:1;transform:scale(.97)}100%{transform:none;filter:none}}
+@keyframes rk-down{from{opacity:0;transform:translateY(-12px)}}
+@keyframes rk-light{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
+@keyframes rk-dim{from{opacity:0}to{opacity:.4}}
+@keyframes rk-spark{0%{opacity:0;transform:none}25%{opacity:1}100%{opacity:0;transform:translateY(-38px) scale(.3)}}
+@media(prefers-reduced-motion:reduce){#log .rk :is(*){animation:none!important}#log .rk-wait :is(.rank-event-head,.rk-ava,.rank-event-player,.rank-event-transition){opacity:1}#log .rk-wait .rank-event-from{opacity:.55}}
+/* понижение: строгая сталь с приглушённым красным; цвет нового ранга остаётся только на плашке */
+#log article.rank-announcement.rank-announcement:has(.is-demotion){filter:saturate(.8);box-shadow:inset 0 80px 90px -40px #0006,0 8px 20px #0003;border-color:#8a5a62}
+:root[data-theme=light] #log article.rank-announcement.rank-announcement:has(.is-demotion){--card:linear-gradient(165deg,#e4e7ee,#f4f5f8 75%);box-shadow:0 8px 20px #1c2b4a1f}
+#log .rk.is-demotion{background:none}
+#log .rk.is-demotion .rk-ava{background:linear-gradient(160deg,#c9ced8,#5d6370 55%,#8a5a62)}
+#log .rk.is-demotion>.rk-light{background:radial-gradient(closest-side,#a9485866,transparent)}
+#log .rk.is-demotion .rank-event-arrow{color:#d0737f}
+#log .rk .rank-event-symbol{background:var(--chip);color:var(--ink)}
+#log .rk.is-demotion .rank-event-symbol{border-color:#a96570}
+#log .rank-announcement .dm-translate,#log .rank-announcement>button{display:none!important}
