@@ -86,3 +86,18 @@ html:root #cf .mention-picker>button:active,
 html:root #cf .mention-picker>button:focus-visible{background:color-mix(in srgb,var(--acc,#67b7ee) 20%,transparent)!important;border-color:var(--acc,#67b7ee)!important}
 html:root #cf .mention-picker>button small{margin-left:4px;color:var(--mute,#a5b0bd)!important;font-size:11px!important;font-weight:500!important}
 html:root #cf .mention-picker>small{padding:12px;color:var(--mute,#a5b0bd)!important;font-size:12px!important}
+
+/* Компактная плашка ответа в общем чате */
+html:root #cf>button#reply:not([hidden]){
+  display:block!important;box-sizing:border-box!important;width:calc(100% - 8px)!important;
+  min-width:0!important;min-height:38px!important;max-height:44px!important;
+  margin:2px 4px 7px!important;padding:8px 42px 8px 13px!important;
+  overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;
+  border:1px solid color-mix(in srgb,var(--acc,#67b7ee) 45%,transparent)!important;
+  border-left:3px solid var(--acc,#67b7ee)!important;border-radius:13px!important;
+  background:color-mix(in srgb,var(--card,#202a37) 88%,var(--acc,#67b7ee) 12%)!important;
+  color:var(--text,#f5f7fb)!important;text-align:left!important;
+  font-size:12px!important;font-weight:650!important;line-height:1.35!important;
+  box-shadow:0 3px 10px #0002!important
+}
+html:root #cf>button#reply:not([hidden]):active{filter:brightness(1.08)}
