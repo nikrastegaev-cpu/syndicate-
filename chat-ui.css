@@ -1,0 +1,20 @@
+/* Общий и личный чат. Цвета берутся из темы: --mine, --other, --text, --mute, --acc. */
+/* переключатель разделов одной капсулой */
+#chat#chat#chat>.tabs{display:flex;gap:2px;margin:6px 10px;padding:3px;border:1px solid #ffffff12;border-radius:22px;background:#ffffff0a;box-shadow:none}
+#chat#chat#chat>.tabs button{flex:1;min-height:34px;height:34px;margin:0;padding:0 8px;border:0!important;border-radius:18px!important;background:transparent!important;box-shadow:none!important;color:var(--mute,#9aa8bd)!important;font-size:13px}
+#chat#chat#chat>.tabs button.on{background:linear-gradient(135deg,#3f7fd8,#7a52e0)!important;color:#fff!important}
+/* закреп: тонкая плашка с акцентной полосой */
+#chat#chat#chat>#pinnedNotice:not([hidden]){margin:0 10px 4px;border:0!important;border-left:3px solid var(--acc,#67b7ee)!important;border-radius:6px 14px 14px 6px!important;background:color-mix(in srgb,var(--acc,#67b7ee) 12%,#1b2330)!important;box-shadow:0 6px 16px #0004!important;font-size:12px}
+/* пузыри без «хвостиков» */
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:not(:has(.sticker,.voice-player)){padding:8px 12px!important;border:1px solid #ffffff0f!important;border-radius:20px 20px 20px 6px!important;background:var(--other)!important;box-shadow:0 3px 10px #0003!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg.me article:not(:has(.sticker,.voice-player)){border-radius:20px 20px 6px 20px!important;background:linear-gradient(140deg,color-mix(in srgb,var(--mine) 82%,#4a7fe8),color-mix(in srgb,var(--mine) 84%,#7a52e0))!important}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article:not(:has(.sticker,.voice-player))::after{display:none!important}
+/* цитата */
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article small.quote{display:block;margin:0 0 5px;padding:5px 9px!important;border:0!important;border-left:3px solid var(--acc,#67b7ee)!important;border-radius:9px!important;background:#ffffff12!important;font-size:12px;line-height:1.35}
+/* время и реакции */
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg .msg-footer{margin-top:4px;gap:8px;font-size:11px}
+/* строка ввода */
+#chat#chat#chat #cf .row{display:flex;align-items:center;gap:4px;margin:6px 8px;padding:4px;border:1px solid #ffffff14;border-radius:28px;background:#1b2330;box-shadow:0 6px 18px #0004}
+#chat#chat#chat #cf{border:0;background:transparent!important;box-shadow:none}
+#chat#chat#chat #cf .row input[name=body]{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important}
+#chat#chat#chat #cf .row>button.main{flex:0 0 42px;width:42px;height:42px;min-height:42px;margin:0;padding:0;border:0!important;border-radius:50%!important;background:linear-gradient(135deg,#3f7fd8,#7a52e0)!important;color:#fff!important}
