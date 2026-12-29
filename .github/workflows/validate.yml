@@ -45,7 +45,7 @@ jobs:
               raise SystemExit("ERROR: index.html not found")
 
           html = index_path.read_text(encoding="utf-8")
-          refs = re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+)["']''', html, re.I)
+          refs = re.findall(r'''(?:src|href)\s*=\s*["']([^"']+)["']''', html, re.I)
           missing = []
 
           for ref in refs:
