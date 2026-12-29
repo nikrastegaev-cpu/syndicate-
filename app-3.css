@@ -394,3 +394,101 @@ body.chat #chat>#cf{
   padding:4px 11px!important;
   font-size:12px!important;
 }
+
+/* ===== Unified media sizing: chat photos, previews and thumbnails ===== */
+/* Message photos keep their source proportions and never dominate the chat. */
+:is(#log,#dmLog) .msg article img:not(.sticker){
+  display:block!important;
+  width:auto!important;
+  height:auto!important;
+  max-width:min(100%,260px)!important;
+  max-height:220px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  border-radius:12px!important;
+  margin:6px 0!important;
+}
+/* Video attachments follow the same footprint without affecting player controls. */
+:is(#log,#dmLog) .msg article video:not(.sticker){
+  display:block!important;
+  width:min(100%,280px)!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:220px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  border-radius:12px!important;
+}
+/* Stickers are intentionally smaller than photos; picker sizing remains untouched. */
+:is(#log,#dmLog) .msg article .sticker{
+  display:block!important;
+  width:min(112px,42vw)!important;
+  height:min(112px,42vw)!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:112px!important;
+  max-height:112px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  margin:3px 0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+/* News photographs: preserve aspect ratio and cap tall/wide images consistently. */
+#newsList article>img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:260px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  border-radius:12px!important;
+}
+/* Fixed avatar image boxes. Frame containers keep their intentional overflow/art layers. */
+#rosterList .roster-avatar:not([class*="f-"])>img,
+#profile #pf #ava:not([class*="f-"])>img,
+.member-profile-avatar:not([class*="f-"])>img,
+.home-leader-avatar:not([class*="f-"])>img,
+#dm .dm-avatar:not([class*="f-"])>img,
+#dm>.dm-head .dm-peer-avatar:not([class*="f-"])>img,
+#dmGroupAvatar:not([class*="f-"])>img,
+.vs-avatar>img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  border-radius:inherit!important;
+}
+/* Prevent flex rows from stretching avatar slots when names are long. */
+#rosterList .roster-avatar,
+#profile #pf #ava,
+.member-profile-avatar,
+.home-leader-avatar,
+#dm .dm-avatar,
+#dm>.dm-head .dm-peer-avatar,
+#dmGroupAvatar{
+  flex-shrink:0!important;
+}
+@media(max-width:480px){
+  :is(#log,#dmLog) .msg article img:not(.sticker){
+    max-width:min(100%,230px)!important;
+    max-height:190px!important;
+  }
+  :is(#log,#dmLog) .msg article video:not(.sticker){
+    width:min(100%,240px)!important;
+    max-height:190px!important;
+  }
+  :is(#log,#dmLog) .msg article .sticker{
+    width:min(104px,38vw)!important;
+    height:min(104px,38vw)!important;
+    max-width:104px!important;
+    max-height:104px!important;
+  }
+}
