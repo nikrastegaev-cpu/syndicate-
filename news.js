@@ -59,10 +59,25 @@ function decorate(a,n,d,ctx){
     reacts.classList.toggle('nx-all',openReacts.has(key));reacts.append(add);bar.append(reacts);
   }
   if(talk){
-    const total=(n.comments||[]).length,count=button('nx-count',null,b=>toggle(openTalk,key,talk,'nx-open',b));
-    const icon=el('i','nx-bubble');icon.setAttribute('aria-hidden','true');
-    count.append(icon,el('span','nx-label',total?ctx.t('Комментарии'):ctx.t('Написать комментарий…')));
-    if(total)count.append(el('b','nx-total',total));
+    const list=n.comments||[],total=list.length,last=list[total-1];
+    const count=button('nx-count'+(total?'':' nx-empty'),null,b=>toggle(openTalk,key,talk,'nx-open',b));
+    const faces=el('span','nx-faces'),txt=el('span','nx-text');
+    faces.setAttribute('aria-hidden','true');
+    if(total){
+      /* аватарки последних трёх разных собеседников */
+      const nicks=[...new Set(list.map(c=>c.nick).reverse())].slice(0,3).reverse();
+      for(const nick of nicks){
+        const face=el('span','nx-face',[...String(nick||'?')][0].toUpperCase()),p=(d.people||[]).find(p=>p.nick===nick);
+        if(p&&p.avatar){face.textContent='';face.append(ctx.photo(p.avatar))}
+        faces.append(face);
+      }
+      txt.append(el('b',null,last.nick),el('span','nx-last',last.body));
+    }else{
+      const dots=el('span','nx-typing');dots.append(el('i'),el('i'),el('i'));faces.append(dots);
+      txt.append(el('b',null,ctx.t('Комментарии')),el('span','nx-last',ctx.t('Написать комментарий…')));
+    }
+    count.append(faces,txt);
+    if(total){const badge=el('span','nx-total',total);badge.setAttribute('aria-label',ctx.t('Комментарии')+': '+total);count.append(badge)}
     count.append(el('span','nx-chev'));
     count.setAttribute('aria-expanded',openTalk.has(key));
     talk.classList.toggle('nx-open',openTalk.has(key));bar.append(count);
@@ -86,9 +101,15 @@ function fab(){
   const main=button('nx-plus','＋',()=>{list.hidden=!list.hidden;wrap.classList.toggle('open',!list.hidden)});
   main.setAttribute('aria-label','Добавить запись');
   const pick=(form,opener,isOpen)=>{list.hidden=true;wrap.classList.remove('open');if(!isOpen())$(opener)?.click();$(form)?.scrollIntoView({behavior:'smooth',block:'center'})};
+  const choice=(kind,label,paths,fn)=>{
+    const b=button('nx-choice nx-choice-'+kind,null,fn),ic=el('i');
+    ic.setAttribute('aria-hidden','true');
+    ic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+paths+'</svg>';
+    b.append(el('span',null,label),ic);return b;
+  };
   list.append(
-    button(null,'📝 Новость',()=>pick('#nf','#nfToggle',()=>$('#nf').classList.contains('open'))),
-    button(null,'📊 Опрос',()=>pick('#pollComposer','#pollComposer .poll-new',()=>!$('#pollComposer .poll-form')?.hidden)));
+    choice('news','Новость','<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/>',()=>pick('#nf','#nfToggle',()=>$('#nf').classList.contains('open'))),
+    choice('poll','Опрос','<path d="M5 20v-7M12 20V4M19 20v-11" stroke-width="3.5"/>',()=>pick('#pollComposer','#pollComposer .poll-new',()=>!$('#pollComposer .poll-form')?.hidden)));
   wrap.append(list,main);document.body.append(wrap);
 }
 fab();
