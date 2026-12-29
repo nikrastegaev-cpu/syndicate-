@@ -649,9 +649,9 @@ function render(d){
   ];
   if(isFrameTestOwner)frameCatalog.push(['test','Божественная','Только для владельца','👑']);
   if(got.includes('tester')||isFrameTestOwner)frameCatalog.push(['tester','Лучшему тестировщику','Лучшему тестировщику','🐞']);
-  if(earnedFrames!==null){const fresh=got.filter(id=>!earnedFrames.includes(id));if(fresh.length){const meta=frameCatalog.find(x=>x[0]===fresh[0]);if(meta){showFrameUnlockToast(meta[1],meta[2],meta[3],fresh.length-1);beep(660,880,1100,1320)}}}earnedFrames=[...got];
+  if(window.FrameReveal)FrameReveal.sync(String(d.game_id||d.nick||''),got,frameCatalog,{use:id=>api('frame',{frame:id}),t});else if(earnedFrames!==null){const fresh=got.filter(id=>!earnedFrames.includes(id));if(fresh.length){const meta=frameCatalog.find(x=>x[0]===fresh[0]);if(meta){showFrameUnlockToast(meta[1],meta[2],meta[3],fresh.length-1);beep(660,880,1100,1320)}}}earnedFrames=[...got];
   const frameTestControls=[];
-  if(isFrameTestOwner){const testButton=el('button','🧪 Проверить уведомление об открытии рамки');testButton.type='button';testButton.className='frames-open';testButton.style.marginBottom='10px';testButton.onclick=()=>{showFrameUnlockToast('Легенда союза','Тестовый запуск. Рамка не выдаётся, прогресс не меняется.','🏅');beep(660,880,1100,1320)};frameTestControls.push(testButton)}
+  if(isFrameTestOwner){for(const[id,label]of[['spark','обычной'],['storm','редкой'],['legend','легендарной']]){const m=frameCatalog.find(x=>x[0]===id),testButton=el('button','🧪 Показать открытие '+label+' рамки');testButton.type='button';testButton.className='frames-open';testButton.style.marginBottom='10px';testButton.onclick=()=>window.FrameReveal?.preview(id,m[1],'Тестовый запуск. Прогресс и рамка не меняются.');frameTestControls.push(testButton)}}
   const frameItems=frameCatalog.map(([id,name,goal,icon])=>{
     const open=isFrameTestOwner||got.includes(id),selected=frames[d.nick]===id,item=el('div');item.className='frame-item '+(open?'unlocked':'locked');
     const b=el('button',open?'':'🔒');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:' locked-frame')+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
