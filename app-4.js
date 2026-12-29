@@ -1055,10 +1055,14 @@ const isStorageAttachment=value=>{try{const u=new URL(value);return (u.origin===
 const rich=text=>{
   const names=[...new Set([...(data0?.people||[]).map(x=>x.nick),data0?.nick].filter(x=>typeof x==='string'&&x.trim()))].sort((a,b)=>b.length-a.length);
   const escapeRe=s=>Array.from(s).map(c=>'\\^$.*+?()[]{}|'.includes(c)?'\\'+c:c).join('');
-  const mention=names.length?'@(?:'+names.map(escapeRe).join('|')+'|[\p{L}\p{N}_-]+)(?=$|[\s,!?;:.)])':'@[\p{L}\p{N}_-]+';
+  const mention=names.length?'@(?:'+names.map(escapeRe).join('|')+'|[\\p{L}\\p{N}_-]+)(?![\\p{L}\\p{N}_])':'@[\\p{L}\\p{N}_-]+';
   return String(text).split(new RegExp('(https?:\\/\\/[^\\s]+|'+mention+')','giu')).map((p,n)=>{
     if(!(n%2))return p;
-    if(p[0]==='@')return el('u',p);
+    if(p[0]==='@'){
+      const tag=el('span',p),nick=names.find(x=>x.toLocaleLowerCase()===p.slice(1).toLocaleLowerCase());tag.className='mention';
+      if(nick){tag.setAttribute('role','link');tag.tabIndex=0;tag.onclick=e=>{e.preventDefault();e.stopPropagation();openMemberProfile(nick)}}
+      return tag;
+    }
     if(isStorageAttachment(p))return attachment(p);
     const a=el('a',p);a.href=p;a.target='_blank';a.rel='noopener noreferrer';return a;
   });
