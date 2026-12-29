@@ -374,3 +374,23 @@ body.chat #chat>.tabs button.on{
 body.chat #chat>#cf{
   margin:4px 0 0!important;
 }
+
+
+/* Final specificity pass for the compact chat navigation */
+#chat#chat#chat>.tabs{
+  min-height:0!important;
+  margin:2px 8px 4px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#chat#chat#chat>.tabs button{
+  flex:0 0 auto!important;
+  min-width:0!important;
+  min-height:32px!important;
+  height:32px!important;
+  padding:4px 11px!important;
+  font-size:12px!important;
+}
