@@ -30,7 +30,7 @@ jobs:
           find . -type f -name '*.js' -not -path './.git/*' -print0 |
             xargs -0 -r -n1 node --check
 
-      - name: Check local assets and PWA manifest
+      - name: Check local assets, PWA and service worker
         shell: bash
         run: |
           python3 - <<'PY'
@@ -40,39 +40,63 @@ jobs:
           from urllib.parse import urlsplit
 
           root = Path(".")
-          index_path = root / "index.html"
-          if not index_path.is_file():
-              raise SystemExit("ERROR: index.html not found")
+          html = (root / "index.html").read_text(encoding="utf-8")
+          sw = (root / "sw.js").read_text(encoding="utf-8")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          errors = []
 
-          html = index_path.read_text(encoding="utf-8")
-          refs = re.findall(r'''(?:src|href)\s*=\s*["']([^"']+)["']''', html, re.I)
-          missing = []
-
-          for ref in refs:
+          def local_path(ref):
               parsed = urlsplit(ref)
-              path = parsed.path
-              if not path or parsed.scheme or path.startswith("//") or path.startswith("#"):
-                  continue
-              if path.lower().endswith((".js", ".css")):
-                  target = root / path.lstrip("/")
-                  if not target.is_file():
-                      missing.append(path)
+              if not parsed.path or parsed.scheme or ref.startswith("//") or ref.startswith("#") or parsed.path.startswith("/"):
+                  return None
+              return parsed.path.lstrip("./")
 
-          manifest_path = root / "manifest.json"
-          if not manifest_path.is_file():
-              raise SystemExit("ERROR: manifest.json not found")
+          # Every local JS/CSS dependency referenced by the page must exist.
+          page_refs = re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+)["']''', html, re.I)
+          page_assets = set()
+          for ref in page_refs:
+              parsed = urlsplit(ref)
+              if parsed.path.lower().endswith((".js", ".css")):
+                  path = local_path(ref)
+                  if path:
+                      page_assets.add(path + (("?" + parsed.query) if parsed.query else ""))
+                      if not (root / path).is_file():
+                          errors.append(f"Missing page asset: {ref}")
 
-          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          # The service-worker precache must use the exact same versioned URLs.
+          match = re.search(r"const APP\\s*=\\s*\\[(.*?)\\];", sw, re.S)
+          if not match:
+              errors.append("Service worker APP precache list not found")
+              app_assets = set()
+          else:
+              app_assets = set(re.findall(r'''["']([^"']+)["']''', match.group(1)))
+              app_assets = {x[2:] if x.startswith("./") else x for x in app_assets}
+          missing_precache = sorted(page_assets - app_assets)
+          if missing_precache:
+              errors.append("Page assets missing from service-worker precache: " + ", ".join(missing_precache))
+
+          # Every local precache entry must resolve to a file.
+          for ref in app_assets:
+              path = local_path(ref)
+              if path and not (root / path).is_file():
+                  errors.append(f"Missing service-worker asset: {ref}")
+
+          # Validate manifest icon paths and relative PWA entry points.
           for item in manifest.get("icons", []):
               src = item.get("src")
-              if src and not (root / urlsplit(src).path.lstrip("/")).is_file():
-                  missing.append(f"manifest icon: {src}")
+              path = local_path(src) if src else None
+              if path and not (root / path).is_file():
+                  errors.append(f"Missing manifest icon: {src}")
+          for key in ("start_url", "scope"):
+              value = manifest.get(key, "")
+              if not value or urlsplit(value).scheme or value.startswith("/"):
+                  errors.append(f"Manifest {key} must be a non-empty relative path")
 
-          if missing:
-              print("Missing local assets:")
-              for item in sorted(set(missing)):
-                  print(f" - {item}")
+          if errors:
+              print("Validation errors:")
+              for error in errors:
+                  print(" - " + error)
               raise SystemExit(1)
 
-          print("Local JS/CSS references and PWA icons are present.")
+          print(f"Validated {len(page_assets)} page assets, service-worker precache parity and {len(manifest.get('icons', []))} PWA icons.")
           PY
