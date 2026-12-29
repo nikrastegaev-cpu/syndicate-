@@ -6,7 +6,7 @@ on:
       - main
   push:
     branches:
-      - "safe-dev/**"
+      - "safe-dev*"
 
 permissions:
   contents: read
