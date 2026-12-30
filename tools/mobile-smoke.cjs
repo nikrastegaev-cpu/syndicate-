@@ -1,0 +1,61 @@
+/* Run with Playwright installed. Uses only synthetic data and a loopback server. */
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const http=require('node:http');
+const os=require('node:os');
+const path=require('node:path');
+const {chromium,webkit}=require('playwright');
+(async()=>{
+ const dest=fs.mkdtempSync(path.join(os.tmpdir(),'syndicate-mobile-'));
+ const {buildFixture}=await import('./mobile-fixture.mjs');
+ let server,browser;
+ try{
+  buildFixture(dest);
+  const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2'};
+  server=http.createServer((request,response)=>{
+   const pathname=new URL(request.url,'http://localhost').pathname;
+   const file=path.resolve(dest,'.'+pathname);
+   if(!file.startsWith(dest+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){response.writeHead(404).end();return}
+   response.setHeader('content-type',types[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(response);
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const origin='http://127.0.0.1:'+server.address().port;
+  const engine=process.env.MOBILE_ENGINE==='webkit'?webkit:chromium;
+  browser=await engine.launch({headless:true,...(process.env.CHROMIUM_PATH&&engine===chromium?{executablePath:process.env.CHROMIUM_PATH}:{})});
+  for(const [width,height] of [[320,568],[390,844],[430,932]]){
+   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+   await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+   const page=await context.newPage(),errors=[];
+   page.on('pageerror',err=>errors.push(err.message));
+   const b=name=>page.getByRole('button',{name,exact:typeof name==='string'});
+   await page.goto(origin+'/fixture.html?page=chat');
+   const message=page.getByText('Всем привет!',{exact:true});
+   await message.click({button:'right'});
+   await b('В закладки').click();await b(/Чат · Поиск/).click();
+   await page.getByRole('searchbox').fill('@ghost');
+   assert.equal(await page.locator('.ct-count').textContent(),'1 из 2');
+   await b('Закладки').click();await b('Ghost Всем привет!').click();
+   assert.equal(await page.locator('#log .msg.saved-jump').count(),1);
+   await page.goto(origin+'/fixture.html?page=chat&user=67891');await b(/Чат · Поиск/).click();await b('Закладки').click();
+   assert.equal(await page.locator('.saved-item').count(),0);
+   await page.goto(origin+'/fixture.html?page=chat');await b(/Чат · Поиск/).click();await b('Закладки').click();
+   assert(await b('Ghost Всем привет!').isVisible());
+   await b('Удалить закладку 1').click();assert.equal(await page.locator('.saved-item').count(),0);
+   await b('Закрыть закладки').click();await b('Закрыть поиск').click();
+   assert(await page.locator('#cf [name=body]').isVisible());
+   await page.goto(origin+'/fixture.html?page=home');
+   await b(/Центр союза/).click();await b('Магазин').click();await b(/Моя коллекция/).click();
+   assert.equal(await page.locator('.out-poster').count(),1);
+   await b('Посмотреть · Сияние').click();await b('Назад в магазин').click();
+   await b('Все предметы').click();assert.equal(await page.locator('.out-poster').count(),3);
+   await b('Закрыть').click();
+   assert(await page.locator('#home .tiles [data-tile=dm]').isVisible());
+   await page.goto(origin+'/fixture.html?page=profile');
+   assert.equal(await page.locator('#profile .profile-line-icon svg').count(),3);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   assert.deepEqual(errors,[]);
+   console.log(engine.name()+' '+width+'×'+height+' passed');
+   await context.close();
+  }
+ }finally{if(browser)await browser.close();if(server)await new Promise(r=>server.close(r));fs.rmSync(dest,{recursive:true,force:true})}
+})().catch(err=>{console.error(err);process.exitCode=1});

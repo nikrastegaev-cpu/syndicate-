@@ -102,3 +102,6 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 .out-poster .out-glyph{z-index:2}
 @media(prefers-reduced-motion:no-preference){.out-view[open],.out-content>.out-card{animation:outShow .16s ease-out}@keyframes outShow{from{opacity:.55;transform:translateY(4px)}}}
 @media(max-height:750px) and (orientation:portrait){:host button.out-entry{min-height:58px;padding:7px 10px}.out-entry b{font-size:16px}.out-entry small{font-size:12px}}
+.out-shop-filter{display:flex;gap:6px;flex:none;margin:0 0 4px;position:sticky;top:0;z-index:3;padding:6px 0;background:#101b2a}
+:host .out-shop-filter button{flex:1;min-width:0;font-size:13px;min-height:42px}
+:host .out-shop-filter .out-active{background:#1b3a5b;border-color:#659cca;color:#e5f4ff}

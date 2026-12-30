@@ -159,3 +159,20 @@ test('search separates rank and badges from author and ignores encoded media',()
   assert(match(row,'еж',true));assert(!match(row,'р5',true));assert(match(row,'вперед',false));
   assert(!match({querySelector:()=>({textContent:'data:image/jpeg;base64,abc'})},'abc',false));
 });
+test('polling joins concurrent requests and runs one queued realtime refresh',async()=>{
+  let calls=0,release,errors=[];
+  const nav={onLine:true},doc={hidden:false};
+  const poller=runInNewContext(part('function poller(fn)','const pollDm=')+'poller',{navigator:nav,document:doc,showNetworkError:e=>errors.push(e)});
+  const poll=poller(()=>{calls++;return new Promise(done=>release=done)});
+  const first=poll();await Promise.resolve();assert.equal(calls,1);
+  assert.equal(poll(),first);assert.equal(poll(true),first);assert.equal(poll(true),first);
+  release();await first;await Promise.resolve();assert.equal(calls,2);release();await new Promise(r=>setImmediate(r));
+  nav.onLine=false;assert.equal(poll(true),undefined);assert.equal(calls,2);assert.equal(errors.length,0);
+});
+test('bookmarks store only valid unique message IDs with a bounded list',()=>{
+  const text=readFileSync('bookmarks.js','utf8');
+  const fn=runInNewContext(text.slice(text.indexOf('const validId='),text.indexOf('const account='))+'normalizeIds');
+  assert.equal(JSON.stringify(fn(['5','5',6,null,'<img>','abc'])),'["5","6"]');
+  assert.equal(fn(Array.from({length:400},(_,i)=>String(i))).length,200);
+  assert.equal(fn({bad:true}).length,0);
+});

@@ -201,7 +201,12 @@
     const input=searchInput(general?'Текст или @ник':'Поиск в переписке…','Поиск по переписке');field.append(input);
     const count=el('span');count.className='ct-count';count.setAttribute('aria-live','polite');field.append(count);
     const up=button('ct-round','Предыдущее совпадение',icon('up')),down=button('ct-round','Следующее совпадение',icon('down')),x=button('ct-round','Закрыть поиск',icon('close'));
-    bar.append(field,up,down,x);head.after(bar);
+    bar.append(field,up,down);
+    if(general&&window.SyndicateSaved?.available()){
+      const saved=button('ct-round ct-saved','Закладки');
+      saved.append(window.SyndicateIcon('Bookmark',19));saved.onclick=()=>window.SyndicateSaved.open();bar.append(saved);
+    }
+    bar.append(x);head.after(bar);
     let hits=[],at=-1,current=null;
     const marks=()=>{
       window.CSS?.highlights?.delete('ct-hit');
@@ -211,7 +216,7 @@
       if(!q||(general&&q.startsWith('@')&&q.length>1)||!window.Highlight||!window.CSS?.highlights)return;
       const ranges=[];
       for(const r of hits){
-        const walker=document.createTreeWalker(textOf(r),NodeFilter.SHOW_TEXT);
+        const text=textOf(r);if(!text)continue;const walker=document.createTreeWalker(text,NodeFilter.SHOW_TEXT);
         for(let node;(node=walker.nextNode());){
           const value=fold(node.data);if(value.length!==node.data.length)continue;
           for(let i=value.indexOf(q);i>=0;i=value.indexOf(q,i+q.length)){const range=new Range();range.setStart(node,i);range.setEnd(node,i+q.length);ranges.push(range)}

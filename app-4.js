@@ -50,7 +50,7 @@ async function sendVia(via,target,init,limit){
   if(outer){if(outer.aborted)stop();else outer.addEventListener('abort',stop,{once:true})}
   const timeout=setTimeout(stop,limit);
   try{return await nativeFetch(url,{...init,signal:controller.signal})}
-  finally{clearTimeout(timeout)}
+  finally{clearTimeout(timeout);outer?.removeEventListener('abort',stop)}
 }
 async function syndicateFetch(input,init){
   let target;
@@ -865,6 +865,12 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     card.append(copy);
     const forward=el('button','↗  Переслать сообщение');forward.type='button';forward.className='chat-message-menu-action';
     forward.onclick=()=>{close();openForwardSheet(m.img?{photo:m.img,caption:body==='📷'?'':body}:(m.body||body),m.nick)};card.append(forward);
+    if(window.SyndicateSaved?.available()&&m.id!=null){
+      const saved=window.SyndicateSaved.has(m.id),mark=el('button');mark.type='button';mark.className='chat-message-menu-action saved-menu-action';
+      mark.append(saved?'Убрать из закладок':'В закладки');
+      mark.onclick=()=>{if(window.SyndicateSaved.toggle(m.id))close()};
+      card.append(mark);
+    }
     if(admin){
       const pin=el('button',(m.pinned?'📌  Открепить сообщение':'📌  Закрепить сообщение'));pin.type='button';pin.className='chat-message-menu-action';
       pin.onclick=async()=>{pin.disabled=true;close();try{await api('pin',{id:Number(m.id)});say(m.pinned?'Сообщение откреплено':'Сообщение закреплено')}catch(err){say('Не удалось изменить закрепление: '+(err?.message||err))}};
@@ -887,6 +893,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     }
     card.append(cancel);overlay.append(card);
     compactMenu(card,overlay,()=>{const replyText=m.img&&body==='📷'?'📷':body;setReply({nick:m.nick,text:replyText});const input=$('#cf [name=body]');if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length)}});
+    const mark=card.querySelector('.saved-menu-action');if(mark&&window.SyndicateIcon)mark.prepend(window.SyndicateIcon(window.SyndicateSaved.has(m.id)?'BookmarkCheck':'Bookmark',19));
     overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
     document.addEventListener('keydown',function onKey(e){if(e.key==='Escape'){close();document.removeEventListener('keydown',onKey)}},{once:true});
     document.body.append(overlay);
@@ -2869,17 +2876,33 @@ if(!group&&title!=='VS'){
 const dmList=()=>{dmContactsOpen=false;dmWith=null;dmSeen='';listSeen='';setPageTitle('Личные');const p=panel('Личные сообщения'),box=el('div');box.id='dmLog';p.append(box);if(dmListCache){listSeen=JSON.stringify([dmListCache.groups||[],dmListCache.conversations||[]]);showDmList(box,dmListCache)}else box.append(el('small','Загружаем переписки…'));dmPoll().catch(showNetworkError)};
 $('#dmTab').onclick=dmList;
 const showNetworkError=e=>{const message=e?.message||'сервер не отвечает';const target=$('#dmStatus');if(target)target.textContent='Нет связи с сервером. Проверьте мобильную сеть или DNS. ('+message+')';else say('Нет связи с сервером. Проверьте сеть или DNS. ('+message+')')};
-const poller=fn=>{let busy=0,last=0;return()=>{const now=Date.now();if((busy&&now-busy<20000)||(document.hidden&&now-last<30000))return;busy=last=now;return fn().catch(showNetworkError).finally(()=>{if(busy===now)busy=0})}};
+function poller(fn){
+  let pending=null,last=0,again=false;
+  const run=(force=false)=>{
+    if(navigator.onLine===false)return;
+    const now=Date.now();
+    if(document.hidden&&now-last<30000)return;
+    if(pending){if(force)again=true;return pending}
+    last=now;
+    pending=Promise.resolve().then(fn).catch(showNetworkError).finally(()=>{
+      pending=null;
+      if(again){again=false;run()}
+    });
+    return pending;
+  };
+  return run;
+}
 const pollDm=poller(()=>{lastDmLoad=Date.now();return dmPoll()});
+const refreshApp=poller(()=>{lastAppLoad=Date.now();return api()});
 /* Realtime: база шлёт пустой сигнал «есть новое», и мы сразу забираем данные.
    Пока канал подписан, опрос редкий (раз в 45 с). Нет канала (резервный сервер, плохая сеть), опрос снова каждые 5 с. */
 const SLOW_POLL=45000,live={sync:false,dm:false};
 let lastAppLoad=Date.now(),lastDmLoad=Date.now();
 const nudge=fn=>{let timer=0,busy=false,again=false,done=0;
   const run=async()=>{timer=0;busy=true;try{await fn()}catch(e){showNetworkError(e)}busy=false;done=Date.now();if(again){again=false;go()}};
-  const go=()=>{if(document.hidden)return;if(busy){again=true;return}if(!timer)timer=setTimeout(run,Math.max(0,done+2500-Date.now())+200+Math.random()*800)};
+  const go=()=>{if(document.hidden||navigator.onLine===false)return;if(busy){again=true;return}if(!timer)timer=setTimeout(run,Math.max(0,done+2500-Date.now())+200+Math.random()*800)};
   return go};
-const pingApp=nudge(()=>{lastAppLoad=Date.now();return api()}),pingDm=nudge(()=>{lastDmLoad=Date.now();return dmPoll()});
+const pingApp=nudge(()=>refreshApp(true)),pingDm=nudge(()=>pollDm(true));
 const listen=(topic,key,go)=>db.channel(topic).on('broadcast',{event:'ping'},go).subscribe(state=>{live[key]=state==='SUBSCRIBED';if(live[key])go()});
 listen('sync','sync',pingApp);
 crypto.subtle?.digest('SHA-256',new TextEncoder().encode(code)).then(hash=>listen('u:'+[...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join(''),'dm',pingDm));
@@ -2887,7 +2910,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollDm()})
 /* при открытом диалоге опрос частый: от него зависят отметки «прочитано» и то, слать ли пуш */
 setInterval(()=>{if(!live.dm||$('#dm')||Date.now()-lastDmLoad>=SLOW_POLL)pollDm()},5000);pollDm();
 window.addEventListener('offline',()=>say('Нет подключения к интернету.'));
-window.addEventListener('online',()=>{say('Связь восстановлена. Подключаемся…');api().catch(showNetworkError);pollDm()});
+window.addEventListener('online',()=>{say('Связь восстановлена. Подключаемся…');refreshApp(true);pollDm(true)});
 // музыка и видео
 $('#clip').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;say('Загрузка…');
   try{const fileUrl=await upload(file);await api('chat',{body:fileUrl});say('');$('#log').scrollTop=1e9}
@@ -3060,7 +3083,7 @@ $('#vsPublishNow').onclick=async()=>{
   finally{button.disabled=false}
 };
 form('#nf','news');$('#newsCancelEdit').onclick=()=>{const f=$('#nf');f.reset();delete f.dataset.editId;f.querySelector('.main').textContent='Опубликовать';$('#newsCancelEdit').hidden=true;say('Редактирование отменено.')};form('#if','invite');
-const refreshApp=poller(()=>{lastAppLoad=Date.now();return api()});
+
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshApp()});
 try{const c=JSON.parse(localStorage.getItem('homeCache'));if(c&&c.c===code){render(c.d);window.dispatchEvent(new Event('syndicate:app-ready'))}}catch(e){console.warn('cache',e)}
   refreshApp();timer=setInterval(()=>{if(!live.sync||Date.now()-lastAppLoad>=SLOW_POLL)refreshApp()},5000);

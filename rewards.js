@@ -141,9 +141,19 @@ function applyLight(value){
 let light=78;
 try{light=Number(localStorage.getItem('syndicate:wallLight')??78)}catch{}
 light=applyLight(Number.isFinite(light)?light:78);
+let shopFilter='all';
 function shop(){
  const s=state;
+ const filters=elem('div','out-shop-filter');
+ for(const [id,title] of [['all','Все предметы'],['owned','Моя коллекция · '+s.owned.length]]){
+  const b=btn(title,()=>{shopFilter=id;confirmItem='';render(true)},shopFilter===id?'out-active':'');
+  b.setAttribute('aria-pressed',String(shopFilter===id));filters.append(b);
+ }
+ body.append(filters);
+ if(shopFilter==='owned'&&!s.owned.length){const empty=card('Коллекция пока пуста','Зарабатывай Искры в событиях и разведке, затем выбирай оформление в магазине.');empty.append(btn('Все предметы',()=>{shopFilter='all';render(true)},'out-primary'));return}
+
  for(const kind of ['skin','badge']){
+  if(shopFilter==='owned'&&!Object.keys(items).some(id=>items[id][1]===kind&&s.owned.includes(id)))continue;
   const box=card(kind==='skin'?'Фоны общего чата':'Знаки рядом с ником',kind==='skin'?'Нажми на фон для просмотра. Он будет виден только тебе.':'Знак видят все участники общего чата.');
   const grid=elem('div',kind==='skin'?'out-posters':'out-badges');box.append(grid);
   if(kind==='skin'){
@@ -155,7 +165,7 @@ function shop(){
    label.append('Яркость',slider,value);box.append(label);
   }
   for(const [id,[title,type]] of Object.entries(items)){
-   if(type!==kind)continue;
+   if(type!==kind||(shopFilter==='owned'&&!s.owned.includes(id)))continue;
    const bought=s.owned.includes(id),active=s[kind]===id,price=s.prices[id],short=!bought&&s.balance<price;
    const line=elem('div','out-item'),info=elem('div','out-stack');
    info.append(elem('b','',title));
@@ -168,7 +178,7 @@ function shop(){
    if(kind==='skin'){
     const tile=btn('',()=>viewWall(id),'out-poster');
     tile.setAttribute('aria-label','Посмотреть · '+title);
-    const img=elem('img');img.alt='';img.src='art/'+id+'-small.webp?v=1';img.decoding='async';
+    const img=elem('img');img.alt='';img.src='art/'+id+'-small.webp?v=1';img.decoding='async';img.loading='lazy';
     tile.append(img,glyph(active?'check':'expand',18));
     line.append(tile,info,act);
    }else{
@@ -217,7 +227,7 @@ function render(reset=false){
 }
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 preview();
-const refresh=()=>{if(!document.hidden&&Date.now()-last>120000&&(modal.open||!home.hidden||document.body.classList.contains('chat')))request()};
+const refresh=()=>{if(navigator.onLine!==false&&!document.hidden&&Date.now()-last>120000&&(modal.open||!home.hidden||document.body.classList.contains('chat')))request()};
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('syndicate:app-ready',refresh);
 const pagesObserver=new MutationObserver(refresh);
