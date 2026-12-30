@@ -2884,4 +2884,29 @@ html:root body.kb.chat main{
 </style>
 <link rel="stylesheet" href="chat-v2.css?v=3"><script charset="utf-8" src="chat-v2.js?v=2" defer></script>
 
+
+<style id="syndicate-compact-message-bubbles-v1">
+/* Compact text bubbles in both public and direct chats; keep long messages responsive. */
+html:root body.chat :is(#log,#dmLog) .msg:not(.system)>.col{
+  flex:0 1 auto!important;
+  width:fit-content!important;
+  max-width:calc(100% - 52px)!important;
+  min-width:0!important;
+  align-items:flex-start!important;
+}
+html:root body.chat :is(#log,#dmLog) .msg:not(.system)>article,
+html:root body.chat :is(#log,#dmLog) .msg:not(.system)>.col>article{
+  display:table!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+html:root body.chat :is(#log,#dmLog) .msg:not(.system)>.col>.who{
+  max-width:100%!important;
+}
+html:root body.chat :is(#log,#dmLog) .msg:not(.system) article :is(p,.text,.msg-text){
+  max-width:100%!important;overflow-wrap:anywhere!important;
+}
+</style>
 </body></html>
