@@ -1,0 +1,20 @@
+{
+  "name": "syndicate-integration-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "dompurify": "^3.2.0",
+    "dexie": "^4.0.0",
+    "lucide-static": "^0.468.0",
+    "motion": "^12.0.0",
+    "lottie-web": "^5.12.2",
+    "workbox-window": "^7.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "workbox-build": "^7.3.0"
+  }
+}
