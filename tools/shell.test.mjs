@@ -131,3 +131,21 @@ test('flag pauses when offscreen, hidden or reduced motion is enabled',()=>{
   motion.matches=true;motion.change();assert.equal(frames.size,0);
   motion.matches=false;motion.change();loss();show(true);assert.equal(frames.size,0);
 });
+test('portrait backgrounds are cached on demand and previews keep their aspect ratio',async()=>{
+  const w=worker();
+  let work;
+  w.events.install({waitUntil:p=>work=p});await work;
+  assert(!w.installed.some(r=>r.url.includes('/art/')));
+  w.cache.match=async()=>new Response('hit');
+  for(const id of ['northern','sunset','aurora']){
+    for(const suffix of ['','-small']){
+      const path='art/'+id+suffix+'.webp';
+      const img=readFileSync(path);
+      assert.equal(img.toString('ascii',12,16),'VP8 ');
+      const width=img.readUInt16LE(26),height=img.readUInt16LE(28);
+      assert(Math.abs(width/height-9/16)<0.002);
+      assert(suffix?width<=360:width>=900 && height>=1600);
+      assert.equal(await (await w.get(path+'?v=1')).text(),'hit');
+    }
+  }
+});

@@ -1,11 +1,11 @@
-// shell-digest: d79aec7ddbd18b1f
-const CACHE='syndicate-shell-v297';
+// shell-digest: 3d29d788e2581dbf
+const CACHE='syndicate-shell-v302';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
   "./theme-components.css?v=1",
   "./vendor/supabase-2.45.4.js",
-  "./app-4.js?v=240",
+  "./app-4.js?v=241",
   "./app-1.css?v=167",
   "./app-2.css?v=158",
   "./app-3.css?v=165",
@@ -16,23 +16,23 @@ const APP=[
   "./rank-events.css?v=9",
   "./rank-events.js?v=4",
   "./frame-reveal.js?v=1",
-  "./chat-tools.css?v=8",
-  "./chat-tools.js?v=3",
+  "./chat-tools.css?v=9",
+  "./chat-tools.js?v=4",
   "./app-5.js?v=165",
   "./app-6.css?v=158",
   "./app-7.css?v=158",
   "./frames-v6.css?v=1",
   "./dm.css?v=2",
   "./chat-ui.css?v=3",
-  "./app-8.js?v=159",
+  "./app-8.js?v=160",
   "./flag-wave.js?v=3",
   "./games.js?v=2",
   "./chat-v2.css?v=5",
   "./chat-v2.js?v=6",
   "./faq.css?v=2",
   "./faq.js?v=1",
-  "./rewards.css?v=1",
-  "./rewards.js?v=1"
+  "./rewards.css?v=2",
+  "./rewards.js?v=2"
 ];
 const OPTIONAL=[
   "./outpost.webp?v=1",
@@ -47,7 +47,8 @@ const OPTIONAL=[
 ];
 const absolute=path=>new URL(path,self.registration.scope).href;
 const home=absolute('./index.html');
-const files=new Set([...APP.filter(path=>path!=='./index.html'),...OPTIONAL].map(absolute));
+const WALLPAPERS=['northern','sunset','aurora'].flatMap(key=>['','-small'].map(size=>'./art/'+key+size+'.webp?v=1'));
+const files=new Set([...APP.filter(path=>path!=='./index.html'),...OPTIONAL,...WALLPAPERS].map(absolute));
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);

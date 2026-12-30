@@ -13,7 +13,7 @@ function show(card,title,nick,done){
   const slam=mk('div','awx-slam');slam.append(card.querySelector('.ava').cloneNode(true));
   hero.append(mk('span','awx-rays'),mk('span','awx-ring'),mk('span','awx-ring two'),slam);
   const name=mk('h2','awx-name');Array.from(title).forEach((c,i)=>{const l=mk('span','',c===' '?'\u00a0':c);l.style.animationDelay=1250+i*45+'ms';name.append(l)});
-  const hail=mk('button','awx-hail',tx('🎉 Поздравить')),close=mk('button','awx-close',tx('Закрыть'));hail.type=close.type='button';
+  const hail=mk('button','awx-hail',tx('🎉 Поздравить').replace(/🎉/gu,'').trim()),close=mk('button','awx-close',tx('Закрыть'));hail.type=close.type='button';
   box.append(mk('p','awx-kicker',tx('Новая рамка')),hero,name,mk('p','awx-nick',nick));
   for(const c of ['em','.aw-next']){const x=card.querySelector(c);if(x)box.append(mk('p',c==='em'?'awx-why':'awx-goal',x.textContent))}
   box.append(hail,close);o.append(cv,mk('span','awx-flash'),box);document.body.append(o);
@@ -68,7 +68,7 @@ function show(card,title,nick,done){
 function ceremony(a,card,ava,nick){
   const id=a.closest('.msg')?.dataset.id||nick,title=card.querySelector('strong').textContent;
   const stage=mk('div','aw-stage');ava.before(stage);stage.append(ava);
-  const hail=mk('button','aw-hail',tx('🎉 Поздравить'));hail.type='button';
+  const hail=mk('button','aw-hail',tx('🎉 Поздравить').replace(/🎉/gu,'').trim());hail.type='button';
   hail.onclick=()=>{const i=document.querySelector('#cf [name=body]');if(!i)return;const text='@'+nick+' '+tx('поздравляю с новой рамкой! 🎉');if(!i.value.includes(text))i.value=(i.value?i.value+' ':'')+text;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};
   card.append(hail);
   stage.onclick=()=>show(card,title,nick);

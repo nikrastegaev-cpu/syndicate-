@@ -4,8 +4,8 @@
 const home=document.getElementById('home'),log=document.getElementById('log'),ctx=window.stickerCtx;
 if(!home||!ctx?.code||!log||document.getElementById('outpost'))return;
 const items={
- northern:['Полярная ночь','skin','✦'],sunset:['Закат','skin','☀'],aurora:['Сияние','skin','✧'],
- fox:['Лис','badge','🦊'],pilot:['Пилот','badge','🚀'],crown:['Монарх','badge','👑']
+ northern:['Полярная ночь','skin'],sunset:['Закат','skin'],aurora:['Сияние','skin'],
+ fox:['Лис','badge'],pilot:['Пилот','badge'],crown:['Монарх','badge']
 };
 const roles={scout:'Разведка',medic:'Медики',builder:'Инженеры'};
 const titles=['Северный рубеж','Затерянный конвой','Маяк в горах'];
@@ -13,6 +13,39 @@ const reasons={daily:'Бонус дня',mission:'Вклад в операцию
 const elem=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 function btn(label,fn,cls='',disabled=false){
  const b=elem('button',cls,label);b.type='button';b.onclick=fn;b.disabled=disabled;return b;
+}
+// Shared vector artwork for shop samples, chat badges and activity controls.
+const designs={
+ fox:['#ffba65','#eb6524','M3 3 10 7 14 7 21 3 20 15 12 22 4 15Z','M3 3 8 12 4 15M21 3 16 12 20 15M8 12 12 18 16 12','M6 12 10 13 9 15ZM18 12 14 13 15 15ZM10 17H14L12 20Z'],
+ pilot:['#89e2ff','#3989ee','M9 9 5 9 2 14 8 14 10 16 10 22 15 19 15 15Q22 11 22 2Q13 2 9 9Z','M9 9 15 15M6 16 3 20 8 18','M18 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
+ crown:['#ffe294','#ed941d','M2 6 8 11 12 3 16 11 22 6 19 18H5Z','M6 21H18M5 15H19','M12 8 14 12 12 14 10 12Z'],
+ scout:['#91d6ff','#2270bb','M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20','M16.5 7.5 13.5 13.5 7.5 16.5 10.5 10.5Z','M16.5 7.5 13.5 13.5 10.5 10.5Z'],
+ medic:['#80efd5','#128d83','M3 5 12 2 21 5V12Q20 18 12 22Q4 18 3 12Z','M12 7V16M7.5 11.5H16.5'],
+ builder:['#ffc580','#bd6826','M4 3 9 7 12 4 8 1Q16 0 16 9L22 16 16 22 9 15Q1 15 4 3Z','M16 16 18 18'],
+ gem:['#98fff8','#159da6','M2 9 7 3H17L22 9 12 22Z','M2 9H22M7 3 9 9 12 22 15 9 17 3','M12 3 15 9H9Z'],
+ spark:['#ffecab','#e99622','M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z','M12 6V18M6 12H18'],
+ event:['#a5d3ff','none','M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7','M8 14H10M14 14H16M8 17H10'],
+ target:['#a5d3ff','none','M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 2V7M12 17V22M2 12H7M17 12H22','M11.5 12H12.5'],
+ bag:['#a5d3ff','none','M4 8H20L21 21H3ZM8 10V6a4 4 0 0 1 8 0V10','M9 14Q12 18 15 14'],
+ history:['#a5d3ff','none','M3 4V10H9M3 10A9 9 0 1 1 4 17','M12 7V12L16 14'],
+ expand:['#fff','none','M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15'],
+ close:['#fff','none','M6 6 18 18M6 18 18 6'],
+ check:['#8bffe4','none','M3 12 9 18 21 5']
+};
+function glyph(id,size=22){
+ const [rim,base,shape,detail,shine]=designs[id];
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:size,height:size,'aria-hidden':'true','stroke-linejoin':'round','stroke-linecap':'round',class:'out-glyph'}))svg.setAttribute(k,v);
+ for(const [d,fill,stroke,width] of [[shape,base,rim,1.7],[detail,'none',base==='none'?rim:'#fff5de',1.7],[shine,'#fffbe3','none',0]]){
+  if(!d)continue;
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',d);path.setAttribute('fill',fill);path.setAttribute('stroke',stroke);path.setAttribute('stroke-width',width);svg.append(path);
+ }
+ return svg;
+}
+function money(amount,action){
+ const out=action?btn('',action,'out-money'):elem('span','out-money');
+ out.append(glyph('spark',17),String(amount??'…'));out.setAttribute('aria-label',(action?'История · ':'')+(amount??0)+' Искр');return out;
 }
 const host=elem('div');host.id='outpost';
 home.querySelector('#hNews')?.before(host);
@@ -28,14 +61,20 @@ function paintRow(row){
  if(!state||!row.matches?.('.msg:not(.system)'))return;
  const who=row.querySelector('.who');if(!who)return;
  const name=Array.from(who.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
- const icon=items[state.marks[name]]?.[2];
- if(icon)who.dataset.insignia=icon;else delete who.dataset.insignia;
+ const id=state.marks[name],old=who.querySelector('.out-insignia');
+ if(old&&old.dataset.item===id)return;
+ old?.remove();
+ if(items[id]?.[1]==='badge'){
+  const emblem=elem('span','out-insignia');emblem.dataset.item=id;
+  emblem.setAttribute('role','img');emblem.setAttribute('aria-label',items[id][0]);
+  emblem.append(glyph(id,17));who.append(emblem);
+ }
 }
 new MutationObserver(records=>{if(state)for(const r of records)r.addedNodes.forEach(paintRow)}).observe(log,{childList:true});
 function preview(){
  const heading=elem('span','out-stack');
  heading.append(elem('b','','Центр союза'),elem('small','',!state?'События и магазин':!state.claimed?'Забрать бонус дня · +'+state.bonus:state.chest?'Разведка и магазин':titles[state.operation]+' · '+Math.min(7,state.total)+'/7'));
- entry.replaceChildren(heading,elem('span','out-money','✦ '+(state?.balance??'…')),elem('span','out-arrow','›'));
+ entry.replaceChildren(heading,money(state?.balance),elem('span','out-arrow','›'));
 }
 async function request(action='load',value=''){
  if(busy)return;
@@ -74,7 +113,7 @@ function events(){
  const group=elem('div','out-grid');
  for(const [id,label] of Object.entries(roles)){
   const b=btn('',()=>request('mission',id),s.role===id?'out-active':'',!!s.role);
-  b.append(elem('b','',({scout:'🧭',medic:'🩹',builder:'🛠️'})[id]),elem('span','',label),elem('small','',(s.roles[id]||0)+' вых.'));group.append(b);
+  b.append(glyph(id,29),elem('span','',label),elem('small','',(s.roles[id]||0)+' вых.'));group.append(b);
  }
  team.append(group);
  if(s.role)team.append(elem('p','','Сегодня ваш отряд · '+roles[s.role]));
@@ -87,30 +126,70 @@ function scan(){
  const grid=elem('div','out-grid out-map');
  for(let i=1;i<=9;i++){
   const hit=s.hits.includes(i),seen=s.opened.includes(i);
-  const b=btn(hit?'💎':seen?String(s.clues[i]):'⌖',()=>request('scan',i),hit?'out-hit':seen?'out-miss':'',seen||end);
+  const b=btn(seen&&!hit?String(s.clues[i]):'',()=>request('scan',i),hit?'out-hit':seen?'out-miss':'',seen||end);
+  if(hit||!seen)b.append(glyph(hit?'gem':'target',27));
   b.style.backgroundPosition=((i-1)%3)*50+'% '+Math.floor((i-1)/3)*50+'%';
   b.setAttribute('aria-label','Сектор '+i+(hit?' · тайник':seen?' · рядом тайников: '+s.clues[i]:''));grid.append(b);
  }
  box.append(grid,elem('p','',end?'Разведка окончена. Новая карта в 00:00 МСК.':'Открой сектор. Число покажет, сколько тайников рядом по вертикали и горизонтали, включая уже найденные.'));
 }
+function applyLight(value){
+ const level=Math.min(100,Math.max(0,Number(value)||0));
+ log.style.setProperty('--wall-dim',String((100-level)/100));
+ return level;
+}
+let light=78;
+try{light=Number(localStorage.getItem('syndicate:wallLight')??78)}catch{}
+light=applyLight(Number.isFinite(light)?light:78);
 function shop(){
  const s=state;
  for(const kind of ['skin','badge']){
-  const box=card(kind==='skin'?'Фоны общего чата':'Знаки рядом с ником',kind==='skin'?'Видны только тебе. Личные обои не изменятся.':'Видны участникам общего чата после обновления.');
-  for(const [id,[title,type,icon]] of Object.entries(items)){
+  const box=card(kind==='skin'?'Фоны общего чата':'Знаки рядом с ником',kind==='skin'?'Нажми на фон для просмотра. Он будет виден только тебе.':'Знак видят все участники общего чата.');
+  const grid=elem('div',kind==='skin'?'out-posters':'out-badges');box.append(grid);
+  if(kind==='skin'){
+   const label=elem('label','out-light'),slider=elem('input'),value=elem('output','',light+'%');
+   slider.type='range';slider.min='0';slider.max='100';slider.value=light;slider.setAttribute('aria-label','Яркость фона');
+   const dim=()=>grid.style.setProperty('--wall-dim',String((100-light)/100));dim();
+   slider.oninput=()=>{light=applyLight(slider.value);value.textContent=light+'%';dim()};
+   slider.onchange=()=>{try{localStorage.setItem('syndicate:wallLight',String(light))}catch{}};
+   label.append('Яркость',slider,value);box.append(label);
+  }
+  for(const [id,[title,type]] of Object.entries(items)){
    if(type!==kind)continue;
    const bought=s.owned.includes(id),active=s[kind]===id,price=s.prices[id],short=!bought&&s.balance<price;
    const line=elem('div','out-item'),info=elem('div','out-stack');
-   info.append(elem('b','',title),elem('small','',active?'Выбрано':bought?'В коллекции':short?'Не хватает '+(price-s.balance)+' ✦':'Навсегда'));
-   const act=btn(active?'Снять':bought?'Надеть':price+' ✦',()=>{
+   info.append(elem('b','',title));
+   if(kind==='badge')info.append(elem('small','',active?'Выбрано':bought?'В коллекции':short?'Нужно ещё '+(price-s.balance)+' ✦':'Навсегда'));
+   const act=btn(active?'Снять':bought?'Выбрать':price+' ✦',()=>{
     if(bought)return request(active?'remove':'equip',active?kind:id);
     confirmItem=confirmItem===id?'':id;render();
    },'out-buy',short);
-   line.append(elem('span','out-sample '+id,icon),info,act);box.append(line);
-   if(confirmItem===id)box.append(btn('Купить «'+title+'» за '+price+' ✦',()=>{confirmItem='';request('buy',id)},'out-primary'));
+   act.setAttribute('aria-label',title+' · '+act.textContent);
+   if(kind==='skin'){
+    const tile=btn('',()=>viewWall(id),'out-poster');
+    tile.setAttribute('aria-label','Посмотреть · '+title);
+    const img=elem('img');img.alt='';img.src='art/'+id+'-small.webp?v=1';img.decoding='async';
+    tile.append(img,glyph(active?'check':'expand',18));
+    line.append(tile,info,act);
+   }else{
+    const icon=elem('span','out-sample '+id);icon.append(glyph(id,31));
+    line.append(icon,info,act);
+   }
+   grid.append(line);
+   if(confirmItem===id)grid.append(btn('Купить «'+title+'» за '+price+' ✦',()=>{confirmItem='';request('buy',id)},'out-primary out-confirm'));
   }
  }
  body.append(elem('p','','Искры выдаются за активность. Переводить их другим игрокам или обменивать на деньги нельзя.'));
+}
+function viewWall(id){
+ const title=items[id][0],view=elem('dialog','out-view'),img=elem('img'),bar=elem('div','out-viewbar');
+ const close=btn('',()=>view.close(),'out-close');close.setAttribute('aria-label','Назад в магазин');close.append(glyph('close'));
+ view.setAttribute('aria-label',title);bar.append(elem('strong','',title),close);
+ img.alt=title;img.src='art/'+id+'.webp?v=1';
+ img.onerror=()=>{img.replaceWith(elem('p','','Не удалось загрузить фон. Проверь подключение.'))};
+ const hint=elem('span','out-hint',state.owned.includes(id)?'В коллекции':state.balance<state.prices[id]?'Нужно ещё '+(state.prices[id]-state.balance)+' ✦':state.prices[id]+' ✦');
+ view.append(img,bar,hint);root.append(view);
+ view.onclose=()=>view.remove();view.onclick=e=>{if(e.target===view||e.target===img)view.close()};view.showModal();
 }
 function history(){
  const box=card('Последние начисления и покупки','До 15 операций · время по Москве');
@@ -123,10 +202,13 @@ function history(){
 }
 function render(reset=false){
  const top=reset?0:body.scrollTop;
- const close=btn('×',()=>modal.close(),'out-close');close.setAttribute('aria-label','Закрыть');
- head.replaceChildren(elem('h2','','Центр союза'),btn('✦ '+(state?.balance??'…'),()=>open('История'),'out-money'),close);
+ const close=btn('',()=>modal.close(),'out-close');close.append(glyph('close'));close.setAttribute('aria-label','Закрыть');
+ head.replaceChildren(elem('h2','','Центр союза'),money(state?.balance,()=>open('История')),close);
  const pages={'События':events,'Разведка':scan,'Магазин':shop,'История':history};
- tabs.replaceChildren(...Object.keys(pages).map(t=>btn(t,()=>open(t),tab===t?'out-active':'')));
+ tabs.replaceChildren(...Object.keys(pages).map((t,i)=>{
+  const b=btn(t,()=>open(t),tab===t?'out-active':'');
+  b.prepend(glyph(['event','target','bag','history'][i],19));b.setAttribute('aria-pressed',String(tab===t));return b;
+ }));
  status.replaceChildren();body.replaceChildren();
  if(error){status.append(elem('span','',error),btn('Обновить',()=>request()));return}
  if(notice)status.textContent=notice;
@@ -138,6 +220,7 @@ preview();
 const refresh=()=>{if(!document.hidden&&Date.now()-last>120000&&(modal.open||!home.hidden||document.body.classList.contains('chat')))request()};
 document.addEventListener('visibilitychange',refresh);
 window.addEventListener('syndicate:app-ready',refresh);
-new MutationObserver(refresh).observe(home,{attributes:true,attributeFilter:['hidden']});
+const pagesObserver=new MutationObserver(refresh);
+for(const section of [home,document.getElementById('chat')])if(section)pagesObserver.observe(section,{attributes:true,attributeFilter:['hidden']});
 if(window.chatCtx?.data())refresh();
 })();

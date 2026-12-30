@@ -184,12 +184,21 @@
 
   /* ---------- Поиск по переписке ---------- */
   const textOf=row=>row.querySelector('article>span:not(.tr)');
+  function matchMessage(row,q,byAuthor){
+    if(byAuthor){
+      const name=Array.from(row.querySelector('.who')?.childNodes||[]).filter(n=>n.nodeType===3).map(n=>n.textContent).join('');
+      return fold(name).includes(q);
+    }
+    const value=textOf(row)?.textContent;
+    return !!value&&!/^(data:|https?:\/\/\S+$)/i.test(value)&&fold(value).includes(q);
+  }
   const openSearch=(box,head)=>{
     const panel=head.parentElement,old=panel.querySelector('.ct-bar');
     if(old){old.querySelector('input').focus();return}
     const bar=el('div');bar.className='ct-bar';
     const field=el('label');field.className='ct-field';field.innerHTML=icon('search');
-    const input=searchInput('Поиск в переписке…','Поиск по переписке');field.append(input);
+    const general=box.id==='log';
+    const input=searchInput(general?'Текст или @ник':'Поиск в переписке…','Поиск по переписке');field.append(input);
     const count=el('span');count.className='ct-count';count.setAttribute('aria-live','polite');field.append(count);
     const up=button('ct-round','Предыдущее совпадение',icon('up')),down=button('ct-round','Следующее совпадение',icon('down')),x=button('ct-round','Закрыть поиск',icon('close'));
     bar.append(field,up,down,x);head.after(bar);
@@ -199,7 +208,7 @@
       box.querySelectorAll('.ct-current').forEach(r=>r.classList.remove('ct-current'));
       current?.classList.add('ct-current');
       const q=fold(input.value.trim());
-      if(!q||!window.Highlight||!window.CSS?.highlights)return;
+      if(!q||(general&&q.startsWith('@')&&q.length>1)||!window.Highlight||!window.CSS?.highlights)return;
       const ranges=[];
       for(const r of hits){
         const walker=document.createTreeWalker(textOf(r),NodeFilter.SHOW_TEXT);
@@ -215,20 +224,25 @@
       count.textContent=!input.value.trim()?'':hits.length?(hits.length-at)+' из '+hits.length:'нет';
       up.disabled=at<=0;down.disabled=at<0||at>=hits.length-1;
       marks();
-      if(scroll&&current)current.scrollIntoView({block:'center',behavior:'smooth'});
+      if(scroll&&current)current.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
     };
     /* keep=true — пришли новые сообщения: остаёмся на том же совпадении и не прокручиваем */
     const run=keep=>{
       const q=fold(input.value.trim()),previous=keep?current?.dataset.id:null;
-      hits=q?[...box.querySelectorAll('.msg')].filter(r=>{const s=textOf(r);return s&&!/^(data:|https?:\/\/\S+$)/i.test(s.textContent)&&fold(s.textContent).includes(q)}):[];
+      const byAuthor=general&&q[0]==='@'&&q.length>1,term=byAuthor?q.slice(1):q;
+      hits=q?[...box.querySelectorAll('.msg')].filter(row=>matchMessage(row,term,byAuthor)):[];
       at=previous?hits.findIndex(r=>r.dataset.id===previous):-1;
       if(at<0)at=hits.length-1;
       show(!keep);
     };
-    const observer=new MutationObserver(()=>{if(bar.isConnected)run(true);else observer.disconnect()});
+    let frame=0;
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(bar.isConnected)run(true)})};
+    const observer=new MutationObserver(()=>{if(!bar.isConnected)close();else if(input.value.trim())schedule()});
     observer.observe(box,{childList:true});
-    const close=()=>{observer.disconnect();current=null;hits=[];input.value='';marks();bar.remove()};
-    input.addEventListener('input',()=>run(false));
+    const close=()=>{cancelAnimationFrame(frame);observer.disconnect();route?.disconnect();current=null;hits=[];input.value='';marks();bar.remove()};
+    const route=general?new MutationObserver(()=>{if(panel.hidden||document.getElementById('dm'))close()}):null;
+    route?.observe(panel,{childList:true,attributes:true,attributeFilter:['hidden']});
+    input.addEventListener('input',()=>{cancelAnimationFrame(frame);frame=0;run(false)});
     input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}else if(e.key==='Escape')close()});
     /* стрелки не забирают фокус, чтобы клавиатура не прыгала */
     for(const b of [up,down])b.onpointerdown=e=>e.preventDefault();
@@ -237,6 +251,13 @@
     x.onclick=close;
     show(false);input.focus();
   };
+  const generalTab=document.getElementById('chatTab');
+  if(generalTab){
+    generalTab.setAttribute('aria-label','Чат · Поиск по сообщениям');
+    generalTab.addEventListener('click',()=>{
+      if(!document.getElementById('dm')&&generalTab.classList.contains('on'))openSearch(document.getElementById('log'),generalTab.parentElement);
+    });
+  }
   window.addChatSearch=(box,head)=>{
     if(head.querySelector('.dm-search'))return;
     const b=button('dm-search','Поиск по переписке',icon('search'));

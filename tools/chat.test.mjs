@@ -137,3 +137,25 @@ test('changing day replaces only the affected separator',()=>{
   c.draw({nick:'Alice',chat:[next]});
   assert.deepEqual(ids(c.log),['date','2']);assert.equal(c.log.firstChild,tomorrow);
 });
+test('general chat preserves unsent drafts on edit and slow sends',()=>{
+  const next=runInNewContext(part('function nextChatText','const form=(id,action')+'nextChatText');
+  assert.equal(next('a','a',false,''),'');
+  assert.equal(next('b','a',false,''),'b');
+  assert.equal(next('a','a',true,'draft'),'draft');
+});
+test('home cache skips identical polls and does not persist session-only accounts',()=>{
+  const writes=[];
+  const env={seen:'a',code:'test',localStorage:{getItem:()=>env.active,setItem:(k,v)=>writes.push(JSON.parse(v))}};
+  const save=runInNewContext(part('let cachedHomeState','const api=async')+'saveHomeSnapshot',env);
+  save({});assert.equal(writes.length,0);
+  env.active='test';save({vs_avatar:'image'});save({});
+  assert.equal(writes.length,1);assert.equal(writes[0].d.vs_avatar,null);
+  env.seen='b';save({});assert.equal(writes.length,2);
+});
+test('search separates rank and badges from author and ignores encoded media',()=>{
+  const src=readFileSync('chat-tools.js','utf8');
+  const match=runInNewContext(src.slice(src.indexOf('const fold='),src.indexOf('  /* type=search'))+src.slice(src.indexOf('const textOf='),src.indexOf('const openSearch='))+'matchMessage');
+  const row={querySelector:s=>s==='.who'?{childNodes:[{nodeType:1,textContent:'Р5'},{nodeType:3,textContent:'Ёж'}]}:{textContent:'Вперёд'}};
+  assert(match(row,'еж',true));assert(!match(row,'р5',true));assert(match(row,'вперед',false));
+  assert(!match({querySelector:()=>({textContent:'data:image/jpeg;base64,abc'})},'abc',false));
+});
