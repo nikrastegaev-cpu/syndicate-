@@ -121,6 +121,51 @@ function prepare(img,id,T,color){
   return{art,shards,pts,halo};
 }
 
+
+/* Original stage sets: forge, tidal observatory and eclipse gate. No image assets. */
+function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm){
+ const t=calm?0:ms*.001, progress=calm?1:rise;
+ g.save();g.translate(x,y);g.scale(R,R);
+ const sky=g.createRadialGradient(0,-.12,.06,0,0,Math.max(W,H)/R);
+ sky.addColorStop(0,lo+'59');sky.addColorStop(.43,tier===2?'#101b38':'#22182a');sky.addColorStop(1,'#03060f');
+ g.fillStyle=sky;g.fillRect(-x/R,-y/R,W/R,H/R);
+ const line=(points,color,width)=>{g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.strokeStyle=color;g.lineWidth=width;g.stroke()};
+ const ground=(tier===1?.37:tier===2?.44:.56);
+ for(let layer=0;layer<3;layer++){
+  g.beginPath();g.moveTo(-2,3);
+  for(let i=0;i<=24;i++){const a=i/6-2;
+   const wave=Math.sin(i*(tier===1?1.9:.75)+layer*2+t*(layer+1)*.25);
+   g.lineTo(a,ground+.12*layer+wave*(tier===1?.08:.04)+Math.cos(a*7+t*.18)*.07)}
+  g.lineTo(2,3);g.closePath();g.fillStyle=['#121727','#0c1120','#070d1a'][layer];g.fill();
+ }
+ g.globalAlpha=.46;
+ if(tier===1){
+  for(let i=-5;i<=5;i++){line([[i*.047,.36],[i*.33,1.3]],lo,.003)}
+  for(let i=0;i<6;i++){const k=((i/6+t*.24)%1)**2;line([[-1.8,.36+k*.94],[1.8,.36+k*.94]],hi,.002)}
+  for(let i=0;i<14;i++){const k=(i*.307+t*.8)%1,a=Math.sin(i*81)*.85;
+   line([[a,.65-k*.78],[a+.018,.71-k*.78]],i%2?lo:hi,.003)}
+ }else if(tier===2){
+  for(let i=0;i<5;i++){
+   g.beginPath();for(let j=0;j<=32;j++){const a=j/12-1.34,b=.12+i*.07+Math.sin(j*.24+t+i*.45)*(.08+i*.012);j?g.lineTo(a,b):g.moveTo(a,b)}
+   g.strokeStyle=i%2?lo:hi;g.lineWidth=.004;g.stroke();
+  }
+  g.rotate(-.27+Math.sin(t*.6)*.16);
+  for(let i=0;i<3;i++){g.beginPath();g.ellipse(0,0,.52+i*.1,.19+i*.04,0,0,TAU);g.lineWidth=.003;g.strokeStyle=i===1?hi:lo;g.stroke()}
+ }else{
+  const open=(1-progress)*.38;
+  for(const side of [-1,1]){
+   g.save();g.scale(side,1);g.translate(open,0);
+   for(let i=0;i<4;i++){const k=i*.10;
+    line([[.15+k,-.86],[.48+k,-.52],[.55+k,.06],[.35+k,.49],[.15+k,.64]],i===0?hi:lo,i===0?.010:.005)}
+   g.restore();
+  }
+  g.beginPath();g.arc(0,-.04,.47+.10*progress,0,TAU);g.strokeStyle=hi;g.lineWidth=.003;g.stroke();
+  if(!calm&&h>0&&h<1000){const k=h/1000;g.globalAlpha=(1-k)*.65;line([[-1.8,k*.7],[1.8,k*.7]],hi,.007)}
+ }
+ g.restore();
+}
+const GUIDE_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#192943" stroke="#92b1ce" stroke-width="2" d="M5 61l4-16 12-6h22l12 6 4 16z"/><path fill="#973547" d="M14 48l18 11 18-11-8-7H22z"/><path fill="#dca681" stroke="#513a37" stroke-width="2" d="M17 24h30v11q-5 12-15 12T17 35z"/><path fill="#354d70" stroke="#9db9d3" stroke-width="2" d="M12 30l3-14 8-7h18l8 7 3 14-9-5H21z"/><path fill="#f3c26d" d="M29 12h6l4 4-7 7-7-7z"/><path class="fr-eyes" fill="#192435" d="M22 31h6v4h-6zm14 0h6v4h-6z"/><path fill="none" stroke="#582d31" stroke-width="2" stroke-linecap="round" d="M28 39q4 4 8 0"/><path fill="#f3c26d" d="M29 50h6v6h-6z"/></svg>';
+
 /* ---------- звук ---------- */
 function sound(tier,hit){
   try{
@@ -143,6 +188,14 @@ const CSS=`
 #frameReveal{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:#fff;z-index:2147483601;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #frameReveal::backdrop{background:transparent}
 #frameReveal canvas{position:absolute;inset:0;width:100%;height:100%}
+#frameReveal .fr-guide{position:absolute;top:calc(-35px - 8px);left:50%;translate:-50% 0;display:flex;align-items:center;gap:6px;max-width:100%;padding:0 10px 0 3px;border:1px solid #b5d5fc44;border-radius:22px;background:#0b1528;color:#eff6ff;white-space:nowrap;font-size:12px;line-height:1.2}
+#frameReveal .fr-guide svg{display:block;width:34px;height:34px;flex:none}
+#frameReveal.is-done .fr-guide{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){#frameReveal.is-done .fr-guide svg{animation:fr-salute .54s cubic-bezier(.16,1,.3,1) .18s both}#frameReveal.is-done .fr-eyes{transform-origin:32px 33px;animation:fr-blink .22s ease .9s both}}
+@keyframes fr-salute{0%{transform:translateY(4px) rotate(-13deg)}55%{transform:translateY(-3px) rotate(7deg)}100%{transform:none}}
+@keyframes fr-blink{50%{transform:scaleY(.12)}}
+@media(max-height:650px){#frameReveal .fr-guide{top:-29px}#frameReveal .fr-guide svg{width:24px;height:24px}}
+@media(orientation:landscape) and (max-height:560px){#frameReveal .fr-guide{position:static;translate:none;width:max-content;margin:0 auto 4px}}
 #frameReveal .fr-info{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:auto;width:min(360px,calc(100% - 36px));text-align:center;text-shadow:0 2px 14px #000}
 #frameReveal .fr-info>*{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .9s cubic-bezier(.16,1,.3,1)}
 #frameReveal.is-named .fr-tier,#frameReveal.is-named .fr-name,#frameReveal.is-named .fr-goal,#frameReveal.is-done .fr-actions{opacity:1;transform:none}
@@ -185,7 +238,12 @@ async function open(item){
   actions.prepend(replay);if(item.preview)use.remove();
   const gems=node('div','fr-gems');gems.setAttribute('aria-hidden','true');
   for(let i=0;i<tier;i++)gems.append(node('i',''));
-  info.prepend(gems);root.dataset.tier=tier;
+  info.prepend(gems);root.dataset.tier=tier;root.dataset.scene=['','forge','tide','eclipse'][tier];
+  if(!item.preview){
+    const guide=node('div','fr-guide'), label=node('span','','Синдикаша · '+tr('Новая рамка'));
+    const art=node('span','');art.innerHTML=GUIDE_SVG;
+    guide.append(art,label);info.prepend(guide);
+  }
   root.append(cv,top,info);document.body.append(root);
   const back=document.activeElement;back?.blur?.();
   if(root.showModal){root.showModal();root.focus()}else root.setAttribute('open','');
@@ -226,9 +284,10 @@ async function open(item){
     const ms=now-start,h=ms-T.hit; // h: время от кульминации
     const rise=seg(ms,T.hit*.12,T.hit),after=seg(h,0,900);
     g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
-    // затемнение чата
+    stage(g,W,H,CX,CY,R,tier,lo,hi,ms,h,rise,calm);
+    // мягкая вуаль над декорациями
     const veil=out(seg(ms,0,900));
-    g.fillStyle=`rgba(3,4,10,${.93*veil})`;g.fillRect(0,0,W,H);
+    g.fillStyle=`rgba(3,4,10,${.55-.35*veil})`;g.fillRect(0,0,W,H);
     // камера: медленный наезд, отдача и тряска на ударе
     const push=.84+.16*inOut(seg(ms,0,T.hit))+(h>0?.11*Math.exp(-h/260)+.025*seg(h,0,3000):0);
     const shake=h>0&&h<520&&tier>1?(1-h/520)**2*(tier===3?4:2):0;

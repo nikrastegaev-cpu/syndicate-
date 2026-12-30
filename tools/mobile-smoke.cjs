@@ -60,6 +60,8 @@ const {chromium,webkit}=require('playwright');
    assert((await art).ok());
    const dialog=page.locator('#frameReveal');
    await dialog.waitFor({state:'visible',timeout:8000});
+   assert.equal(await dialog.getAttribute('data-scene'),width===320?'forge':width===390?'tide':'eclipse');
+   assert.equal(await dialog.locator('.fr-guide').count(),0);
    if(width===390)await dialog.locator('.fr-skip').click();
    await dialog.locator('.fr-close').waitFor({state:'visible',timeout:10000});
    assert.equal(await dialog.locator('.fr-use').count(),0);
@@ -72,6 +74,18 @@ const {chromium,webkit}=require('playwright');
    }
    await dialog.locator('.fr-close').click();
    await dialog.waitFor({state:'detached'});
+   if(width===320){
+    const ceremony=page.evaluate(()=>{
+     const user='ceremony-fixture', catalog=[['spark','Искра','Первая награда']];
+     window.FrameReveal.sync(user,[],catalog,{});
+     return new Promise(resolve=>window.FrameReveal.sync(user,['spark'],catalog,{use:resolve}));
+    });
+    await dialog.locator('.fr-guide').waitFor({state:'visible'});
+    assert.match(await dialog.locator('.fr-guide').textContent(),/Синдикаша/);
+    await dialog.locator('.fr-use').click();
+    assert.equal(await ceremony,'spark');
+    await dialog.waitFor({state:'detached'});
+   }
    assert.deepEqual(errors,[]);
    console.log(engine.name()+' '+width+'×'+height+' passed');
    await context.close();
