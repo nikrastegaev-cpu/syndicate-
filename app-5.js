@@ -132,7 +132,10 @@ document.querySelector('#cf .row')?.prepend(trigger('chat'));
 const warm=async()=>{try{const p=(await cached('packs',all)).find(x=>x.mine);if(p)await cached(p.id,()=>rpc('items',{pack:p.id}))}catch(_){cache.clear()}};
 setTimeout(warm,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden){cache.clear();warm()}});
 const addDm=()=>{const x=document.querySelector('#dm .dm-emoji');if(!x)return false;if(!x.parentElement.querySelector('.st-btn'))x.before(trigger('dm'));return true};
-addDm();new MutationObserver(addDm).observe(document.body,{childList:true,subtree:true});
+addDm();
+new MutationObserver(records=>{
+ for(const rec of records)for(const node of rec.addedNodes)if(node.id==='dm'){addDm();return}
+}).observe(document.body,{childList:true});
 document.addEventListener('click',e=>{if(e.target.closest?.('nav,#chatTab,#dmTab'))close()});
 /* тап мимо окна стикеров или смайлов закрывает его (прокрутка не считается) */
 let tap=null;

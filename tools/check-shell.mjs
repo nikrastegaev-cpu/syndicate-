@@ -21,7 +21,7 @@ for(const [,attrs,source] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/
 }
 const manifest=html.match(/rel="manifest" href="([^"]+)"/)[1];
 const icons=JSON.parse(read(manifest.split('?')[0])).icons.map(icon=>'./'+icon.src);
-const optional=['./'+manifest,'./flag.png',...icons,'./'+html.match(/href="(syndicate-splash\.jpg[^"]*)"/)[1],'./fonts/Rubik-Variable.woff2'];
+const optional=['./outpost.webp?v=1','./'+manifest,'./flag.png',...icons,'./'+html.match(/href="(syndicate-splash\.jpg[^"]*)"/)[1],'./fonts/Rubik-Variable.woff2'];
 const original=read('sw.js');
 const block='const APP='+JSON.stringify([...assets],null,2)+';\nconst OPTIONAL='+JSON.stringify(optional,null,2)+';';
 const updated=original.replace(/shell-digest: [a-f0-9]+/, 'shell-digest: '+hash.digest('hex').slice(0,16)).replace(/const APP=\[[\s\S]*?const OPTIONAL=\[[\s\S]*?\];/,block);
