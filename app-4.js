@@ -881,14 +881,14 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
       if(system||!e.touches.length)return;
       const c=e.touches[0],dx=c.clientX-x0,dy=c.clientY-y0;
       if(Math.abs(dx)>18||Math.abs(dy)>18)clearHold();
-      if(!swiping&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;
-      if(swiping){if(e.cancelable)e.preventDefault();dragX=Math.max(-48,Math.min(48,dx*.85));row.style.transform='translateX('+dragX+'px)'}
+      if(!swiping&&dx<-8&&Math.abs(dx)>Math.abs(dy)*1.15)swiping=true;
+      if(swiping){if(e.cancelable)e.preventDefault();dragX=Math.max(-48,Math.min(0,dx*.85));row.style.transform='translateX('+dragX+'px)'}
     };
     row.ontouchend=e=>{
       clearHold();if(system)return;
       if(longPressed){resetSwipe();return}
       const c=e.changedTouches[0],dx=c.clientX-x0,dy=c.clientY-y0;
-      if(swiping&&Math.abs(dx)>55&&Math.abs(dy)<55){setReply({nick:m.nick,text:only?'📷':body});const input=$('#cf [name=body]');if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length)}}
+      if(swiping&&dx<-55&&Math.abs(dy)<55){setReply({nick:m.nick,text:only?'📷':body});const input=$('#cf [name=body]');if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length)}}
       resetSwipe();
     };
     row.ontouchcancel=resetSwipe;

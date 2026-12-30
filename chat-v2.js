@@ -23,6 +23,15 @@
   nav.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
   nav.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>40)toggle(false);y0=null},{passive:true});
 
+  /* свайп слева направо по общему чату — открыть плашку */
+  const chat=document.getElementById('chat');
+  let from=null;
+  chat.addEventListener('touchstart',e=>{const t=e.touches[0];
+    from=e.touches.length===1&&!document.getElementById('dm')&&!e.target.closest('input,textarea,.rp,.voice-wave,.music-track-progress,.mention-picker')?{x:t.clientX,y:t.clientY,at:Date.now()}:null},{capture:true,passive:true});
+  chat.addEventListener('touchend',e=>{if(!from)return;const t=e.changedTouches[0],dx=t.clientX-from.x,dy=Math.abs(t.clientY-from.y);
+    if(dx>70&&dx>dy*1.7&&Date.now()-from.at<600)toggle(true);from=null},{passive:true});
+  chat.addEventListener('touchcancel',()=>{from=null},{passive:true});
+
   /* колокольчик повторяет основной (тот скрыт вместе с шапкой), точка на ☰ — новости и счётчики из плашки */
   const main=()=>document.querySelector('button.bell:not(.cv-bell)');
   bell.onclick=()=>main()?.click();
