@@ -943,8 +943,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
       }
     }
    if(m.nick==='VS')row.classList.add('vs-bot-message');
-   const plain=!system&&!voiceBox&&!a.querySelector('.sticker');if(plain)a.prepend(who);
-   row.append(...(plain?[ava,col]:[ava,who,col]));out.push(row);return out});
+   row.append(ava,who,col);out.push(row);return out});
   // запоминаем видимые сообщения, чтобы после перерисовки остаться на том же месте
   const logTop=log.getBoundingClientRect().top,anchors=[...log.querySelectorAll('.msg[data-id]')].filter(x=>x.getBoundingClientRect().bottom>logTop).slice(0,5).map(x=>[x.dataset.id,x.getBoundingClientRect().top-logTop]);
   if(preserveChatPlayback){
