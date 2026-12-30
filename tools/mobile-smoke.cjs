@@ -241,6 +241,39 @@ const {chromium,webkit}=require('playwright');
     await page.locator('.out-badge-view').getByRole('button',{name:'К покупке · 90 ✦',exact:true}).click();
     await page.locator('.out-confirm').click();await page.locator('.out-badges .out-item[data-active=true]').waitFor({state:'visible'});
    }
+   if(width===390){
+    await page.goto(origin+'/fixture.html?page=roster');
+    await page.evaluate(()=>{
+     document.querySelector('#rosterList').innerHTML='<div class="roster-leaders"><button class="roster-entry">Leader</button></div><details class="roster-rank" data-rank="3"><summary>R3</summary><button class="roster-entry">Ghost</button></details><details class="roster-rank" data-rank="2"><summary>R2</summary><button class="roster-entry">Raven</button></details>';
+    });
+    await page.locator('.pt-roster select').selectOption('3');
+    assert(await page.locator('[data-rank="3"] .roster-entry').isVisible());
+    assert(!(await page.locator('[data-rank="2"] .roster-entry').isVisible()));
+    assert.equal(await page.locator('.pt-roster output').textContent(),'Найдено · 1');
+    await page.evaluate(()=>document.querySelector('#rosterList').replaceChildren(...[...document.querySelector('#rosterList').children].map(a=>a.cloneNode(true))));
+    assert.equal(await page.locator('.pt-roster select').inputValue(),'3');
+    await page.goto(origin+'/fixture.html?page=news');
+    await page.evaluate(()=>{document.querySelector('#newsList').innerHTML='<article class="nx nx-important"><h3>Сбор</h3><p>Сегодня</p><div data-poll="7"></div></article><article class="nx nx-news"><h3>Обновление</h3><p>Завтра</p></article>'});
+    await page.locator('.pt-news select').selectOption('poll');
+    assert(await page.locator('#newsList .nx-important').isVisible());
+    assert(!(await page.locator('#newsList .nx-news').isVisible()));
+    await page.locator('.pt-news input').fill('нет совпадений');assert.equal(await page.locator('.pt-news output').textContent(),'Нет результатов');
+    await page.goto(origin+'/fixture.html?page=profile');
+    await page.evaluate(()=>{document.querySelector('#profileHome').hidden=true;document.querySelector('#framesPage').hidden=false;document.querySelector('#frames').innerHTML='<h4 class="frames-group">Чат</h4><div class="frames-next">Следующая цель</div><div class="frame-item unlocked equipped">Искра</div><div class="frame-item locked">Секрет</div>'});
+    await page.locator('.pt-frames select').selectOption('worn');
+    assert(await page.locator('#frames .equipped').isVisible());
+    assert(!(await page.locator('#frames .locked').isVisible()));
+    assert(!(await page.locator('#frames .frames-next').isVisible()));
+    await page.locator('.pt-frames select').selectOption('all');
+    assert(await page.locator('#frames .frames-next').isVisible());
+    await page.evaluate(()=>{document.querySelector('#framesPage').hidden=true;document.querySelector('#settingsPage').hidden=false;document.querySelector('[data-tile="faq"]').onclick=()=>document.body.dataset.faqOpened='yes'});
+    await page.locator('.pt-help button').click();assert.equal(await page.locator('body').getAttribute('data-faq-opened'),'yes');
+    await page.goto(origin+'/fixture.html?page=adm');
+    assert(!(await page.locator('.pt-hq').isVisible()));
+    await page.evaluate(()=>document.querySelector('#tools').hidden=false);
+    assert(await page.locator('.pt-hq').isVisible());
+    await page.locator('.pt-hq button').last().click();
+   }
    assert.deepEqual(errors,[]);
    console.log(engine.name()+' '+width+'×'+height+' passed');
    await context.close();
