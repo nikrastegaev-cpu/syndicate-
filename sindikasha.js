@@ -72,7 +72,7 @@ function open(source,initial){
  const d=modal=el('dialog','sg-dialog sg-command');d.id='sindikasha';d.setAttribute('aria-labelledby','sg-title');
  const head=el('div','sg-headline'),title=el('h2','',tr(L.title)),close=el('button','sg-close','×');
  const eyebrow=el('small','sg-eyebrow',local('ПОЛЕВОЙ ПОМОЩНИК','FIELD ASSISTANT')),names=el('div','sg-names');names.append(eyebrow,title);
- title.id='sg-title';close.type='button';close.setAttribute('aria-label',tr(L.close));head.append(names,close);
+ title.id='sg-title';close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg>';close.type='button';close.setAttribute('aria-label',tr(L.close));head.append(names,close);
  const art=el('div','sg-art'),fallback=el('div','sg-fallback');fallback.innerHTML=WARRIOR;art.append(fallback);
  const tag=el('span','sg-model-tag',local('ЛОКАЛЬНЫЙ · ГОТОВ','LOCAL · READY')),signal=el('span','sg-model-signal');art.append(tag,signal);
  const text=el('div','sg-copy'),heading=el('strong'),tip=el('p');tip.setAttribute('aria-live','polite');text.append(heading,tip);
@@ -80,7 +80,7 @@ function open(source,initial){
  const next=el('button','sg-next',tr(L.next));next.type='button';let selected=0,tabs=[],renderer=null,pendingRoute='';
  const action=el('button','sg-action');action.type='button';
  const query=el('form','sg-query'),input=el('input');input.type='search';input.maxLength=140;input.placeholder=local('Спроси о наградах, событиях…','Ask about rewards, missions…');input.setAttribute('aria-label',input.placeholder);
- const send=el('button','sg-send','↑');send.type='submit';send.setAttribute('aria-label',local('Спросить','Ask'));query.append(input,send);
+ const send=el('button','sg-send','↑');send.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';send.type='submit';send.setAttribute('aria-label',local('Спросить','Ask'));query.append(input,send);
  const question=el('div','sg-question');question.hidden=true;
  const setMood=m=>{d.dataset.mood=m;renderer?.mood(m);};
  const setAction=(route,label)=>{action.hidden=!route;action.textContent=label||'';action.onclick=()=>{pendingRoute=route;d.close()}};

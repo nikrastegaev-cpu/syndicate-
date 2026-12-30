@@ -89,7 +89,9 @@ function ceremony(a,card,ava,nick){
   const stage=mk('div','aw-stage');ava.before(stage);stage.append(ava);
   const hail=mk('button','aw-hail',tx('🎉 Поздравить').replace(/🎉/gu,'').trim());hail.type='button';
   hail.onclick=()=>{const i=document.querySelector('#cf [name=body]');if(!i)return;const text='@'+nick+' '+tx('поздравляю с новой рамкой! 🎉');if(!i.value.includes(text))i.value=(i.value?i.value+' ':'')+text;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};
-  card.append(hail);
+  const share=mk('button','aw-share','Поделиться в личку');share.type='button';
+  share.onclick=e=>{e.stopPropagation();if(window.openForwardSheet)window.openForwardSheet('Карточка награды Syndicate · '+title+'\nУчастник: '+nick+'\n'+(card.querySelector('em')?.textContent||'Рамка открыта'))};
+  card.append(hail,share);
   stage.onclick=e=>{e.stopPropagation();show(card,title,nick)};
   stage.tabIndex=0;stage.setAttribute('role','button');stage.setAttribute('aria-label',tx('Повторить')+' · '+title);
   stage.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stage.click()}};

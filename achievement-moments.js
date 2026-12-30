@@ -30,7 +30,10 @@ function sync(box,user,catalog,stats){
  // Local visual recognition only; no new public event is created.
  copy.append(title,detail);
  const close=el('button','ach-moment-close','×');close.type='button';close.setAttribute('aria-label',labels[1]);close.onclick=()=>banner.remove();
- banner.append(medal,copy,close);box.append(banner);
+ banner.append(medal,copy,close);
+ const share=el('button','ach-moment-share','Поделиться в личку');share.type='button';
+ share.onclick=()=>window.openForwardSheet?.('Карточка достижений Syndicate · '+earned.map(x=>x.title+' '+x.tier+'/3').join(' • '));
+ banner.append(share);box.append(banner);
 }
 window.AchievementMoment={sync};
 })();

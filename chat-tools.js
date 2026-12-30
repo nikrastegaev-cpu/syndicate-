@@ -263,9 +263,69 @@
       if(!document.getElementById('dm')&&generalTab.classList.contains('on'))openSearch(document.getElementById('log'),generalTab.parentElement);
     });
   }
+  /* Private search only indexes currently loaded, authorized dialog rows. */
+  const dmPlain=value=>String(value||'').trim().replace(/^data:[\s\S]*$/i,'').replace(/https?:\/\/[^\s]+/gi,'').replace(/\[\[[\s\S]*?\]\]/g,'').trim();
+  const dayOf=value=>{const d=new Date(value);if(!Number.isFinite(+d))return'';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+  function openPrivateSearch(box,head,trigger){
+    const panel=head.parentElement,old=panel.querySelector('.dm-workspace-search');
+    if(old){old.querySelector('input[type=search]').focus();return}
+    const bar=el('section');bar.className='dm-workspace-search';bar.setAttribute('aria-label','Поиск в текущей переписке');
+    const top=el('div');top.className='dm-ws-top';
+    const field=el('label');field.className='ct-field';field.innerHTML=icon('search');
+    const input=searchInput('Текст или @автор','Поиск по переписке');field.append(input);
+    const closeBtn=button('ct-round','Закрыть поиск',icon('close'));top.append(field,closeBtn);
+    const filters=el('div');filters.className='dm-ws-filters';
+    const author=el('select');author.setAttribute('aria-label','Автор сообщения');const day=el('input');day.type='date';day.setAttribute('aria-label','Дата сообщения');
+    const all=el('option','Все авторы');all.value='';author.append(all);
+    const reset=button('dm-ws-reset','Сбросить фильтры');reset.textContent='Сброс';
+    filters.append(author,day,reset);
+    const nav=el('div');nav.className='dm-ws-nav';const count=el('span');count.className='dm-ws-count';count.setAttribute('aria-live','polite');
+    const up=button('ct-round','Предыдущее совпадение',icon('up')),down=button('ct-round','Следующее совпадение',icon('down'));
+    const latest=button('dm-ws-latest','К последним сообщениям');latest.textContent='Вниз ↓';
+    nav.append(count,up,down,latest);
+    const result=el('button');result.type='button';result.className='dm-ws-result';result.hidden=true;result.setAttribute('aria-label','Перейти к совпадению');
+    bar.append(top,filters,nav,result);head.after(bar);
+    let hits=[],at=-1,current=null,frame=0,closed=false;
+    const rows=()=>[...box.querySelectorAll('.msg[data-id]')].filter(row=>row._dmSearch&&!String(row.dataset.id).startsWith('pending-'));
+    const refreshAuthors=list=>{
+      const selected=author.value,opts=[...new Set(list.map(r=>r._dmSearch.author).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+      if(author._keys===JSON.stringify(opts))return;author._keys=JSON.stringify(opts);
+      const first=el('option','Все авторы');first.value='';
+      author.replaceChildren(first,...opts.map(name=>{const o=el('option',name);o.value=name;return o}));
+      if(opts.includes(selected))author.value=selected;
+    };
+    const clampScroll=(row)=>{if(!row?.isConnected||!box.contains(row))return;const r=row.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollTo({top:box.scrollTop+r.top-b.top-(box.clientHeight-r.height)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+    const show=scroll=>{
+      if(current&&current!==hits[at])current.classList.remove('ct-current');
+      current=hits[at]||null;current?.classList.add('ct-current');
+      const filtering=!!(input.value.trim()||author.value||day.value);
+      count.textContent=filtering?(hits.length?(at+1)+' / '+hits.length:'Нет совпадений'):'Загруженные сообщения';
+      up.disabled=at<=0;down.disabled=at<0||at>=hits.length-1;
+      result.hidden=!current;
+      if(current){const m=current._dmSearch;result.replaceChildren(el('strong',m.author+' · '+dayOf(m.date)),el('span',dmPlain(m.text).slice(0,100)||'Вложение'));if(scroll)clampScroll(current)}
+    };
+    const run=keep=>{
+      if(closed)return;const previous=keep?current?.dataset.id:null,list=rows();refreshAuthors(list);
+      const q=fold(input.value.trim()),byAuthor=q.startsWith('@')&&q.length>1,term=byAuthor?q.slice(1):q;
+      const who=author.value,date=day.value;
+      hits=(q||who||date)?list.filter(row=>{const m=row._dmSearch;return (!who||m.author===who)&&(!date||dayOf(m.date)===date)&&(!q||(byAuthor?fold(m.author).includes(term):fold(dmPlain(m.text)).includes(term))) }):[];
+      at=previous?hits.findIndex(row=>row.dataset.id===previous):-1;if(at<0)at=hits.length-1;show(!keep)
+    };
+    const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(frame);watch.disconnect();route.disconnect();current?.classList.remove('ct-current');bar.remove();trigger?.focus({preventScroll:true})};
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(!bar.isConnected||!box.isConnected)close();else run(true)})};
+    const watch=new MutationObserver(schedule);watch.observe(box,{childList:true});
+    const route=new MutationObserver(()=>{if(!panel.isConnected||!bar.isConnected)close()});route.observe(document.body,{childList:true});route.observe(panel,{childList:true});
+    input.addEventListener('input',()=>run(false));author.onchange=day.onchange=()=>run(false);
+    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur();clampScroll(current)}else if(e.key==='Escape')close()});
+    reset.onclick=()=>{input.value=author.value=day.value='';run(false)};
+    up.onclick=()=>{if(at>0){at--;show(true)}};down.onclick=()=>{if(at<hits.length-1){at++;show(true)}};
+    result.onclick=()=>clampScroll(current);
+    latest.onclick=()=>{input.blur();box.scrollTo({top:box.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+    closeBtn.onclick=close;run(true);input.focus();
+  }
   window.addChatSearch=(box,head)=>{
     if(head.querySelector('.dm-search'))return;
     const b=button('dm-search','Поиск по переписке',icon('search'));
-    b.onclick=()=>openSearch(box,head);head.append(b);
+    b.onclick=()=>openPrivateSearch(box,head,b);head.append(b);
   };
 })();

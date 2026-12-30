@@ -25,14 +25,16 @@ export function buildFixture(dest){
   FrameReveal.preview(id,'Легенда союза','500 сообщений в чате')
  });
  let fixtureUser=new URLSearchParams(location.search).get('user')||'67890';localStorage.setItem('code','fixture');
- window.chatCtx={data:()=>({game_id:fixtureUser}),say:()=>{}};
+ window.fixtureForward=[];window.chatCtx={data:()=>({game_id:fixtureUser,nick:'Командир',people:[{nick:'Ghost'},{nick:'Raven'}]}),say:()=>{},list:()=>({conversations:[{nick:'Ghost'},{nick:'Raven'}]}),person:n=>({nick:n}),call:async(body,target)=>{window.fixtureForward.push({body,target});return {}},refresh:()=>{}};
  const state={balance:200,day:'2026-12-30',weekEnd:'03.01',operation:0,owned:['aurora'],skin:'aurora',marks:{Ghost:'fox'},streak:1,claimed:false,bonus:20,total:3,opened:[],hits:[],found:0,history:[],roles:{},prices:{northern:20,sunset:55,aurora:110,fox:35,pilot:75,crown:160}};
+ if(location.search.includes('expanded'))Object.assign(state.prices,{sentinel:90,compass:130,phoenix:190});
  window.fixtureActions=[];window.stickerCtx={code,db:{rpc:(_,a)=>({abortSignal:async()=>{
  window.fixtureActions.push(a.p_action);state.delta=0;
  if(a.p_action==='claim'&&!state.claimed){state.claimed=true;state.balance+=state.bonus;state.delta=state.bonus}
  if(a.p_action==='remove')delete state[a.p_value];
- if(a.p_action==='equip')state.skin=a.p_value;
- if(a.p_action==='buy'){state.owned.push(a.p_value);state.balance-=state.prices[a.p_value];state.skin=a.p_value}
+ const kind=['northern','sunset','aurora'].includes(a.p_value)?'skin':'badge';
+ if(a.p_action==='equip')state[kind]=a.p_value;
+ if(a.p_action==='buy'){state.owned.push(a.p_value);state.balance-=state.prices[a.p_value];state[kind]=a.p_value}
  return {data:JSON.parse(JSON.stringify(state))};
  }})}};
  function route(id){document.querySelectorAll('main>section').forEach(e=>e.hidden=e.id!==id);document.body.classList.toggle('chat',id==='chat');document.querySelectorAll('nav [data-t]').forEach(e=>e.classList.toggle('on',e.dataset.t===id))}
@@ -48,6 +50,22 @@ export function buildFixture(dest){
  }
  ${get(app,"  $('.tiles').replaceChildren", '  dot();')}
  $('#hLeaderAvatar').textContent='К';$('#hMe').textContent='Командир';$('#hMembers').textContent='31 Участники';$('#hOnline').textContent='8 В сети';$('#hNews').textContent='Новости союза';$('#profileNick').textContent='Командир';$('#gameIdDisplay').textContent='ID: 67890';
+ window.openFixtureDm=(target='Ghost')=>{
+  document.getElementById('dm')?.remove();route('chat');
+  const panel=el('div');panel.id='dm';
+  const navigation=el('div');navigation.className='dm-head dm-navigation';navigation.append(el('button','← Назад'));
+  const head=el('div');head.className='dm-head';const avatar=el('div',target[0]);avatar.className='dm-peer-avatar';head.append(avatar,el('h3',target));
+  const wallpaper=el('button','◉');wallpaper.type='button';wallpaper.className='dm-wallpaper-button';wallpaper.setAttribute('aria-label','Обои чата');head.append(wallpaper);
+  const stage=el('div');stage.className='dm-wall-stage';stage.style.cssText='display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden';const log=el('div');log.id='dmLog';stage.append(log);
+  for(let n=0;n<16;n++){const row=el('div'),col=el('div'),a=el('article'),span=el('span'),mine=n%2===0;
+   row.className='msg'+(mine?' me':'');row.dataset.id=String(100+n);col.className='col';if(mine)a.className='me';
+   const text=target==='Ghost'?(n===3?'Сбор в 18:00 у штаба':n===8?'Сбор назначен на завтра':'Сообщение '+(n+1)):'Другая переписка '+(n+1);
+   row._dmSearch={author:mine?'Командир':target,mine,date:'2026-12-'+(n<7?'29':'30')+'T12:00:00',text};
+   span.textContent=text;const footer=el('div');footer.className='msg-footer';footer.append(el('time','12:00'));a.append(span,footer);col.append(a);row.append(col);log.append(row)
+  }
+  const form=el('form'),clip=el('label','📎'),file=el('input'),input=el('input'),send=el('button','➤');file.type='file';clip.append(file);input.type='text';input.placeholder='Сообщение…';send.type='submit';send.className='main';form.append(clip,input,send);
+  panel.append(navigation,head,stage,form);document.body.append(panel);window.addChatSearch(log,head);log.scrollTop=log.scrollHeight
+ };
  route(new URLSearchParams(location.search).get('page')||'home');
  </script>`;
  let fixture=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace('<body>','<body>').replace('<html lang="ru">','<html data-theme="game" lang="ru">').replace('id="syndicate-splash"','style="display:none!important"');

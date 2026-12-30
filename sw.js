@@ -1,11 +1,11 @@
-// shell-digest: e303832e1efbff3a
-const CACHE='syndicate-shell-v311';
+// shell-digest: bf352749d641bdf0
+const CACHE='syndicate-shell-v312';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
   "./theme-components.css?v=1",
   "./vendor/supabase-2.45.4.js",
-  "./app-4.js?v=246",
+  "./app-4.js?v=247",
   "./app-1.css?v=167",
   "./app-2.css?v=158",
   "./app-3.css?v=165",
@@ -16,31 +16,31 @@ const APP=[
   "./rank-events.css?v=10",
   "./rank-events.js?v=5",
   "./frame-reveal.js?v=4",
-  "./chat-tools.css?v=9",
-  "./chat-tools.js?v=5",
+  "./chat-tools.css?v=10",
+  "./chat-tools.js?v=6",
   "./app-5.js?v=165",
   "./app-6.css?v=158",
   "./app-7.css?v=158",
   "./frames-v6.css?v=1",
   "./dm.css?v=2",
   "./chat-ui.css?v=3",
-  "./app-8.js?v=162",
+  "./app-8.js?v=163",
   "./flag-wave.js?v=3",
   "./games.js?v=2",
   "./chat-v2.css?v=5",
   "./chat-v2.js?v=6",
   "./faq.css?v=2",
   "./faq.js?v=1",
-  "./rewards.css?v=5",
-  "./rewards.js?v=5",
+  "./rewards.css?v=6",
+  "./rewards.js?v=6",
   "./modernization.css?v=1",
   "./vendor/lucide-subset.js?v=1",
   "./bookmarks.js?v=1",
   "./profile-polish.js?v=1",
-  "./motion.css?v=5",
-  "./sindikasha-3d.js?v=1",
-  "./sindikasha.js?v=3",
-  "./achievement-moments.js?v=1"
+  "./motion.css?v=6",
+  "./sindikasha-3d.js?v=2",
+  "./sindikasha.js?v=4",
+  "./achievement-moments.js?v=2"
 ];
 const OPTIONAL=[
   "./outpost.webp?v=1",

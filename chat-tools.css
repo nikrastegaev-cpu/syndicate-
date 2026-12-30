@@ -106,3 +106,21 @@ body:has(#dm) #chat>.ct-bar{display:none!important}
 #chatTab.on::before{content:"";display:inline-block;width:15px;height:15px;margin-inline-end:4px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2.4' fill='none'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15L22 22'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2.4' fill='none'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15L22 22'/%3E%3C/svg%3E") center/contain no-repeat}
 @media(max-width:365px){#chat>.ct-bar .ct-field .ct-ic{display:none}#chat>.ct-bar{gap:2px}}
 #log#log .msg.ct-current article{outline:2px solid #f2d18b!important;outline-offset:2px}
+
+/* Private dialog search: actual loaded text, author and local date. */
+#dm .dm-workspace-search{display:grid;gap:6px;flex:none;margin:0 2px 6px;padding:8px;border:1px solid var(--line,#526f84);border-radius:16px;background:var(--surface2,var(--control,#172a3d));color:var(--text,#fff);min-width:0}
+#dm .dm-workspace-search[hidden],#dm .dm-ws-result[hidden]{display:none!important}
+#dm .dm-ws-top,#dm .dm-ws-nav,#dm .dm-ws-filters{display:flex;align-items:center;gap:5px;min-width:0}
+#dm .dm-ws-top .ct-field{flex:1}
+#dm .dm-ws-filters select,#dm .dm-ws-filters input{min-width:0;max-width:100%;height:34px!important;min-height:34px!important;margin:0!important;padding:4px 7px!important;font-size:13px;border-radius:8px!important;box-shadow:none!important;background:var(--control,#102438)!important;color:var(--text,#fff)!important;border:1px solid var(--line,#426177)!important}
+#dm .dm-ws-filters select{flex:1}
+#dm .dm-ws-filters input{width:128px;flex:none}
+#dm .dm-ws-count{flex:1;font-size:11px;font-weight:650;color:var(--mute,#b5c5d6);line-height:1.15;min-width:0}
+#dm .dm-ws-nav .ct-round{width:33px!important;height:33px!important;min-width:33px!important;min-height:33px!important}
+#dm .dm-ws-reset,#dm .dm-ws-latest{flex:none;padding:6px 7px!important;margin:0!important;min-height:34px!important;min-width:0!important;white-space:nowrap;font-size:11px!important;background:var(--control,#203d50)!important;color:var(--acc,#91c8e3)!important;border:1px solid var(--line,#517088)!important;border-radius:9px!important;box-shadow:none!important}
+#dm .dm-ws-result{width:100%;min-width:0;display:grid;gap:2px;text-align:left;overflow:hidden;padding:7px 9px!important;margin:0!important;background:var(--control,#102438)!important;border:1px solid var(--line,#3f6376)!important;border-radius:9px!important;box-shadow:none!important}
+#dm .dm-ws-result strong{color:var(--acc,#90d3d2);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dm .dm-ws-result span{color:var(--text,#eff8fc);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:365px){#dm .dm-workspace-search{padding:5px;gap:5px}#dm .dm-ws-filters input{width:105px}#dm .dm-ws-reset,#dm .dm-ws-latest{padding-inline:4px!important}}
+/* Preserve compositor and wallpaper dimensions; accent a matching existing bubble only. */
+#dmLog .ct-current article{outline:2px solid var(--acc,#7ccfd8);outline-offset:1px}

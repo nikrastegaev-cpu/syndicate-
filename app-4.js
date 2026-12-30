@@ -2194,6 +2194,7 @@ const dmPoll=async(body)=>{
       const wallpaperMatch=text.match(/^\[\[SYNDICATE_WALLPAPER:(\d+)\]\]$/);
       const a=el(wallpaperMatch?'div':'article'),row=el('div'),col=el('div');
       a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';row._dmSignature=sig;col.className='col';
+      row._dmSearch={author:nick,mine,date:m.created_at,text:wallpaperMatch?'':text};
       if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e);
         e.onclick=ev=>{ev.stopPropagation();const part=qm[1].slice(qm[1].indexOf(': ')+2).replace(/…$/,''),me=e.closest('.msg'),all=[...box.querySelectorAll('.msg')];
           jumpTo(all.slice(0,all.indexOf(me)).reverse().find(r=>r.querySelector('article>span:not(.tr)')?.textContent.startsWith(part)))}}

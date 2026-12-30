@@ -25,11 +25,19 @@ test('a single timer expires only the due award, and the empty day',()=>{
  expire();assert(rows[0].gone);assert(!rows[1].gone);assert(day.gone);assert.equal(wait,1);
  now++;timer();assert(rows[1].gone);assert.equal(timer,null);
 });
-test('all six shop products have a server price, and repeated taps share one request',async()=>{
+test('catalog UI respects current and pending server prices, and repeated taps share one request',async()=>{
  const sql=readFileSync('db/syndicate_rewards.sql','utf8');
  const prices=JSON.parse(sql.match(/prices jsonb:='([^']+)'/)[1]);
  const items=runInNewContext(js.slice(js.indexOf('const items='),js.indexOf('const roles='))+'items');
- assert.deepEqual(Object.keys(items).sort(),Object.keys(prices).sort());
+ const pending=readFileSync('db/pending/20261230_catalog_expansion.sql','utf8');
+ const expanded=JSON.parse(pending.match(/next_prices text := '([^']+)'/)[1]);
+ const gate=runInNewContext(js.slice(js.indexOf('const validPrice='),js.indexOf('const featured='))+';available');
+ assert.deepEqual(Object.keys(items).sort(),Object.keys(expanded).sort());
+ for(const key of Object.keys(items))assert.equal(gate({prices,owned:[]},key),Object.hasOwn(prices,key));
+ for(const key of ['sentinel','compass','phoenix']){
+  assert(gate({prices:expanded,owned:[]},key));assert(gate({prices,owned:[key]},key));
+ }
+ assert(readFileSync('db/pending/20261230_catalog_expansion_rollback.sql','utf8').includes('purchased items exist'));
  let release,calls=0;
  const env={state:{day:'2026-12-30',marks:{}},busy:false,ctx:{code:'fixture',db:{rpc(name,payload){
   assert.equal(name,'syndicate_rewards');assert.equal(payload.p_day,'2026-12-30');calls++;
