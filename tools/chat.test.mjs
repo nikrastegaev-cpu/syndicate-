@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+
+const app=readFileSync('app-4.js','utf8');
+function part(start,end){
+  const i=app.indexOf(start),j=app.indexOf(end,i);
+  assert(i>=0&&j>i,start);
+  return app.slice(i,j);
+}
+
+// Count detaches, including implicit ones during insertion, like a media player losing its DOM parent.
+class Element {
+  constructor(tag,text=''){
+    this.tag=tag;this.textContent=text;this.children=[];this.dataset={};this.style={};
+    this.classList={add(){}};this.detaches=0;this.scrollHeight=300;this.scrollTop=0;this.clientHeight=300;
+  }
+  get childNodes(){return this.children}
+  get firstChild(){return this.children[0]||null}
+  get nextSibling(){const a=this.parentNode.children;return a[a.indexOf(this)+1]||null}
+  get childElementCount(){return this.children.length}
+  remove(){
+    if(!this.parentNode)return;
+    if(this.parentNode.tag!=='fragment')this.detaches++;
+    const a=this.parentNode.children;a.splice(a.indexOf(this),1);this.parentNode=null;
+  }
+  append(...nodes){for(const n of nodes)this.insertBefore(typeof n==='string'?el('text',n):n,null)}
+  insertBefore(n,next){
+    if(n.tag==='fragment'){for(const item of [...n.children])this.insertBefore(item,next);return}
+    n.remove();const i=next?this.children.indexOf(next):this.children.length;assert(i>=0);
+    this.children.splice(i,0,n);n.parentNode=this;
+  }
+  replaceChildren(...nodes){for(const n of [...this.children])n.remove();this.append(...nodes)}
+  addEventListener(){}
+  setAttribute(){}
+  querySelectorAll(){return []}
+  querySelector(selector){
+    if(selector==='.msg-footer > .rc')return this.querySelector('.msg-footer')?.querySelector('.rc');
+    for(const child of this.children){
+      if(child.tag===selector||child.className?.split(' ').includes(selector.slice(1))&&selector.startsWith('.'))return child;
+      const found=child.querySelector(selector);if(found)return found;
+    }
+    return null;
+  }
+}
+const el=(tag,text)=>new Element(tag,text);
+const msg=(id,body='test')=>({id,nick:'Alice',created_at:'2026-12-29T12:00:00Z',mine:true,body});
+function fixture(){
+  const log=el('log'),box=el('dmLog');box.dataset.ready='1';
+  const document={hidden:false,createDocumentFragment:()=>el('fragment'),createElement:el,createTextNode:s=>el('text',s)};
+  const ctx={log,box,document,el,console,lang:'ru',frames:{},people:[],admin:false,
+    memberRank:()=>1,foreign:()=>false,rxFill(){},rxSetup(){},syncDmPresence(){},dmTotal:()=>0,
+    dmWith:'Bob',dmReady:false,unread:{},lastIn:null,paintDm(){},dmHoldInProgress:false,
+    dmPendingByTarget:{},listenTyping(){},dmSeen:'',dmExtras(){},code:'test',dmList(){ctx.closed=true},
+    data0:{nick:'Alice',people:[{nick:'Bob'}]},isStorageAttachment:s=>s.startsWith('https://media/'),
+    attachment:()=>el('audio'),db:{rpc:async()=>({data:[]})},requestAnimationFrame(){},setTimeout,
+    $:s=>s==='#log'?log:s==='#dmLog'?ctx.box:null};
+  runInNewContext([
+    part('function syncChatRows','function render(d)'),
+    'let mentionCache;',part('function mentionIndex()', 'const attachment=url=>'),
+    part('let dmRequest=','let reactionPickerDismissed'),
+    'this.poll=dmPoll;this.rich=rich;this.mentions=mentionIndex;',
+    'this.draw=d=>{',part("  const log=$('#log'),bottom=", '  const keepPlace='),'}'
+  ].join('\n'),ctx);
+  ctx.load=async list=>{ctx.dmCall=async()=>({list});await ctx.poll()};
+  return ctx;
+}
+const ids=box=>box.children.map(n=>n.dataset.id||'date');
+test('public chat edits, reactions, insertion and deletion preserve an unchanged player',()=>{
+  const c=fixture(),player=msg(2,'https://media/a'),draw=(chat,reacts=[])=>c.draw({nick:'Alice',chat,reacts});
+  draw([msg(1),player,msg(3)]);
+  const row=c.log.children[2],audio=row.querySelector('audio');assert(audio);
+  draw([player,msg(3,'edited'),msg(4)],[{id:2,emoji:'🔥',n:2}]);
+  assert.deepEqual(ids(c.log),['date','2','3','4']);
+  assert.equal(c.log.children[1],row);assert.equal(row.detaches,0);
+  assert.equal(row.querySelector('.msg-footer > .rc').firstChild.textContent,'🔥 2');
+  assert.equal(c.log.children[2].querySelector('span').firstChild.textContent,'edited');
+  draw([msg(1),player]);assert.equal(row.detaches,0);
+  assert.equal(row.querySelector('.msg-footer > .rc').childElementCount,0);
+  draw([]);assert.equal(row.detaches,1);assert.deepEqual(ids(c.log),[]);
+});
+test('DM: seen receipts do not detach playing media, edited or removed neighbors update',async()=>{
+  const c=fixture(),m=msg(2,'https://media/b');
+  await c.load([msg(1),m,msg(3)]);
+  const row=c.box.children[2];assert(row.querySelector('audio'));
+  await c.load([{...m,seen:true},msg(3,'edited'),msg(4)]);
+  assert.deepEqual(ids(c.box),['date','2','3','4']);assert.equal(c.box.children[1],row);
+  assert.equal(row.dataset.seen,'1');assert.equal(row.detaches,0);
+  assert.equal(c.box.children[2].querySelector('span').firstChild.textContent,'edited');
+  await c.load([msg(2,'https://media/new')]);assert.equal(row.detaches,1);
+});
+test('a slower DM response cannot replace newer messages',async()=>{
+  const c=fixture();let resolve;
+  c.dmCall=()=>new Promise(done=>resolve=done);
+  const first=c.poll();await c.load([msg(5)]);resolve({list:[msg(1)]});await first;
+  assert.deepEqual(ids(c.box),['date','5']);
+});
+test('a deleted contact response cannot close a different dialog',async()=>{
+  const c=fixture();let reject;
+  c.dmCall=()=>new Promise((_,fail)=>reject=fail);
+  const first=c.poll();c.dmWith='Alice';reject(Error('nobody'));await first;
+  assert(!c.closed);
+});
+test('mention links update with the roster and preserve links containing @',()=>{
+  const c=fixture(),before=c.mentions();assert.equal(c.mentions(),before);
+  assert.equal(c.rich('@bOb')[1].tabIndex,0);
+  assert.equal(c.rich('https://example.org/@Bob')[1].tag,'a');
+  c.data0={nick:'Alice',people:[]};assert.notEqual(c.mentions(),before);
+  assert.equal(c.rich('@Bob')[1].tabIndex,undefined);
+});
+test('appending one public message retains all 500 existing rows and the date separator',()=>{
+  const c=fixture(),chat=Array.from({length:500},(_,i)=>msg(i+1));
+  c.draw({nick:'Alice',chat});
+  const before=[...c.log.children];assert.equal(before.length,501);
+  c.draw({nick:'Alice',chat:[...chat,msg(501)]});
+  assert.equal(c.log.children.length,502);
+  before.forEach((row,i)=>{assert.equal(row,c.log.children[i]);assert.equal(row.detaches,0)});
+});
+test('reactions arriving out of order do not undo the latest result',async()=>{
+  const c=fixture(),pending=[];
+  c.db.rpc=()=>new Promise(resolve=>pending.push(resolve));
+  await c.load([msg(1)]);await c.load([msg(1)]);
+  const bar=c.box.children[1].querySelector('.msg-footer > .rc');
+  pending[1]({data:[{message_id:1,emoji:'👍',code:'test',nick:'Alice'}]});
+  await new Promise(done=>setImmediate(done));
+  assert.equal(bar.firstChild.textContent,'👍 1');
+  pending[0]({data:[]});
+  await new Promise(done=>setImmediate(done));
+  assert.equal(bar.firstChild.textContent,'👍 1');
+});
+test('changing day replaces only the affected separator',()=>{
+  const c=fixture(),next={...msg(2),created_at:'2026-12-30T12:00:00Z'};
+  c.draw({nick:'Alice',chat:[msg(1),next]});
+  assert.deepEqual(ids(c.log),['date','1','date','2']);
+  const tomorrow=c.log.children[2];
+  c.draw({nick:'Alice',chat:[next]});
+  assert.deepEqual(ids(c.log),['date','2']);assert.equal(c.log.firstChild,tomorrow);
+});
