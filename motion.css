@@ -118,3 +118,50 @@ body .awx .awx-close{opacity:1}
  @keyframes award-set{from{scale:.5;opacity:.12}to{scale:1;opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){body .awx .awx-rays,body .awx .awx-hero,body .awx .awx-hero::before,body .awx .awx-hail::after{animation:none!important}}
+
+/* Field assistant: dedicated portrait command terminal, real 3D only while open. */
+.sg-dialog.sg-command{width:min(440px,calc(100% - 20px));padding:12px;border-radius:20px;border-color:#739da45d;background:linear-gradient(160deg,#142837,#091522 70%);color:#eaf5f7;box-shadow:0 18px 75px #02070caa}
+.sg-command .sg-headline{padding:3px 1px 9px}.sg-names{display:grid;gap:3px}.sg-eyebrow{font-size:9px;letter-spacing:.18em;color:#93d0ce;font-weight:800}
+.sg-command .sg-headline h2{color:#f5dc9e;font-weight:850;letter-spacing:-.03em}
+.sg-command .sg-art{height:clamp(166px,32dvh,285px);position:relative;isolation:isolate;border-radius:13px;overflow:hidden;border:1px solid #83c9ce44;display:block;background:radial-gradient(ellipse at 50% 32%,#4b7f8e98,#1a3b4d76 40%,#091d2a 75%),repeating-linear-gradient(90deg,transparent 0 26px,#8dbfcf1d 27px,transparent 28px),repeating-linear-gradient(0deg,transparent 0 26px,#8dbfcf1d 27px,transparent 28px)}
+.sg-command .sg-art::before,.sg-command .sg-art::after{content:'';position:absolute;pointer-events:none;z-index:2;inset:9px;background:linear-gradient(#8ce8de,#8ce8de) left top/20px 2px,linear-gradient(#8ce8de,#8ce8de) left top/2px 20px,linear-gradient(#8ce8de,#8ce8de) right bottom/20px 2px,linear-gradient(#8ce8de,#8ce8de) right bottom/2px 20px;background-repeat:no-repeat;opacity:.5}
+.sg-command .sg-art::after{inset:auto 10% 8%;height:28%;z-index:0;border:1px solid #88dcda4a;border-radius:50%;background:repeating-radial-gradient(ellipse,transparent 0 12px,#8ce8de20 13px,transparent 14px 22px);transform:scaleY(.65)}
+.sg-command .sg-3d-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:pan-y;cursor:grab}
+.sg-command .sg-3d-canvas:active{cursor:grabbing}
+.sg-command .sg-fallback{height:100%;display:grid;place-items:center;position:relative;z-index:1}
+.sg-command .sg-fallback[hidden]{display:none}
+.sg-command .sg-art .sg-fallback svg{width:100%;height:100%;max-width:200px}
+.sg-model-tag{position:absolute;left:14px;bottom:14px;font-size:8px;color:#aeefea;font-weight:800;letter-spacing:.13em;z-index:3;pointer-events:none;text-shadow:0 1px 4px #000}
+.sg-model-signal{position:absolute;right:15px;top:15px;width:7px;height:7px;border-radius:50%;background:#7ce6bc;box-shadow:0 0 8px #7ce6bc;z-index:3}
+.sg-command .sg-copy{text-align:left;padding:9px 10px;background:#263947c9;border-left:2px solid #8fc9c8;border-radius:8px;margin:9px 0 6px;min-height:0}
+.sg-command .sg-copy strong{font-size:14px;color:#c7e9e9}.sg-command .sg-copy p{font-size:13px;line-height:1.45;margin:4px 0;color:#e3eff2}
+.sg-command .sg-question{padding:7px 10px;border-radius:9px;background:#3d5661;color:#fff;font-size:13px;max-width:90%;margin:8px 0 0 auto;overflow-wrap:anywhere}
+.sg-command .sg-question[hidden],.sg-command .sg-action[hidden]{display:none}
+.sg-command button.sg-action{width:100%;background:linear-gradient(100deg,#77c5c6,#b6e2d9);color:#0a2430;border-color:transparent;justify-content:center;min-height:41px;margin-bottom:8px;font-size:13px;font-weight:850}
+.sg-command .sg-query{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px;margin:5px 0 9px}
+.sg-command .sg-query input{min-width:0;box-sizing:border-box;width:100%;border:1px solid #90cbd34d;border-radius:10px;background:#0a1a28;color:#f1faf9;padding:9px;font-size:16px;margin:0}
+.sg-command .sg-query input::placeholder{font-size:13px;color:#adc2c8}
+.sg-command button.sg-send{padding:0;background:#b8d7cb;color:#102938;font-size:22px;border:0}
+.sg-command .sg-topics{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.sg-command .sg-topics button{min-height:39px;font-size:11px;padding:5px 3px;background:#1f3443}
+.sg-command .sg-topics button[aria-pressed=true]{background:#32545a;color:#c7ffed;border-color:#8adfd4}
+.sg-command button.sg-next{margin-top:6px;font-size:12px;background:#1f3443;color:#bcd8db;min-height:36px;border-color:#88b9c433}
+@media(max-height:650px){.sg-command .sg-art{height:160px}.sg-command .sg-copy{padding:7px 9px}.sg-command .sg-topics button{min-height:34px}}
+/* Coherent field deck for game/dark themes. Other tabs and light theme stay intact. */
+html:root:is([data-theme=game],[data-theme=dark]) body:has(#home:not([hidden])){background:radial-gradient(ellipse at 30% 0%,#1a3947,#0b1725 48%,#070f1c)!important}
+html:root:is([data-theme=game],[data-theme=dark]) body:has(#home:not([hidden])) #home#home#home{background:transparent!important;color:#edf5f5}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero{grid-template-columns:26% minmax(0,1fr)!important;gap:12px!important;background:linear-gradient(130deg,#203b4b,#102334 70%)!important;border:1px solid #7cbdc141!important;border-radius:20px!important;padding:10px!important;box-shadow:0 10px 24px #020d1966!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero .flag{width:auto!important;height:112px!important;max-width:100%!important;object-fit:contain!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero .home-leader{flex-direction:row!important;text-align:left!important;gap:8px!important;background:none!important;padding:5px 0!important;align-items:center!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero #hLeaderAvatar{width:53px!important;height:53px!important;min-width:53px!important;flex:0 0 53px!important;margin:0!important;border-color:#95b9bf66!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero .home-leader>div:last-child{align-items:flex-start!important;width:auto!important;flex:1;min-width:0}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home #hMe{font-size:clamp(14px,4.4vw,19px)!important;color:#f6e2b9!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero .home-leader small{font-size:9px!important;letter-spacing:.08em!important;color:#b1d6d3!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero .home-stat{background:#0d2433!important;border:1px solid #83b8be38!important;border-radius:10px!important;min-height:32px!important;color:#c5dce1!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home #hNews{background:#192d3b!important;border:1px solid #88bac03e!important;color:#d9ebed!important;border-radius:12px!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .tiles button[data-tile]{background:linear-gradient(145deg,#24404c,#152a3a)!important;border-color:#83bbc54a!important;box-shadow:inset 0 1px #bde8ed18!important;color:#e3f3f5!important;border-radius:12px!important;justify-content:flex-start!important;padding-inline:12px!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .tiles button[data-tile]::before{background:none!important}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .tiles button[data-tile]::after{background:#78d4d166!important;left:auto;right:6px;top:10px;bottom:10px;width:2px}
+html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .tiles button[data-tile]>i{color:#8fdbd8!important}
+@media(max-width:365px){html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .tiles button[data-tile]{justify-content:center!important;padding-inline:4px!important}}
+#sindikasha.sg-command .sg-action,#sindikasha.sg-command .sg-send{color:#102f35!important;text-shadow:none!important}

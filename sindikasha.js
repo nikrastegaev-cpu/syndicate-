@@ -37,25 +37,80 @@ const WARRIOR=`<svg viewBox="0 0 180 190" aria-hidden="true">
 <path class="sg-smile" fill="none" stroke="#6b3940" stroke-linecap="round" d="M83 88q7 8 14 0"/><path class="sg-think" fill="none" stroke="#6b3940" stroke-linecap="round" d="M85 91h10"/>
 </g></svg>`;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n};
-let modal=null,returnTo=null;
+let modal=null,returnTo=null,rendererPromise=null;
+function loadRenderer(){
+ if(window.Sindikasha3D)return Promise.resolve(window.Sindikasha3D);
+ if(!rendererPromise)rendererPromise=new Promise((resolve,reject)=>{
+  const src=document.querySelector('meta[name="sindikasha-renderer"]')?.dataset.src;
+  if(!src){reject(Error('missing renderer'));return}
+  const script=el('script');script.src=src;script.onload=()=>window.Sindikasha3D?resolve(window.Sindikasha3D):reject(Error('renderer'));script.onerror=()=>{script.remove();rendererPromise=null;reject(Error('renderer'))};document.head.append(script);
+ });return rendererPromise;
+}
+const local=(ru,en)=>lang()===0?ru:en;
+const missionText=()=>{
+ const state=window.SyndicateRewards?.read();
+ if(!state)return local('Данные операций пока не загружены. Открой Центр союза, чтобы получить текущий статус.','Operation data is not loaded yet. Open the alliance hub for the current status.');
+ if(!state.claimed)return local('Сегодня доступен бонус +'+state.bonus+' Искр. Забери его в Центре союза.','Today’s bonus: +'+state.bonus+' Sparks. Claim it in the alliance hub.');
+ if(!state.role)return local('Бонус получен. Следующее задание: выбери отряд в операции «'+state.operation+'».','Bonus claimed. Your next task: select a squad for “'+state.operation+'”.');
+ if(!state.chest&&state.total>=7&&state.contributed)return local('Цель союза выполнена. Тебе доступна награда операции +60 Искр.','Alliance objective complete. Your operation reward of +60 Sparks is available.');
+ return local('Операция «'+state.operation+'»: '+Math.min(7,state.total)+'/7 выходов. Баланс '+state.balance+' Искр.','Operation “'+state.operation+'”: '+Math.min(7,state.total)+'/7 outings. Balance: '+state.balance+' Sparks.');
+};
+const actual=(route)=>{
+ if(['events','scan','shop','history'].includes(route)){
+  document.querySelector('nav [data-t="home"]')?.click();window.SyndicateRewards?.open(route);return;
+ }
+ if(route==='frames'||route==='settingsPage'){
+  document.querySelector('nav [data-t="profile"]')?.click();
+  by(route==='frames'?'openFrames':'settingsOpen')?.click();return;
+ }
+ if(route==='dm'){document.querySelector('nav [data-t="chat"]')?.click();by('dmTab')?.click();return}
+ const b=document.querySelector('nav [data-t="'+route+'"]');if(b&&!b.hidden)b.click()
+};
 function open(source,initial){
  if(modal||document.querySelector('dialog[open]'))return;
  returnTo=source;
- const d=modal=el('dialog','sg-dialog');d.id='sindikasha';d.setAttribute('aria-labelledby','sg-title');
+ const d=modal=el('dialog','sg-dialog sg-command');d.id='sindikasha';d.setAttribute('aria-labelledby','sg-title');
  const head=el('div','sg-headline'),title=el('h2','',tr(L.title)),close=el('button','sg-close','×');
- title.id='sg-title';close.type='button';close.setAttribute('aria-label',tr(L.close));head.append(title,close);
- const art=el('div','sg-art');art.innerHTML=WARRIOR;
+ const eyebrow=el('small','sg-eyebrow',local('ПОЛЕВОЙ ПОМОЩНИК','FIELD ASSISTANT')),names=el('div','sg-names');names.append(eyebrow,title);
+ title.id='sg-title';close.type='button';close.setAttribute('aria-label',tr(L.close));head.append(names,close);
+ const art=el('div','sg-art'),fallback=el('div','sg-fallback');fallback.innerHTML=WARRIOR;art.append(fallback);
+ const tag=el('span','sg-model-tag',local('ЛОКАЛЬНЫЙ · ГОТОВ','LOCAL · READY')),signal=el('span','sg-model-signal');art.append(tag,signal);
  const text=el('div','sg-copy'),heading=el('strong'),tip=el('p');tip.setAttribute('aria-live','polite');text.append(heading,tip);
  const buttons=el('div','sg-topics');buttons.setAttribute('role','group');buttons.setAttribute('aria-label',tr(L.topics));
- const next=el('button','sg-next',tr(L.next));next.type='button';let selected=0,tabs=[];
- const choose=i=>{selected=i;const topic=topics[i];d.dataset.mood=topic[1];heading.textContent=i===0?tr(L.welcome):tr(topic[2]);tip.textContent=tr(topic[3]);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)))};
+ const next=el('button','sg-next',tr(L.next));next.type='button';let selected=0,tabs=[],renderer=null,pendingRoute='';
+ const action=el('button','sg-action');action.type='button';
+ const query=el('form','sg-query'),input=el('input');input.type='search';input.maxLength=140;input.placeholder=local('Спроси о наградах, событиях…','Ask about rewards, missions…');input.setAttribute('aria-label',input.placeholder);
+ const send=el('button','sg-send','↑');send.type='submit';send.setAttribute('aria-label',local('Спросить','Ask'));query.append(input,send);
+ const question=el('div','sg-question');question.hidden=true;
+ const setMood=m=>{d.dataset.mood=m;renderer?.mood(m);};
+ const setAction=(route,label)=>{action.hidden=!route;action.textContent=label||'';action.onclick=()=>{pendingRoute=route;d.close()}};
+ const go=(route,label)=>setAction(route,label||local('Открыть раздел','Open section')+'  ↗');
+ const choose=i=>{selected=i;const topic=topics[i];question.hidden=true;setMood(topic[1]);heading.textContent=i===0?tr(L.welcome):tr(topic[2]);tip.textContent=i===0?missionText():tr(topic[3]);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  const routes=['events','chat','roster','frames','news','adm','settingsPage'];const route=routes[i];
+  if(route==='adm'&&document.querySelector('nav [data-t="adm"]')?.hidden)setAction('',null);else go(route,i===0?local('Открыть операцию','Open operation')+'  ↗':null);
+ };
  tabs=topics.map((topic,i)=>{const b=el('button','',tr(topic[2]));b.type='button';b.onclick=()=>choose(i);buttons.append(b);return b});
  next.onclick=()=>choose((selected+1)%topics.length);
- const finish=()=>{if(modal!==d)return;modal=null;d.remove();try{returnTo?.focus({preventScroll:true})}catch(_){}returnTo=null};
+ query.onsubmit=e=>{
+  e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';
+  const t=q.toLowerCase(),state=window.SyndicateRewards?.read();question.textContent=q;question.hidden=false;heading.textContent=local('На связи, боец','I read you, fighter');
+  if(/магаз|куп|скин|обо|shop|buy|skin|store|wallpaper/i.test(t)){
+   setMood('help');tip.textContent=state?local('На счёте '+state.balance+' Искр. В магазине можно посмотреть цены и свою коллекцию.','Balance: '+state.balance+' Sparks. Check the shop for prices and your collection.'):local('Открой магазин, чтобы увидеть актуальные предметы и цены.','Open the shop to see current items and prices.');go('shop',local('Открыть магазин','Open shop')+'  ↗');
+  }else if(/развед|тайник|сектор|scan|scout|cache|sector/i.test(t)){
+   setMood('salute');tip.textContent=state?local('Найдено '+state.found+'/3 тайников. Осталось ходов: '+Math.max(0,6-state.opened)+'.','Found '+state.found+'/3 caches. Moves remaining: '+Math.max(0,6-state.opened)+'.'):local('В разведке ищи тайники. Сначала открой карту.','Find caches in scouting. Open the map first.');go('scan',local('Открыть разведку','Open scouting')+'  ↗');
+  }else if(/рамк|достиж|frame|achievement/i.test(t)){setMood('proud');tip.textContent=tr(topics[3][3]);go('frames',local('Открыть коллекцию','Open collection')+'  ↗')}
+  else if(/личн|личк|private|direct|dm/i.test(t)){setMood('help');tip.textContent=tr(topics[1][3]);go('dm',local('Личные сообщения','Private chats')+'  ↗')}
+  else if(/баланс|искр|истори|balance|spark|history/i.test(t)){setMood('help');tip.textContent=state?local('Текущий баланс: '+state.balance+' Искр. В истории видны последние начисления и покупки.','Current balance: '+state.balance+' Sparks. View recent rewards and purchases in history.'):local('Баланс появится после загрузки Центра союза.','Balance appears after loading the alliance hub.');go('history',local('История операций','View history')+'  ↗')}
+  else if(/бонус|наград|операц|событ|задан|reward|claim|mission|event|bonus|operation/i.test(t)){setMood(state?.claimed?'salute':'celebrate');tip.textContent=missionText();go('events',local('Открыть операцию','Open operation')+'  ↗')}
+  else if(/чат|chat/i.test(t)){setMood('help');tip.textContent=tr(topics[1][3]);go('chat')}
+  else {setMood('help');tip.textContent=local('Я локальный помощник Syndicate. Могу подсказать про операции, Искры, разведку, рамки, магазин и чаты. Выбери тему или задай вопрос о них.','I am Syndicate’s local guide. Ask about operations, Sparks, scouting, frames, the shop or chats.');setAction('',null)}
+ };
+ const finish=()=>{if(modal!==d)return;modal=null;renderer?.dispose();d.remove();try{returnTo?.focus({preventScroll:true})}catch(_){}returnTo=null;if(pendingRoute)requestAnimationFrame(()=>actual(pendingRoute))};
  close.onclick=()=>d.close();d.addEventListener('close',finish);d.addEventListener('cancel',e=>{e.preventDefault();d.close()});
- d.append(head,art,text,buttons,next);document.body.append(d);choose(Math.max(0,topics.findIndex(t=>t[0]===initial)));
+ d.append(head,art,question,text,action,query,buttons,next);document.body.append(d);choose(Math.max(0,topics.findIndex(t=>t[0]===initial)));
  if(typeof d.showModal==='function'){d.showModal();close.focus({preventScroll:true})}
  else{d.setAttribute('open','');close.onclick=finish}
+ loadRenderer().then(api=>{if(modal!==d)return;renderer=api.start(art,()=>{art.dataset.engine='fallback';fallback.hidden=false});if(renderer){fallback.hidden=true;renderer.mood(d.dataset.mood)}else{art.dataset.engine='fallback'}}).catch(()=>{if(modal===d)art.dataset.engine='fallback'});
 }
 function mount(id,topic){
  const target=by(id);if(!target)return;
@@ -63,5 +118,7 @@ function mount(id,topic){
  b.type='button';b.append(icon,caption);b.onclick=()=>open(b,topic);
  target.append(b);
 }
-mount('home','home');mount('profileHome','profile');mount('faq','home');mount('roster','roster');mount('settingsPage','settingsPage');
+window.Sindikasha={open};
+if(!by('outpost'))mount('home','home');
+mount('profileHome','profile');mount('faq','home');mount('roster','roster');mount('settingsPage','settingsPage');
 })();

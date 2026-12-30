@@ -114,3 +114,37 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
  .out-hit .out-glyph{animation:cacheFound .58s cubic-bezier(.2,.8,.3,1.25)}
  @keyframes cacheFound{from{transform:rotate(-25deg) scale(.25);opacity:.2}to{transform:none;opacity:1}}
 }
+
+/* Original command console: live state, field routes, no new backend or decorative image. */
+.field-command{position:relative;border:1px solid #7ab8e447;border-radius:20px;padding:8px;overflow:hidden;background:radial-gradient(ellipse at 90% 10%,#244d59 0,#132637 38%,#0a1422 83%);box-shadow:0 12px 26px #050c2166}
+.field-main{position:relative;border-radius:13px;border:1px solid #96cbdd21;overflow:hidden;background:linear-gradient(120deg,#0c1726e8,#142d3bee),repeating-linear-gradient(45deg,transparent 0 15px,#88dfe314 15px 16px)}
+:host button.out-entry{background:radial-gradient(circle at 85% 24%,#56bfd32e,transparent 50%),repeating-linear-gradient(90deg,transparent 0 23px,#6ba6c219 24px,transparent 25px),repeating-linear-gradient(0deg,transparent 0 23px,#6ba6c219 24px,transparent 25px);border:0;border-radius:0;padding:16px 13px 10px;box-shadow:none;min-height:110px;align-items:flex-start}
+.field-kicker{color:#8ed8de!important;font:700 9px/1.1 system-ui!important;letter-spacing:.16em;text-shadow:none!important}
+.out-entry b{font-size:clamp(16px,5vw,22px);font-weight:850;line-height:1.04;margin:3px 0}
+.field-operation{font-size:12px;color:#dfeafa;font-weight:650;line-height:1.15}
+.out-entry .field-hint{margin-top:5px;font-size:11px;color:#fed88d;font-weight:650}
+.field-side{display:grid;justify-items:end;gap:6px;min-width:78px;align-self:stretch}
+.field-side .out-money{padding:5px 8px;font-size:14px}
+.field-side small{font-size:10px;font-weight:600;color:#b1c6d3}
+.field-meter{display:flex;gap:3px;min-height:5px}
+.field-meter i{width:7px;height:5px;background:#a5c4d33a;border-radius:1.5px}
+.field-meter i.on{background:#75d8d1;box-shadow:0 0 5px #67d8d877}
+.field-go{color:#b4dfe3;font-size:11px;font-weight:750}
+:host button.field-guide{margin:0 10px 10px;min-height:40px;width:calc(100% - 20px);background:#294f59;color:#dbffff;font-size:13px;font-weight:750;border:1px solid #85cfe850;border-radius:9px;justify-content:flex-start;padding:0 12px}
+.field-guide::before{content:'✦';color:#ffdc95;font-size:16px;margin-inline-end:7px}
+.field-routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
+:host button.field-routes button,.field-routes button{background:#23384a;border:1px solid #81b6d02b;min-height:44px;font-size:11px;font-weight:650;color:#d4e5ef;gap:5px}
+.field-routes svg{width:16px;height:16px}
+.field-label{display:block;color:#a6e5df;font-size:10px;letter-spacing:.16em;font-weight:800;margin-bottom:8px}
+.out-card.out-hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 0%,#4fa5a449,transparent 62%),repeating-linear-gradient(90deg,transparent 0 28px,#71bcbb16 29px,transparent 30px),repeating-linear-gradient(0deg,transparent 0 28px,#71bcbb16 29px,transparent 30px),#132738;border:1px solid #80c0b94d}
+.out-card.out-hero::after{content:'';position:absolute;pointer-events:none;right:9px;top:15px;width:70px;height:70px;border-radius:50%;border:1px solid #7ec5ca42;background:repeating-radial-gradient(circle,transparent 0 10px,#7ec5ca33 11px 12px,transparent 13px 21px)}
+.out-card.out-hero h3{max-width:76%;font-size:24px;color:#f6deac;line-height:1.1}
+.out-card.out-hero p{margin-bottom:20px}
+.field-earned{width:100%;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px;background:radial-gradient(ellipse at 10% 50%,#785c315d,#182d39 72%);border:1px solid #f5d48870;border-radius:14px}
+.field-earned-visual{display:grid;place-items:center;position:relative;width:52px;height:52px;background:radial-gradient(circle,#ffe7a33d,transparent 72%);border:1px solid #f5d48855;border-radius:50%}
+.field-earned-copy{display:grid;gap:2px;min-width:0}
+.field-earned-copy small{color:#ffe0a2;font-size:9px;letter-spacing:.09em;font-weight:850}
+.field-earned-copy strong{font-size:23px;line-height:1;color:#ffe7b0;font-weight:850}
+.field-earned-copy span{font-size:11px;color:#c9e5e9}
+:host .field-earned-go{padding:8px;background:#d8aa58;color:#1c2330;font-size:12px;min-height:40px;font-weight:800}
+@media(prefers-reduced-motion:no-preference){.field-earned{animation:field-reward-in .28s ease-out}.field-earned-visual svg{animation:field-spark .7s cubic-bezier(.16,1,.3,1) both}.field-earned-visual::after{content:'';position:absolute;inset:0;border:1px solid #ffdc95;border-radius:50%;animation:field-wave .8s ease-out both}@keyframes field-reward-in{from{opacity:0;transform:translateY(-4px)}}@keyframes field-spark{from{scale:.45;rotate:-45deg;opacity:0}60%{scale:1.15;rotate:7deg}to{scale:1;rotate:0deg}}@keyframes field-wave{from{scale:.65;opacity:.9}to{scale:1.45;opacity:0}}}

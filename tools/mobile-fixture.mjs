@@ -5,7 +5,7 @@ export function buildFixture(dest){
  const read=p=>readFileSync(p,'utf8'),html=read('index.html'),app=read('app-4.js');
  mkdirSync(dest,{recursive:true});
  for(const [,url] of html.matchAll(/(?:src|href)="([\w./-]+\.(?:css|js|png|jpg|webp|woff2)(?:\?[^"]*)?)"/g)){
-  const file=url.split('?')[0];if(!existsSync(file)||file.endsWith('.js')&&!/^(frame-reveal|chat-tools|chat-v2|rewards|bookmarks|profile-polish|sindikasha|achievement-moments|rank-events|app-8|vendor\/lucide-subset)\.js$/.test(file))continue;
+  const file=url.split('?')[0];if(!existsSync(file)||file.endsWith('.js')&&!/^(frame-reveal|chat-tools|chat-v2|rewards|bookmarks|profile-polish|sindikasha|sindikasha-3d|achievement-moments|rank-events|app-8|vendor\/lucide-subset)\.js$/.test(file))continue;
   const target=join(dest,file);mkdirSync(dirname(target),{recursive:true});copyFileSync(file,target);
  }
  for(const file of ['outpost.webp','flag.png'])if(existsSync(file))copyFileSync(file,join(dest,file));
@@ -26,8 +26,10 @@ export function buildFixture(dest){
  });
  let fixtureUser=new URLSearchParams(location.search).get('user')||'67890';localStorage.setItem('code','fixture');
  window.chatCtx={data:()=>({game_id:fixtureUser}),say:()=>{}};
- const state={balance:200,day:'2026-12-30',weekEnd:'03.01',operation:0,owned:['aurora'],skin:'aurora',marks:{Ghost:'fox'},streak:1,claimed:true,bonus:20,total:3,opened:[],hits:[],found:0,history:[],roles:{},prices:{northern:20,sunset:55,aurora:110,fox:35,pilot:75,crown:160}};
- window.stickerCtx={code,db:{rpc:(_,a)=>({abortSignal:async()=>{
+ const state={balance:200,day:'2026-12-30',weekEnd:'03.01',operation:0,owned:['aurora'],skin:'aurora',marks:{Ghost:'fox'},streak:1,claimed:false,bonus:20,total:3,opened:[],hits:[],found:0,history:[],roles:{},prices:{northern:20,sunset:55,aurora:110,fox:35,pilot:75,crown:160}};
+ window.fixtureActions=[];window.stickerCtx={code,db:{rpc:(_,a)=>({abortSignal:async()=>{
+ window.fixtureActions.push(a.p_action);state.delta=0;
+ if(a.p_action==='claim'&&!state.claimed){state.claimed=true;state.balance+=state.bonus;state.delta=state.bonus}
  if(a.p_action==='remove')delete state[a.p_value];
  if(a.p_action==='equip')state.skin=a.p_value;
  if(a.p_action==='buy'){state.owned.push(a.p_value);state.balance-=state.prices[a.p_value];state.skin=a.p_value}
