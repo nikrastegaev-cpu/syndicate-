@@ -176,3 +176,11 @@ test('bookmarks store only valid unique message IDs with a bounded list',()=>{
   assert.equal(fn(Array.from({length:400},(_,i)=>String(i))).length,200);
   assert.equal(fn({bad:true}).length,0);
 });
+test('startup notifications tolerate a missing event feed and keep the last known ID',()=>{
+ const env={last:null,document:{hidden:false,querySelector:()=>null},beep:()=>{}};
+ const notify=runInNewContext(part('function notify(d){','\n}')+'\n};notify',env);
+ const data={chat:[],news:[]};
+ notify(data);assert.equal(env.last.events,0);
+ notify({...data,events:[{id:7}]});notify({...data,events:null});
+ assert.equal(env.last.events,7);assert.equal(data.events,undefined);
+});

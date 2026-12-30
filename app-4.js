@@ -200,6 +200,7 @@ $('#snd').onclick=()=>{sound=!sound;localStorage.setItem('sound',sound?'on':'off
 let last,missed=0,chatN=0,paintDm=()=>{};
 const mentionsMe=(m,nick)=>{const tags=Array.from(String(m.body||'').matchAll(/@([\p{L}\p{N}_-]{1,24})/gu),x=>x[1].toLocaleLowerCase());return tags.includes(String(nick||'').toLocaleLowerCase())||tags.includes('все')||tags.includes('all')};
 function notify(d){
+  if(!Array.isArray(d.events))d={...d,events:[]};
   const top=a=>Math.max(0,...a.map(x=>x.id)),now={chat:top(d.chat),news:top(d.news),events:top(d.events)};
   if(last){
     for(const[k,tune]of[['chat',[880]],['news',[523,784]],['events',[659,880]]]){
@@ -447,7 +448,7 @@ const api=async(action='load',data={})=>{
   }
   if(!vsAvatarLoaded&&vsAvatarPromise)Promise.resolve(vsAvatarPromise).then(v=>{if(!v.error){vsAvatarCache=v.data;vsAvatarLoaded=true}vsAvatarPromise=null},()=>{vsAvatarPromise=null});
   d.vs_avatar=vsAvatarCache;
-  if(netError){netError=false;say()}render(d);if(action==='load')window.dispatchEvent(new Event('syndicate:app-ready'));if(action==='load'&&data0===d)saveHomeSnapshot(d);
+  if(netError){netError=false;say()}try{render(d)}finally{if(action==='load')window.dispatchEvent(new Event('syndicate:app-ready'))}if(action==='load'&&data0===d)saveHomeSnapshot(d);
   maybeDeliverVsBroadcast();return d;
 };
 const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.dataset.s){b.dataset.s=1;b.textContent=t('Точно?');return}fn()};return b};
@@ -3086,5 +3087,9 @@ form('#nf','news');$('#newsCancelEdit').onclick=()=>{const f=$('#nf');f.reset();
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshApp()});
 try{const c=JSON.parse(localStorage.getItem('homeCache'));if(c&&c.c===code){render(c.d);window.dispatchEvent(new Event('syndicate:app-ready'))}}catch(e){console.warn('cache',e)}
-  refreshApp();timer=setInterval(()=>{if(!live.sync||Date.now()-lastAppLoad>=SLOW_POLL)refreshApp()},5000);
+  // The connectivity hint can be stale during standalone startup.
+  if(navigator.onLine===false){
+    api().catch(showNetworkError).finally(()=>window.dispatchEvent(new Event('syndicate:app-ready')));
+  }else refreshApp();
+  timer=setInterval(()=>{if(!live.sync||Date.now()-lastAppLoad>=SLOW_POLL)refreshApp()},5000);
 }

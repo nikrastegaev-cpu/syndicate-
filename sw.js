@@ -1,11 +1,11 @@
-// shell-digest: 2a40e2b1ed4e13b1
-const CACHE='syndicate-shell-v304';
+// shell-digest: 0b8a5a0253ebb454
+const CACHE='syndicate-shell-v305';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
   "./theme-components.css?v=1",
   "./vendor/supabase-2.45.4.js",
-  "./app-4.js?v=242",
+  "./app-4.js?v=243",
   "./app-1.css?v=167",
   "./app-2.css?v=158",
   "./app-3.css?v=165",
