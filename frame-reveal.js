@@ -98,11 +98,6 @@ function prepare(img,id,T,color){
   let pts=[];
   try{
     const d=g.getImageData(0,0,S,S);
-    if(id==='undead'){ // тот же поворот оттенка, что в CSS (ctx.filter нет в iOS Safari)
-      const p=d.data;for(let i=0;i<p.length;i+=4){const r=p[i],G=p[i+1],b=p[i+2];
-        p[i]=.06*r+.6*G+.34*b;p[i+1]=.25*r+.6*G+.15*b;p[i+2]=Math.min(255,.7*r+.1*G+.2*b)}
-      g.putImageData(d,0,0);
-    }
     for(let i=0;i<9000&&pts.length<T.pts;i++){const x=rnd(0,S)|0,y=rnd(0,S)|0;if(d.data[(y*S+x)*4+3]>180)pts.push([x,y])}
   }catch(_){}
   // осколки: клинья вокруг центра отверстия, каждый обрезан по своим границам
@@ -118,12 +113,12 @@ function prepare(img,id,T,color){
   }
   // мягкое свечение по силуэту считается один раз
   const[halo,s]=canvas(472);s.shadowColor=color;s.shadowBlur=34;s.drawImage(art,36,36);s.drawImage(art,36,36);
-  return{art,shards,pts,halo};
+  return{art,full:img,shards,pts,halo};
 }
 
 
 /* Original stage sets: forge, tidal observatory and eclipse gate. No image assets. */
-const sceneOf=(id,tier)=>id==="aurora"?"aurora":id==="titan"?"citadel":id==="test"?"crown":[null,"forge","tide","eclipse"][tier];
+const sceneOf=(id,tier)=>({aurora:"aurora",titan:"citadel",test:"crown",frost:"glacier",storm:"tempest",neon:"circuit",prism:"prismatic",zombie:"reactor",undead:"crypt",moon:"lunar",royal:"palace",silver:"silverwing",tester:"circuit"})[id]||[null,"forge","tide","eclipse"][tier];
 function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm,scene){
  const t=calm?0:ms*.001, progress=calm?1:rise;
  g.save();g.translate(x,y);g.scale(R,R);
@@ -160,6 +155,32 @@ function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm,scene){
   for(let i=0;i<arms;i++){const a=i/arms*TAU+t*.12;
    g.save();g.rotate(a);line([[0,-.52],[.04,-.61],[0,-.71],[-.04,-.61],[0,-.52]],hi,.006);g.restore()}
   if(scene==='crown'){g.beginPath();g.arc(0,0,.68,0,TAU);g.lineWidth=.005;g.strokeStyle=lo;g.stroke()}
+ }else if(scene==='glacier'||scene==='prismatic'||scene==='silverwing'){
+  for(const sign of [-1,1]){g.save();g.scale(sign,1);
+   for(let j=0;j<7;j++){const a=.32+j*.15,b=-.8+Math.sin(j*1.7)*.16,shift=(1-progress)*.38;
+    g.beginPath();g.moveTo(a+shift,.8);g.lineTo(a+.08+shift,b);g.lineTo(a+.25+shift,b+.24);g.lineTo(a+.32+shift,.8);g.closePath();
+    g.fillStyle=(j%2?lo:hi)+'19';g.fill();g.strokeStyle=j%2?lo:hi;g.lineWidth=.004;g.stroke();
+    line([[a+.08+shift,b],[a+.15+shift,.8]],hi,.002);
+   }g.restore();}
+ }else if(scene==='tempest'||scene==='circuit'){
+  for(const sign of [-1,1]){g.save();g.scale(sign,1);
+   for(let j=0;j<6;j++){const a=.38+j*.13,k=.12*Math.sin(j*4);
+    line([[a,.9],[a,k-.14],[a+.14,k-.26],[a+.14,-.69],[a+.24,-.79]],j%2?hi:lo,.006);
+    g.fillStyle=hi;g.fillRect(a+.23,-.8,.02,.02);
+   }g.restore();}
+  if(scene==='tempest'){g.globalAlpha=.18+.22*(1+Math.sin(t*5))/2;
+    for(let j=0;j<3;j++){const a=.67+j*.21;line([[-a,-.9],[-a+.11,-.51],[-a-.04,-.31],[-a+.18,.01]],hi,.008);line([[a,-.85],[a-.13,-.45],[a+.02,-.26],[a-.12,.04]],hi,.008)}}
+ }else if(scene==='reactor'||scene==='crypt'){
+  for(const sign of [-1,1]){g.save();g.scale(sign,1);
+   for(let j=0;j<5;j++){const a=.42+j*.17;line([[a,.78],[a,-.32],[a+.04,-.49],[a+.15,-.6],[a+.2,-.48],[a+.2,.78]],j%2?hi:lo,.006)}
+   g.restore();}
+  for(let j=0;j<7;j++){g.beginPath();g.ellipse(0,.35+j*.055,.7+j*.14,.12+j*.026,0,0,TAU);g.strokeStyle=lo;g.lineWidth=.004;g.stroke()}
+ }else if(scene==='lunar'||scene==='palace'){
+  for(let j=0;j<5;j++){g.beginPath();g.arc(0,-.07,.62+j*.16,Math.PI,TAU);g.strokeStyle=j%2?hi:lo;g.lineWidth=.005;g.stroke()}
+  for(const sign of [-1,1]){g.save();g.scale(sign,1);
+   for(let j=0;j<4;j++){const a=.58+j*.18;line([[a,.8],[a,-.08],[a+.07,-.15],[a+.14,-.08],[a+.14,.8]],hi,.004)}
+   g.restore();}
+  for(let j=0;j<12;j++){const a=Math.sin(j*71)*1.3,b=-.65+Math.cos(j*47)*.3;g.fillStyle=hi;g.fillRect(a,b,.006,.006)}
  }else if(tier===1){
   for(let i=-5;i<=5;i++){line([[i*.047,.36],[i*.33,1.3]],lo,.003)}
   for(let i=0;i<6;i++){const k=((i/6+t*.24)%1)**2;line([[-1.8,.36+k*.94],[1.8,.36+k*.94]],hi,.002)}
@@ -185,7 +206,7 @@ function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm,scene){
  }
  g.restore();
 }
-const GUIDE_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#192943" stroke="#92b1ce" stroke-width="2" d="M5 61l4-16 12-6h22l12 6 4 16z"/><path fill="#973547" d="M14 48l18 11 18-11-8-7H22z"/><path fill="#dca681" stroke="#513a37" stroke-width="2" d="M17 24h30v11q-5 12-15 12T17 35z"/><path fill="#354d70" stroke="#9db9d3" stroke-width="2" d="M12 30l3-14 8-7h18l8 7 3 14-9-5H21z"/><path fill="#f3c26d" d="M29 12h6l4 4-7 7-7-7z"/><path class="fr-eyes" fill="#192435" d="M22 31h6v4h-6zm14 0h6v4h-6z"/><path fill="none" stroke="#582d31" stroke-width="2" stroke-linecap="round" d="M28 39q4 4 8 0"/><path fill="#f3c26d" d="M29 50h6v6h-6z"/></svg>';
+const GUIDE_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="none" stroke="#8c979e" stroke-width="2.5" stroke-linecap="round" d="M37 9V5q0-3 5-3"/><circle cx="43" cy="3" r="2" fill="#ff7148"/><rect x="17" y="39" width="30" height="22" rx="6" fill="#21262d" stroke="#68727b"/><path d="M13 44l-5 9 5 5m38-14 5 9-5 5" fill="none" stroke="#3b424d" stroke-width="6" stroke-linecap="round"/><rect x="8" y="9" width="48" height="34" rx="7" fill="#272c33" stroke="#939ba2" stroke-width="2"/><rect x="13" y="14" width="38" height="24" rx="4" fill="#0b1014" stroke="#090b0d" stroke-width="1.5"/><path class="fr-eyes" fill="#ff6943" d="M21 23h7v4h-7zm15 0h7v4h-7z"/><path fill="none" stroke="#f55c36" stroke-width="1.5" stroke-linecap="round" d="M28 31h8"/><circle cx="32" cy="51" r="5" fill="none" stroke="#b8c2c8" stroke-width="1.8"/><path stroke="#b8c2c8" stroke-width="1.8" d="M28 56l8-10"/></svg>';
 
 /* ---------- звук ---------- */
 function sound(tier,hit){
@@ -338,7 +359,9 @@ async function open(item){
     // осколки прилетают из глубины
     if(h<0){for(const s of assets.shards){
         const from=T.hit*(.42+s.order*.34),k=seg(ms,from,from+T.hit*.24);if(!k)continue;
-        const e=k*k*(3-2*k),f=1-e,z=1/(1+s.z*f),dx=Math.cos(s.a)*s.dist*f,dy=Math.sin(s.a)*s.dist*f;
+        const e=k*k*(3-2*k),f=1-e,z=1/(1+s.z*f),scene=root.dataset.scene;
+        const angle=s.a+f*(scene==='prismatic'||scene==='lunar'?1.7:scene==='tempest'?-1.35:0);
+        const dx=Math.cos(angle)*s.dist*f*(scene==='glacier'?.35:1),dy=Math.sin(angle)*s.dist*f+(scene==='glacier'?-180*f:scene==='reactor'?100*f:0);
         const mx=s.x+s.c.width/2-200,my=s.y+s.c.height/2-188;
         g.save();g.translate((mx+dx)*u*z,(my+dy)*u*z);g.rotate(s.rot*f);g.scale(u*z,u*z);
         g.globalCompositeOperation='source-over';g.globalAlpha=clamp(k*2.2);g.drawImage(s.c,-s.c.width/2,-s.c.height/2);
@@ -359,9 +382,9 @@ async function open(item){
         const initial=Array.from(document.querySelector('#profileNick')?.textContent?.trim()||'✦')[0];
         g.globalAlpha=seg(h,150,720);g.fillStyle=hi;g.font='800 '+(R*.18)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(initial,0,0);
       }
-      g.globalAlpha=1;g.drawImage(assets.art,-200*u,-188*u,R,R);
+      g.globalAlpha=1;g.drawImage(assets.full,-200*u,-188*u,R,R);
       // раскалённый металл остывает, затем по нему проходит блик
-      g.globalCompositeOperation='lighter';g.globalAlpha=Math.exp(-h/240);g.drawImage(assets.art,-200*u,-188*u,R,R);
+      g.globalCompositeOperation='lighter';g.globalAlpha=Math.exp(-h/240);g.drawImage(assets.full,-200*u,-188*u,R,R);
       const sweep=(h%3400-500)/1100;
       if(sweep>0&&sweep<1){l.globalCompositeOperation='source-over';l.clearRect(0,0,400,400);l.drawImage(assets.art,0,0);
         l.globalCompositeOperation='source-in';const x=-200+sweep*800,gr=l.createLinearGradient(x-90,0,x+90,140);

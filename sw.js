@@ -1,5 +1,5 @@
-// shell-digest: bf352749d641bdf0
-const CACHE='syndicate-shell-v312';
+// shell-digest: 669f8d7400928691
+const CACHE='syndicate-shell-v313';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
@@ -15,13 +15,13 @@ const APP=[
   "./polls.js?v=1",
   "./rank-events.css?v=10",
   "./rank-events.js?v=5",
-  "./frame-reveal.js?v=4",
+  "./frame-reveal.js?v=5",
   "./chat-tools.css?v=10",
   "./chat-tools.js?v=6",
   "./app-5.js?v=165",
   "./app-6.css?v=158",
   "./app-7.css?v=158",
-  "./frames-v6.css?v=1",
+  "./frames-v7.css?v=1",
   "./dm.css?v=2",
   "./chat-ui.css?v=3",
   "./app-8.js?v=163",

@@ -189,7 +189,7 @@ const {chromium,webkit}=require('playwright');
    assert.deepEqual(moments,{baseline:0,tier:'2',duplicate:0,repeatAfterDecrease:0,variants:['aurora','citadel','crown','eclipse']});
    const frame=width===320?'spark':width===390?'gold':'legend';
    await page.emulateMedia({reducedMotion:width===320?'reduce':'no-preference'});
-   const art=page.waitForResponse(r=>r.url().endsWith('/'+frame+'-v6.webp'),{timeout:8000});
+   const art=page.waitForResponse(r=>r.url().endsWith('/'+frame+'-v7.webp'),{timeout:8000});
    await page.goto(origin+'/fixture.html?page=profile&reveal='+frame);
    assert((await art).ok());
    const dialog=page.locator('#frameReveal');
@@ -202,6 +202,7 @@ const {chromium,webkit}=require('playwright');
    assert.equal(await dialog.locator('.fr-gems i').count(),width===320?1:width===390?2:3);
    const rect=await dialog.locator('.fr-close').boundingBox();
    assert(rect.y+rect.height<=height+1);
+   if(process.env.FRAME_SCREENSHOTS&&width===430)await page.screenshot({path:process.env.FRAME_SCREENSHOTS+'/Syndicate-v7-legend-reveal.png'});
    if(width===430){
     await dialog.locator('.fr-repeat').click();
     await dialog.locator('.fr-skip').click();
@@ -221,11 +222,12 @@ const {chromium,webkit}=require('playwright');
     await dialog.waitFor({state:'detached'});
    }
    if(width===430){
-    for(const [id,scene] of [['aurora','aurora'],['titan','citadel'],['test','crown']]){
+    for(const [id,scene] of [['aurora','aurora'],['titan','citadel'],['test','crown'],['frost','glacier'],['storm','tempest'],['prism','prismatic']]){
      await page.evaluate(id=>FrameReveal.preview(id,'Особая рамка','Проверка сцены'),id);
      await dialog.waitFor({state:'visible'});
      assert.equal(await dialog.getAttribute('data-scene'),scene);
      await dialog.locator('.fr-skip').click();
+     if(process.env.FRAME_SCREENSHOTS&&['aurora','frost'].includes(id)){await dialog.locator('.fr-close').waitFor({state:'visible'});await page.screenshot({path:process.env.FRAME_SCREENSHOTS+'/Syndicate-v7-'+id+'-reveal.png'})}
      await dialog.locator('.fr-close').click();await dialog.waitFor({state:'detached'});
     }
    }

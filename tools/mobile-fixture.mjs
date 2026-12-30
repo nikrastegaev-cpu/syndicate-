@@ -9,8 +9,8 @@ export function buildFixture(dest){
   const target=join(dest,file);mkdirSync(dirname(target),{recursive:true});copyFileSync(file,target);
  }
  for(const file of ['outpost.webp','flag.png'])if(existsSync(file))copyFileSync(file,join(dest,file));
- for(const id of ['spark','gold','legend','aurora','titan','test']){
-  const file='assets/frame-art/'+id+'-v6.webp';
+ for(const id of ['spark','silver','neon','zombie','frost','gold','royal','prism','moon','storm','undead','tester','legend','aurora','titan','test']){
+  const file='assets/frame-art/'+id+'-v7.webp';
   if(existsSync(file)){mkdirSync(join(dest,'assets/frame-art'),{recursive:true});copyFileSync(file,join(dest,file))}
  }
  for(const id of ['aurora','northern','sunset'])for(const suffix of ['', '-small']){
