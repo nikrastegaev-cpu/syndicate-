@@ -20,3 +20,16 @@ html:root #chat#chat#chat #cf .row input[name=body]{flex:1;width:0;min-width:0;b
 html:root #chat#chat#chat #cf .row>button.main{flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px;min-height:40px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:linear-gradient(135deg,#3f7fd8,#7a52e0)!important;color:#fff!important}
 /* спокойнее размеры текста */
 html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg article{font-size:14.5px;line-height:1.4}
+
+/* Compact message bubbles: size to content in both common and direct chats. */
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg>article:not(:has(.voice-player)){
+  flex:0 1 auto!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+}
+html:root :is(#log,#dmLog):is(#a#b#c,*) .msg.msg>article:has(>.who):not(:has(.voice-player)){
+  width:fit-content!important;
+  max-width:100%!important;
+}
