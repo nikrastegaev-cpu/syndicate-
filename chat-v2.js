@@ -1,0 +1,43 @@
+/* Новое окно общего чата: шапка с ☰, нижняя плашка выезжает по кнопке, подряд идущие сообщения склеиваются. */
+(()=>{
+  const nav=document.getElementById('syndicate-bottom-nav'),tabs=document.querySelector('#chat>.tabs'),log=document.getElementById('log');
+  if(!nav||!tabs||!log)return;
+  const make=(cls,label,path)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.setAttribute('aria-label',label);
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';return b};
+  const menu=make('cv-menu','Открыть меню','M4 7h16M4 12h16M4 17h16');
+  const bell=make('cv-bell','Уведомления','M6 17v-6a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4');
+  tabs.prepend(menu);tabs.append(bell);
+  menu.setAttribute('aria-controls',nav.id);menu.setAttribute('aria-expanded','false');
+  const veil=document.createElement('div');veil.className='cv-veil';nav.before(veil);
+
+  const toggle=open=>{
+    if(open)document.activeElement?.blur?.();
+    document.body.classList.toggle('nav-open',open);menu.setAttribute('aria-expanded',String(open));
+  };
+  menu.onclick=()=>toggle(!document.body.classList.contains('nav-open'));
+  veil.onclick=()=>toggle(false);
+  nav.addEventListener('click',e=>{if(e.target.closest('.nav-item'))toggle(false)});
+  addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+  /* смахнуть плашку вниз — закрыть */
+  let y0=null;
+  nav.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});
+  nav.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>40)toggle(false);y0=null},{passive:true});
+
+  /* колокольчик повторяет основной (тот скрыт вместе с шапкой), точка на ☰ — новости и счётчики из плашки */
+  const main=()=>document.querySelector('button.bell:not(.cv-bell)');
+  bell.onclick=()=>main()?.click();
+  const badges=()=>{
+    const b=main()?.querySelector('b'),n=b&&!b.hidden?b.textContent:'';
+    if((bell.dataset.n||'')!==n){if(n)bell.dataset.n=n;else delete bell.dataset.n}
+    menu.classList.toggle('fresh',!!nav.querySelector('.nav-item:not([data-t=chat]):is([data-n],.fresh)'));
+  };
+  const watch=new MutationObserver(badges);
+  watch.observe(nav,{subtree:true,attributes:true,attributeFilter:['data-n','class']});
+  const source=main();if(source)watch.observe(source,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+  badges();
+
+  /* подряд от одного человека: имя и аватар только у первого */
+  const author=row=>row?.matches?.('.msg:not(.system)')?row.querySelector('.who')?.textContent:null;
+  const group=()=>{for(const row of log.querySelectorAll('.msg')){const a=author(row);row.classList.toggle('cv-cont',!!a&&a===author(row.previousElementSibling))}};
+  new MutationObserver(group).observe(log,{childList:true});group();
+})();

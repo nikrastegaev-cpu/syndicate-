@@ -1,0 +1,61 @@
+/* Новое окно общего чата */
+.cv-veil{display:none}
+/* шапка: ☰ · разделы · колокольчик */
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body.chat:not(:has(#dm)) header{display:none!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body.chat:not(:has(#dm)) main{padding-top:0!important;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body.chat:not(:has(#dm)) :is(#syndicate-bottom-nav,.app-credit){transition:transform .22s ease,visibility .22s}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body.chat:not(:has(#dm)):not(.nav-open) #syndicate-bottom-nav{transform:translateY(160%)!important;visibility:hidden!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body.chat:not(:has(#dm)) .app-credit{display:none!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body.chat.nav-open:not(:has(#dm)) #syndicate-bottom-nav{z-index:2001!important;visibility:visible!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 12px 40px #000a!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body.chat.nav-open .cv-veil{display:block;position:fixed;inset:0;z-index:2000;background:#0008}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>.tabs{display:flex!important;align-items:center!important;flex:0 0 auto!important;gap:2px!important;height:auto!important;margin:calc(env(safe-area-inset-top,0px) + 8px) 8px 6px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>.tabs>:is(#chatTab,#toNews,#dmTab){display:flex!important;align-items:center!important;justify-content:center!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;height:38px!important;min-height:38px!important;margin:0!important;padding:0 8px!important;border:0!important;border-radius:0!important;background:var(--card,#1b2330)!important;color:var(--text,#fff)!important;font-size:13px!important;font-weight:750!important;box-shadow:none!important;white-space:nowrap!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>.tabs>#chatTab{border-radius:20px 0 0 20px!important;margin-left:6px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>.tabs>#dmTab{border-radius:0 20px 20px 0!important;margin-right:6px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>.tabs>#chatTab.on{background:var(--acc,#3f72c4)!important;color:#fff!important;border-radius:20px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>.tabs>#dmTab[data-n]::after{content:none}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>.tabs>:is(.cv-menu,.cv-bell){position:relative!important;display:grid!important;place-items:center!important;flex:0 0 40px!important;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--card,#1b2330)!important;color:var(--text,#fff)!important;box-shadow:none!important;overflow:visible!important}
+.cv-menu svg,.cv-bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cv-bell[data-n]::after{content:attr(data-n);position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#e5484d;color:#fff;font:800 10px/17px sans-serif}
+.cv-menu.fresh::after{content:'';position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#e5484d}
+/* закреп: отдельная строка, не лежит поверх сообщений */
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>#pinnedNotice:not([hidden]){height:auto!important;overflow-x:hidden!important;position:static!important;flex:0 0 auto!important;margin:0 10px 4px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;max-height:35%;overflow-y:auto}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>#pinnedNotice>.pin-head{position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:34px!important;height:34px!important;margin:0!important;white-space:nowrap!important;text-align:left!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>#pinnedNotice .pin-arrow{font-size:0!important;width:8px;height:8px;margin:0 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>#pinnedNotice[data-expanded="1"] .pin-arrow{transform:rotate(225deg)}
+/* сообщения: имя внутри пузыря, время в строку */
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg{margin-top:6px!important;margin-bottom:0!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.cv-cont{margin-top:-2px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.cv-cont>.ava{visibility:hidden;height:1px!important;min-height:1px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.cv-cont .who{display:none!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg article:has(>.who){display:flex!important;flex-wrap:wrap;align-items:flex-end;column-gap:8px;padding:7px 12px!important;min-width:0}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg article>.who{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;flex:0 0 100%;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0 0 2px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-shadow:none!important;color:#f2c261!important;font-size:12px!important;font-weight:800!important;line-height:1.3!important;text-align:left!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.me article>.who{color:#d3bcff!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg article:has(>.who)>:is(.quote,img,video,audio){flex:0 0 100%}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg article:has(>.who)>.msg-footer{margin:0 0 0 auto!important;padding:0!important;width:auto!important}
+/* строка ввода: скрепка · поле · стикеры · смайл · отправить; подсветка всей капсулы */
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf .row>label{order:-1}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf .row:focus-within{border-color:var(--acc,#67b7ee)!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf .row :is(input[name=body],input[name=body]:focus){outline:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf .row :has(>input[name=body]):not(.row){outline:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+/* над клавиатурой и шапкой */
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf{position:relative!important;z-index:50!important}
+/* ответ: цитата слева, крестик справа */
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf>button#reply:not([hidden]){display:flex!important;align-items:center!important;gap:10px;max-height:none!important;min-height:44px!important;padding:6px 8px 6px 12px!important}
+#reply .cv-reply{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+#reply .cv-reply>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#reply .cv-reply b{color:var(--acc,#67b7ee);font-size:12px}
+#reply .cv-reply span{color:var(--mute,#a5b0bd);font-size:12px;font-weight:500}
+#reply .cv-x{flex:0 0 30px;height:30px;border-radius:50%;background:#ffffff14;font-size:20px;line-height:28px;text-align:center}
+/* список @упоминаний: ровные строки, не выше свободного места */
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf>.mention-picker{left:10px!important;right:10px!important;bottom:calc(100% + 4px)!important;gap:0!important;padding:4px!important;max-height:max(132px,min(264px,calc(var(--vvh,100vh) - 250px)))!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf>.mention-picker>button{min-height:42px!important;height:42px!important;border:0!important;background:transparent!important;border-radius:10px!important;font-family:inherit!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf>.mention-picker>button+button{box-shadow:0 -1px 0 #ffffff12!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf>.mention-picker>button>strong{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf>.mention-picker>button>small{color:#46d17c!important}
+html[data-theme=light]:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg article>.who{color:#8a5a00!important}
+html[data-theme=light]:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.me article>.who{color:#5b32b8!important}
+@media (max-width:359px){
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf .row input[name=body]::placeholder{font-size:13px}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #cf .row{gap:0!important}
+}

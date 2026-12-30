@@ -851,7 +851,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     /* Ранг показываем компактной золотой обводкой, без общей прямоугольной подложки. */
     const chatRank=memberRank(d,m.nick,person);
     if(!system&&chatRank){const rankBadge=el('em','Р'+chatRank);rankBadge.className='chat-rank-outline';rankBadge.setAttribute('aria-label','Ранг Р'+chatRank);who.replaceChildren(rankBadge,document.createTextNode(m.nick));}
-    if(!system){ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);if(m.nick==='VS'&&d.owner===true){ava.title='Изменить аватар VS';ava.onclick=()=>$('#vsAvatarFile')?.click()}who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=()=>{const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)}};
+    if(!system){ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);if(m.nick==='VS'&&d.owner===true){ava.title='Изменить аватар VS';ava.onclick=()=>$('#vsAvatarFile')?.click()}who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=e=>{e.stopPropagation();const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)}};
     let body=m.body;const q=body.match(/^↩ (.*)\n/);
     if(q){body=body.slice(q[0].length);const e=el('small',q[1]);e.className='quote';a.append(e)}
     if(m.img)a.append(photo(m.img));
@@ -943,7 +943,8 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
       }
     }
    if(m.nick==='VS')row.classList.add('vs-bot-message');
-   row.append(ava,who,col);out.push(row);return out});
+   const plain=!system&&!voiceBox&&!a.querySelector('.sticker');if(plain)a.prepend(who);
+   row.append(...(plain?[ava,col]:[ava,who,col]));out.push(row);return out});
   // запоминаем видимые сообщения, чтобы после перерисовки остаться на том же месте
   const logTop=log.getBoundingClientRect().top,anchors=[...log.querySelectorAll('.msg[data-id]')].filter(x=>x.getBoundingClientRect().bottom>logTop).slice(0,5).map(x=>[x.dataset.id,x.getBoundingClientRect().top-logTop]);
   if(preserveChatPlayback){
@@ -1643,7 +1644,7 @@ document.querySelector('nav')?.addEventListener('click',close);
 
 let reply=null;const tr={};
 const clearChatEdit=()=>{const f=$('#cf');if(!f)return;delete f.dataset.editId;const input=f.elements.body,button=f.querySelector('.main');if(input)input.placeholder='Сообщение союзникам';if(button)button.textContent='➤';f.querySelector('#chatEditNotice')?.remove()};
-const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.textContent=m?'↩ '+m.nick+': '+m.text.slice(0,60)+'  ✕':''};
+const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.replaceChildren();if(!m)return;const quote=el('span'),x=el('span','×');quote.className='cv-reply';x.className='cv-x';quote.append(el('b',m.nick),el('span',m.text.slice(0,60)));r.append(quote,x);r.setAttribute('aria-label','Отменить ответ: '+m.nick)};
 $('#reply').onclick=()=>setReply(null);
 const foreign=x=>(['ru','uk','bg'].includes(lang)?/[a-z\u0600-\u06ff\u3040-\u9fff]{2}/i:/[\u0400-\u04ff\u0600-\u06ff\u3040-\u9fff]{2}/).test(x.replace(/https?:\S+|@\S+/g,''));
 const translateMsg=async(id,text,box)=>{if(!localStorage.getItem('translateOk')){if(!confirm('Для перевода текст сообщения будет отправлен в Google Translate. Продолжить?'))return;localStorage.setItem('translateOk','1')}try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+lang+'&dt=t&q='+encodeURIComponent(text));tr[id+lang]=(await r.json())[0].map(x=>x[0]).join('');box.textContent=tr[id+lang];box.hidden=false}catch(e){say(t('Не получилось'))}};
