@@ -18,8 +18,6 @@ html #frameReveal#frameReveal{background:radial-gradient(ellipse at 50% 35%,colo
 #frameReveal .fr-close:only-child,#frameReveal .fr-use:first-child+.fr-close{grid-column:1/-1}
 @media(max-height:650px){#frameReveal#frameReveal .fr-info{bottom:calc(10px + env(safe-area-inset-bottom,0px))}#frameReveal#frameReveal .fr-name{font-size:23px;margin:4px 0}#frameReveal .fr-gems{margin-bottom:8px}#frameReveal#frameReveal .fr-actions{margin-top:10px}#frameReveal#frameReveal .fr-actions button{min-height:42px}}
 @media(orientation:landscape) and (max-height:560px){#frameReveal#frameReveal .fr-info{bottom:auto;top:54%;max-height:89dvh;overflow-y:auto;touch-action:pan-y}#frameReveal .fr-top{z-index:2}#frameReveal.is-done .fr-top{display:none}}
-html #profile #frames#frames .frame-item button.frame-replay{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:auto!important;min-height:36px!important;height:auto!important;padding:5px 8px!important;margin:4px 0 0!important;font-size:12px!important;font-weight:650!important;line-height:1.2!important;background:var(--surface2,#203a58)!important;color:var(--text,#e4efff)!important;box-shadow:none!important;border:1px solid var(--line,#ffffff20)!important;border-radius:12px!important}
-.frame-replay:before{content:"";width:0;height:0;border-left:7px solid currentColor;border-block:5px solid transparent}
 #log#log#log .msg.has-award .award{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--aw) 18%,transparent),transparent 68%),linear-gradient(145deg,#17263b,#080f1c)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--aw) 40%,transparent)!important;border-radius:18px!important;color:white!important}
 #log#log#log .msg.has-award .award .aw-nick{color:white!important;background:#ffffff12!important}
 #log#log#log .msg.has-award .award :is(em,.aw-next){color:#c4d2e8!important}
@@ -31,8 +29,8 @@ body .awx .awx-hail{animation:awx-up .35s 1.65s both!important}
  #frameReveal.is-named .fr-gems i{animation:gem-in .46s cubic-bezier(.12,.8,.25,1.4) both}
  #frameReveal .fr-gems i:nth-child(2){animation-delay:.11s}#frameReveal .fr-gems i:nth-child(3){animation-delay:.22s}
  @keyframes gem-in{from{opacity:0;transform:translateY(-8px) rotate(135deg) scale(.2)}}
- #home .tiles button,#profile .pm-row,#frameReveal .fr-actions button,.frame-replay{transition:scale .16s ease,filter .16s ease}
- #home .tiles button:active,#profile .pm-row:active,#frameReveal .fr-actions button:active,.frame-replay:active{scale:.965;filter:brightness(1.14)}
+ #home .tiles button,#profile .pm-row,#frameReveal .fr-actions button{transition:scale .16s ease,filter .16s ease}
+ #home .tiles button:active,#profile .pm-row:active,#frameReveal .fr-actions button:active{scale:.965;filter:brightness(1.14)}
  body main>section:is(#home,#roster,#news,#profile,#adm):not([hidden]),#framesPage:not([hidden]),#settingsPage:not([hidden]){animation:screen-enter .22s ease-out}
  @keyframes screen-enter{from{opacity:.52;translate:0 5px}}
  #log .rk.rk-play.is-promotion .rank-event-to{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--new) 40%,transparent))}

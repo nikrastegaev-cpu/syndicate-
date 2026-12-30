@@ -1,11 +1,11 @@
-// shell-digest: dd14e2310aae35f7
-const CACHE='syndicate-shell-v306';
+// shell-digest: eff4003adbd6fbb3
+const CACHE='syndicate-shell-v307';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
   "./theme-components.css?v=1",
   "./vendor/supabase-2.45.4.js",
-  "./app-4.js?v=244",
+  "./app-4.js?v=245",
   "./app-1.css?v=167",
   "./app-2.css?v=158",
   "./app-3.css?v=165",
@@ -37,7 +37,7 @@ const APP=[
   "./vendor/lucide-subset.js?v=1",
   "./bookmarks.js?v=1",
   "./profile-polish.js?v=1",
-  "./motion.css?v=1"
+  "./motion.css?v=2"
 ];
 const OPTIONAL=[
   "./outpost.webp?v=1",
