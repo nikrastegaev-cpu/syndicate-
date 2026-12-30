@@ -813,7 +813,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
       const edit=el('button','✎  Редактировать');edit.type='button';edit.className='chat-message-menu-action';
       edit.onclick=()=>{
         close();const f=$('#cf'),input=f?.elements.body,button=f?.querySelector('.main');if(!f||!input||!button)return;
-        clearChatEdit();f.dataset.editId=String(m.id);input.value=body;input.placeholder='Редактирование сообщения…';button.textContent='✓';
+        clearChatEdit();setReply(null);f.dataset.editId=String(m.id);f.dataset.editQuote=((m.body||'').match(/^↩ .*\n/)||[''])[0];input.value=body;input.placeholder='Редактирование сообщения…';button.textContent='✓';
         const notice=el('div'),label=el('small','✎ Редактирование сообщения'),cancel=el('button','Отмена');notice.id='chatEditNotice';notice.className='chat-edit-indicator';cancel.type='button';cancel.onclick=()=>{clearChatEdit();input.value='';input.focus()};notice.append(label,cancel);f.insertBefore(notice,f.querySelector('.row'));input.focus();input.setSelectionRange(input.value.length,input.value.length);
       };
       card.append(edit);
@@ -875,7 +875,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
       if((system&&!canDelete)||!e.touches.length)return;
       x0=e.touches[0].clientX;y0=e.touches[0].clientY;swiping=false;longPressed=false;dragX=0;row.style.transition='none';
       if(!a.contains(e.target)||e.target.closest('.rp,.voice-wave,.music-track-progress'))return;
-      holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)},500);
+      holdTimer=setTimeout(()=>{holdTimer=null;longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);rxMenu(a);setTimeout(()=>{suppressChatTap=false},700)},500);
     };
     row.ontouchmove=e=>{
       if(system||!e.touches.length)return;
@@ -893,7 +893,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     };
     row.ontouchcancel=resetSwipe;
     a.addEventListener('click',e=>{if(suppressChatTap){e.preventDefault();e.stopPropagation();suppressChatTap=false}},true);
-    a.oncontextmenu=e=>{e.preventDefault();clearHold();longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);setTimeout(()=>{suppressChatTap=false},700)};
+    a.oncontextmenu=e=>{e.preventDefault();clearHold();longPressed=true;suppressChatTap=true;showChatMessageMenu(m,body,canEdit,canDelete);rxMenu(a);setTimeout(()=>{suppressChatTap=false},700)};
     if(!mine&&foreign(body)){const box=el('span',tr[m.id+lang]||''),go=el('button','⇄');box.className='tr';box.hidden=!tr[m.id+lang];go.type='button';go.onclick=()=>{if(!box.hidden){box.hidden=true;return}translateMsg(m.id,body,box)};a.append(box,go)}
     const sentAt=el('time',date.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'}));
     if(m.edited_at){const edited=el('small','ред.');edited.className='edited-label';sentAt.append(edited)}
@@ -1643,7 +1643,7 @@ document.querySelector('nav')?.addEventListener('click',close);
 })();
 
 let reply=null;const tr={};
-const clearChatEdit=()=>{const f=$('#cf');if(!f)return;delete f.dataset.editId;const input=f.elements.body,button=f.querySelector('.main');if(input)input.placeholder='Сообщение союзникам';if(button)button.textContent='➤';f.querySelector('#chatEditNotice')?.remove()};
+const clearChatEdit=()=>{const f=$('#cf');if(!f)return;delete f.dataset.editId;delete f.dataset.editQuote;const input=f.elements.body,button=f.querySelector('.main');if(input)input.placeholder='Сообщение союзникам';if(button)button.textContent='➤';f.querySelector('#chatEditNotice')?.remove()};
 const setReply=m=>{reply=m;const r=$('#reply');r.hidden=!m;r.replaceChildren();if(!m)return;const quote=el('span'),x=el('span','×');quote.className='cv-reply';x.className='cv-x';quote.append(el('b',m.nick),el('span',m.text.slice(0,60)));r.append(quote,x);r.setAttribute('aria-label','Отменить ответ: '+m.nick)};
 $('#reply').onclick=()=>setReply(null);
 const foreign=x=>(['ru','uk','bg'].includes(lang)?/[a-z\u0600-\u06ff\u3040-\u9fff]{2}/i:/[\u0400-\u04ff\u0600-\u06ff\u3040-\u9fff]{2}/).test(x.replace(/https?:\S+|@\S+/g,''));
@@ -2093,6 +2093,7 @@ const dmPoll=async(body)=>{
       rxFill(pick,react);
       pick.addEventListener('click',e=>e.stopPropagation());bar.hidden=!bar.childElementCount;a.append(pick);
       const showDmMessageMenu=()=>{
+        const status=$('#dmStatus')||{};
         document.querySelector('.chat-message-menu')?.remove();
         const overlay=el('div');overlay.className='chat-message-menu';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
         const card=el('div');card.className='chat-message-menu-card';card.append(el('strong','Действия с сообщением'));
@@ -2110,25 +2111,11 @@ const dmPoll=async(body)=>{
         }
         const canEdit=mine&&!fm&&typeof m.body==='string'&&m.body.trim()&&!/^https?:\/\//i.test(m.body.trim())&&!m.body.startsWith('data:');
         if(canEdit){
-          const editButton=addAction('✎  Редактировать',()=>{
-            try{
-              close();
-              editingMessage={id:Number(m.id),prefix:quoteHead};
-              dmReply=null;
-              replyBar.hidden=true;
-              emojiPicker.hidden=true;
-              status.textContent='';
-              i.value=String(m.body||'');
-              b.textContent='✓';
-              editBar.hidden=false;
-              editLabel.textContent='Редактирование сообщения';
-              f.classList.add('dm-editing');
-              requestAnimationFrame(()=>{try{f.scrollIntoView({block:'nearest',behavior:'smooth'});i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(_){i.focus()}});
-            }catch(error){
-              status.textContent='Не удалось открыть редактор: '+(error?.message||error);
-            }
+          addAction('✎  Редактировать',()=>{
+            close();
+            const form=$('#dm form');
+            if(form?.startEdit)form.startEdit(Number(m.id),quoteHead,String(m.body||''));else say('Не удалось открыть редактор. Откройте переписку заново.');
           });
-          editButton.addEventListener('click',()=>{if(!editingMessage)status.textContent='Не удалось открыть редактор. Попробуйте ещё раз.'});
         }
         if(mine)addAction('⌫  Удалить сообщение',async e=>{
           const button=e.currentTarget;if(!confirm('Удалить это сообщение?'))return;button.disabled=true;
@@ -2363,7 +2350,8 @@ const openDmTarget=(target,title,group)=>{
   groupDelete.onclick=async()=>{if(!confirm('Удалить группу и всю историю сообщений для всех участников?'))return;groupDelete.disabled=true;try{const{error}=await db.rpc('dm_group_delete',{p_code:code,p_group:target.slice(6)});if(error)throw error;p.remove();dmWith=null;dmSeen='';await dmPoll()}catch(e){say('Не удалось удалить группу: '+e.message);groupDelete.disabled=false}};
   if(group)head.append(groupDelete);
   const log=el('div'),status=el('small'),f=el('form'),clip=el('label','📎'),file=el('input'),i=el('input'),b=el('button','➤'),record=el('button');
-  log.id='dmLog';status.id='dmStatus';file.type='file';i.type='text';i.autocomplete='off';i.placeholder='Сообщение…';i.maxLength=500;b.type='submit';b.className='main';clip.setAttribute('aria-label','Вложение');clip.append(file);let editingMessage=null;const editBar=el('div'),editLabel=el('small','Редактирование сообщения'),editCancel=el('button','Отмена');editBar.className='dm-editing-indicator';editBar.hidden=true;editCancel.type='button';editCancel.onclick=()=>{editingMessage=null;i.value='';b.textContent='➤';editBar.hidden=true;status.textContent='';i.focus()};editBar.append(editLabel,editCancel);
+  log.id='dmLog';status.id='dmStatus';file.type='file';i.type='text';i.autocomplete='off';i.placeholder='Сообщение…';i.maxLength=500;b.type='submit';b.className='main';clip.setAttribute('aria-label','Вложение');clip.append(file);let editingMessage=null;const editBar=el('div'),editLabel=el('small','Редактирование сообщения'),editCancel=el('button','Отмена');editBar.className='dm-editing-indicator';editBar.hidden=true;editCancel.type='button';editCancel.onclick=()=>{editingMessage=null;i.value='';b.textContent='➤';editBar.hidden=true;f.classList.remove('dm-editing');status.textContent='';i.focus();i.dispatchEvent(new Event('input',{bubbles:true}))};editBar.append(editLabel,editCancel);
+  f.startEdit=(id,prefix,body)=>{editingMessage={id,prefix};dmReply=null;replyBar.hidden=true;emojiPicker.hidden=true;status.textContent='';i.value=body;b.textContent='✓';editBar.hidden=false;f.classList.add('dm-editing');i.focus();i.setSelectionRange(body.length,body.length);i.dispatchEvent(new Event('input',{bubbles:true}))};
   record.type='button';record.className='dm-record';record.title='Удерживайте: отпустить — отправить, вверх — закрепить, влево — отменить';record.setAttribute('aria-label','Удерживайте для записи');record.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4M8.5 21h7"></path></svg>';record.hidden=group;
   const vx=el('button');vx.type='button';vx.className='dm-voice-extra';vx.hidden=true;
   const emojiButton=el('button','😀');emojiButton.type='button';emojiButton.className='dm-emoji';emojiButton.setAttribute('aria-label','Смайлики');
@@ -2726,7 +2714,7 @@ if(!group&&title!=='VS'){
     e.preventDefault();
     if(target==='VS'){status.textContent='Боту VS нельзя отправлять личные сообщения.';return}
     const v=i.value.trim();if(!v||b.disabled)return;
-    if(editingMessage){const current=editingMessage;b.disabled=true;try{const{error}=await db.rpc('dm_message_edit',{p_code:code,p_with:target,p_message:current.id,p_body:(current.prefix+v).slice(0,500)});if(error)throw error;editingMessage=null;i.value='';b.textContent='➤';editBar.hidden=true;status.textContent='';dmSeen='';await dmPoll()}catch(err){status.textContent='Не удалось изменить сообщение: '+(err.message||err)}finally{b.disabled=false}return}
+    if(editingMessage){const current=editingMessage;b.disabled=true;try{const{error}=await db.rpc('dm_message_edit',{p_code:code,p_with:target,p_message:current.id,p_body:(current.prefix+v).slice(0,500)});if(error)throw error;editingMessage=null;i.value='';b.textContent='➤';editBar.hidden=true;f.classList.remove('dm-editing');i.dispatchEvent(new Event('input',{bubbles:true}));status.textContent='';dmSeen='';await dmPoll()}catch(err){status.textContent='Не удалось изменить сообщение: '+(err.message||err)}finally{b.disabled=false}return}
     const outgoing=dmReply?('↩ '+dmReply.nick+': '+dmReply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v).slice(0,500):v;
     dmReply=null;replyBar.hidden=true;i.value='';status.textContent='';
     const task=send(outgoing);
@@ -2765,7 +2753,7 @@ window.addEventListener('online',()=>{say('Связь восстановлена
 $('#clip').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;say('Загрузка…');
   try{const fileUrl=await upload(file);await api('chat',{body:fileUrl});say('');$('#log').scrollTop=1e9}
   catch(err){say(t('Не получилось')+': '+err.message)}};
-form('#cf','chat',v=>{if(reply){v.body=('↩ '+reply.nick+': '+reply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v.body).slice(0,500);setReply(null)}return v});
+form('#cf','chat',v=>{if($('#cf').dataset.editId){v.body=(($('#cf').dataset.editQuote||'')+v.body).slice(0,500)}else if(reply){v.body=('↩ '+reply.nick+': '+reply.text.replace(/\n/g,' ').slice(0,60)+'\n'+v.body).slice(0,500);setReply(null)}return v});
 const all=el('button','@все');all.type='button';all.onclick=()=>{const i=$('#cf [name=body]');i.value+='@все ';i.focus()};$('#cf .pick').prepend(all);
 const mentionInput=$('#cf [name=body]');
 const mentionPicker=el('div');mentionPicker.className='mention-picker';mentionPicker.hidden=true;mentionPicker.setAttribute('role','listbox');$('#cf').append(mentionPicker);

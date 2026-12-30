@@ -41,3 +41,34 @@
   const group=()=>{for(const row of log.querySelectorAll('.msg')){const a=author(row);row.classList.toggle('cv-cont',!!a&&a===author(row.previousElementSibling))}};
   new MutationObserver(group).observe(log,{childList:true});group();
 })();
+
+/* Окно действий с сообщением (общий чат и личка): цитата сверху, действия списком, смахивание вниз. */
+(()=>{
+  let source=null;
+  const remember=e=>{const row=e.target.closest?.('#log .msg,#dmLog .msg');if(row)source=row};
+  for(const type of ['touchstart','pointerdown','contextmenu'])addEventListener(type,remember,{capture:true,passive:true});
+  const describe=row=>{
+    const who=row.querySelector('.who');
+    let name=who?[...who.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim():'';
+    if(!name)name=row.classList.contains('me')?'Вы':document.querySelector('#dm .dm-head h3')?.textContent||'';
+    const a=row.querySelector('article');
+    const text=a?.querySelector(':scope>span:not(.tr)')?.textContent.trim()||(a?.querySelector('img,video')?'Фото или видео':a?.querySelector('.voice-player,audio')?'Голосовое сообщение':'Вложение');
+    return{name,text};
+  };
+  const decorate=overlay=>{
+    const card=overlay.querySelector('.chat-message-menu-card');
+    if(!card||!card.querySelector('.menu-row'))return;
+    overlay.classList.add('cv-actions');
+    const title=card.querySelector(':scope>strong');
+    if(title&&source?.isConnected){const{name,text}=describe(source),b=document.createElement('b'),t=document.createElement('span');
+      b.textContent=name;t.textContent=text;title.className='cv-preview';title.replaceChildren(b,t)}
+    /* палец, удерживавший сообщение, не должен нажать кнопку, когда его отпустят */
+    let armed=false;
+    overlay.addEventListener('pointerdown',()=>{armed=true},true);
+    overlay.addEventListener('click',e=>{if(!armed&&e.detail){e.preventDefault();e.stopImmediatePropagation()}},true);
+    let y0=null;
+    card.addEventListener('touchstart',e=>{y0=card.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+    card.addEventListener('touchend',e=>{if(y0!==null&&e.changedTouches[0].clientY-y0>70)overlay.remove();y0=null},{passive:true});
+  };
+  new MutationObserver(list=>{for(const m of list)for(const n of m.addedNodes)if(n.classList?.contains('chat-message-menu'))decorate(n)}).observe(document.body,{childList:true});
+})();
