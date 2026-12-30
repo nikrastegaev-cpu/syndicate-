@@ -47,8 +47,22 @@
 
   /* подряд от одного человека: имя и аватар только у первого */
   const author=row=>row?.matches?.('.msg:not(.system)')?row.querySelector('.who')?.textContent:null;
-  const group=()=>{for(const row of log.querySelectorAll('.msg')){const a=author(row);row.classList.toggle('cv-cont',!!a&&a===author(row.previousElementSibling))}};
-  new MutationObserver(group).observe(log,{childList:true});group();
+  const group=row=>{
+    if(!row?.matches?.('.msg')||row.parentNode!==log)return;
+    const a=author(row);
+    row.classList.toggle('cv-cont',!!a&&a===author(row.previousElementSibling));
+  };
+  // При вставке или удалении меняется также сосед справа.
+  new MutationObserver(records=>{
+    const changed=new Set();
+    for(const record of records){
+      for(const node of record.addedNodes)if(node.nodeType===1)changed.add(node);
+      const next=record.nextSibling;
+      if(next)changed.add(next.nodeType===1?next:next.nextElementSibling);
+    }
+    changed.forEach(group);
+  }).observe(log,{childList:true});
+  log.querySelectorAll('.msg').forEach(group);
 })();
 
 /* Окно действий с сообщением (общий чат и личка): цитата сверху, действия списком, смахивание вниз. */

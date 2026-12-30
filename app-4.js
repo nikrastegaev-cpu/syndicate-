@@ -945,7 +945,18 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
    if(m.nick==='VS')row.classList.add('vs-bot-message');
    row.append(ava,who,col);out.push(row);return out});
   // запоминаем видимые сообщения, чтобы после перерисовки остаться на том же месте
-  const logTop=log.getBoundingClientRect().top,anchors=[...log.querySelectorAll('.msg[data-id]')].filter(x=>x.getBoundingClientRect().bottom>logTop).slice(0,5).map(x=>[x.dataset.id,x.getBoundingClientRect().top-logTop]);
+  // У нижнего края позиция восстанавливается без измерений строк.
+  const anchors=[];
+  if(!bottom){
+    const logTop=log.getBoundingClientRect().top;
+    for(const row of log.children){
+      if(!row.matches('.msg[data-id]'))continue;
+      const rect=row.getBoundingClientRect();
+      if(rect.bottom<=logTop)continue;
+      anchors.push([row.dataset.id,rect.top-logTop]);
+      if(anchors.length===5)break;
+    }
+  }
   if(preserveChatPlayback){
     const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
     let pendingDay=null;const additions=[];
