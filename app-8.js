@@ -95,6 +95,16 @@ function dress(a){
   a.prepend(card);a.closest('.msg')?.classList.add('has-award');
   ceremony(a,card,ava,nick);
 }
-const run=()=>document.querySelectorAll('article.frame-announcement').forEach(dress);
-new MutationObserver(run).observe(document.body,{childList:true,subtree:true});run();
+const log=document.getElementById('log');
+if(log){
+  const scan=node=>{
+    if(node.nodeType!==1)return;
+    if(node.matches('article.frame-announcement'))dress(node);
+    else node.querySelectorAll('article.frame-announcement').forEach(dress);
+  };
+  new MutationObserver(records=>{
+    for(const record of records)record.addedNodes.forEach(scan);
+  }).observe(log,{childList:true});
+  scan(log);
+}
 })();

@@ -49,7 +49,7 @@ const msg=(id,body='test')=>({id,nick:'Alice',created_at:'2026-12-29T12:00:00Z',
 function fixture(){
   const log=el('log'),box=el('dmLog');box.dataset.ready='1';
   const document={hidden:false,createDocumentFragment:()=>el('fragment'),createElement:el,createTextNode:s=>el('text',s)};
-  const ctx={log,box,document,el,console,lang:'ru',frames:{},people:[],admin:false,
+  const ctx={log,box,document,expireFrames(){},el,console,lang:'ru',frames:{},people:[],admin:false,
     memberRank:()=>1,foreign:()=>false,rxFill(){},rxSetup(){},syncDmPresence(){},dmTotal:()=>0,
     dmWith:'Bob',dmReady:false,unread:{},lastIn:null,paintDm(){},dmHoldInProgress:false,
     dmPendingByTarget:{},listenTyping(){},dmSeen:'',dmExtras(){},code:'test',dmList(){ctx.closed=true},

@@ -38,7 +38,7 @@ function isRead(method,path,body){
   let b={};try{b=JSON.parse(body)||{}}catch(_){}
   if(path==='/functions/v1/push')return b.action==='upload';
   const fn=path.split('/rest/v1/rpc/')[1];
-  return (fn==='api'&&(b.p_action==='load'||b.p_action==='img'))||(fn==='profile_api'&&b.p_action==='load')||
+  return (fn==='api'&&(b.p_action==='load'||b.p_action==='img'))||((fn==='profile_api'||fn==='syndicate_rewards')&&b.p_action==='load')||
     (fn==='sticker_api'&&(b.p_action==='packs'||b.p_action==='items'))||(fn==='dm'&&b.p_body==null)||
     fn==='dm_reaction_list'||fn==='presence_seen'||(fn==='sticker_edit'&&b.p_action==='list')||(fn==='vs_bot_avatar'&&!b.p_img)||(fn==='dm_group_avatar'&&!b.p_img);
 }
@@ -621,9 +621,23 @@ function showFirstNickGate(){
 }
 const FRAME_TTL=5*60*1000;
 /* просроченные карточки убираем и без новых данных с сервера, вместе с опустевшей датой */
-setInterval(()=>{const log=$('#log');if(!log)return;let gone=false;
-  log.querySelectorAll('.msg[data-expires]').forEach(row=>{if(Date.now()>=+row.dataset.expires){row.remove();gone=true}});
-  if(gone)log.querySelectorAll('.day').forEach(day=>{const next=day.nextElementSibling;if(!next||next.classList.contains('day'))day.remove()})},5000);
+let expiryTimer;
+function expireFrames(){
+  clearTimeout(expiryTimer);
+  const log=$('#log');if(!log)return;
+  let nextExpiry=Infinity,gone=false;
+  const now=Date.now();
+  for(const row of log.querySelectorAll('.msg[data-expires]')){
+    const at=Number(row.dataset.expires);
+    if(at<=now){row.remove();gone=true}
+    else if(at<nextExpiry)nextExpiry=at;
+  }
+  if(gone)for(const day of log.querySelectorAll('.day')){
+    const next=day.nextElementSibling;
+    if(!next||next.classList.contains('day'))day.remove();
+  }
+  if(Number.isFinite(nextExpiry))expiryTimer=setTimeout(expireFrames,Math.min(nextExpiry-now,2147483647));
+}
 // Сохраняем узлы неизменённых сообщений. Повторная вставка в DOM прерывает плеер.
 function syncChatRows(box,rows){
   const keep=new Set(rows);
@@ -1014,6 +1028,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     }
   }
   syncChatRows(log,renderedChat);
+  expireFrames();
   const keepPlace=()=>{
     if(bottom){log.scrollTop=1e9;return}
     for(const[id,off]of anchors){const row=log.querySelector('.msg[data-id="'+id+'"]');if(row){log.scrollTop+=row.getBoundingClientRect().top-log.getBoundingClientRect().top-off;return}}

@@ -1,11 +1,11 @@
-// shell-digest: c6d24590fdc18780
-const CACHE='syndicate-shell-v295';
+// shell-digest: ddb1abb9fda8239f
+const CACHE='syndicate-shell-v296';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
   "./theme-components.css?v=1",
   "./vendor/supabase-2.45.4.js",
-  "./app-4.js?v=239",
+  "./app-4.js?v=240",
   "./app-1.css?v=167",
   "./app-2.css?v=158",
   "./app-3.css?v=165",
@@ -18,21 +18,24 @@ const APP=[
   "./frame-reveal.js?v=1",
   "./chat-tools.css?v=8",
   "./chat-tools.js?v=3",
-  "./app-5.js?v=164",
+  "./app-5.js?v=165",
   "./app-6.css?v=158",
   "./app-7.css?v=158",
   "./frames-v6.css?v=1",
   "./dm.css?v=2",
   "./chat-ui.css?v=3",
-  "./app-8.js?v=158",
+  "./app-8.js?v=159",
   "./flag-wave.js?v=3",
   "./games.js?v=2",
   "./chat-v2.css?v=5",
   "./chat-v2.js?v=6",
   "./faq.css?v=2",
-  "./faq.js?v=1"
+  "./faq.js?v=1",
+  "./rewards.css?v=1",
+  "./rewards.js?v=1"
 ];
 const OPTIONAL=[
+  "./outpost.webp?v=1",
   "./manifest.json?v=148",
   "./flag.png",
   "./syndicate-touch-icon-20261228.png",
