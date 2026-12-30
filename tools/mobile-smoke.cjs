@@ -43,6 +43,38 @@ const {chromium,webkit}=require('playwright');
    await b('Удалить закладку 1').click();assert.equal(await page.locator('.saved-item').count(),0);
    await b('Закрыть закладки').click();await b('Закрыть поиск').click();
    assert(await page.locator('#cf [name=body]').isVisible());
+   await page.evaluate(()=>{
+    const log=document.getElementById('log');
+    const add=(id,cls,body)=>{
+      const row=document.createElement('div');row.className='msg system';row.dataset.id=id;
+      const col=document.createElement('div');col.className='col';
+      const a=document.createElement('article');a.className=cls;a.append(body);col.append(a);row.append(col);log.append(row);return a;
+    };
+    add('91','frame-announcement',document.createTextNode('Поздравляем, «Ghost» открыл рамку «Легенда союза»'));
+    for(const [id,promoted] of [['92',true],['93',false]]){
+      const body=document.createElement('div');body.className='rank-event-content '+(promoted?'is-promotion':'is-demotion');
+      body.innerHTML='<div class="rank-event-head"><span class="rank-event-symbol">↗</span><strong class="rank-event-title">РАНГ</strong></div><div class="rank-event-player">Ghost</div><div class="rank-event-transition"><span class="rank-event-rank rank-event-from">Р2</span><span class="rank-event-arrow">→</span><span class="rank-event-rank rank-event-to">Р'+(promoted?'3':'1')+'</span></div>';
+      add(id,'rank-announcement',body);
+      RankCard(body,{id,promoted,face:document.createTextNode('G')});
+    }
+   });
+   const award=page.locator('#log .msg[data-id="91"] .award');
+   await award.waitFor({state:'visible'});
+   assert.equal(await award.getAttribute('data-scene'),'eclipse');
+   assert.equal(await award.getAttribute('data-tier'),'3');
+   await award.scrollIntoViewIfNeeded();
+   assert.equal(await page.locator('.awx').count(),0);
+   await award.locator('.aw-stage').click();
+   await page.locator('.awx').waitFor({state:'visible'});
+   assert.equal(await page.locator('.awx').getAttribute('data-tier'),'3');
+   await page.locator('.awx-close').click();await page.locator('.awx').waitFor({state:'detached'});
+   await award.locator('.aw-hail').click();
+   assert.match(await page.locator('#cf [name=body]').inputValue(),/@Ghost/);
+   for(const cls of ['is-promotion','is-demotion']){
+     const rank=page.locator('#log .rk.'+cls);
+     assert.equal(await rank.locator('.rk-ava').count(),1);
+     const rect=await rank.boundingBox();assert(rect.width<=width);
+   }
    await page.goto(origin+'/fixture.html?page=home');
    await b(/Центр союза/).click();await b('Магазин').click();await b(/Моя коллекция/).click();
    assert.equal(await page.locator('.out-poster').count(),1);
@@ -72,6 +104,21 @@ const {chromium,webkit}=require('playwright');
    await page.locator('#sindikasha').waitFor({state:'detached'});
    assert.equal(await page.locator('#profile .profile-line-icon svg').count(),3);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   const moments=await page.evaluate(()=>{
+    const box=document.createElement('div');box.id='achievement-fixture';document.body.append(box);
+    const cat=[['msgs','💬','Голос союза','Сообщения',[10,100,1000]]];
+    const user='moments-'+innerWidth;
+    AchievementMoment.sync(box,user,cat,{msgs:9});
+    const baseline=box.children.length;
+    AchievementMoment.sync(box,user,cat,{msgs:100});
+    const tier=box.querySelector('.ach-moment')?.dataset.tier;
+    box.replaceChildren();AchievementMoment.sync(box,user,cat,{msgs:100});
+    const duplicate=box.children.length;
+    AchievementMoment.sync(box,user,cat,{msgs:2});AchievementMoment.sync(box,user,cat,{msgs:100});
+    const repeatAfterDecrease=box.children.length;
+    box.remove();return {baseline,tier,duplicate,repeatAfterDecrease,variants:['aurora','titan','test','legend'].map(id=>FrameReveal.describe(id).scene)};
+   });
+   assert.deepEqual(moments,{baseline:0,tier:'2',duplicate:0,repeatAfterDecrease:0,variants:['aurora','citadel','crown','eclipse']});
    const frame=width===320?'spark':width===390?'gold':'legend';
    await page.emulateMedia({reducedMotion:width===320?'reduce':'no-preference'});
    const art=page.waitForResponse(r=>r.url().endsWith('/'+frame+'-v6.webp'),{timeout:8000});
@@ -104,6 +151,15 @@ const {chromium,webkit}=require('playwright');
     await dialog.locator('.fr-use').click();
     assert.equal(await ceremony,'spark');
     await dialog.waitFor({state:'detached'});
+   }
+   if(width===430){
+    for(const [id,scene] of [['aurora','aurora'],['titan','citadel'],['test','crown']]){
+     await page.evaluate(id=>FrameReveal.preview(id,'Особая рамка','Проверка сцены'),id);
+     await dialog.waitFor({state:'visible'});
+     assert.equal(await dialog.getAttribute('data-scene'),scene);
+     await dialog.locator('.fr-skip').click();
+     await dialog.locator('.fr-close').click();await dialog.waitFor({state:'detached'});
+    }
    }
    assert.deepEqual(errors,[]);
    console.log(engine.name()+' '+width+'×'+height+' passed');

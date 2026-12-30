@@ -1,11 +1,11 @@
-// shell-digest: 6c0719c799f9e567
-const CACHE='syndicate-shell-v309';
+// shell-digest: 87c7c1efb6403be3
+const CACHE='syndicate-shell-v310';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
   "./theme-components.css?v=1",
   "./vendor/supabase-2.45.4.js",
-  "./app-4.js?v=245",
+  "./app-4.js?v=246",
   "./app-1.css?v=167",
   "./app-2.css?v=158",
   "./app-3.css?v=165",
@@ -13,9 +13,9 @@ const APP=[
   "./news.js?v=3",
   "./polls.css?v=1",
   "./polls.js?v=1",
-  "./rank-events.css?v=9",
-  "./rank-events.js?v=4",
-  "./frame-reveal.js?v=3",
+  "./rank-events.css?v=10",
+  "./rank-events.js?v=5",
+  "./frame-reveal.js?v=4",
   "./chat-tools.css?v=9",
   "./chat-tools.js?v=5",
   "./app-5.js?v=165",
@@ -24,7 +24,7 @@ const APP=[
   "./frames-v6.css?v=1",
   "./dm.css?v=2",
   "./chat-ui.css?v=3",
-  "./app-8.js?v=161",
+  "./app-8.js?v=162",
   "./flag-wave.js?v=3",
   "./games.js?v=2",
   "./chat-v2.css?v=5",
@@ -37,8 +37,9 @@ const APP=[
   "./vendor/lucide-subset.js?v=1",
   "./bookmarks.js?v=1",
   "./profile-polish.js?v=1",
-  "./motion.css?v=3",
-  "./sindikasha.js?v=1"
+  "./motion.css?v=4",
+  "./sindikasha.js?v=2",
+  "./achievement-moments.js?v=1"
 ];
 const OPTIONAL=[
   "./outpost.webp?v=1",

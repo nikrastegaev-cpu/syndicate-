@@ -64,12 +64,4 @@ function mount(id,topic){
  target.append(b);
 }
 mount('home','home');mount('profileHome','profile');mount('faq','home');mount('roster','roster');mount('settingsPage','settingsPage');
-/* Animate only a few genuinely appended public chat rows; never replay a history refresh. */
-const log=by('log');if(log&&typeof MutationObserver==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- const seen=new WeakSet([...log.children]);new MutationObserver(records=>{
-  const rows=[];for(const record of records)for(const n of record.addedNodes)if(n.nodeType===1&&!seen.has(n)){seen.add(n);if(n.matches('.msg'))rows.push(n)}
-  if(document.hidden||by('chat')?.hidden||rows.length>3)return;
-  for(const row of rows){row.classList.add('sg-message-in');row.addEventListener('animationend',()=>row.classList.remove('sg-message-in'),{once:true})}
- }).observe(log,{childList:true});
-}
 })();

@@ -1164,6 +1164,7 @@ const openMemberProfile=async nick=>{
         }catch(e){say(e.message==='daily_limit'?'На сегодня все 10 лайков использованы.':t('Не получилось')+': '+e.message);await refresh()}
       };
       db.rpc('member_stats',{p_code:code,p_nick:p.nick}).then(r=>{if(r.error)achBox.textContent='Достижения не загрузились';else{renderAchievements(achBox,{...r.data,likes:p.likes});
+        if(own)window.AchievementMoment?.sync(achBox,String(data0.game_id||data0.nick),ACHIEVEMENTS,{...r.data,likes:p.likes});
         const head=achBox.querySelector('.ach-head'),set=open=>{achBox.dataset.open=open?'1':'';head.setAttribute('aria-expanded',open)};
         head.setAttribute('role','button');head.tabIndex=0;set(achBox.dataset.open==='1');
         head.onclick=()=>set(achBox.dataset.open!=='1');head.onkeydown=e=>{if(e.key==='Enter')head.click()}}});

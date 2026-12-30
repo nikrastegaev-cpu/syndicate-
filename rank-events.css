@@ -155,3 +155,20 @@
   #log#log#log .rk>.rk-embers{display:none}
 }
 #log#log#log .msg.system article.rank-announcement .rank-event-player{padding-right:14px}
+
+/* The first visible moment is cinematic. The timeline settles to a static insignia. */
+#log#log#log .rk:not(.rk-wait) .rk-ava::before,
+#log#log#log .rk:not(.rk-wait) .rank-event-title,
+#log#log#log .rk-play .rank-event-head .rank-event-title,
+#log#log#log .rk:not(.rk-wait) .rk-corners,
+#log#log#log .rk:not(.rk-wait).is-demotion .rk-ava::before,
+#log#log#log .rk:not(.rk-wait).is-promotion>.rk-corners{animation:none}
+#log#log#log .rk:not(.rk-wait) .rk-embers b,
+#log#log#log .rk:not(.rk-wait) .rk-chevrons b,
+#log#log#log .rk:not(.rk-wait).is-demotion .rk-embers b{animation:none;opacity:0}
+#log#log#log .rk:not(.rk-wait) .rk-chevrons b{opacity:.42}
+#log#log#log .rk-wait>*{opacity:1}
+#log#log#log .msg.system article.rank-announcement:has(.is-promotion){--bg:radial-gradient(ellipse at 18% 0%,#39472d,#132719 54%,#08151e)}
+#log#log#log .msg.system article.rank-announcement:has(.is-demotion){--bg:radial-gradient(ellipse at 90% 94%,#41212b,#211723 54%,#10141c)}
+:root[data-theme=light] #log#log#log .msg.system article.rank-announcement:has(.is-promotion){--bg:linear-gradient(145deg,#fff5d5,#e6f4ec)}
+:root[data-theme=light] #log#log#log .msg.system article.rank-announcement:has(.is-demotion){--bg:linear-gradient(145deg,#f9eded,#ecdee7)}

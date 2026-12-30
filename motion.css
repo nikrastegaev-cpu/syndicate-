@@ -87,3 +87,34 @@ body .awx .awx-hail{animation:awx-up .35s 1.65s both!important}
 }
 @media(max-height:650px){.sg-dialog{padding:12px}.sg-art{height:110px}.sg-copy{padding-bottom:6px;min-height:68px}.sg-topics{gap:5px}}
 @media(prefers-reduced-motion:reduce){.sg-dialog *,#syndicate-splash .splash-art img{animation:none!important;transition:none!important}}
+
+/* Reward cards: three existing tiers, distinct scenes, a short optional reveal. */
+#log#log#log .msg.has-award .award{position:relative;overflow:hidden;isolation:isolate}
+#log#log#log .msg.has-award .aw-stage{position:relative;height:112px;isolation:isolate;overflow:hidden}
+#log#log#log .msg.has-award .award .aw-stage::before{content:"";position:absolute;inset:5px 15%;z-index:-1;pointer-events:none;border:1px solid color-mix(in srgb,var(--aw) 42%,transparent);border-radius:50%;background:repeating-radial-gradient(ellipse,transparent 0 15px,color-mix(in srgb,var(--aw) 20%,transparent) 16px 17px,transparent 18px 30px)}
+#log#log#log .msg.has-award .award[data-tier="2"] .aw-stage::before{border-radius:18px;transform:rotate(-12deg);background:repeating-linear-gradient(45deg,transparent 0 15px,color-mix(in srgb,var(--aw) 24%,transparent) 16px 17px,transparent 18px 30px)}
+#log#log#log .msg.has-award .award[data-tier="3"] .aw-stage::before{inset:0 12%;border-radius:40%;background:repeating-conic-gradient(from 25deg,transparent 0deg 25deg,color-mix(in srgb,var(--aw) 30%,transparent) 29deg 31deg,transparent 35deg 45deg)}
+#log#log#log .msg.has-award .award[data-scene="aurora"] .aw-stage::before{border-radius:50% 30%;transform:rotate(-14deg);background:repeating-linear-gradient(110deg,transparent 0 14px,#79f7e033 15px 20px,transparent 21px 30px)}
+#log#log#log .msg.has-award .award .aw-stage:focus-visible{outline:2px solid var(--aw);outline-offset:-3px;border-radius:12px}
+#log#log#log .msg.has-award .award .aw-nick{max-width:95%;overflow-wrap:anywhere}
+.awx[data-tier="1"]{background:radial-gradient(ellipse at 50% 33%,color-mix(in srgb,var(--aw) 36%,#101d2e),#08101b 70%)}
+.awx[data-tier="2"]{background:radial-gradient(ellipse at 50% 33%,color-mix(in srgb,var(--aw) 27%,#293050),#07101d 70%)}
+.awx[data-tier="3"]{background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--aw) 37%,#241b37),#080a12 72%)}
+body .awx .awx-rays{animation:awx-in .6s .9s both,awx-turn 5s linear 1!important}
+body .awx .awx-hero::before{animation:awx-in .6s .95s both,awx-turn 5s linear 1 reverse!important}
+body .awx .awx-hero{animation:aw-float 2.4s 1.8s ease-in-out 1}
+body .awx .awx-hail::after{animation:aw-shine 1.6s 2.6s 1}
+body .awx .awx-close{opacity:1}
+.ach-moment{--medal:#c9814a;display:grid;grid-template-columns:44px minmax(0,1fr) 36px;align-items:center;gap:8px;margin:9px 0;padding:9px;border:1px solid var(--medal);border-radius:14px;background:radial-gradient(ellipse at 12% 50%,color-mix(in srgb,var(--medal) 32%,#182333),#101a2b 82%);color:#f3f5ff;overflow:hidden}
+.ach-moment[data-tier="2"]{--medal:#b9cbe0}.ach-moment[data-tier="3"]{--medal:#f2c14e}
+.ach-moment-medal{display:grid;place-items:center;width:42px;height:42px;border:2px solid var(--medal);border-radius:50%;background:#22344b;font-size:23px}
+.ach-moment-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}.ach-moment-copy strong{color:var(--medal);font-size:12px}.ach-moment-copy span{font-size:12px}
+.ach-moment .ach-moment-close{padding:0;min-width:36px;width:36px;min-height:44px;border-radius:10px;background:#ffffff16;color:#fff;font-size:18px}
+@media(prefers-reduced-motion:no-preference){
+ .ach-moment{animation:sg-enter .28s cubic-bezier(.16,1,.3,1)}
+ .ach-moment-medal{animation:ach-medal-rise .55s .12s both}
+ @keyframes ach-medal-rise{from{transform:rotate(-25deg) scale(.5);opacity:0}65%{transform:rotate(7deg) scale(1.13)}to{transform:none}}
+ #log#log#log .msg.has-award .award.aw-arrived .aw-stage::before{animation:award-set .85s ease-out both}
+ @keyframes award-set{from{scale:.5;opacity:.12}to{scale:1;opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){body .awx .awx-rays,body .awx .awx-hero,body .awx .awx-hero::before,body .awx .awx-hail::after{animation:none!important}}

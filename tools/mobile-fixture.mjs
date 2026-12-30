@@ -5,11 +5,11 @@ export function buildFixture(dest){
  const read=p=>readFileSync(p,'utf8'),html=read('index.html'),app=read('app-4.js');
  mkdirSync(dest,{recursive:true});
  for(const [,url] of html.matchAll(/(?:src|href)="([\w./-]+\.(?:css|js|png|jpg|webp|woff2)(?:\?[^"]*)?)"/g)){
-  const file=url.split('?')[0];if(!existsSync(file)||file.endsWith('.js')&&!/^(frame-reveal|chat-tools|chat-v2|rewards|bookmarks|profile-polish|sindikasha|vendor\/lucide-subset)\.js$/.test(file))continue;
+  const file=url.split('?')[0];if(!existsSync(file)||file.endsWith('.js')&&!/^(frame-reveal|chat-tools|chat-v2|rewards|bookmarks|profile-polish|sindikasha|achievement-moments|rank-events|app-8|vendor\/lucide-subset)\.js$/.test(file))continue;
   const target=join(dest,file);mkdirSync(dirname(target),{recursive:true});copyFileSync(file,target);
  }
  for(const file of ['outpost.webp','flag.png'])if(existsSync(file))copyFileSync(file,join(dest,file));
- for(const id of ['spark','gold','legend']){
+ for(const id of ['spark','gold','legend','aurora','titan','test']){
   const file='assets/frame-art/'+id+'-v6.webp';
   if(existsSync(file)){mkdirSync(join(dest,'assets/frame-art'),{recursive:true});copyFileSync(file,join(dest,file))}
  }
@@ -49,7 +49,7 @@ export function buildFixture(dest){
  route(new URLSearchParams(location.search).get('page')||'home');
  </script>`;
  let fixture=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace('<body>','<body>').replace('<html lang="ru">','<html data-theme="game" lang="ru">').replace('id="syndicate-splash"','style="display:none!important"');
- fixture=fixture.replace('</body>',mock+['frame-reveal','chat-tools','chat-v2','rewards','vendor/lucide-subset','bookmarks','profile-polish','sindikasha'].map(p=>'<script src="'+p+'.js"></script>').join('')+'</body>');
+ fixture=fixture.replace('</body>',mock+['frame-reveal','chat-tools','chat-v2','rewards','vendor/lucide-subset','bookmarks','profile-polish','sindikasha','achievement-moments','rank-events','app-8'].map(p=>'<script src="'+p+'.js"></script>').join('')+'</body>');
  writeFileSync(join(dest,'fixture.html'),fixture);
  for(const [w,h] of [[320,568],[390,844],[430,932]])for(const page of ['home','chat','profile']){
   writeFileSync(join(dest,page+w+'.html'),'<style>*{margin:0;border:0}</style><iframe src="fixture.html?page='+page+'" width="'+w+'" height="'+h+'"></iframe>')

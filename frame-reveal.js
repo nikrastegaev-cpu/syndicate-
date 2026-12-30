@@ -123,7 +123,8 @@ function prepare(img,id,T,color){
 
 
 /* Original stage sets: forge, tidal observatory and eclipse gate. No image assets. */
-function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm){
+const sceneOf=(id,tier)=>id==="aurora"?"aurora":id==="titan"?"citadel":id==="test"?"crown":[null,"forge","tide","eclipse"][tier];
+function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm,scene){
  const t=calm?0:ms*.001, progress=calm?1:rise;
  g.save();g.translate(x,y);g.scale(R,R);
  const sky=g.createRadialGradient(0,-.12,.06,0,0,Math.max(W,H)/R);
@@ -139,7 +140,27 @@ function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm){
   g.lineTo(2,3);g.closePath();g.fillStyle=['#121727','#0c1120','#070d1a'][layer];g.fill();
  }
  g.globalAlpha=.46;
- if(tier===1){
+ if(scene==='aurora'){
+  for(let layer=0;layer<5;layer++){
+   g.beginPath();
+   for(let j=0;j<=32;j++){const a=j/12-1.34,b=-.43+layer*.085+Math.sin(j*.24+t*.8+layer*.35)*.19;
+    j?g.lineTo(a,b):g.moveTo(a,b)}
+   g.strokeStyle=layer%2?hi:lo;g.lineWidth=.016-layer*.002;g.stroke();
+  }
+  for(let j=0;j<20;j++){const a=Math.sin(j*79)*1.3,b=-.7+Math.sin(j*27)*.35;g.fillStyle=hi;g.fillRect(a,b,.006,.006)}
+ }else if(scene==='citadel'||scene==='crown'){
+  const opening=(1-progress)*.3;
+  for(const sign of [-1,1]){
+   g.save();g.scale(sign,1);g.translate(opening,0);
+   for(let j=0;j<4;j++){const a=.39+j*.13;
+    line([[a,.43],[a,-.25-j*.1],[a+.08,-.42-j*.1],[a+.15,-.25-j*.1],[a+.15,.43]],j%2?lo:hi,.006)}
+   g.restore();
+  }
+  const arms=scene==='crown'?7:5;
+  for(let i=0;i<arms;i++){const a=i/arms*TAU+t*.12;
+   g.save();g.rotate(a);line([[0,-.52],[.04,-.61],[0,-.71],[-.04,-.61],[0,-.52]],hi,.006);g.restore()}
+  if(scene==='crown'){g.beginPath();g.arc(0,0,.68,0,TAU);g.lineWidth=.005;g.strokeStyle=lo;g.stroke()}
+ }else if(tier===1){
   for(let i=-5;i<=5;i++){line([[i*.047,.36],[i*.33,1.3]],lo,.003)}
   for(let i=0;i<6;i++){const k=((i/6+t*.24)%1)**2;line([[-1.8,.36+k*.94],[1.8,.36+k*.94]],hi,.002)}
   for(let i=0;i<14;i++){const k=(i*.307+t*.8)%1,a=Math.sin(i*81)*.85;
@@ -238,7 +259,7 @@ async function open(item){
   actions.prepend(replay);if(item.preview)use.remove();
   const gems=node('div','fr-gems');gems.setAttribute('aria-hidden','true');
   for(let i=0;i<tier;i++)gems.append(node('i',''));
-  info.prepend(gems);root.dataset.tier=tier;root.dataset.scene=['','forge','tide','eclipse'][tier];
+  info.prepend(gems);root.dataset.tier=tier;root.dataset.scene=sceneOf(item.id,tier);
   if(!item.preview){
     const guide=node('div','fr-guide'), label=node('span','','Синдикаша · '+tr('Новая рамка'));
     const art=node('span','');art.innerHTML=GUIDE_SVG;
@@ -284,7 +305,7 @@ async function open(item){
     const ms=now-start,h=ms-T.hit; // h: время от кульминации
     const rise=seg(ms,T.hit*.12,T.hit),after=seg(h,0,900);
     g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
-    stage(g,W,H,CX,CY,R,tier,lo,hi,ms,h,rise,calm);
+    stage(g,W,H,CX,CY,R,tier,lo,hi,ms,h,rise,calm,root.dataset.scene);
     // мягкая вуаль над декорациями
     const veil=out(seg(ms,0,900));
     g.fillStyle=`rgba(3,4,10,${.55-.35*veil})`;g.fillRect(0,0,W,H);
@@ -426,5 +447,5 @@ async function open(item){
   };
 }
 addEventListener('visibilitychange',()=>{if(!document.hidden)pump()});
-window.FrameReveal={sync,preview(id,name,goal){if(active)return;queue.push({id,name,goal,preview:true});open(queue.pop())}};
+window.FrameReveal={sync,describe(id){const tier=(STYLE[id]||[1])[0];return {tier,scene:sceneOf(id,tier)}},preview(id,name,goal){if(active)return;queue.push({id,name,goal,preview:true});open(queue.pop())}};
 })();
