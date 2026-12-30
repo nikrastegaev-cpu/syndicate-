@@ -419,6 +419,7 @@ const lock=()=>{if(activeJoin)return join();const m=document.querySelector('main
 if(!code){lock();window.dispatchEvent(new Event('syndicate:app-ready'))}
 else{
 const db=supabase.createClient(URL_DB,KEY,CLIENT_OPTIONS);window.hubDb=db;
+let mentionCache;
 let lightTick=null,memberStats=null,memberStatsAt=0,frameStats=null,frameStatsAt=0,earnedFrames=null,netError=false,seen='',timer,data0;const cache={},ready={};
 const photo=id=>{const i=el('img');i.alt='';if(ready[id]){i.src=ready[id];return i}cache[id]=cache[id]||db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error){delete cache[id];return''}return r.data});cache[id].then(src=>{const log=$('#log'),end=log.scrollHeight-log.scrollTop-log.clientHeight<60;i.onload=()=>{if(end)log.scrollTop=1e9};if(/^data:image\/jpeg;base64,/.test(src))i.src=ready[id]=src});return i};
 let vsAvatarCache=null,vsAvatarLoaded=false,vsAvatarPromise=null;
@@ -623,12 +624,43 @@ const FRAME_TTL=5*60*1000;
 setInterval(()=>{const log=$('#log');if(!log)return;let gone=false;
   log.querySelectorAll('.msg[data-expires]').forEach(row=>{if(Date.now()>=+row.dataset.expires){row.remove();gone=true}});
   if(gone)log.querySelectorAll('.day').forEach(day=>{const next=day.nextElementSibling;if(!next||next.classList.contains('day'))day.remove()})},5000);
+// Сохраняем узлы неизменённых сообщений. Повторная вставка в DOM прерывает плеер.
+function syncChatRows(box,rows){
+  const keep=new Set(rows);
+  for(const node of Array.from(box.childNodes))if(!keep.has(node))node.remove();
+  let next=box.firstChild;
+  for(let i=0;i<rows.length;){
+    const row=rows[i++];
+    if(row===next){next=next.nextSibling;continue}
+    if(row.parentNode===box){box.insertBefore(row,next);continue}
+    const batch=document.createDocumentFragment();
+    batch.append(row);
+    while(i<rows.length&&rows[i].parentNode!==box)batch.append(rows[i++]);
+    box.insertBefore(batch,next);
+  }
+}
+function chatIndex(box){
+  const messages=new Map(),days=new Map();
+  for(const row of box.children){
+    if(row.dataset.id)messages.set(row.dataset.id,row);
+    else if(row.dataset.day)days.set(row.dataset.day,row);
+  }
+  return {messages,days};
+}
+function chatDay(index,date,lang){
+  const key=lang+':'+date.toDateString();
+  if(index.days.has(key))return index.days.get(key);
+  const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));
+  sep.className='day';sep.dataset.day=key;
+  return sep;
+}
 function render(d){
   if(String(d.nick||'').startsWith('__pending__')){showFirstNickGate();return}
   document.getElementById('firstNickGate')?.remove();
   data0=d; // Refresh current member data before private messages are painted.
   // Данные не изменились: экран не перестраиваем, только лёгкие обновления
-  if(lightTick&&seen&&JSON.stringify({...d,code:0})===seen){lightTick(d);return}
+  const state=JSON.stringify({...d,code:0});
+  if(lightTick&&seen&&state===seen){lightTick(d);return}
   $('#myAch').onclick=()=>openMemberProfile(data0.nick);
   const frames=d.frames||{},got=d.mine||[],isFrameTestOwner=String(d.game_id||'')==='25121335';
   
@@ -725,8 +757,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
   notify(d);
   countUnread(d);
   const pinned=d.pinned||d.chat.find(m=>m.pinned);const pinBox=$('#pinnedNotice');if(pinBox){const expanded=pinBox.dataset.pinId===String(pinned?.id)&&pinBox.dataset.expanded==='1';pinBox.hidden=!pinned;pinBox.replaceChildren();if(pinned){pinBox.dataset.pinId=String(pinned.id);pinBox.dataset.expanded=expanded?'1':'0';const weekday=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',weekday:'long'}).format(new Date());const dayName=weekday.charAt(0).toUpperCase()+weekday.slice(1);const head=el('button','Сегодня · VS · '+dayName);head.type='button';head.className='pin-head';const arrow=el('span',expanded?'Свернуть':'Развернуть');arrow.className='pin-arrow';head.append(arrow);head.onclick=()=>{pinBox.dataset.expanded=pinBox.dataset.expanded==='1'?'0':'1';const body=pinBox.querySelector('.pin-body');if(body)body.hidden=pinBox.dataset.expanded!=='1';arrow.textContent=pinBox.dataset.expanded==='1'?'Свернуть':'Развернуть'};const body=el('div');body.className='pin-body';body.hidden=!expanded;body.append(el('div',pinned.body||''),el('small',pinned.nick+' · '+when(pinned.created_at)));if(d.admin){const actions=el('div');actions.className='pin-actions';const unpin=el('button','Открепить');unpin.type='button';unpin.className='pin-unpin';unpin.onclick=()=>{if(confirm('Открепить сообщение?'))api('pin',{id:pinned.id})};actions.append(unpin);body.append(actions)}pinBox.append(head,body)}}
-  const preserveChatPlayback=[...document.querySelectorAll('#log audio:not(.sticker),#log video:not(.sticker)')].some(x=>!x.paused);
-  const state=JSON.stringify({...d,code:0});if(state===seen)return;seen=state;
+  if(state===seen)return;seen=state;
   const admin=!!(d.admin||d.owner);
   const hqAccess=d.owner===true||memberRank(d,d.nick,(d.people||[]).find(p=>p.nick===d.nick))>=4;
   document.querySelector('[data-t=adm]').hidden=$('#tools').hidden=!hqAccess;
@@ -830,15 +861,33 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     document.body.append(overlay);
   };
   const log=$('#log'),bottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
-  let day='',prev='';
+  const index=chatIndex(log),byNick=new Map(people.map(person=>[person.nick,person]));
+  const reactionsById=new Map();
+  for(const reaction of d.reacts||[]){
+    if(!reactionsById.has(reaction.id))reactionsById.set(reaction.id,[]);
+    reactionsById.get(reaction.id).push(reaction);
+  }
+  let day='';
   const renderedChat=d.chat.flatMap(m=>{
     const out=[],date=new Date(m.created_at),key=date.toDateString(),mine=m.nick===d.nick,system=m.nick==='🏆 СИСТЕМА';
     // объявление о новой рамке висит в ленте 5 минут
     const expires=system&&/открыл\S* рамку «/.test(m.body)?+date+FRAME_TTL:0;
     if(expires&&Date.now()>=expires)return out;
-    if(key!==day){day=key;prev='';const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';out.push(sep)}
+    if(key!==day){day=key;out.push(chatDay(index,date,lang))}
+    const person=byNick.get(m.nick),chatRank=memberRank(d,m.nick,person);
+    const reactions=reactionsById.get(m.id)||[];
+    const kept=index.messages.get(String(m.id));
+    // Системные карточки и опросы зависят от дополнительных данных.
+    const signature=system||m.poll?null:JSON.stringify([m,d.nick,admin,d.owner,lang,chatRank,
+      frames[m.nick],person?.avatar,m.nick==='VS'?d.vs_avatar:null]);
+    const mentionVersion=m.body.includes('@')?mentionIndex().version:null;
+    if(signature&&kept?._chatSignature===signature&&kept._mentions===mentionVersion){
+      kept._syncReactions(reactions);
+      out.push(kept);
+      return out;
+    }
     const rankEvent=system&&/^(?:📈 ПОВЫШЕНИЕ|📉 ПОНИЖЕНИЕ)/.test(m.body);const a=el('article');a.className=rankEvent?'rank-announcement':system?'frame-announcement':mine?'me':'';
-    const person=(d.people||[]).find(p=>p.nick===m.nick),row=el('div'),col=el('div'),ava=el('div'),who=el('button',rankEvent?'🏆 SYNDICATE':system?'🏆 Награды':m.nick);
+    const row=el('div'),col=el('div'),ava=el('div'),who=el('button',rankEvent?'🏆 SYNDICATE':system?'🏆 Награды':m.nick);
     row.className=system?'msg system':mine?'msg me':'msg';row.dataset.id=String(m.id);col.className='col';ava.className='ava';who.type='button';who.className='who';who.disabled=system;
     if(expires)row.dataset.expires=expires;
     if(!system&&frames[m.nick])ava.classList.add('f-'+frames[m.nick]);
@@ -849,7 +898,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     }else ava.append(person&&person.avatar?photo(person.avatar):[...m.nick][0].toUpperCase());
     ava.style.background=m.nick==='VS'?'linear-gradient(145deg,#321018 0%,#8d1d2c 48%,#180b12 100%)':'hsl('+[...m.nick].reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)+' 55% 40%)';
     /* Ранг показываем компактной золотой обводкой, без общей прямоугольной подложки. */
-    const chatRank=memberRank(d,m.nick,person);
+    row._chatSignature=signature;row._mentions=mentionVersion;
     if(!system&&chatRank){const rankBadge=el('em','Р'+chatRank);rankBadge.className='chat-rank-outline';rankBadge.setAttribute('aria-label','Ранг Р'+chatRank);who.replaceChildren(rankBadge,document.createTextNode(m.nick));}
     if(!system){ava.style.cursor='pointer';ava.title='Открыть профиль';ava.onclick=()=>openMemberProfile(m.nick);if(m.nick==='VS'&&d.owner===true){ava.title='Изменить аватар VS';ava.onclick=()=>$('#vsAvatarFile')?.click()}who.style.cursor='pointer';who.title='Упомянуть в чате';who.onclick=e=>{e.stopPropagation();const input=$('#cf [name=body]');if(!input)return;const token='@'+m.nick+' ';const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.value=input.value.slice(0,start)+token+input.value.slice(end);input.focus();input.setSelectionRange(start+token.length,start+token.length)}};
     let body=m.body;const q=body.match(/^↩ (.*)\n/);
@@ -903,7 +952,7 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
     // Public-chat reactions: picker opens from the message; visible reaction chips share a footer with time.
     {
       const bar=el('div'),pick=el('div');
-      const have=(d.reacts||[]).some(x=>x.id===m.id);
+
       bar.className='rc';pick.className='rc rp';pick.hidden=true;
       a.append(pick);
       a.onclick=e=>{
@@ -924,18 +973,25 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
         rxOptimisticToggle(bar,emoji,send);
         api('react',{id:m.id,emoji}).catch(error=>{
           say('Не удалось поставить реакцию: '+(error?.message||error));
-          api('load').catch(()=>{});
+          seen='';api('load').catch(()=>{});
         });
       };
-      for(const x of (d.reacts||[]).filter(x=>x.id===m.id)){
-        const button=el('button',x.emoji+' '+x.n);button.type='button';
-        if(x.my)button.className='my';
-        button.onclick=e=>{e.stopPropagation();send(x.emoji)};
-        bar.append(button);
-      }
       rxFill(pick,send);
-      bar.hidden=system||!have;
-      if(!system)rxSetup(a,bar,pick,send,(d.reacts||[]).filter(x=>x.id===m.id).map(x=>[x.emoji,x.who||[]]).filter(x=>x[1].length));
+      row._syncReactions=items=>{
+        const key=JSON.stringify(items);
+        if(bar._rxKey===key)return;
+        bar._rxKey=key;
+        bar.replaceChildren();
+        for(const x of items){
+          const button=el('button',x.emoji+' '+x.n);button.type='button';
+          if(x.my)button.className='my';
+          button.onclick=e=>{e.stopPropagation();send(x.emoji)};
+          bar.append(button);
+        }
+        bar.hidden=system||!items.length;
+        if(!system)rxSetup(a,bar,pick,send,items.map(x=>[x.emoji,x.who||[]]).filter(x=>x[1].length));
+      };
+      row._syncReactions(reactions);
       if(voiceBox){voiceBox.append(bar)}
       else{
         const footer=el('div');footer.className='msg-footer';
@@ -945,20 +1001,19 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
    if(m.nick==='VS')row.classList.add('vs-bot-message');
    row.append(ava,who,col);out.push(row);return out});
   // запоминаем видимые сообщения, чтобы после перерисовки остаться на том же месте
-  const logTop=log.getBoundingClientRect().top,anchors=[...log.querySelectorAll('.msg[data-id]')].filter(x=>x.getBoundingClientRect().bottom>logTop).slice(0,5).map(x=>[x.dataset.id,x.getBoundingClientRect().top-logTop]);
-  if(preserveChatPlayback){
-    const existing=new Set([...log.querySelectorAll('.msg[data-id]')].map(x=>x.dataset.id));
-    let pendingDay=null;const additions=[];
-    for(const node of renderedChat){
-      if(node.classList&&node.classList.contains('day')){pendingDay=node;continue}
-      if(node.dataset&&node.dataset.id&&!existing.has(node.dataset.id)){
-        if(pendingDay)additions.push(pendingDay);
-        additions.push(node);
-      }
-      pendingDay=null;
+  // У нижнего края позиция восстанавливается без измерений строк.
+  const anchors=[];
+  if(!bottom){
+    const logTop=log.getBoundingClientRect().top;
+    for(const row of log.children){
+      if(!row.matches('.msg[data-id]'))continue;
+      const rect=row.getBoundingClientRect();
+      if(rect.bottom<=logTop)continue;
+      anchors.push([row.dataset.id,rect.top-logTop]);
+      if(anchors.length===5)break;
     }
-    if(additions.length)log.append(...additions);
-  }else log.replaceChildren(...renderedChat);
+  }
+  syncChatRows(log,renderedChat);
   const keepPlace=()=>{
     if(bottom){log.scrollTop=1e9;return}
     for(const[id,off]of anchors){const row=log.querySelector('.msg[data-id="'+id+'"]');if(row){log.scrollTop+=row.getBoundingClientRect().top-log.getBoundingClientRect().top-off;return}}
@@ -1079,14 +1134,27 @@ const openMemberProfile=async nick=>{
   await refresh();
 };
 const isStorageAttachment=value=>{try{const u=new URL(value);return (u.origin===URL_DB||u.origin===RELAY_DB)&&/^\/storage\/v1\/object\/(?:public|sign|authenticated)\/files\//i.test(u.pathname)}catch(e){return false}};
-const rich=text=>{
+// Состав участников общий для всей пачки сообщений.
+
+function mentionIndex(){
+  if(mentionCache&&mentionCache.source===data0)return mentionCache;
   const names=[...new Set([...(data0?.people||[]).map(x=>x.nick),data0?.nick].filter(x=>typeof x==='string'&&x.trim()))].sort((a,b)=>b.length-a.length);
   const escapeRe=s=>Array.from(s).map(c=>'\\^$.*+?()[]{}|'.includes(c)?'\\'+c:c).join('');
   const mention=names.length?'@(?:'+names.map(escapeRe).join('|')+'|[\\p{L}\\p{N}_-]+)(?![\\p{L}\\p{N}_])':'@[\\p{L}\\p{N}_-]+';
-  return String(text).split(new RegExp('(https?:\\/\\/[^\\s]+|'+mention+')','giu')).map((p,n)=>{
+  const matcher=new RegExp('(https?:\\/\\/[^\\s]+|'+mention+')','giu');
+  const byName=new Map();
+  for(const name of names){
+    const key=name.toLocaleLowerCase();
+    if(!byName.has(key))byName.set(key,name);
+  }
+  return mentionCache={source:data0,matcher,byName,version:JSON.stringify(names)};
+}
+const rich=text=>{
+  const {matcher,byName}=mentionIndex();
+  return String(text).split(matcher).map((p,n)=>{
     if(!(n%2))return p;
     if(p[0]==='@'){
-      const tag=el('span',p),nick=names.find(x=>x.toLocaleLowerCase()===p.slice(1).toLocaleLowerCase());tag.className='mention';
+      const tag=el('span',p),nick=byName.get(p.slice(1).toLocaleLowerCase());tag.className='mention';
       if(nick){tag.setAttribute('role','link');tag.tabIndex=0;tag.onclick=e=>{e.preventDefault();e.stopPropagation();openMemberProfile(nick)}}
       return tag;
     }
@@ -1968,15 +2036,22 @@ const createGroup=box=>{
   };
   actions.append(cancel,make);modal.append(actions);document.body.append(modal);name.focus();
 };
+let dmRequest=0,dmApplied=0,dmReactionsApplied=0;
 const dmPoll=async(body)=>{
+  const request=++dmRequest,initialBox=$('#dmLog'),target=dmWith;
+  const switched=()=>target!==dmWith||initialBox!==$('#dmLog');
+  const stale=()=>request<dmApplied||switched();
   syncDmPresence();
   const w=body||!document.hidden?dmWith:null;
   let d;
   try{d=await dmCall(body,w)}catch(error){
     // Собеседник мог быть удалён или переименован: закрываем устаревший диалог и возвращаем список.
+    if(stale())return;
     if(error?.message!=='nobody'||!w||body)throw error;
-    dmWith=null;syncDmPresence();d=await dmCall(null,null);
+    dmList();return;
   }
+  if(stale())return;
+  dmApplied=request;
   const before=unread,had=dmTotal();
   if(!w&&Array.isArray(d.conversations))dmListCache=d;
   unread={...(d.unread||{})};
@@ -1994,15 +2069,22 @@ const dmPoll=async(body)=>{
     db.rpc('dm_reaction_list',{p_code:code,p_with:w,p_ids:ids}).then(({data:reactions,error})=>{
       if(error)throw error;
       const byMessage={};for(const r of reactions||[])(byMessage[r.message_id]??=[]).push(r);
-      for(const m of list)m.reactions=byMessage[m.id]||[];
+
       const current=$('#dmLog');
-      if(dmWith===w&&current&&!document.hidden&&!([...current.querySelectorAll('audio:not(.sticker),video:not(.sticker)')].some(x=>!x.paused))){
+      // Реакции могут приходить медленнее опроса сообщений.
+      if(!switched()&&request>dmReactionsApplied&&current&&!document.hidden){
+        dmReactionsApplied=request;
+        const {messages}=chatIndex(current);
         for(const m of list){
-          const row=current.querySelector('.msg[data-id="'+Number(m.id)+'"]');
+          const row=messages.get(String(m.id));
           const article=row?.querySelector('article'),bar=article?.querySelector('.msg-footer > .rc'),pick=article?.querySelector('.rp');
           if(!article||!bar||!pick)continue;
+          const items=byMessage[m.id]||[];
+          const key=JSON.stringify(items);
+          if(bar._rxKey===key)continue;
+          bar._rxKey=key;
           const totals={},who={};
-          for(const r of m.reactions||[]){
+          for(const r of items){
             const x=totals[r.emoji]||(totals[r.emoji]={n:0,my:false});
             x.n++;if(r.code===code)x.my=true;
             (who[r.emoji]||(who[r.emoji]=[])).push(r.nick);
@@ -2035,26 +2117,31 @@ const dmPoll=async(body)=>{
     }
     return
   }
-  if(!same||(!body&&[...box.querySelectorAll('audio:not(.sticker),video:not(.sticker)')].some(x=>!x.paused)))return;
+  if(!same)return;
   if(dmHoldInProgress)return;
   if(dmPendingByTarget[w])return;
   listenTyping();
-  const key=w+JSON.stringify(list);if(key===dmSeen)return;dmSeen=key;
+  const key=JSON.stringify([w,lang,list]);if(key===dmSeen)return;
   const firstRender=!box.dataset.ready;
   const wasAtBottom=firstRender||box.scrollHeight-box.scrollTop-box.clientHeight<60;
   const previousTop=box.scrollTop;
   {
-    const rows=[];let day='';
+    const rows=[],index=chatIndex(box);let day='';
     for(const src of [...list].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))){
       const qm=String(src.body||'').match(/^↩ (.*)\n/),quoteHead=qm?qm[0]:'',fm=qm?null:String(src.body||'').match(/^↪ Переслано от (.*)\n/),headLength=quoteHead.length||(fm?fm[0].length:0),m=headLength?{...src,body:src.body.slice(headLength)}:src;
       const date=new Date(m.created_at),dayKey=date.toDateString(),mine=!!m.mine,text=String(m.body||'');
-      if(dayKey!==day){day=dayKey;const sep=el('div',date.toLocaleDateString(lang,{day:'numeric',month:'long'}));sep.className='day';rows.push(sep)}
-      const sig=JSON.stringify([src.body,src.edited_at,src.seen,src.nick]),kept=box.querySelector('.msg[data-id="'+Number(src.id)+'"]');
-      if(kept&&kept.dataset.sig===sig){rows.push(kept);continue}
+      if(dayKey!==day){day=dayKey;rows.push(chatDay(index,date,lang))}
+      const sig=JSON.stringify([src.body,src.edited_at,src.nick,mine,src.created_at,lang]);
+      const kept=index.messages.get(String(src.id));
+      if(kept&&kept._dmSignature===sig){
+        const seen=src.seen?'1':'';
+        if(kept.dataset.seen!==seen)kept.dataset.seen=seen;
+        rows.push(kept);continue;
+      }
       const nick=String(m.nick||(mine?data0?.nick:(String(w).startsWith('group:')?'':w))||'?');
       const wallpaperMatch=text.match(/^\[\[SYNDICATE_WALLPAPER:(\d+)\]\]$/);
       const a=el(wallpaperMatch?'div':'article'),row=el('div'),col=el('div');
-      a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';row.dataset.sig=sig;col.className='col';
+      a.className=mine?'me':'';row.className=mine?'msg me':'msg';row.dataset.id=String(m.id);row.dataset.seen=m.seen?'1':'';row._dmSignature=sig;col.className='col';
       if(qm){const e=el('small',qm[1]);e.className='quote';a.append(e);
         e.onclick=ev=>{ev.stopPropagation();const part=qm[1].slice(qm[1].indexOf(': ')+2).replace(/…$/,''),me=e.closest('.msg'),all=[...box.querySelectorAll('.msg')];
           jumpTo(all.slice(0,all.indexOf(me)).reverse().find(r=>r.querySelector('article>span:not(.tr)')?.textContent.startsWith(part)))}}
@@ -2148,7 +2235,8 @@ const dmPoll=async(body)=>{
       }else a.append(footer);
       col.append(a);row.append(col);rows.push(row);
     }
-    box.replaceChildren(...rows);
+    syncChatRows(box,rows);
+    dmSeen=key;
     dmExtras(box);
     if(wasAtBottom)box.scrollTop=box.scrollHeight;
     else box.scrollTop=previousTop;
@@ -2158,9 +2246,18 @@ const dmPoll=async(body)=>{
     if(!box.isConnected)return;
     box.scrollTop=box.scrollHeight;
   };
-  const media=[...box.querySelectorAll('img,video')].filter(m=>m.tagName==='IMG'?!m.complete:m.readyState<1);
-  const waits=media.map(m=>new Promise(done=>{const ok=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<60)scrollToLatest();done()};
-    m.addEventListener(m.tagName==='IMG'?'load':'loadedmetadata',ok,{once:true});m.addEventListener('error',done,{once:true})}));
+  const media=[...box.querySelectorAll('img,video')].filter(m=>!m._waitForSize&&(m.tagName==='IMG'?!m.complete:m.readyState<1));
+  const waits=media.map(m=>new Promise(done=>{
+    m._waitForSize=true;
+    const event=m.tagName==='IMG'?'load':'loadedmetadata';
+    const finish=()=>{
+      m.removeEventListener(event,finish);m.removeEventListener('error',finish);
+      delete m._waitForSize;
+      if(box.contains(m)&&box.scrollHeight-box.scrollTop-box.clientHeight<60)scrollToLatest();
+      done();
+    };
+    m.addEventListener(event,finish);m.addEventListener('error',finish);
+  }));
   // Первое открытие: показываем ленту, когда она уже стоит на последнем сообщении (ждём картинки не дольше 0,7 с).
   if(!box.dataset.ready){box.dataset.ready='1';box.style.visibility='hidden';
     Promise.race([Promise.all(waits),new Promise(done=>setTimeout(done,700))]).then(()=>{scrollToLatest();box.style.visibility=''})}
@@ -2173,6 +2270,7 @@ const RX_MORE=['👎','👏','🎉','🙏','💪','😁','😍','🤔','😡','�
 const rxButton=(label,handler,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.onclick=e=>{e.stopPropagation();handler()};return b};
 const rxPlace=pick=>{if(pick.hidden)return;pick.classList.remove('below');const box=pick.closest('#log,#dmLog');if(box&&pick.getBoundingClientRect().top<box.getBoundingClientRect().top+4)pick.classList.add('below')};
 const rxOptimisticToggle=(bar,emoji,send)=>{
+  bar._rxKey=null;
   const button=[...bar.querySelectorAll('button')].find(x=>x.textContent.startsWith(emoji));
   if(button){
     const count=Number(button.textContent.slice(emoji.length).trim())||1;

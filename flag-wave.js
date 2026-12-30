@@ -52,13 +52,28 @@
     const uTime=u('time');
     const draw=ms=>{gl.uniform1f(uTime,(ms/1000)%3600);gl.drawArrays(gl.TRIANGLES,0,3)};
     c.className=img.className;c.setAttribute('role','img');c.setAttribute('aria-label',img.alt);
-    let visible=true,id=0;
-    const loop=ms=>{if(visible)draw(ms);id=requestAnimationFrame(loop)};
+    let visible=!('IntersectionObserver' in window),id=null,observer,disposed=false;
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    const loop=ms=>{draw(ms);id=requestAnimationFrame(loop)};
+    const sync=()=>{
+      if(!disposed&&visible&&!document.hidden&&!motion.matches){
+        if(id===null)id=requestAnimationFrame(loop);
+      }else if(id!==null){cancelAnimationFrame(id);id=null}
+    };
     draw(0);img.replaceWith(c);
-    // если телефон выгрузил графику, возвращаем картинку
-    c.addEventListener('webglcontextlost',()=>{cancelAnimationFrame(id);c.replaceWith(img)},{once:true});
-    if('IntersectionObserver' in window)new IntersectionObserver(e=>{visible=e[e.length-1].isIntersecting}).observe(c);
-    id=requestAnimationFrame(loop);
+    c.addEventListener('webglcontextlost',()=>{
+      disposed=true;sync();observer?.disconnect();
+      document.removeEventListener('visibilitychange',sync);
+      motion.removeEventListener?.('change',sync);
+      c.replaceWith(img);
+    },{once:true});
+    document.addEventListener('visibilitychange',sync);
+    motion.addEventListener?.('change',sync);
+    if('IntersectionObserver' in window){
+      observer=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;sync()});
+      observer.observe(c);
+    }
+    sync();
   };
   if(img.complete)start();else img.addEventListener('load',start,{once:true});
 })();
