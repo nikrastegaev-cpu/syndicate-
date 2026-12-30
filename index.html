@@ -519,6 +519,7 @@ setInterval(()=>{const l=document.getElementById('newsList');if(!document.hidden
 let data=null,tab='top',stamp=0;
 const mk=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
 const home=document.querySelector('#home .hero');
+if(!home)return;
 const strip=mk('div',undefined,'hub-strip');strip.hidden=true;
 const main=mk('button'),fire=mk('button'),cup=mk('button','🏆 Союз');
 [main,fire,cup].forEach(b=>b.type='button');strip.append(main,fire,cup);home.after(strip);

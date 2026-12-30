@@ -40,3 +40,7 @@ test('all six shop products have a server price, and repeated taps share one req
  release({data:{marks:{},balance:20,delta:20}});await first;
  assert.equal(env.state.balance,20);assert.equal(env.busy,false);
 });
+test('the alliance widget skips the login and invitation screens',()=>{
+ const html=readFileSync('index.html','utf8'),part=html.split('/* Жизнь союза:')[1].split('*/')[1].split('</script>')[0];
+ runInNewContext(part,{document:{querySelector:()=>null}});
+});
