@@ -25,7 +25,8 @@ html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>#pinnedNo
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat>#pinnedNotice[data-expanded="1"] .pin-arrow{transform:rotate(225deg)}
 /* сообщения: имя внутри пузыря, время в строку */
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg{margin-top:6px!important;margin-bottom:0!important}
-html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.cv-cont{margin-top:-2px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.cv-cont{margin-top:4px!important}
+html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.cv-cont>.col{padding-top:0!important}
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.cv-cont>.ava{visibility:hidden;height:1px!important;min-height:1px!important}
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg.cv-cont .who{display:none!important}
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*) body:not(:has(#dm)) #chat #log .msg article:has(>.who){display:flex!important;flex-wrap:wrap;align-items:flex-end;column-gap:8px;padding:7px 12px!important;min-width:0}
