@@ -105,3 +105,12 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 .out-shop-filter{display:flex;gap:6px;flex:none;margin:0 0 4px;position:sticky;top:0;z-index:3;padding:6px 0;background:#101b2a}
 :host .out-shop-filter button{flex:1;min-width:0;font-size:13px;min-height:42px}
 :host .out-shop-filter .out-active{background:#1b3a5b;border-color:#659cca;color:#e5f4ff}
+.out-earned{color:#ffe7a0;background:linear-gradient(90deg,#182637,#523d1b,#182637);font-weight:700}
+@media(prefers-reduced-motion:no-preference){
+ .out-earned{animation:earned .5s ease-out}
+ @keyframes earned{from{opacity:.3;transform:translateY(5px)}}
+ :host button:not(:disabled){transition:scale .16s,background-color .2s}
+ :host button:active:not(:disabled){scale:.96}
+ .out-hit .out-glyph{animation:cacheFound .58s cubic-bezier(.2,.8,.3,1.25)}
+ @keyframes cacheFound{from{transform:rotate(-25deg) scale(.25);opacity:.2}to{transform:none;opacity:1}}
+}

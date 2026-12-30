@@ -5,20 +5,22 @@ const F={'Искра':['spark','#ff7a2a','Первое сообщение в ч�
 const RE=/Поздравляем, «(.+)» открыл\S* рамку «([^»]+)»/;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 function show(card,title,nick,done){
-  if(document.querySelector('.awx'))return;
+  if(document.querySelector('.awx,#frameReveal'))return;
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const color=card.style.getPropertyValue('--aw');
   const o=mk('div','awx'),cv=mk('canvas'),box=mk('div','awx-box'),hero=mk('div','awx-hero');
   o.style.setProperty('--aw',color);o.setAttribute('role','dialog');o.setAttribute('aria-label',tx('Новая рамка')+': '+title);
   const slam=mk('div','awx-slam');slam.append(card.querySelector('.ava').cloneNode(true));
   hero.append(mk('span','awx-rays'),mk('span','awx-ring'),mk('span','awx-ring two'),slam);
-  const name=mk('h2','awx-name');Array.from(title).forEach((c,i)=>{const l=mk('span','',c===' '?'\u00a0':c);l.style.animationDelay=1250+i*45+'ms';name.append(l)});
+  const name=mk('h2','awx-name');Array.from(title).forEach((c,i)=>{const l=mk('span','',c===' '?'\u00a0':c);l.style.setProperty('--letter-delay',1050+i*29+'ms');name.append(l)});
   const hail=mk('button','awx-hail',tx('🎉 Поздравить').replace(/🎉/gu,'').trim()),close=mk('button','awx-close',tx('Закрыть'));hail.type=close.type='button';
   box.append(mk('p','awx-kicker',tx('Новая рамка')),hero,name,mk('p','awx-nick',nick));
   for(const c of ['em','.aw-next']){const x=card.querySelector(c);if(x)box.append(mk('p',c==='em'?'awx-why':'awx-goal',x.textContent))}
   box.append(hail,close);o.append(cv,mk('span','awx-flash'),box);document.body.append(o);
-  let raf=0;
-  const end=()=>{cancelAnimationFrame(raf);o.remove();done&&done()};
+  let raf=0,ended=false,ac;
+  const escape=e=>{if(e.key==='Escape')end()};
+  function end(){if(ended)return;ended=true;cancelAnimationFrame(raf);document.removeEventListener('keydown',escape);ac?.close?.().catch(()=>{});o.remove();done&&done()}
+  document.addEventListener('keydown',escape);
   close.onclick=end;o.onclick=e=>{if(e.target===o||e.target===cv||e.target===box)end()};
   hail.onclick=()=>{end();card.querySelector('.aw-hail')?.click()};
   
@@ -31,7 +33,7 @@ function show(card,title,nick,done){
   const embers=Array.from({length:60},()=>({x:R()*W,y:R()*H,v:.6+R()*2,s:.8+R()*2.2,f:R()*9}));
   const boom=(x,y,n,power,col)=>{for(let i=0;i<n;i++){const a=R()*T,v=(.25+R())*power;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,f:.009+R()*.015,s:1+R()*2.5,c:R()<.25?'#fff':col})}};
   const COLORS=[color,'#ffffff','#ffd45e','#ff4d8d','#4de1ff'];
-  let ac;
+
   const tone=(type,a,b,len,vol,d=0)=>{try{if(localStorage.getItem('sound')==='off')return;ac||=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime+d,o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len);v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len)}catch(e){}};
   tone('sawtooth',60,900,.9,.06);tone('sine',120,35,.9,.5,.95);[523,659,784,1047,1319].forEach((f,i)=>tone('triangle',f,f,.6,.14,1.2+i*.09));
   const orb=(x,y,r,col,al)=>{g.globalAlpha=al;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'#fff');q.addColorStop(.3,col);q.addColorStop(1,'transparent');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,T);g.fill()};
@@ -40,6 +42,8 @@ function show(card,title,nick,done){
   const t0=performance.now();let prev=t0,hit=false,nextFire=1900,nextBolt=0;
   cv.parentNode.querySelector('.awx-hero').onclick=()=>{boom(cx,cy,90,10,color);waves.push({t:performance.now()-t0});tone('triangle',500,1500,.25,.15);navigator.vibrate?.(30)};
   const frame=now=>{
+    if(!o.isConnected||ended)return;
+    if(now-t0>5200){g.clearRect(0,0,W,H);return}
     const t=now-t0,k=Math.min(3,(now-prev)/16.7);prev=now;
     const r=hero.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;
     g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
@@ -72,8 +76,10 @@ function ceremony(a,card,ava,nick){
   hail.onclick=()=>{const i=document.querySelector('#cf [name=body]');if(!i)return;const text='@'+nick+' '+tx('поздравляю с новой рамкой! 🎉');if(!i.value.includes(text))i.value=(i.value?i.value+' ':'')+text;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()};
   card.append(hail);
   stage.onclick=()=>show(card,title,nick);
+  stage.tabIndex=0;stage.setAttribute('role','button');stage.setAttribute('aria-label',tx('Повторить')+' · '+title);
+  stage.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stage.click()}};
   const read=()=>{try{return JSON.parse(localStorage.getItem('awShow'))||[]}catch(e){return[]}};
-  if(read().includes(id))return;
+  if(read().includes(id)||window.chatCtx?.data()?.nick===nick||!window.IntersectionObserver)return;
   new IntersectionObserver((es,ob)=>{if(!es[0].isIntersecting||!card.isConnected||document.querySelector('.awx,#dm'))return;ob.disconnect();
     if(read().includes(id))return;
     try{localStorage.setItem('awShow',JSON.stringify([...read(),id].slice(-100)))}catch(e){}

@@ -714,7 +714,13 @@ function render(d){
     const b=el('button',open?'':'🔒');b.type='button';b.disabled=!open;b.className='fr'+(open?' f-'+id:' locked-frame')+(selected?' sel':'');b.title=open?(selected?'Нажми, чтобы снять рамку':'Нажми, чтобы установить рамку'):'Пока закрыта';
     b.onclick=()=>api('frame',{frame:selected?null:id});
     const info=el('div');info.className='frame-info';info.append(el('strong',name),el('small',(isFrameTestOwner||open)?goal:'Секретное достижение'),el('small',open?(selected?'✓ Установлена':'✓ Открыта'):'🔒 Секретная'));
-    item.append(b,info);if(selected)item.classList.add('equipped');item.onclick=e=>{if(open&&!e.target.closest('button'))b.click()};return item;
+    item.append(b,info);
+    if(open&&window.FrameReveal){
+      const play=el('button',tx('Повторить'));play.type='button';play.className='frame-replay';
+      play.setAttribute('aria-label',tx('Повторить')+' · '+name);
+      play.onclick=()=>window.FrameReveal.preview(id,name,goal);item.append(play)
+    }
+    if(selected)item.classList.add('equipped');item.onclick=e=>{if(open&&!e.target.closest('button'))b.click()};return item;
   });
   const total=frameCatalog.filter(x=>x[0]!=='test').length,have=frameCatalog.filter(x=>x[0]!=='test'&&got.includes(x[0])).length,progress=el('div'),bar=el('progress');progress.className='frames-progress';bar.max=total;bar.value=have;progress.append(el('span','Открыто '+have+' из '+total),bar);
   // Витрина сверху: как рамка выглядит на вас прямо сейчас

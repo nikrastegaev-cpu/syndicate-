@@ -53,6 +53,25 @@ const {chromium,webkit}=require('playwright');
    await page.goto(origin+'/fixture.html?page=profile');
    assert.equal(await page.locator('#profile .profile-line-icon svg').count(),3);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   const frame=width===320?'spark':width===390?'gold':'legend';
+   await page.emulateMedia({reducedMotion:width===320?'reduce':'no-preference'});
+   const art=page.waitForResponse(r=>r.url().endsWith('/'+frame+'-v6.webp'),{timeout:8000});
+   await page.goto(origin+'/fixture.html?page=profile&reveal='+frame);
+   assert((await art).ok());
+   const dialog=page.locator('#frameReveal');
+   await dialog.waitFor({state:'visible',timeout:8000});
+   if(width===390)await dialog.locator('.fr-skip').click();
+   await dialog.locator('.fr-close').waitFor({state:'visible',timeout:10000});
+   assert.equal(await dialog.locator('.fr-use').count(),0);
+   assert.equal(await dialog.locator('.fr-gems i').count(),width===320?1:width===390?2:3);
+   const rect=await dialog.locator('.fr-close').boundingBox();
+   assert(rect.y+rect.height<=height+1);
+   if(width===430){
+    await dialog.locator('.fr-repeat').click();
+    await dialog.locator('.fr-skip').click();
+   }
+   await dialog.locator('.fr-close').click();
+   await dialog.waitFor({state:'detached'});
    assert.deepEqual(errors,[]);
    console.log(engine.name()+' '+width+'×'+height+' passed');
    await context.close();

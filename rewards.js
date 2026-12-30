@@ -222,6 +222,11 @@ function render(reset=false){
  status.replaceChildren();body.replaceChildren();
  if(error){status.append(elem('span','',error),btn('Обновить',()=>request()));return}
  if(notice)status.textContent=notice;
+ if(notice&&state?.delta>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const wallet=head.querySelector('.out-money');
+  wallet?.animate?.([{transform:'scale(1)'},{transform:'scale(1.13)',offset:.45},{transform:'scale(1)'}],{duration:480,easing:'ease-out'});
+  status.classList.remove('out-earned');void status.offsetWidth;status.classList.add('out-earned');
+ }else status.classList.remove('out-earned');
  if(state)pages[tab]();else body.append(elem('p','','Загружаем данные…'));
  body.scrollTop=top;
 }
