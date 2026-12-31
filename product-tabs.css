@@ -12,6 +12,12 @@
 #hqInvite,#hqSearch{scroll-margin-top:75px}
 @media(max-width:350px){.pt-bar{gap:6px;padding:6px}}
 
+/* Keep rank filtering independent from name and presence filters. */
+#roster #rosterList .pt-rank-hidden{display:none!important}
+#roster .roster-tools{grid-template-columns:minmax(0,1fr) auto auto}
+#roster .roster-tools .pt-roster-rank{min-width:118px;max-width:145px}
+@media(max-width:390px){#roster .roster-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#roster .roster-tools #rosterSearch{grid-column:1/-1}#roster .roster-tools .pt-roster-rank{min-width:118px;width:126px}}
+
 /* Match the legacy collection grid specificity only for filtered children. */
 html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l,*) body #profile #frames>.pt-hidden{display:none!important}
 .pt-bar:is(.pt-news,.pt-hq,.pt-frames){border-radius:19px;border:1px solid color-mix(in srgb,var(--acc,#81d9ce) 26%,transparent);background:linear-gradient(115deg,#55c7c216,#77a2fb09);padding:10px}
