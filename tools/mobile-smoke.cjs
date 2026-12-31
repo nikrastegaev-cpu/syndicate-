@@ -184,23 +184,37 @@ const {chromium,webkit}=require('playwright');
    assert(profileClearance>=12,'Profile content must clear fixed navigation when scrolled to the end');
    assert.equal(await page.locator('#profileHome .pm-row svg').count(),3);
    assert.equal(await page.locator('#profileHome .pm-row > .ic').count(),0);
-   const avatar=page.locator('#ava.f-legend');
-   await avatar.scrollIntoViewIfNeeded();
-   assert.match(await avatar.evaluate(e=>getComputedStyle(e).getPropertyValue('--art')),/legend-v6\.webp/);
-   const model=page.locator('.prism-model');
-   await model.waitFor();
-   const hasMesh=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0);
-   assert.equal(await model.evaluate(hasMesh),false);
-   await avatar.evaluate(e=>e.className='f-frost');
-   await page.waitForFunction(()=>{
-    const c=document.querySelector('.prism-model');
-    return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0);
-   },null,{timeout:6000});
-   await page.locator('#ava').evaluate(e=>e.className='f-legend');
-   await page.waitForFunction(()=>{
-    const c=document.querySelector('.prism-model');
-    return !c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0);
-   },null,{timeout:6000});
+   const frameSurfaces=await page.evaluate(()=>{
+    const ids=['spark','silver','neon','zombie','frost','gold','royal','prism','moon','storm','undead','tester','legend','aurora','titan','test'];
+    const avatar=document.querySelector('#ava');
+    const leader=document.querySelector('#hLeaderAvatar');
+    const nick=document.querySelector('#hMe');
+    const home=document.querySelector('#home'),profile=document.querySelector('#profile');
+    home.hidden=false;profile.hidden=true;
+    nick.textContent='ДлинныйНикЛидераСоюза';
+    const surface=(tag,cls)=>{const el=document.createElement(tag);el.className=cls;document.body.append(el);return el};
+    const card=surface('div','frame-item'),collection=document.createElement('button');
+    card.append(collection);
+    const roster=surface('span','roster-avatar'),chat=surface('span','ava');
+    const direct=surface('span','dm-face'),member=surface('span','member-profile-avatar');
+    const scan=(node,id)=>getComputedStyle(node,'::before').backgroundImage.includes('/'+id+'-v6.webp');
+    const findings=ids.map(id=>{
+     for(const [node,cls] of [[avatar,''],[leader,'ava'],[collection,'fr'],[roster,'ava roster-avatar'],[chat,'ava'],[direct,'dm-face'],[member,'member-profile-avatar']]){
+      node.className=(cls+' f-'+id).trim();
+     }
+     const art=getComputedStyle(leader,'::before'),avatarBox=leader.getBoundingClientRect(),nickBox=nick.getBoundingClientRect();
+     const artRight=avatarBox.left+parseFloat(art.left)+parseFloat(art.width);
+     return {id,all:[avatar,leader,collection,roster,chat,direct,member].every(node=>scan(node,id)),clearance:nickBox.left-artRight};
+    });
+    [card,roster,chat,direct,member].forEach(el=>el.remove());
+    avatar.className='f-legend';home.hidden=true;profile.hidden=false;
+    return findings;
+   });
+   for(const entry of frameSurfaces){
+    assert(entry.all,'Original art missing for '+entry.id+' in '+theme);
+    assert(entry.clearance>=2,'Leader frame overlaps name for '+entry.id+' in '+theme);
+   }
+   assert.equal(await page.locator('.prism-stage canvas').count(),0);
    assert.equal(await page.locator('#pmStats').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
    await page.locator('#profileHome .sg-launch').click();
    assert.equal(await page.locator('#sindikasha').getAttribute('data-mood'),'proud');

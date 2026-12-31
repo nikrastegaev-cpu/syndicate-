@@ -129,3 +129,30 @@ html:has(#profile:not([hidden])){
   transition:background-color .15s ease-out,color .15s ease-out;
  }
 }
+
+/* The frame extends beyond the avatar box; allocate its full footprint. */
+:root[data-theme] #home#home#home .hero .home-leader{
+ --leader-art-slot:clamp(68px,19vw,88px);
+ display:grid!important;
+ grid-template-columns:var(--leader-art-slot) minmax(0,1fr);
+ align-items:center!important;
+ gap:8px!important;
+ min-height:var(--leader-art-slot)!important;
+ text-align:start!important;
+}
+:root[data-theme] #home#home#home .hero #hLeaderAvatar{
+ --leader-avatar-size:calc(var(--leader-art-slot) / 2);
+ width:var(--leader-avatar-size)!important;
+ height:var(--leader-avatar-size)!important;
+ min-width:var(--leader-avatar-size)!important;
+ margin:0!important;
+ justify-self:center!important;
+}
+:root[data-theme] #home#home#home .hero .home-leader>div:last-child{
+ align-items:flex-start!important;
+}
+:root[data-theme] #home#home#home .hero #hMe{
+ white-space:normal;
+ overflow-wrap:anywhere;
+ text-align:start;
+}
