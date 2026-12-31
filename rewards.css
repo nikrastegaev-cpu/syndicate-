@@ -283,3 +283,13 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 :host .out-card .out-featured-title :is(b,small){color:white!important}
 :host .field-meter i.on,:host .out-card progress::-webkit-progress-value{background:var(--acc)}
 :host .field-command .out-money{background:var(--mine);color:var(--text);border-color:var(--line)}
+:host .field-main,:host .out-inv-summary>span:not(.out-money),:host .out-shop-filter,:host .out-badge-view .out-preview-actions{background:var(--surface);color:var(--text);border-color:var(--line)}
+:host .out-shop-filter{background:var(--bg)}
+:host .field-main{background:linear-gradient(130deg,var(--card),var(--surface2))}
+:host .out-badge-view .out-preview-actions small,:host .field-command .out-entry .field-operation,:host .out-modal .out-goal b{color:var(--text)!important}
+:host .out-hero progress::-webkit-progress-bar{background:var(--line)}
+:host .out-goal{border-radius:12px;padding:8px;margin:5px 0}
+:host :is(.out-head,.out-tabs,.exp-track,.out-goal,.field-routes) svg.out-glyph path[fill=none]{stroke:currentColor}
+:host .out-close svg.out-glyph path,:host .out-tabs button svg.out-glyph path,:host .field-routes svg.out-glyph path,:host .exp-track svg.out-glyph path,:host .out-goal-mark svg.out-glyph path{stroke:currentColor}
+:host .out-close svg.out-glyph,:host .out-tabs svg.out-glyph,:host .field-routes svg.out-glyph{filter:none}
+:host .out-goal-mark.done,:host .out-tabs button.out-active{color:var(--btn-fg);background:var(--btn-bg)}

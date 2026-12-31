@@ -62,3 +62,9 @@
 @layer prism {
  #profileHome .prism-stage #ava{transform:perspective(430px) rotateX(var(--lean,0rad)) rotateY(var(--turn,0rad))!important}
 }
+@layer prism {
+ #home .hero .flag{max-width:100%!important;width:auto!important;height:112px!important;object-fit:contain!important}
+ #home .hero .home-leader{background:transparent!important;box-shadow:none!important}
+ #home .hero{box-shadow:none!important}
+ #home .hero .home-stat{background:var(--surface)!important;color:var(--text)!important}
+}

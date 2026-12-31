@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Рамки 3D · Syndicate</title>
+<link rel="stylesheet" href="frames-v6.css?v=1">
+<link rel="stylesheet" href="motion.css?v=8">
+<link rel="stylesheet" href="prism.css?v=1">
+<style>
+@font-face{font-family:Rubik;src:url(fonts/Rubik-Variable.woff2)}
+:root{--bg:#10151d;--card:#1b232e;--text:#f4f6f9;--mute:#a5b0bd;--surface2:#273341;--acc:#69b9ed;--line:#303b48}
+:root[data-theme=light]{--bg:#edf2f6;--card:#fff;--text:#202b36;--mute:#5b6b7b;--surface2:#e5edf4;--acc:#347eae;--line:#cbd7e1}
+:root[data-theme=game]{--bg:#142b55;--card:#203d70;--text:#f4f8ff;--mute:#b8cce8;--surface2:#315789;--acc:#54c5ff;--line:#42699c}
+body{margin:0;color:var(--text);background:var(--bg);font:16px Rubik,system-ui}
+main{width:min(440px,90%);margin:auto;padding:calc(30px + env(safe-area-inset-top)) 0}
+header,nav,main button{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{letter-spacing:.14em;font-size:12px;color:var(--acc)}
+h1{font-size:clamp(28px,7vw,38px);letter-spacing:-.04em;margin:28px 0 12px}
+p{color:var(--mute);line-height:1.5;margin:0 0 24px}
+main button{background:var(--card);border:1px solid var(--line);border-radius:16px;color:inherit;font:inherit;min-height:44px;cursor:pointer}
+nav button{flex:1;justify-content:center;font-size:14px}
+nav button[aria-pressed=true]{border-color:var(--acc);background:var(--surface2)}
+section button{width:100%;margin:12px 0;padding:12px 15px 12px 6px;text-align:left;font-weight:640}
+section img{width:28%;aspect-ratio:1;object-fit:contain}
+section span{flex:1}section small{display:block;color:var(--mute);margin:7px 0;font-weight:400}
+a{color:var(--acc);text-decoration:none}
+</style>
+<main>
+<header><b>SYNDICATE</b><a href="./">В приложение ↗</a></header>
+<h1>Рамки в движении</h1>
+<p>Выбери тему и нажми на рамку. Просмотр не меняет профиль и прогресс.</p>
+<nav aria-label="Тема"><button data-mode="light">Светлая</button><button data-mode="dark">Тёмная</button><button data-mode="game">Игровая</button></nav>
+<section></section>
+</main>
+<script src="frame-mesh.js?v=1"></script><script src="frame-reveal.js?v=7"></script>
+<script>
+const modes=document.querySelectorAll('[data-mode]');
+function theme(v){
+ document.documentElement.dataset.theme=v;
+ for(const b of modes)b.setAttribute('aria-pressed',String(b.dataset.mode===v));
+}
+for(const b of modes)b.onclick=()=>theme(b.dataset.mode);
+let initial='dark';try{initial=localStorage.getItem('theme')||initial}catch{}
+theme(['game','light','dark'].includes(initial)?initial:'dark');
+for(const [id,title,tier,goal] of [
+ ['legend','Легенда союза','Легендарная','500 сообщений в общем чате'],
+ ['storm','Гроза событий','Редкая','Участие в 10 событиях'],
+ ['frost','Ледяной боец','Обычная','Участие в 5 событиях']
+]){
+ const b=document.createElement('button');
+ b.innerHTML='<img alt="" src="assets/frame-art/'+id+'-v6.webp"><span>'+title+'<small>'+tier+'</small></span><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--acc)" aria-hidden="true"><path d="M5 3 17 10 5 17Z"/></svg>';
+ b.onclick=()=>FrameReveal.preview(id,title,goal);document.querySelector('section').append(b)
+}
+</script>
+</html>
