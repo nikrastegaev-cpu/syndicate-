@@ -1,5 +1,5 @@
-// shell-digest: 455351648b8ccf6a
-const CACHE='syndicate-shell-v327';
+// shell-digest: fba60ec49190a7bb
+const CACHE='syndicate-shell-v328';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",

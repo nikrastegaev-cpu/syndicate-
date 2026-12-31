@@ -260,9 +260,12 @@ const {chromium,webkit}=require('playwright');
      await page.evaluate(id=>FrameReveal.preview(id,'Особая рамка','Проверка сцены'),id);
      await dialog.waitFor({state:'visible'});
      assert.equal(await dialog.getAttribute('data-relief-error'),null);
-   if(width!==320&&engineMode==='webgl')assert.equal(await dialog.getAttribute('data-renderer'),'webgl');
-   assert.equal(await dialog.getAttribute('data-scene'),scene);
-     await dialog.locator('.fr-skip').click();
+     if(width!==320&&engineMode==='webgl')assert.equal(await dialog.getAttribute('data-renderer'),'webgl');
+     assert.equal(await dialog.getAttribute('data-scene'),scene);
+     // The real skip and replay paths are covered above. Run every variant to completion.
+     await dialog.locator('.fr-close').waitFor({state:'visible',timeout:12000});
+     assert.equal(await dialog.locator('.fr-skip').isVisible(),false);
+     assert.equal(await dialog.locator('.fr-name').textContent(),'Особая рамка');
      if(process.env.FRAME_SCREENSHOTS&&['aurora','frost'].includes(id)){await dialog.locator('.fr-close').waitFor({state:'visible'});await page.screenshot({path:process.env.FRAME_SCREENSHOTS+'/Syndicate-v6-'+id+'-reveal.png'})}
      await dialog.locator('.fr-close').click();await dialog.waitFor({state:'detached'});
     }

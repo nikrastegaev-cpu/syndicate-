@@ -135,18 +135,19 @@ function relief(surface,image){
  gl.useProgram(program);
  const [map,ctx]=canvas(256);ctx.drawImage(image,0,0,256,256);
  const pixels=ctx.getImageData(0,0,256,256).data,vertices=[];
+ const steps=24,rows=56;
  for(let s=0;s<12;s++){
   const sample=(a,b)=>{
-   const angle=(s+a/32)*TAU/12,r=b/80,x=r*Math.cos(angle),y=r*Math.sin(angle);
+   const angle=(s+a/steps)*TAU/12,r=b/rows,x=r*Math.cos(angle),y=r*Math.sin(angle);
    const i=4*(Math.floor((x+1)*128)+256*Math.floor((y+1)*128));
    return [x,y,.024+(pixels[i+1]||0)*.00011,s,(pixels[i+3]||0)>52];
   };
   const emit=(a,b,c)=>{for(const p of [a,b,c])vertices.push(p[0],p[1],p[2],p[3])};
   const wall=(a,b)=>{const u=[a[0],a[1],-.085,s],v=[b[0],b[1],-.085,s];emit(a,b,u);emit(u,b,v)};
-  for(let a=0;a<32;a++)for(let b=0;b<80;b++){
+  for(let a=0;a<steps;a++)for(let b=0;b<rows;b++){
    const p=sample(a,b),q=sample(a+1,b),r=sample(a+1,b+1),t=sample(a,b+1);
    if(p[4]!==t[4])wall(p,q);
-   if(p[4]!==q[4]||a===0)wall(p,t);if(a===31)wall(q,r);
+   if(p[4]!==q[4]||a===0)wall(p,t);if(a===steps-1)wall(q,r);
    emit(p,q,r);emit(r,t,p);
   }
  }
