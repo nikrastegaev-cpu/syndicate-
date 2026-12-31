@@ -40,8 +40,12 @@ export function buildFixture(dest){
  if(a.p_action==='buy'){state.owned.push(a.p_value);state.balance-=state.prices[a.p_value];state[kind]=a.p_value}
  return {data:JSON.parse(JSON.stringify(state))};
  }})}};
- function route(id){document.querySelectorAll('main>section').forEach(e=>e.hidden=e.id!==id);document.body.classList.toggle('chat',id==='chat');document.querySelectorAll('nav [data-t]').forEach(e=>e.classList.toggle('on',e.dataset.t===id))}
+ function route(id){$('#pageTitle').textContent=({home:'Союз',roster:'Участники',news:'Новости',adm:'Штаб',chat:'Чат',profile:'Профиль'})[id]||'Союз';document.querySelectorAll('main>section').forEach(e=>e.hidden=e.id!==id);document.body.classList.toggle('chat',id==='chat');document.querySelectorAll('nav [data-t]').forEach(e=>e.classList.toggle('on',e.dataset.t===id))}
  for(const b of document.querySelectorAll('nav [data-t]'))b.onclick=()=>route(b.dataset.t);
+ const seenMap={};
+ ${get(app,'function filterRoster(','function renderVs(')}
+ $('#rosterSearch').addEventListener('input',()=>filterRoster());
+ $('.roster-tools').addEventListener('change',e=>filterRoster(e.target.id==='rosterRank'));
  const say=()=>{},holdBuzz=()=>{},admin=false,openForwardSheet=()=>{},setReply=()=>{};
  ${get(html,'function compactMenu(', '</script>')}
  ${get(app,'const showChatMessageMenu=', '  const log=$(\'#log\')')}

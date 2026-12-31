@@ -115,31 +115,6 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
  @keyframes cacheFound{from{transform:rotate(-25deg) scale(.25);opacity:.2}to{transform:none;opacity:1}}
 }
 
-/* Original command console: live state, field routes, no new backend or decorative image. */
-.field-command{position:relative;border:1px solid #7ab8e447;border-radius:20px;padding:8px;overflow:hidden;background:radial-gradient(ellipse at 90% 10%,#244d59 0,#132637 38%,#0a1422 83%);box-shadow:0 12px 26px #050c2166}
-.field-main{position:relative;border-radius:13px;border:1px solid #96cbdd21;overflow:hidden;background:linear-gradient(120deg,#0c1726e8,#142d3bee),repeating-linear-gradient(45deg,transparent 0 15px,#88dfe314 15px 16px)}
-:host button.out-entry{background:radial-gradient(circle at 85% 24%,#56bfd32e,transparent 50%),repeating-linear-gradient(90deg,transparent 0 23px,#6ba6c219 24px,transparent 25px),repeating-linear-gradient(0deg,transparent 0 23px,#6ba6c219 24px,transparent 25px);border:0;border-radius:0;padding:16px 13px 10px;box-shadow:none;min-height:110px;align-items:flex-start}
-.field-kicker{color:#8ed8de!important;font:700 9px/1.1 system-ui!important;letter-spacing:.16em;text-shadow:none!important}
-.out-entry b{font-size:clamp(16px,5vw,22px);font-weight:850;line-height:1.04;margin:3px 0}
-.field-operation{font-size:12px;color:#dfeafa;font-weight:650;line-height:1.15}
-.out-entry .field-hint{margin-top:5px;font-size:11px;color:#fed88d;font-weight:650}
-.field-side{display:grid;justify-items:end;gap:6px;min-width:78px;align-self:stretch}
-.field-side .out-money{padding:5px 8px;font-size:14px}
-.field-side small{font-size:10px;font-weight:600;color:#b1c6d3}
-.field-meter{display:flex;gap:3px;min-height:5px}
-.field-meter i{width:7px;height:5px;background:#a5c4d33a;border-radius:1.5px}
-.field-meter i.on{background:#75d8d1;box-shadow:0 0 5px #67d8d877}
-.field-go{color:#b4dfe3;font-size:11px;font-weight:750}
-:host button.field-guide{margin:0 10px 10px;min-height:40px;width:calc(100% - 20px);background:#294f59;color:#dbffff;font-size:13px;font-weight:750;border:1px solid #85cfe850;border-radius:9px;justify-content:flex-start;padding:0 12px}
-.field-guide::before{content:'✦';color:#ffdc95;font-size:16px;margin-inline-end:7px}
-.field-routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
-:host button.field-routes button,.field-routes button{background:#23384a;border:1px solid #81b6d02b;min-height:44px;font-size:11px;font-weight:650;color:#d4e5ef;gap:5px}
-.field-routes svg{width:16px;height:16px}
-.field-label{display:block;color:#a6e5df;font-size:10px;letter-spacing:.16em;font-weight:800;margin-bottom:8px}
-.out-card.out-hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 0%,#4fa5a449,transparent 62%),repeating-linear-gradient(90deg,transparent 0 28px,#71bcbb16 29px,transparent 30px),repeating-linear-gradient(0deg,transparent 0 28px,#71bcbb16 29px,transparent 30px),#132738;border:1px solid #80c0b94d}
-.out-card.out-hero::after{content:'';position:absolute;pointer-events:none;right:9px;top:15px;width:70px;height:70px;border-radius:50%;border:1px solid #7ec5ca42;background:repeating-radial-gradient(circle,transparent 0 10px,#7ec5ca33 11px 12px,transparent 13px 21px)}
-.out-card.out-hero h3{max-width:76%;font-size:24px;color:#f6deac;line-height:1.1}
-.out-card.out-hero p{margin-bottom:20px}
 .field-earned{width:100%;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px;background:radial-gradient(ellipse at 10% 50%,#785c315d,#182d39 72%);border:1px solid #f5d48870;border-radius:14px}
 .field-earned-visual{display:grid;place-items:center;position:relative;width:52px;height:52px;background:radial-gradient(circle,#ffe7a33d,transparent 72%);border:1px solid #f5d48855;border-radius:50%}
 .field-earned-copy{display:grid;gap:2px;min-width:0}
@@ -300,4 +275,86 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 :host button.reward-skip{
  position:absolute;right:6px;bottom:6px;padding:0 12px;min-height:44px;
  border:1px solid #aebccd;border-radius:10px;background:#112137;color:#fff;font-size:12px
+}
+
+/* Alliance field station. The terrain is decorative; every counter and route is live DOM. */
+:host .field-command,
+:host .out-card.out-hero {
+  --station: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 150'%3E%3Cg fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='m0 130 40-20 27 3 35-27 21 6 22-18 25 6 35-33 20 9 23-26 32 10M0 141l47-18 37 4 22-17 26 6 24-19 18 2 34-28 25 4 20-20 27 9M96 143l47-22 26 1 36-22 26 4 26-19 23 1'/%3E%3Cpath fill='black' d='m156 99 10-32h4l9 23-5 4-6-21-6 23zM144 49q3 27 29 24l5-7z'/%3E%3Cpath d='m145 49 32 17-11-26zM167 43l6-12m-5 35 6-14M151 99l29-13M187 85l4-21 4 15m-4-15v-8M48 124l32-7m99-7 30-10'/%3E%3C/g%3E%3C/svg%3E");
+}
+:host .field-command {
+  position:relative; isolation:isolate; overflow:hidden;
+  border:1px solid var(--line); border-inline-start:3px solid var(--acc);
+  border-radius:4px 20px 6px 6px; background:var(--card); box-shadow:none;
+}
+:host .field-command .field-main {
+  position:relative; isolation:isolate; overflow:hidden;
+  background:linear-gradient(112deg,var(--card) 26%,var(--surface2));
+  border:0; border-radius:0;
+}
+:host .field-main::before,
+:host .out-card.out-hero::before {
+  content:""; position:absolute; pointer-events:none; z-index:-1;
+  inset:0 0 0 22%; background:var(--acc); opacity:.24;
+  -webkit-mask:var(--station) right bottom / auto 94% no-repeat;
+  mask:var(--station) right bottom / auto 94% no-repeat;
+}
+:host .field-command button.out-entry {
+  display:flex; align-items:flex-start; justify-content:space-between; gap:8px;
+  min-height:104px; width:100%; padding:16px 16px 8px; border:0; border-radius:0;
+  background:transparent; color:var(--text); box-shadow:none; text-align:start;
+}
+:host .field-command .out-stack {gap:4px;overflow-wrap:anywhere}
+:host .field-command .field-kicker,:host .out-hero .field-label {
+  display:block;font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.11em;text-shadow:none;
+}
+:host .field-command .out-entry b {
+  font-size:clamp(21px,5.6vw,27px);line-height:1.04;font-weight:650;letter-spacing:-.035em;margin:0;
+}
+:host .field-command .field-operation {font-size:14px;line-height:1.26;font-weight:600}
+:host .field-command .field-hint {font-size:12px;line-height:1.25}
+:host .field-side {display:grid;min-width:0;justify-items:end;gap:4px;text-align:end}
+:host .field-command .field-side .out-money {background:var(--card);font-variant-numeric:tabular-nums;padding:3px 8px;font-size:14px}
+:host .field-side small,:host .field-go {font:600 11px/1.25 system-ui,sans-serif}
+:host .field-meter {display:flex;gap:2px;margin-top:3px}
+:host .field-meter i {width:6px;height:4px;border-radius:1px;background:var(--line)}
+:host .field-meter i.on {background:var(--acc)}
+:host .field-command button.field-guide {
+  display:inline-flex;justify-content:flex-start;gap:7px;min-height:44px;
+  margin:0 12px 4px;padding:4px;max-width:calc(100% - 24px);
+  border:0;background:transparent;color:var(--text);font-size:13px;font-weight:550;text-align:start;
+}
+:host button.field-guide::before {
+  content:"";width:13px;height:13px;border:1px solid var(--acc);
+  border-radius:4px 4px 4px 0;background:linear-gradient(var(--acc),var(--acc)) 50% 50% / 6px 1px no-repeat;
+}
+:host .field-routes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+:host .field-command .field-routes button {
+  gap:6px;min-height:44px;padding:6px 2px;background:var(--surface);color:var(--text);
+  border:0;border-radius:0;font:550 12px/1.2 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+:host .field-command .field-routes button+button {border-inline-start:1px solid var(--line)}
+:host .field-routes svg {flex:none;width:16px;height:16px}
+:host .out-modal .out-head {padding:14px 16px 8px;gap:8px}
+:host .out-modal .out-head h2 {font-size:clamp(20px,5vw,25px);font-weight:650;line-height:1.12}
+:host .out-modal .out-close {min-width:44px;height:44px}
+:host .out-modal .out-tabs {gap:0;padding:0 8px;border-block-end:1px solid var(--line)}
+:host .out-modal .out-tabs button {
+  min-height:49px;gap:3px;padding:6px 2px;border:0;border-radius:0;
+  border-bottom:3px solid transparent;background:transparent;font-weight:550;font-size:12px;
+}
+:host .out-modal .out-tabs button.out-active {background:var(--surface2);color:var(--text);border-bottom-color:var(--acc);box-shadow:none}
+:host .out-modal .out-card {border-radius:8px 14px 8px 8px}
+:host .out-card.out-hero {
+  position:relative;isolation:isolate;overflow:hidden;padding:18px;
+  background:linear-gradient(105deg,var(--card) 25%,var(--surface2));border-inline-start:3px solid var(--acc);
+}
+:host .out-card.out-hero h3 {max-width:85%;margin:6px 0;font-size:clamp(21px,5.6vw,27px);line-height:1.13;font-weight:650}
+:host .out-card.out-hero p {margin:0 0 18px}
+:host .out-card.out-hero progress {height:6px}
+:host .out-modal .out-goal {background:transparent;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding:8px 0}
+:host .out-modal .out-goal:last-child {border-bottom:0}
+@media(max-width:350px) {
+  :host .field-command button.out-entry {padding-inline:10px}
+  :host .field-command .field-routes button {flex-direction:column;gap:2px}
 }

@@ -508,7 +508,7 @@ function renderRoster(d){
   const search=$('#rosterSearch'),presence=$('#rosterPresence');
   if(search&&!search.dataset.bound){
     search.dataset.bound='1';search.addEventListener('input',()=>filterRoster());
-    presence?.addEventListener('change',()=>filterRoster());
+    search.closest('.roster-tools')?.addEventListener('change',e=>filterRoster(e.target.id==='rosterRank'));
   }
   // Preserve expanded rank groups and search/filter state during five-second refreshes.
   const expanded=new Set([...root.querySelectorAll('.roster-rank[open]')].map(section=>section.dataset.rank));
@@ -571,23 +571,25 @@ const idWatcher=new IntersectionObserver(list=>list.forEach(async({target:x,isIn
   if(!gameIds.has(nick)){gameIds.set(nick,'');
     try{const{data,error}=await db.rpc('profile_api',{p_code:code,p_action:'load',p_target:nick});if(error)throw error;gameIds.set(nick,String(data.profile.game_id||''))}catch(_){gameIds.delete(nick);return}}
   document.querySelectorAll('.roster-id').forEach(y=>{const v=gameIds.get(y.dataset.nick);if(v)y.textContent='ID: '+v})}));
-function filterRoster(){
+function filterRoster(openRank=false){
   const root=$('#rosterList');if(!root)return;
   const query=($('#rosterSearch')?.value||'').trim().toLocaleLowerCase('ru');
-  const mode=$('#rosterPresence')?.value||'all';
+  const mode=$('#rosterPresence')?.value||'all',rank=$('#rosterRank')?.value||'all';
   let visible=0;
   root.querySelectorAll('.roster-entry').forEach(row=>{
     const matchesName=(row.dataset.nick||'').toLocaleLowerCase('ru').includes(query);
     const last=mode==='away'?Date.parse(seenMap[row.dataset.nick]||''):0;
     const matchesPresence=mode==='all'||(mode==='online'?row.dataset.online==='1':row.dataset.online!=='1'&&(mode!=='away'||Date.now()-last>=3*864e5));
-    const show=matchesName&&matchesPresence;row.hidden=!show;const cell=row.closest('.roster-cell');if(cell)cell.hidden=!show;if(show)visible++;
+    const rankMatches=rank==='all'||rank===(row.closest('.roster-rank')?.dataset.rank||'5');
+    const show=matchesName&&matchesPresence&&rankMatches;row.hidden=!show;const cell=row.closest('.roster-cell');if(cell)cell.hidden=!show;if(show)visible++;
   });
   root.querySelectorAll('.roster-rank').forEach(section=>{
     const hasVisible=[...section.querySelectorAll('.roster-entry')].some(row=>!row.hidden);
     section.hidden=!hasVisible;
+    if(openRank&&rank!=='all'&&hasVisible)section.open=true;
   });
   const leaders=root.querySelector('.roster-leaders');
-  if(leaders)leaders.hidden=!([...leaders.querySelectorAll('.roster-entry')].some(row=>!row.hidden)||!leaders.querySelector('.roster-entry'));
+  if(leaders)leaders.hidden=(rank!=='all'&&rank!=='5')||!([...leaders.querySelectorAll('.roster-entry')].some(row=>!row.hidden)||!leaders.querySelector('.roster-entry'));
   $('#rosterEmpty').hidden=visible>0;
 }
 function renderVs(d){

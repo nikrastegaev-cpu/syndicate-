@@ -1,0 +1,131 @@
+/* Shared mobile surfaces. All colors come from the selected application theme. */
+:root{
+ --shell-radius:14px;
+ --shell-rule:color-mix(in srgb,var(--line) 72%,transparent);
+}
+:root[data-theme] body>header,
+:root[data-theme] body:has(#home:not([hidden])) #home .home-brand{
+ border:0!important;
+ border-bottom:1px solid var(--shell-rule)!important;
+ background:var(--bg)!important;
+}
+:root[data-theme] body>header #pageTitle,
+:root[data-theme] body:has(#home:not([hidden])) #home .home-brand>strong{
+ color:var(--text)!important;
+ font-size:clamp(21px,5vw,25px)!important;
+ font-weight:650!important;
+ line-height:1.12!important;
+ letter-spacing:0!important;
+ text-transform:none!important;
+ text-shadow:none!important;
+ filter:none!important;
+}
+
+/* Keep the chat and DM viewport contracts independent of the main navigation. */
+:root[data-theme] body:not(.chat) #syndicate-bottom-nav#syndicate-bottom-nav{
+ height:64px!important;
+ min-height:64px!important;
+ padding-block:4px!important;
+ border-radius:var(--shell-radius)!important;
+ box-shadow:none!important;
+}
+:root[data-theme] body:not(.chat) #syndicate-bottom-nav#syndicate-bottom-nav .nav-item{
+ height:54px!important;
+ min-height:54px!important;
+ gap:1px!important;
+ border-radius:10px!important;
+}
+:root[data-theme] body:not(.chat) #syndicate-bottom-nav#syndicate-bottom-nav .nav-glyph{
+ flex-basis:24px!important;
+ width:24px!important;
+ min-width:24px!important;
+ height:24px!important;
+ min-height:24px!important;
+ margin:0!important;
+}
+:root[data-theme] body:not(.chat) #syndicate-bottom-nav#syndicate-bottom-nav .nav-glyph svg{
+ width:22px!important;
+ min-width:22px!important;
+ height:22px!important;
+ min-height:22px!important;
+}
+:root[data-theme] #syndicate-bottom-nav#syndicate-bottom-nav .nav-item.on{
+ border-color:transparent!important;
+}
+html:has(#profile:not([hidden])){
+ scroll-padding-bottom:calc(106px + env(safe-area-inset-bottom,0px));
+}
+:root[data-theme] body:not(.chat):has(#profile:not([hidden])){
+ padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important;
+}
+
+/* Alliance identity and shortcuts sit below the main command action. */
+:root[data-theme] body:has(#home:not([hidden])) #home .hero{
+ border-radius:var(--shell-radius)!important;
+ border-color:var(--shell-rule)!important;
+ box-shadow:none!important;
+}
+:root[data-theme] body:has(#home:not([hidden])) #home .hero .stats .home-stat{
+ border-color:transparent!important;
+ background:transparent!important;
+ font-weight:550!important;
+}
+:root[data-theme] body:has(#home:not([hidden])) #home .tiles button{
+ border-radius:var(--shell-radius)!important;
+ border-color:var(--shell-rule)!important;
+ font-weight:600!important;
+ box-shadow:none!important;
+}
+
+:root[data-theme] #roster#roster :is(.roster-rank,.roster-leader),
+:root[data-theme] #adm#adm :is(#tools,#common,#if),
+:root[data-theme] #news#news :is(.pt-news,.news-tabs){
+ border-radius:var(--shell-radius)!important;
+ border-color:var(--shell-rule)!important;
+ box-shadow:none!important;
+}
+:root[data-theme] #roster#roster .roster-rank summary{
+ font-size:14px;
+ font-weight:650;
+}
+:root[data-theme] #adm#adm #tools{
+ background:transparent!important;
+ border:0!important;
+ padding-inline:0!important;
+}
+:root[data-theme] #adm#adm .pt-hq{
+ background:transparent;
+ border:0;
+ padding:0;
+}
+:root[data-theme] #adm#adm .hq-title{
+ font-size:16px;
+ font-weight:650;
+ color:var(--text);
+}
+:root[data-theme] #news#news .news-tabs{
+ border:0!important;
+ padding:0!important;
+ background:transparent!important;
+}
+:root[data-theme] #news#news .news-tabs button{
+ min-height:44px!important;
+ font-weight:600!important;
+ border-radius:10px!important;
+ box-shadow:none!important;
+}
+:root[data-theme] #news#news .nx h3{font-weight:650}
+:root[data-theme] #news#news .nx-important{box-shadow:none!important}
+
+:root[data-theme] body.chat #chat #log .msg:not(.system) .col>article{
+ font-weight:500!important;
+ line-height:1.4!important;
+}
+:root[data-theme] body.chat #chat #log .msg:not(.system) .col>article>span{
+ font-weight:inherit!important;
+}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-theme] body:not(.chat) #syndicate-bottom-nav .nav-item{
+  transition:background-color .15s ease-out,color .15s ease-out;
+ }
+}

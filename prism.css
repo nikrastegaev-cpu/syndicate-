@@ -1,33 +1,33 @@
 /* Important layer precedes the legacy unlayered rules with repeated ids. */
 @layer prism {
  #profileHome{--edge:color-mix(in srgb,var(--acc) 30%,var(--line));--wash:color-mix(in srgb,var(--acc) 13%,var(--card));background:transparent!important;color:var(--text)!important}
- #profileHome #pf{position:relative!important;isolation:isolate;border-radius:26px 26px 0 0!important;margin:0!important;padding:4px 12px 10px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;min-height:0!important;border:1px solid var(--edge)!important;border-bottom:0!important;background:radial-gradient(ellipse at 50% 27%,color-mix(in srgb,var(--acc) 32%,transparent),transparent 63%),linear-gradient(180deg,var(--wash),var(--card))!important}
+ #profileHome #pf{position:relative!important;isolation:isolate;border-radius:16px 16px 0 0!important;margin:0!important;padding:4px 12px 10px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:3px!important;min-height:0!important;border:1px solid var(--edge)!important;border-bottom:0!important;background:radial-gradient(ellipse at 50% 27%,color-mix(in srgb,var(--acc) 32%,transparent),transparent 63%),linear-gradient(180deg,var(--wash),var(--card))!important}
  #profileHome #pf:before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1;background:repeating-radial-gradient(ellipse at 50% 34%,transparent 0 17px,color-mix(in srgb,var(--acc) 19%,transparent) 18px,transparent 19px 27px);mask-image:linear-gradient(#000 15%,transparent 85%)}
  #profileHome .prism-stage{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;height:174px;touch-action:pan-y;cursor:grab}
  .prism-stage:active{cursor:grabbing}
  #pf .prism-model{display:block!important;position:absolute!important;width:174px!important;height:174px!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;pointer-events:none}
  #profileHome .prism-stage #ava{margin:0!important;position:relative!important;z-index:1!important;touch-action:pan-y!important}
  .prism-stage #ava img{pointer-events:none;-webkit-user-drag:none}
- #profileHome #profileNick{font-size:clamp(19px,5.4vw,25px)!important;font-weight:720!important;letter-spacing:-.03em!important;line-height:1.15!important;color:var(--text)!important}
+ #profileHome #profileNick{font-size:clamp(19px,5.4vw,25px)!important;font-weight:650!important;letter-spacing:-.015em!important;line-height:1.15!important;color:var(--text)!important}
  #profileHome #gameIdDisplay{font:600 12px/1.5 system-ui!important;letter-spacing:.1em!important;color:var(--mute)!important;margin:1px 0!important}
- #profileHome #pmStats{border-radius:0 0 26px 26px!important;border:1px solid var(--edge)!important;border-top:0!important;background:var(--card)!important;padding:6px 6px 17px!important;margin:0 0 12px!important;gap:0!important}
+ #profileHome #pmStats{border-radius:0 0 16px 16px!important;border:1px solid var(--edge)!important;border-top:0!important;background:var(--card)!important;padding:6px 6px 12px!important;margin:0 0 12px!important;gap:0!important}
  #profileHome #pmStats>div{border:0!important;box-shadow:none!important;border-radius:0!important;padding:3px!important;background:transparent!important;gap:3px!important}
  #profileHome #pmStats>div+div{border-inline-start:1px solid var(--line)!important}
  #profileHome #pmStats b{font-size:22px!important;font-weight:680!important;font-variant-numeric:tabular-nums;color:var(--text)!important}
  #profileHome #pmStats span{font-size:12px!important;color:var(--mute)!important;opacity:1!important}
- #profileHome #pmNext:not([hidden]){position:relative;background:linear-gradient(120deg,var(--wash),var(--card))!important;border:1px solid var(--edge)!important;border-radius:20px!important;color:var(--text)!important;padding:15px 18px!important;gap:11px!important;margin-bottom:12px!important}
+ #profileHome #pmNext:not([hidden]){position:relative;background:linear-gradient(120deg,var(--wash),var(--card))!important;border:1px solid var(--edge)!important;border-radius:14px!important;color:var(--text)!important;padding:13px 16px!important;gap:9px!important;margin-bottom:12px!important}
  #pmNext span{row-gap:5px!important}
  #pmNext small{font-size:10px!important;font-weight:700!important;text-transform:uppercase!important;letter-spacing:.16em!important;opacity:1!important;color:var(--mute)!important}
  #pmNext strong,#profileHome .pm-row b{font-weight:620!important;letter-spacing:-.015em!important;font-size:16px!important}
  #pmNext b{font-size:13px!important;font-weight:600!important;color:var(--mute)!important}
  #pmNext progress{height:6px!important}
  #pmNext progress::-webkit-progress-value{background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 60%,var(--text)))!important;border-radius:8px}
- #profileHome>.pm-row{background:var(--card)!important;color:var(--text)!important;min-height:63px!important;padding:10px 15px!important;gap:12px!important;margin:0!important;border:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+ #profileHome>.pm-row{background:var(--card)!important;color:var(--text)!important;min-height:54px!important;padding:8px 14px!important;gap:12px!important;margin:0!important;border:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
  #profileHome>.pm-row>.ic{display:none!important}
  #profileHome>.pm-row:active{background:var(--wash)!important}
- #profileHome #myAch{border-radius:22px 22px 0 0!important}
+ #profileHome #myAch{border-radius:14px 14px 0 0!important}
  #profileHome :is(#openFrames,#settingsOpen){border-top:0!important}
- #profileHome #settingsOpen{border-radius:0 0 22px 22px!important;margin-bottom:12px!important}
+ #profileHome #settingsOpen{border-radius:0 0 14px 14px!important;margin-bottom:12px!important}
  #profileHome .profile-line-icon{background:var(--wash)!important;color:var(--acc)!important;border-radius:12px!important;width:37px!important;height:37px!important}
  #profileHome .pm-go{font:400 23px/1 system-ui!important;color:var(--mute)!important}
  #profileHome .pm-label small{font-size:12px!important;font-weight:600!important;background:var(--surface2)!important;color:var(--mute)!important;border-radius:16px!important;padding:4px 8px!important;opacity:1!important}
