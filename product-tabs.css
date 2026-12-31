@@ -13,7 +13,7 @@
 @media(max-width:350px){.pt-bar{gap:6px;padding:6px}}
 
 /* Keep rank filtering independent from name and presence filters. */
-#roster #rosterList .pt-rank-hidden{display:none!important}
+#roster #rosterList .roster-leaders.pt-rank-hidden,#roster #rosterList .roster-rank.pt-rank-hidden{display:none!important}
 #roster .roster-tools{grid-template-columns:minmax(0,1fr) auto auto}
 #roster .roster-tools .pt-roster-rank{min-width:118px;max-width:145px}
 @media(max-width:390px){#roster .roster-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#roster .roster-tools #rosterSearch{grid-column:1/-1}#roster .roster-tools .pt-roster-rank{min-width:118px;width:126px}}
