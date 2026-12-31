@@ -6,9 +6,7 @@ const LANG=['ru','uk','en','de','bg','ar'];
 const T={
  frameName:['Название рамки','Назва рамки','Frame name','Rahmenname','Име на рамката','اسم الإطار'],
  clear:['Сбросить','Скинути','Reset','Zurücksetzen','Изчисти','إعادة ضبط'],
- expand:['Раскрыть группы','Розгорнути групи','Expand groups','Gruppen öffnen','Разгъване','توسيع المجموعات'],
- collapse:['Свернуть группы','Згорнути групи','Collapse groups','Gruppen schließen','Свиване','طي المجموعات'],
- rank:['Ранг','Ранг','Rank','Rang','Ранг','الرتبة'],all:['Все','Усі','All','Alle','Всички','الكل'],found:['Найдено','Знайдено','Found','Gefunden','Намерени','النتائج'],empty:['Нет результатов','Немає результатів','No results','Keine Treffer','Няма резултати','لا توجد نتائج'],
+ all:['Все','Усі','All','Alle','Всички','الكل'],found:['Найдено','Знайдено','Found','Gefunden','Намерени','النتائج'],empty:['Нет результатов','Немає результатів','No results','Keine Treffer','Няма резултати','لا توجد نتائج'],
  important:['Важные','Важливі','Important','Wichtig','Важни','مهم'],polls:['Опросы','Опитування','Polls','Umfragen','Анкети','استطلاعات'],
  owned:['Открыты','Відкриті','Unlocked','Freigeschaltet','Отключени','مفتوحة'],locked:['Закрыты','Закриті','Locked','Gesperrt','Заключени','مغلقة'],worn:['Установлена','Встановлена','Equipped','Ausgerüstet','Активна','مجهزة'],
  collection:['Коллекция','Колекція','Collection','Sammlung','Колекция','المجموعة'],invites:['Приглашения','Запрошення','Invitations','Einladungen','Покани','الدعوات'],members:['Участники','Учасники','Members','Mitglieder','Участници','الأعضاء'],help:['Справочник','Довідник','Help center','Hilfe','Помощ','مركز المساعدة'],
@@ -24,31 +22,6 @@ const hidden=(node,hide)=>node.classList.toggle('pt-hidden',!!hide);
 const count=(o,n)=>{o.textContent=n?tr('found')+' · '+n:tr('empty')};
 const refresh=()=>document.querySelectorAll('[data-pt-text],[data-pt-label]').forEach(a=>{if(a.dataset.ptText)a.textContent=tr(a.dataset.ptText);if(a.dataset.ptLabel)a.setAttribute('aria-label',tr(a.dataset.ptLabel))});
 const observe=(root,paint)=>{const run=()=>paint();new MutationObserver(run).observe(root,{childList:true});return run};
-const roster=$('#rosterList');
-if(roster){
- const bar=make('div','pt-bar pt-roster'),pick=select('rank',[['all','all'],...['5','4','3','2','1'].map(x=>[x,'R'+x])]),out=status();bar.append(pick,out);
- const toggle=btn('expand','<path d="m6 9 6 6 6-6"/>',()=>{
-  const groups=[...roster.querySelectorAll('details.roster-rank:not(.pt-hidden)')];
-  const expand=groups.some(d=>!d.open);
-  groups.forEach(d=>d.open=expand);syncToggle()
- });
- const syncToggle=()=>{
-  const groups=[...roster.querySelectorAll('details.roster-rank:not(.pt-hidden)')];toggle.hidden=!groups.length;
-  const word=groups.some(d=>!d.open)?'expand':'collapse';toggle.querySelector('span').dataset.ptText=word;toggle.querySelector('span').textContent=tr(word);
- };
- roster.addEventListener('toggle',syncToggle,true);bar.append(toggle);roster.before(bar);
- const paint=()=>{
-  const rank=pick.value;let n=0;
-  for(const group of roster.querySelectorAll('.roster-leaders,.roster-rank')){
-   const match=rank==='all'||rank===(group.dataset.rank||'5');hidden(group,!match);
-   if(match){const rows=[...group.querySelectorAll('.roster-entry')].filter(x=>!x.hidden);n+=rows.length;if(rank!=='all'&&rows.length&&group.tagName==='DETAILS')group.open=true}
-  }count(out,n);syncToggle();
- };
- pick.addEventListener('change',paint);
- for(const id of ['#rosterSearch','#rosterPresence'])$(id)?.addEventListener('input',()=>queueMicrotask(paint));
- $('#rosterPresence')?.addEventListener('change',()=>queueMicrotask(paint));
- observe(roster,paint);paint();
-}
 const news=$('#newsList');
 if(news){
  const bar=make('div','pt-bar pt-news'),pick=select('all',[['all','all'],['important','important'],['poll','polls']]),out=status();bar.append(pick,out);news.before(bar);
