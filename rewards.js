@@ -3,7 +3,9 @@
 'use strict';
 const home=document.getElementById('home'),log=document.getElementById('log'),ctx=window.stickerCtx;
 if(!home||!ctx?.code||!log||document.getElementById('outpost'))return;
+const mascotId='mascot_white';
 const items={
+ [mascotId]:['Бело-синий облик','mascot'],
  northern:['Полярная ночь','skin'],sunset:['Закат','skin'],aurora:['Сияние','skin'],
  fox:['Лис','badge'],pilot:['Пилот','badge'],crown:['Монарх','badge']
 };
@@ -106,12 +108,13 @@ async function request(action='load',value=''){
   state=r.data;last=Date.now();
   if(!old||JSON.stringify(old.marks)!==JSON.stringify(state.marks))log.querySelectorAll('.msg').forEach(paintRow);
   if(state.skin)log.dataset.outpost=state.skin;else delete log.dataset.outpost;
+  window.dispatchEvent(new Event('syndicate:rewards-state'));
   if(action==='buy')notice='Куплено и применено · '+items[value][0];
   else if(action==='equip'||action==='remove')notice=action==='remove'?'Оформление снято':'Применено';
   else if(action==='scan'&&state.feedback==='miss')notice='Тайников в соседних секторах: '+state.clues[value];
   else if(state.delta>0&&['claim','mission','chest','scan','expedition'].includes(action)){notice=(action==='scan'&&state.feedback==='complete'?'Все тайники найдены! ':'')+'+'+state.delta+' ✦ на счёт';rewardMoment={amount:state.delta,balance:state.balance,kind:action}}
  }catch(e){
-  error=({low_balance:'Не хватает Искр',already:'Действие уже выполнено',locked:'Цель ещё не достигнута',new_day:'Начался новый день',invite:'Войдите в союз заново'})[e?.message]||'Не удалось обновить данные';
+  error=({low_balance:'Не хватает Искр',not_owned:'Облик не куплен',bad_item:'Предмет недоступен',already:'Действие уже выполнено',locked:'Цель ещё не достигнута',new_day:'Начался новый день',invite:'Войдите в союз заново'})[e?.message]||'Не удалось обновить данные';
   last=0;
  }finally{
   clearTimeout(timeout);busy=false;modal.removeAttribute('aria-busy');preview();if(modal.open)render();
@@ -196,7 +199,7 @@ try{light=Number(localStorage.getItem('syndicate:wallLight')??78)}catch{}
 light=applyLight(Number.isFinite(light)?light:78);
 let shopFilter='all',affordable=false;
 const validPrice=(s,id)=>Object.prototype.hasOwnProperty.call(s.prices||{},id)&&Number.isFinite(Number(s.prices[id]))&&Number(s.prices[id])>=0;
-const available=(s,id)=>validPrice(s,id)||s.owned.includes(id);
+const available=(s,id)=>(id!==mascotId||Object.hasOwn(s,'mascot'))&&(validPrice(s,id)||s.owned.includes(id));
 const featured=[
  ['НОЧНОЙ ДОЗОР','Холодное сияние и знак разведки','northern','pilot'],
  ['ЛЕГЕНДА СОЮЗА','Тёплый горизонт и царский знак','sunset','crown'],
@@ -206,7 +209,7 @@ function shop(){
  const s=state;
  const stock=Object.keys(items).filter(id=>available(s,id)),count=s.owned.filter(id=>stock.includes(id)).length;
  const hero=card('Арсенал стиля','Покупки действуют на твоём аккаунте. Выбери собственный образ.');hero.classList.add('out-inventory-hero');
- const summary=elem('div','out-inv-summary');summary.append(money(s.balance),elem('span','','Коллекция '+count+' / '+stock.length),elem('span','',s.skin||s.badge?'Стиль активен':'Стиль не выбран'));hero.append(summary);
+ const summary=elem('div','out-inv-summary');summary.append(money(s.balance),elem('span','','Коллекция '+count+' / '+stock.length),elem('span','',s.skin||s.badge||s.mascot?'Стиль активен':'Стиль не выбран'));hero.append(summary);
  if(shopFilter==='all'&&!affordable){
   const rail=elem('div','out-featured');rail.setAttribute('aria-label','Подборки оформления');
   for(const [name,desc,skin,badge] of featured){
@@ -220,7 +223,10 @@ function shop(){
   hero.append(rail,elem('small','out-feature-note','Подборки — идеи оформления; предметы приобретаются отдельно.'));
  }
  const filters=elem('div','out-shop-filter');
- for(const [id,title] of [['all','Все предметы'],['skin','Фоны'],['badge','Знаки'],['owned','Моя коллекция · '+count]]){
+ const categories=[['all','Все предметы'],['skin','Фоны'],['badge','Знаки']];
+ if(stock.includes(mascotId))categories.push(['mascot','Облики Синдикаши']);
+ categories.push(['owned','Моя коллекция · '+count]);
+ for(const [id,title] of categories){
   const b=btn(title,()=>{shopFilter=id;confirmItem='';render(true)},shopFilter===id?'out-active':'');
   b.setAttribute('aria-pressed',String(shopFilter===id));filters.append(b);
  }
@@ -228,10 +234,15 @@ function shop(){
  const afford=btn(affordable?'✓ По балансу':'Доступно по балансу',()=>{affordable=!affordable;confirmItem='';render(true)},'out-affordable');afford.setAttribute('aria-pressed',String(affordable));body.append(afford);
  const selected=stock.filter(id=>(shopFilter==='all'||shopFilter==='owned'&&s.owned.includes(id)||items[id][1]===shopFilter)&&(!affordable||s.owned.includes(id)||validPrice(s,id)&&Number(s.prices[id])<=s.balance));
  if(!selected.length){const empty=card(shopFilter==='owned'?'Коллекция пока пуста':'Нет доступных предметов','Зарабатывай Искры в событиях и разведке, затем выбирай оформление в магазине.');empty.append(btn('Все предметы',()=>{shopFilter='all';affordable=false;render(true)},'out-primary'));return}
- for(const kind of ['skin','badge']){
+ for(const kind of ['skin','badge','mascot']){
   const list=selected.filter(id=>items[id][1]===kind);
   if(!list.length)continue;
-  const box=card(kind==='skin'?'Фоны общего чата':'Знаки рядом с ником',kind==='skin'?'Нажми на фон для полноэкранного просмотра. Он виден только тебе.':'Открой знак и посмотри, как он будет выглядеть рядом с ником.');
+  const [title,hint]={
+   skin:['Фоны общего чата','Нажми на фон для полноэкранного просмотра. Он виден только тебе.'],
+   badge:['Знаки рядом с ником','Открой знак и посмотри, как он будет выглядеть рядом с ником.'],
+   mascot:['Облики Синдикаши','NULL доступен всегда. Выбранный облик сохраняется в аккаунте.']
+  }[kind];
+  const box=card(title,hint);
   const grid=elem('div',kind==='skin'?'out-posters':'out-badges');box.append(grid);
   if(kind==='skin'){
    const label=elem('label','out-light'),slider=elem('input'),value=elem('output','',light+'%');
@@ -246,7 +257,7 @@ function shop(){
    const line=elem('div','out-item'),info=elem('div','out-stack');
    line.dataset.owned=String(bought);line.dataset.active=String(active);
    info.append(elem('b','',title),elem('small','out-item-state',active?'✓ Выбрано':bought?'В коллекции':short?'Нужно ещё '+(Number(price)-s.balance)+' ✦':'Доступно'));
-   const act=btn(active?'Снять':bought?'Выбрать':price+' ✦',()=>{
+   const act=btn(active?(kind==='mascot'?'Выбрать NULL':'Снять'):bought?'Выбрать':price+' ✦',()=>{
     if(bought)return request(active?'remove':'equip',active?kind:id);
     confirmItem=confirmItem===id?'':id;render();
    },'out-buy',short);
@@ -255,6 +266,13 @@ function shop(){
     const tile=btn('',()=>viewWall(id),'out-poster');tile.setAttribute('aria-label','Посмотреть · '+title);
     const img=elem('img');img.alt='';img.src='art/'+id+'-small.webp?v=1';img.decoding='async';img.loading='lazy';
     tile.append(img,glyph(active?'check':'expand',18));line.append(tile,info,act);
+   }else if(kind==='mascot'){
+    const sample=btn('',()=>{
+     if(!window.Sindikasha)return;
+     modal.close();window.Sindikasha.open(entry,'home','white');
+    },'out-sample',!window.Sindikasha);
+    sample.setAttribute('aria-label','Посмотреть · '+title);sample.append(glyph('expand',23));
+    line.append(sample,info,act);
    }else{
     const icon=btn('',()=>viewBadge(id),'out-sample '+id);icon.setAttribute('aria-label','Посмотреть · '+title);icon.append(glyph(id,34));line.append(icon,info,act);
    }
@@ -374,7 +392,7 @@ modal.addEventListener('close',()=>{if(!modal.open)stopCeremony()});
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 preview();
 window.SyndicateRewards={
- read(){return state?{operation:titles[state.operation]||'Операция',bonus:Number(state.bonus)||0,claimed:!!state.claimed,role:state.role||'',chest:!!state.chest,contributed:!!state.contributed,total:Number(state.total)||0,balance:Number(state.balance)||0,found:Number(state.found)||0,opened:Array.isArray(state.opened)?state.opened.length:0}:null},
+ read(){return state?{operation:titles[state.operation]||'Операция',bonus:Number(state.bonus)||0,claimed:!!state.claimed,role:state.role||'',chest:!!state.chest,contributed:!!state.contributed,total:Number(state.total)||0,balance:Number(state.balance)||0,mascot:state.mascot===mascotId?mascotId:null,found:Number(state.found)||0,opened:Array.isArray(state.opened)?state.opened.length:0}:null},
  open(route){const routes={events:'События',scan:'Разведка',shop:'Магазин',history:'История'};if(routes[route])open(routes[route])}
 };
 const refresh=()=>{if(navigator.onLine!==false&&!document.hidden&&Date.now()-last>120000&&(modal.open||!home.hidden||document.body.classList.contains('chat')))request()};

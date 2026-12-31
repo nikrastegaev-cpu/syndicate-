@@ -65,7 +65,7 @@ const actual=(route)=>{
  if(route==='dm'){document.querySelector('nav [data-t="chat"]')?.click();by('dmTab')?.click();return}
  const b=document.querySelector('nav [data-t="'+route+'"]');if(b&&!b.hidden)b.click()
 };
-function open(source,initial){
+function open(source,initial,previewSkin){
  if(modal||document.querySelector('dialog[open]'))return;
  returnTo=source;
  const d=modal=el('dialog','sg-dialog sg-command');d.id='sindikasha';d.setAttribute('aria-labelledby','sg-title');
@@ -79,7 +79,7 @@ function open(source,initial){
  const appearance=el('div','sg-appearance');appearance.append(el('small','',local('Предпросмотр облика','Appearance preview')),skins);
  const text=el('div','sg-copy'),heading=el('strong'),tip=el('p');tip.setAttribute('aria-live','polite');text.append(heading,tip);
  const buttons=el('div','sg-topics');buttons.setAttribute('role','group');buttons.setAttribute('aria-label',tr(L.topics));
- const next=el('button','sg-next',tr(L.next));next.type='button';let selected=0,tabs=[],renderer=null,pendingRoute='',lastRender=0;
+ const next=el('button','sg-next',tr(L.next));next.type='button';let selected=0,tabs=[],renderer=null,pendingRoute='',lastRender=0,explicitPreview=previewSkin==='white';
  const action=el('button','sg-action');action.type='button';
  const query=el('form','sg-query'),input=el('input');input.type='search';input.maxLength=140;input.placeholder=local('Операции, рамки, Искры…','Operations, frames, Sparks…');input.setAttribute('aria-label',input.placeholder);
  const send=el('button','sg-send','↑');send.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';send.type='submit';send.setAttribute('aria-label',local('Спросить','Ask'));query.append(input,send);
@@ -105,7 +105,13 @@ function open(source,initial){
    else art.dataset.engine='fallback';
   }).catch(()=>{if(modal===d&&ticket===lastRender)art.dataset.engine='fallback'});
  }
- dark.onclick=()=>showSkin('null');white.onclick=()=>showSkin('white');
+ dark.onclick=()=>{explicitPreview=true;showSkin('null')};
+ white.onclick=()=>{explicitPreview=true;showSkin('white')};
+ const equipped=()=>window.SyndicateRewards?.read()?.mascot==='mascot_white'?'white':'null';
+ const syncEquipped=()=>{
+  if(modal===d&&!explicitPreview&&d.dataset.skin!==equipped())showSkin(equipped());
+ };
+ window.addEventListener('syndicate:rewards-state',syncEquipped);
  const setMood=m=>{d.dataset.mood=m;renderer?.mood(m);};
  const setAction=(route,label)=>{action.hidden=!route;action.textContent=label||'';action.onclick=()=>{pendingRoute=route;d.close()}};
  const go=(route,label)=>setAction(route,label||local('Открыть раздел','Open section')+'  ↗');
@@ -130,13 +136,13 @@ function open(source,initial){
   else {setMood('help');tip.textContent=local('Я локальный помощник Syndicate. Могу подсказать про операции, Искры, разведку, рамки, магазин и чаты. Выбери тему или задай вопрос о них.','I am Syndicate’s local guide. Ask about operations, Sparks, scouting, frames, the shop or chats.');setAction('',null)}
   revealLatest();
  };
- const finish=()=>{if(modal!==d)return;modal=null;renderer?.dispose();d.remove();try{returnTo?.focus({preventScroll:true})}catch(_){}returnTo=null;if(pendingRoute)requestAnimationFrame(()=>actual(pendingRoute))};
+ const finish=()=>{if(modal!==d)return;modal=null;window.removeEventListener('syndicate:rewards-state',syncEquipped);renderer?.dispose();d.remove();try{returnTo?.focus({preventScroll:true})}catch(_){}returnTo=null;if(pendingRoute)requestAnimationFrame(()=>actual(pendingRoute))};
  close.onclick=()=>d.close();d.addEventListener('close',finish);d.addEventListener('cancel',e=>{e.preventDefault();d.close()});
  const topicsMenu=el('details','sg-topics-menu');topicsMenu.append(el('summary','',tr(L.topics)),buttons,next);
  d.append(head,art,appearance,conversation,query,topicsMenu);document.body.append(d);choose(Math.max(0,topics.findIndex(t=>t[0]===initial)));
  if(typeof d.showModal==='function'){d.showModal();close.focus({preventScroll:true})}
  else{d.setAttribute('open','');close.onclick=finish}
- showSkin('null');
+ showSkin(explicitPreview?'white':equipped());
 }
 function mount(id,topic){
  const target=by(id);if(!target)return;
