@@ -93,7 +93,7 @@ function relief(surface,image){
  }
  compile(gl.VERTEX_SHADER,`
  attribute vec4 point;
- uniform float time;
+ uniform mediump float time;
  uniform vec4 view;
  varying vec2 uv;
  varying float shade;
@@ -121,7 +121,7 @@ function relief(surface,image){
  compile(gl.FRAGMENT_SHADER,`
  precision mediump float;
  uniform sampler2D art;
- uniform float time;
+ uniform mediump float time;
  varying vec2 uv;
  varying float shade;
  void main(){
@@ -138,14 +138,14 @@ function relief(surface,image){
   const sample=(a,b)=>{
    const angle=(s+a/32)*TAU/12,r=b/80,x=r*Math.cos(angle),y=r*Math.sin(angle);
    const i=4*(Math.floor((x+1)*128)+256*Math.floor((y+1)*128));
-   return [x,y,.024+(pixels[i+1]||0)*.00032,s,(pixels[i+3]||0)>52];
+   return [x,y,.024+(pixels[i+1]||0)*.00011,s,(pixels[i+3]||0)>52];
   };
   const emit=(a,b,c)=>{for(const p of [a,b,c])vertices.push(p[0],p[1],p[2],p[3])};
   const wall=(a,b)=>{const u=[a[0],a[1],-.085,s],v=[b[0],b[1],-.085,s];emit(a,b,u);emit(u,b,v)};
   for(let a=0;a<32;a++)for(let b=0;b<80;b++){
    const p=sample(a,b),q=sample(a+1,b),r=sample(a+1,b+1),t=sample(a,b+1);
-   if(p[4]!==t[4]||a===0)wall(p,q);
-   if(p[4]!==q[4]||a===31)wall(p,t);
+   if(p[4]!==t[4])wall(p,q);
+   if(p[4]!==q[4]||a===0)wall(p,t);if(a===31)wall(q,r);
    emit(p,q,r);emit(r,t,p);
   }
  }
@@ -171,7 +171,7 @@ function unlock(){
   if(audio.state==='suspended')audio.resume().catch(()=>{});
  }catch{}
 }
-document.addEventListener('click',e=>{if(e.target.closest?.('button')&&!audio)unlock()},{capture:true});
+document.addEventListener('click',e=>{if(e.target.closest?.('button')&&!audio&&typeof ac==='undefined')unlock()},{capture:true});
 function sound(tier,hit){
   try{
     unlock();const ac=audio;if(!ac||localStorage.getItem('sound')==='off'||ac.state!=='running')return null;
@@ -274,12 +274,15 @@ async function open(item){
   const resize=()=>{dpr=Math.min(devicePixelRatio||1,lite?1.5:2);W=root.clientWidth||innerWidth;H=root.clientHeight||innerHeight;
     cv.width=W*dpr;cv.height=H*dpr;
     const wide=W>H&&H<=560,room=wide?H-60:Math.max(110,info.offsetTop-top.offsetHeight-36);
-    R=Math.min(W*(wide?.42:tier===3?.79:.86),room*.89,490);CX=wide?W*.27:W/2;CY=wide?H*.54:info.offsetTop-room*.51};
+    R=Math.min(W*(wide?.42:tier===3?.91:.88),room*.89,490);CX=wide?W*.27:W/2;CY=wide?H*.54:info.offsetTop-room*.51};
   resize();const fit=()=>{resize();if(calm||done){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}};addEventListener('resize',fit);
   const layer=node('canvas','fr-relief');layer.setAttribute('aria-hidden','true');
   let mesh=null;
-  if(!calm)try{mesh=relief(layer,assets)}catch(e){console.warn('Frame relief',e)}
-  if(mesh)cv.after(layer);
+  if(!calm)try{mesh=relief(layer,assets)}catch(e){root.dataset.reliefError='1';console.warn('Frame relief',e)}
+  if(mesh){
+   cv.after(layer);
+   layer.addEventListener('webglcontextlost',()=>{layer.hidden=true;mesh=null;root.dataset.renderer='canvas'},{once:true});
+  }
   root.dataset.renderer=mesh?'webgl':'canvas';
   const spr=glow(lo),ice=glow(hi);
   const dust=Array.from({length:lite?75:150},()=>[rnd(-1,1),rnd(-1,1),rnd(.1,1),rnd(0,TAU)]);
@@ -356,7 +359,7 @@ async function open(item){
      g.drawImage(avatar,(w-d)/2,(h-d)/2,d,d,-face,-face,face*2,face*2)
     }else{
      halo(ice,0,0,face*3,face*3,.32);g.fillStyle=hi;g.globalAlpha=lock;
-     g.font='900 '+face+'px Georgia';g.textAlign='center';g.fillText('S',0,face*.34)
+     g.font='900 '+face+'px Georgia';g.textAlign='center';g.fillText(document.querySelector('#ava i')?.textContent?.trim().slice(0,1)||'S',0,face*.34)
     }
     g.restore()
    }
@@ -376,9 +379,9 @@ async function open(item){
    }else{g.globalAlpha=1;g.drawImage(assets,-radius,-radius,size,size)}
    g.restore()
   }
-  let start=performance.now(),raf=0,snd=calm?null:sound(tier,T.hit),named=false,done=false,hitDone=false;
+  let start=performance.now(),raf=0,snd=calm?null:sound(tier,T.hit),named=false,done=false;
   if(calm)start-=T.end+4000;
-  let lastFrame=-100,pausedAt=0,deadline=0,stillMesh=null;
+  let lastFrame=-100,pausedAt=0,deadline=0;
   function showActions(){
     if(done||closing||document.hidden)return;
     clearTimeout(deadline);
@@ -396,7 +399,7 @@ async function open(item){
     lastFrame=now;
     raf=requestAnimationFrame(draw);
     const ms=Math.max(done?T.end:0,performance.now()-start),h=ms-T.hit; // h: время от кульминации
-    const rise=seg(ms,T.hit*.12,T.hit),after=seg(h,0,900);
+
     g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
     if(!done)fill.style.transform="scaleX("+seg(ms,0,T.end)+")";
     paint(ms,h);
@@ -415,7 +418,7 @@ async function open(item){
   replay.onclick=()=>{
     if(use.disabled||closing)return;
     cancelAnimationFrame(raf);snd?.disconnect();snd=sound(tier,T.hit);
-    named=done=hitDone=false;root.classList.remove('is-named','is-done');
+    named=done=false;root.classList.remove('is-named','is-done');
     start=performance.now();lastFrame=-100;arm();skipBtn.focus({preventScroll:true});raf=requestAnimationFrame(draw);
   };
   const visibility=()=>{

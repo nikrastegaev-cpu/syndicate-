@@ -69,13 +69,13 @@
  #home .hero .home-stat{background:var(--surface)!important;color:var(--text)!important}
 }
 
-@layer prism {
+@media all {
  #sindikasha.sg-command[open]{--tint:color-mix(in srgb,var(--acc) 10%,var(--card));display:flex!important;flex-direction:column;gap:12px;width:min(470px,calc(100% - 16px));height:min(740px,calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));margin:auto;padding:0 12px 12px;overflow:hidden;border-radius:26px;background:var(--bg)!important}
  #sindikasha .sg-headline{flex:none;display:flex;align-items:center;gap:7px;margin:0 -12px;padding:8px 12px 8px 4px;background:linear-gradient(115deg,var(--tint),var(--card) 74%);border-bottom:1px solid var(--line)}
  #sindikasha .sg-names{flex:1}
  #sindikasha .sg-headline h2{margin:0;font-size:clamp(18px,5vw,24px);letter-spacing:-.03em}
  #sindikasha .sg-eyebrow{letter-spacing:0;font-size:12px;line-height:1.35;font-weight:500}
- #sindikasha .sg-art{flex:none;width:clamp(74px,22vw,106px);aspect-ratio:1;height:auto;margin:0;background:radial-gradient(closest-side,var(--acc),transparent)!important;border:0}
+ #sindikasha .sg-art{flex:none;width:clamp(74px,22vw,106px);aspect-ratio:1;height:auto;min-height:0;margin:0;background:radial-gradient(closest-side,var(--acc),transparent)!important;border:0}
  #sindikasha .sg-art:before,#sindikasha .sg-art:after{display:none}
  #sindikasha .sg-art :is(canvas,.sg-fallback){position:absolute;inset:0;width:100%;height:100%}
  #sindikasha .sg-thread{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:8px 0;scrollbar-width:thin}
@@ -95,3 +95,13 @@
  #frameReveal .fr-top span{font-size:10px;letter-spacing:.13em}
  @media(max-height:560px){#sindikasha.sg-command[open]{gap:5px}#sindikasha .sg-art{width:52px}#sindikasha .sg-headline{padding-block:3px}}
 }
+
+@layer prism {
+ #sindikasha.sg-command .sg-art{background:radial-gradient(closest-side,var(--acc),transparent)!important}
+ #sindikasha.sg-command .sg-thread :is(.sg-copy,.sg-past) p{color:var(--text)!important}
+ #sindikasha.sg-command .sg-thread .sg-ideas button{background:linear-gradient(115deg,var(--card),var(--tint))!important}
+}
+#sindikasha .sg-ideas{display:grid;gap:8px;margin:26px 0 0}
+#sindikasha .sg-ideas small{font-size:12px;color:var(--mute);margin:0 6px}
+#sindikasha .sg-ideas button{display:flex;align-items:center;text-align:start;justify-content:space-between;gap:10px;font-size:14px;min-height:52px;padding-inline:16px;border-radius:16px}
+#sindikasha .sg-ideas button:after{content:'↗';font-size:19px;color:var(--acc)}

@@ -55,11 +55,11 @@ const actual=(route)=>{
 // Nearest utterance classifier. IDF downweights overlapping character
 // n-grams. No messages, names or account keys leave this dialog.
 const samples={
- events:'бонус дня|события|что сегодня делать|какая награда за операцию|как получить награду|задание союза|как заработать искры|открыть сундук|мой вклад|операция|missions|operation|reward|claim bonus|earn sparks|events',
+ events:'бонус дня|события|что сегодня делать|какая награда за операцию|как забрать сундук союза|как получить награду|задание союза|как заработать искры|открыть сундук|мой вклад|операция|missions|operation|reward|claim bonus|earn sparks|events',
  scan:'разведка|где тайники|сколько ходов осталось|открыть сектор|разведку|scout|scan|cache|moves left',
- shop:'магазин|что могу купить|хватит ли на покупку|что мне доступно|цена предмета|сколько стоит|фоны чата|как поставить знак|shop|buy|store|wallpaper|skin|how much',
+ shop:'магазин|на что хватит моих искр|что могу купить|хватит ли на покупку|что мне доступно|цена предмета|сколько стоит|фоны чата|как поставить знак|shop|buy|store|wallpaper|skin|how much',
  history:'сколько у меня искр|искры|баланс|сколько денег|история начислений|история покупок|balance|history|my sparks',
- frames:'рамки|как получить рамку|достижения|надеть рамку|профиль|аватар|frame|achievements|profile',
+ frames:'рамки|какая следующая рамка|сколько осталось до рамки|как получить рамку|достижения|надеть рамку|профиль|аватар|frame|achievements|profile',
  dm:'личные сообщения|личка|написать в личку|найти диалог|direct|private chat|dm',
  chat:'общий чат|чаты|закладки|сохранить сообщение|стикеры|chat|bookmarks',
  roster:'участники|список игроков|участника|members|roster',
@@ -74,6 +74,12 @@ function grams(q){
   for(const n of [2,3])for(let i=0;i<=s.length-n;i++)v.add(s.slice(i,i+n))
  }
  return v
+}
+const reference=new Map();
+for(const entry of document.querySelectorAll('#faqHub details')){
+ const title=entry.querySelector('summary')?.textContent.trim(),body=entry.querySelector('p')?.textContent.trim();
+ if(!title||!body)continue;
+ const id='faq'+reference.size;reference.set(id,entry);samples[id]=title
 }
 const examples=[],df=new Map();
 for(const [id,set] of Object.entries(samples))for(const phrase of set.split('|')){
@@ -110,7 +116,17 @@ function open(source,initial){
  function answer(id,q='',product=null){
   const s=window.SyndicateRewards?.read(),i=routes.indexOf(id);
   let mood=topics[i]?.[1]||'help',reply=i>=0?tr(topics[i][3]):'',route=id,label=local('Открыть раздел','Open section');
-  if(id==='events'){
+  if(reference.has(id)){
+   const record=reference.get(id);
+   reply=record.querySelector('p').textContent.trim();route='';
+  }else if(id==='frames'){
+   const next=by('pmNext'),meter=next?.querySelector('progress');
+   if(meter&&!next.hidden){
+    const target=next.querySelector('strong')?.textContent;
+    reply=local('Ближайшая рамка «'+target+'». Прогресс '+meter.value+' из '+meter.max+'. Осталось '+(meter.max-meter.value)+'.','Next frame '+target+' · '+meter.value+'/'+meter.max+'.')+' '+reply
+   }
+   label=local('К коллекции','View collection')
+  }else if(id==='events'){
    reply=missionText();label=local('К операции','View operation');
    if(s&&q)reply+=' '+local('Для сундука нужны твой вклад и 7 выходов союза. Сейчас '+s.total+'/7.','The chest requires your contribution and 7 alliance outings. Now '+s.total+'/7.');
   }else if(id==='shop'){
@@ -137,13 +153,14 @@ function open(source,initial){
   if(id==='adm'&&document.querySelector('nav [data-t="adm"]')?.hidden)route='';
   previous=id;
   if(q){
+   thread.querySelector(".sg-ideas")?.remove();
    const past=text.cloneNode(true);past.className='sg-past';text.before(past,el('div','sg-user',q));
    while(thread.children.length>24)thread.firstElementChild.remove()
   }
   d.dataset.mood=mood;renderer?.mood(mood);
   heading.textContent=q?tr(L.title):i===0?tr(L.welcome):tr(topics[i][2]);tip.textContent=reply;
   action.hidden=!route;action.textContent=label+'  →';action.onclick=()=>{pendingRoute=route;d.close()};
-  requestAnimationFrame(()=>thread.scrollTop=thread.scrollHeight)
+  if(q)requestAnimationFrame(()=>thread.scrollTop=thread.scrollHeight)
  }
  function ask(q){
   const stock=window.SyndicateRewards?.read()?.stock||[],words=q.toLowerCase();
@@ -161,6 +178,12 @@ function open(source,initial){
  close.onclick=()=>d.close();d.addEventListener('close',finish);d.addEventListener('cancel',e=>{e.preventDefault();d.close()});
  head.prepend(art);thread.append(text,action);d.append(head,thread,buttons,query);document.body.append(d);
  answer(routes[Math.max(0,topics.findIndex(t=>t[0]===initial))]);
+ const ideas=el('div','sg-ideas');
+ ideas.append(el('small','',local('С чего начнём?','Suggestions')));
+ for(const [id,q] of [['events',local('Как забрать сундук союза?','How do I get the chest?')],['shop',local('На что хватит моих Искр?','What can I afford?')],['scan',local('Сколько ходов у меня осталось?','How many moves are left?')]]){
+  const b=el('button','',q);b.type='button';b.onclick=()=>answer(id,q);ideas.append(b)
+ }
+ thread.append(ideas);
  if(typeof d.showModal==='function'){d.showModal();close.focus({preventScroll:true})}
  else{d.setAttribute('open','');close.onclick=finish}
  loadRenderer().then(api=>{if(modal!==d)return;renderer=api.start(art,()=>{art.dataset.engine='fallback';fallback.hidden=false});if(renderer){fallback.hidden=true;renderer.mood(d.dataset.mood)}else{art.dataset.engine='fallback'}}).catch(()=>{if(modal===d)art.dataset.engine='fallback'});
