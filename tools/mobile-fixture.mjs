@@ -9,6 +9,10 @@ export function buildFixture(dest){
   const target=join(dest,file);mkdirSync(dirname(target),{recursive:true});copyFileSync(file,target);
  }
  for(const file of ['outpost.webp','flag.png','expedition-reward-scene.js','frame-ceremony-scene.js'])if(existsSync(file))copyFileSync(file,join(dest,file));
+ const film='assets/ceremony/legend-v2.mp4';
+ if(existsSync(film)){
+  const target=join(dest,film);mkdirSync(dirname(target),{recursive:true});copyFileSync(film,target);
+ }
  const frameSheet=html.match(/href="(frames-v\d+\.css)(?:\?[^"]*)?"/)?.[1];
  if(!frameSheet)throw Error('Missing frame stylesheet');
  for(const [,file] of read(frameSheet).matchAll(/url\("([^"]+\.webp)"\)/g)){
