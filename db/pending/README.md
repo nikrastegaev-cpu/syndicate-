@@ -27,11 +27,18 @@ npx playwright install chromium
 node tools/mascot-db-check.mjs --browser
 ```
 
-Before production activation, verify the migration on a staging database with
-the production schema and independent concurrent sessions. Repeat purchase,
-relogin and rollback checks through the deployed RPC and confirm the rollback
-path and product price. A separate staging project was unavailable during this
-checkpoint. No production writes were made.
+On a disposable local PostgreSQL 17 database, set the standard connection
+variables and `PSQL` if it is outside PATH, then run
+`python3 tools/mascot-pg-check.py`. It loads the production rewards and login
+definitions without production rows, logs in with two synthetic accounts and
+verifies that an independent second purchase session waits on a database lock
+and cannot charge twice. The check also validates a transaction rollback,
+the before-sale migration rollback, the after-sale rollback guard, access
+denial, account isolation, and wallpaper and purchase persistence.
+
+The database check covers SQL directly. Production activation still needs a
+verified restorable backup and a controlled production API login to run the
+post-deployment smoke check. No production writes were made.
 
 `mascot_rewards_rollback.sql` restores the exact previous RPC before the first
 purchase. It refuses to delete an active slot once purchases exist. To withdraw
