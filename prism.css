@@ -5,7 +5,6 @@
  #profileHome #pf:before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:-1;background:repeating-radial-gradient(ellipse at 50% 34%,transparent 0 17px,color-mix(in srgb,var(--acc) 19%,transparent) 18px,transparent 19px 27px);mask-image:linear-gradient(#000 15%,transparent 85%)}
  #profileHome .prism-stage{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;height:174px;touch-action:pan-y;cursor:grab}
  .prism-stage:active{cursor:grabbing}
- #pf .prism-model{display:block!important;position:absolute!important;width:174px!important;height:174px!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;pointer-events:none}
  #profileHome .prism-stage #ava{margin:0!important;position:relative!important;z-index:1!important;touch-action:pan-y!important}
  .prism-stage #ava img{pointer-events:none;-webkit-user-drag:none}
  #profileHome #profileNick{font-size:clamp(19px,5.4vw,25px)!important;font-weight:650!important;letter-spacing:-.015em!important;line-height:1.15!important;color:var(--text)!important}
