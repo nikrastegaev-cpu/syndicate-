@@ -8,11 +8,11 @@ const items={
  fox:['Лис','badge'],pilot:['Пилот','badge'],crown:['Монарх','badge']
 };
 /* Catalog expansion is hidden until the server explicitly advertises a price. */
-const futureItems={sentinel:['Страж','badge'],compass:['Компас','badge'],phoenix:['Феникс','badge']};
+const futureItems={eclipse:['Затмение','badge'],orca:['Касатка','badge'],summit:['Вершина','badge'],sentinel:['Страж','badge'],compass:['Компас','badge'],phoenix:['Феникс','badge']};
 Object.assign(items,futureItems);
 const roles={scout:'Разведка',medic:'Медики',builder:'Инженеры'};
 const titles=['Северный рубеж','Затерянный конвой','Маяк в горах'];
-const reasons={daily:'Бонус дня',mission:'Вклад в операцию',chest:'Награда союза',scan:'Разведка',buy:'Покупка'};
+const reasons={expedition:'Экспедиция',daily:'Бонус дня',mission:'Вклад в операцию',chest:'Награда союза',scan:'Разведка',buy:'Покупка'};
 const elem=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 function btn(label,fn,cls='',disabled=false){
  const b=elem('button',cls,label);b.type='button';b.onclick=fn;b.disabled=disabled;return b;
@@ -21,6 +21,9 @@ function btn(label,fn,cls='',disabled=false){
 const designs={
  fox:['#ffba65','#eb6524','M3 3 10 7 14 7 21 3 20 15 12 22 4 15Z','M3 3 8 12 4 15M21 3 16 12 20 15M8 12 12 18 16 12','M6 12 10 13 9 15ZM18 12 14 13 15 15ZM10 17H14L12 20Z'],
  pilot:['#89e2ff','#3989ee','M9 9 5 9 2 14 8 14 10 16 10 22 15 19 15 15Q22 11 22 2Q13 2 9 9Z','M9 9 15 15M6 16 3 20 8 18','M18 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
+ eclipse:['#ffd795','#3c2057','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12','M16 4A8 8 0 0 0 17 20M2 14L22 10','M17 3 18 6 21 7 18 8 17 11 16 8 13 7 16 6Z'],
+ orca:['#92f3ff','#1a4769','M2 16Q4 9 10 9L11 3L15 9Q18 12 22 7Q22 17 13 18L9 21L8 17Z','M4 15Q12 11 18 15','M7 12L9 11L8 13Z'],
+ summit:['#aefbe1','#175552','M2 19L10 4L15 11L18 8L23 19Z','M7 10L10 12L12 9L15 13M4 19H20','M10 4 8 9 12 8Z'],
  sentinel:['#a4e7e2','#27646b','M12 2 21 6V12Q20 18 12 22 4 18 3 12V6Z','M12 5 17 8V13L12 17 7 13V8Z','M8 11 11 14 16 9 15 13 11 17Z'],
  compass:['#c9ddff','#365b99','M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Z','M12 4 13 7 12 9 11 7ZM12 15 13 17 12 20 11 17Z M4 12 7 11 9 12 7 13ZM15 12 17 11 20 12 17 13Z','M8 16 10 10 16 8 14 14Z'],
  phoenix:['#ffce87','#ba4a37','M12 22 8 16 4 14 2 4 8 8 12 4 16 8 22 4 20 14 16 16Z','M12 20V12M4 8 8 12M20 8 16 12','M12 5 15 10 12 14 9 10Z'],
@@ -106,7 +109,7 @@ async function request(action='load',value=''){
   if(action==='buy')notice='Куплено и применено · '+items[value][0];
   else if(action==='equip'||action==='remove')notice=action==='remove'?'Оформление снято':'Применено';
   else if(action==='scan'&&state.feedback==='miss')notice='Тайников в соседних секторах: '+state.clues[value];
-  else if(state.delta>0&&['claim','mission','chest','scan'].includes(action)){notice=(action==='scan'&&state.feedback==='complete'?'Все тайники найдены! ':'')+'+'+state.delta+' ✦ на счёт';rewardMoment={amount:state.delta,balance:state.balance,kind:action}}
+  else if(state.delta>0&&['claim','mission','chest','scan','expedition'].includes(action)){notice=(action==='scan'&&state.feedback==='complete'?'Все тайники найдены! ':'')+'+'+state.delta+' ✦ на счёт';rewardMoment={amount:state.delta,balance:state.balance,kind:action}}
  }catch(e){
   error=({low_balance:'Не хватает Искр',already:'Действие уже выполнено',locked:'Цель ещё не достигнута',new_day:'Начался новый день',invite:'Войдите в союз заново'})[e?.message]||'Не удалось обновить данные';
   last=0;
@@ -118,8 +121,30 @@ function open(next){tab=next;confirmItem='';notice='';rewardMoment=null;if(!moda
 function card(title,hint){
  const box=elem('div','out-card');box.append(elem('h3','',title));if(hint)box.append(elem('p','',hint));body.append(box);return box;
 }
+const routesOfDay=['Сигнал в тумане','Путь по льду','Тёмная сторона'];
+function expedition(s){
+ if(!Number.isInteger(s.route)||!routesOfDay[s.route])return;
+ const target=[3,5,6][s.route],amount=15+s.route*5;
+ const ready=s.found===3||s.opened.length>=target;
+ const tasks=[['Забрать бонус',s.claimed,'.out-daily'],['Выбрать отряд',s.role,'.out-team'],['Секторы · '+Math.min(target,s.opened.length)+'/'+target,ready,'']];
+ const next=tasks.find(t=>!t[1]);
+ const box=card(routesOfDay[s.route],'Открой '+target+(target===3?' сектора':' секторов')+' из девяти или найди все тайники. До 00:00 МСК.');
+ box.classList.add('expedition');box.dataset.route=s.route;
+ box.prepend(elem('small','exp-label','ЭКСПЕДИЦИЯ ДНЯ   /   +'+amount+' ✦'));
+ const track=elem('div','exp-track');
+ for(const [title,ok] of tasks){
+  const node=elem('span',ok?'passed':'',title);node.prepend(glyph(ok?'check':'target',20));track.append(node)
+ }
+ const go=()=>{
+  if(!next)return request('expedition');
+  if(!next[2])return open('Разведка');
+  body.querySelector(next[2])?.scrollIntoView({block:'start'})
+ };
+ box.append(track,btn(s.completed?'Экспедиция завершена':next?next[2]?next[0]:'Начать разведку':'Получить +'+amount+' ✦',go,'out-primary',s.completed));
+}
 function events(){
  const s=state;
+ expedition(s);
  const hero=card(titles[s.operation],'До '+s.weekEnd+' включительно · МСК');hero.classList.add('out-hero');
  hero.prepend(elem('span','field-label','ОПЕРАЦИЯ / АКТИВНА'));const bar=elem('progress');bar.max=7;bar.value=Math.min(s.total,7);
  hero.append(elem('strong','',s.total>=7?'Цель достигнута · выходов: '+s.total:s.total+' из 7 выходов союза'),bar);
@@ -157,6 +182,8 @@ function scan(){
   b.style.backgroundPosition=((i-1)%3)*50+'% '+Math.floor((i-1)/3)*50+'%';
   b.setAttribute('aria-label','Сектор '+i+(hit?' · тайник':seen?' · рядом тайников: '+s.clues[i]:''));grid.append(b);
  }
+ box.append(elem('strong','exp-map-info','Тайники '+s.found+'/3   ·   Осталось ходов '+(end?0:6-s.opened.length)));
+ if(end&&Number.isInteger(s.route)&&!s.completed)box.append(btn('К экспедиции',()=>open('События'),'out-primary'));
  box.append(grid,elem('p','',end?'Разведка окончена. Новая карта в 00:00 МСК.':'Открой сектор. Число покажет, сколько тайников рядом по вертикали и горизонтали, включая уже найденные.'));
 }
 function applyLight(value){
@@ -268,6 +295,13 @@ function viewBadge(id){
  view.append(bar,stage,previewAction(view,id));root.append(view);view.onclose=()=>view.remove();view.showModal();
 }
 function history(){
+ const summary=card('Движение Искр','По последним 15 операциям');
+ const totals=elem('div','exp-totals');
+ for(const sign of [1,-1]){
+  const sum=state.history.reduce((n,op)=>n+(op.amount*sign>0?Number(op.amount):0),0);
+  totals.append(elem('b',sign>0?'out-plus':'',(sign>0?'Получено +':'Потрачено ')+Math.abs(sum)+' ✦'));
+ }
+ summary.append(totals);
  const box=card('Последние начисления и покупки','До 15 операций · время по Москве');
  if(!state.history.length)box.append(elem('p','','Здесь появится первая награда.'));
  for(const op of state.history){
@@ -289,7 +323,8 @@ function render(reset=false){
  if(error){status.append(elem('span','',error),btn('Обновить',()=>request()));return}
  if(rewardMoment){
   const moment=elem('section','field-earned'),visual=elem('div','field-earned-visual'),copy=elem('div','field-earned-copy');
-  visual.append(glyph('spark',36));copy.append(elem('small','','НАГРАДА ПОДТВЕРЖДЕНА'),elem('strong','','+'+rewardMoment.amount+' ✦'),elem('span','','Баланс: '+rewardMoment.balance+' Искр'));
+  visual.append(glyph(rewardMoment.kind==='expedition'?'gem':'spark',36));
+  for(let n=0;n<12;n++){const ray=elem('i');ray.style.setProperty('--a',n*30+'deg');visual.append(ray)}copy.append(elem('small','','НАГРАДА ПОДТВЕРЖДЕНА'),elem('strong','','+'+rewardMoment.amount+' ✦'),elem('span','','Баланс: '+rewardMoment.balance+' Искр'));
   moment.dataset.kind=rewardMoment.kind;moment.append(visual,copy,btn('Магазин',()=>open('Магазин'),'field-earned-go'));status.append(moment);
  }else if(notice)status.textContent=notice;
  if(notice&&state?.delta>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){

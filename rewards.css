@@ -233,3 +233,28 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 :host button.out-affordable{background:#373337;border-color:#9c806c73;color:#f1cbb2}
 :host button.out-affordable[aria-pressed=true]{background:#684734;color:#ffebda}
 .out-view.out-badge-view{background:radial-gradient(ellipse at 50% 28%,#4b403c,#242a32 57%,#11161e);border-color:#cf9d8553}
+
+/* Expedition route and award burst */
+.out-modal .expedition{--sky:#087e83;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 87% 14%,var(--sky),transparent 58%),#0a1427;color:#f5fbff;border:1px solid #9edbff49;padding:17px}
+.expedition[data-route="1"]{--sky:#2253aa}.expedition[data-route="2"]{--sky:#74428a}
+.expedition:before,.expedition:after{content:'';position:absolute;z-index:-1;pointer-events:none}
+.expedition:before{width:55%;height:100%;right:-6%;top:-21%;background:repeating-radial-gradient(circle,#fff0 0 11px,#a5fff635 12px,#fff0 13px 22px);transform:rotate(-26deg) skew(20deg)}
+.expedition:after{inset:23% 0 0;background:linear-gradient(#132541ba,#060c1a);clip-path:polygon(0 30%,23% 20%,42% 34%,63% 12%,68% 17%,82% 0,100% 14%,100% 100%,0 100%)}
+.out-content .expedition h3{font-size:clamp(20px,5.7vw,28px);margin:9px 0 6px;letter-spacing:-.03em;color:white}
+.out-content .expedition p{color:#d8e8ff;max-width:29ch;font-size:13px;line-height:1.45}
+.exp-label{color:#ffdc90;letter-spacing:.13em;font-weight:800;font-size:11px}
+.exp-track{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;gap:6px;position:relative}
+.exp-track:before{content:'';position:absolute;top:15px;left:16%;right:16%;border-top:1px dashed #7abec7;z-index:-1}
+.exp-track span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:12px;color:#d4def0}
+.exp-track svg{background:#152638;padding:6px;box-sizing:content-box;border-radius:50%;box-shadow:0 0 0 1px #ffffff38}
+.exp-track span.passed{color:#84f7dc}.exp-track .passed svg{background:#12483e;box-shadow:0 0 12px #42ffcd5c}
+.exp-totals{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+.exp-map-info{display:block;font-size:14px;margin:12px 0}
+.out-badges .out-item{background:linear-gradient(112deg,#71b9ff12,transparent);border-radius:16px}
+.field-earned-visual{position:relative}
+@media(prefers-reduced-motion:no-preference){
+ .field-earned-visual i{position:absolute;left:50%;top:50%;width:3px;height:7px;background:#ffe19b;border-radius:100%;animation:exp-burst .82s cubic-bezier(.15,.7,.25,1) both;pointer-events:none}
+ @keyframes exp-burst{from{transform:rotate(var(--a)) translateY(-8px);opacity:0}25%{opacity:1}to{transform:rotate(var(--a)) translateY(-42px) scale(.25);opacity:0}}
+ .exp-track .passed svg{animation:checkpoint .35s ease-out}
+ @keyframes checkpoint{from{transform:scale(.75)}70%{transform:scale(1.09)}}
+}

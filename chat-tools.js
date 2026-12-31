@@ -284,7 +284,20 @@
     const latest=button('dm-ws-latest','К последним сообщениям');latest.textContent='Вниз ↓';
     nav.append(count,up,down,latest);
     const result=el('button');result.type='button';result.className='dm-ws-result';result.hidden=true;result.setAttribute('aria-label','Перейти к совпадению');
-    bar.append(top,filters,nav,result);head.after(bar);
+    const kinds=el('div');kinds.className='dm-kinds';
+    let kind='';
+    const types=[['','Все'],['mine','Мои'],['link','Ссылки'],['media','Медиа'],['voice','Аудио'],['reply','Ответы']];
+    const accepts=(row,m)=>{switch(kind){
+      case 'mine':return m.mine;
+      case 'link':return /https?:\/\/[^\s]+/i.test(m.text);
+      case 'media':return row.querySelector('article img,article video,article .sticker');
+      case 'voice':return row.querySelector('article audio,article .voice');
+      case 'reply':return row.querySelector('article .quote');
+      default:return true;
+    }};
+    const selectKind=value=>{kind=value;for(const b of kinds.children)b.setAttribute('aria-pressed',String(b.value===kind));run(false)};
+    for(const [id,title] of types){const b=el('button',title);b.type='button';b.value=id;b.setAttribute('aria-pressed',String(!id));b.onclick=()=>selectKind(id);kinds.append(b)}
+    bar.append(top,filters,kinds,nav,result);head.after(bar);
     let hits=[],at=-1,current=null,frame=0,closed=false;
     const rows=()=>[...box.querySelectorAll('.msg[data-id]')].filter(row=>row._dmSearch&&!String(row.dataset.id).startsWith('pending-'));
     const refreshAuthors=list=>{
@@ -298,17 +311,17 @@
     const show=scroll=>{
       if(current&&current!==hits[at])current.classList.remove('ct-current');
       current=hits[at]||null;current?.classList.add('ct-current');
-      const filtering=!!(input.value.trim()||author.value||day.value);
+      const filtering=!!(kind||input.value.trim()||author.value||day.value);
       count.textContent=filtering?(hits.length?(at+1)+' / '+hits.length:'Нет совпадений'):'Загруженные сообщения';
       up.disabled=at<=0;down.disabled=at<0||at>=hits.length-1;
       result.hidden=!current;
-      if(current){const m=current._dmSearch;result.replaceChildren(el('strong',m.author+' · '+dayOf(m.date)),el('span',dmPlain(m.text).slice(0,100)||'Вложение'));if(scroll)clampScroll(current)}
+      if(current){const m=current._dmSearch;result.replaceChildren(el('strong',m.author+' · '+dayOf(m.date)),el('span',(kind==='link'?m.text:dmPlain(m.text)).slice(0,100)||'Вложение'));if(scroll)clampScroll(current)}
     };
     const run=keep=>{
       if(closed)return;const previous=keep?current?.dataset.id:null,list=rows();refreshAuthors(list);
       const q=fold(input.value.trim()),byAuthor=q.startsWith('@')&&q.length>1,term=byAuthor?q.slice(1):q;
       const who=author.value,date=day.value;
-      hits=(q||who||date)?list.filter(row=>{const m=row._dmSearch;return (!who||m.author===who)&&(!date||dayOf(m.date)===date)&&(!q||(byAuthor?fold(m.author).includes(term):fold(dmPlain(m.text)).includes(term))) }):[];
+      hits=(kind||q||who||date)?list.filter(row=>{const m=row._dmSearch;return accepts(row,m)&&(!who||m.author===who)&&(!date||dayOf(m.date)===date)&&(!q||(byAuthor?fold(m.author).includes(term):fold(dmPlain(m.text)).includes(term))) }):[];
       at=previous?hits.findIndex(row=>row.dataset.id===previous):-1;if(at<0)at=hits.length-1;show(!keep)
     };
     const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(frame);watch.disconnect();route.disconnect();current?.classList.remove('ct-current');bar.remove();trigger?.focus({preventScroll:true})};
@@ -317,7 +330,7 @@
     const route=new MutationObserver(()=>{if(!panel.isConnected||!bar.isConnected)close()});route.observe(document.body,{childList:true});route.observe(panel,{childList:true});
     input.addEventListener('input',()=>run(false));author.onchange=day.onchange=()=>run(false);
     input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur();clampScroll(current)}else if(e.key==='Escape')close()});
-    reset.onclick=()=>{input.value=author.value=day.value='';run(false)};
+    reset.onclick=()=>{input.value=author.value=day.value='';selectKind('')};
     up.onclick=()=>{if(at>0){at--;show(true)}};down.onclick=()=>{if(at<hits.length-1){at++;show(true)}};
     result.onclick=()=>clampScroll(current);
     latest.onclick=()=>{input.blur();box.scrollTo({top:box.scrollHeight,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};

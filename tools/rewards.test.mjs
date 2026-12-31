@@ -29,12 +29,12 @@ test('catalog UI respects current and pending server prices, and repeated taps s
  const sql=readFileSync('db/syndicate_rewards.sql','utf8');
  const prices=JSON.parse(sql.match(/prices jsonb:='([^']+)'/)[1]);
  const items=runInNewContext(js.slice(js.indexOf('const items='),js.indexOf('const roles='))+'items');
- const pending=readFileSync('db/pending/20261230_catalog_expansion.sql','utf8');
- const expanded=JSON.parse(pending.match(/next_prices text := '([^']+)'/)[1]);
+ const pending=readFileSync('db/expedition.sql','utf8').split('end $guard$;')[1];
+ const expanded=JSON.parse(pending.match(/prices jsonb:='([^']+)'/)[1]);
  const gate=runInNewContext(js.slice(js.indexOf('const validPrice='),js.indexOf('const featured='))+';available');
  assert.deepEqual(Object.keys(items).sort(),Object.keys(expanded).sort());
  for(const key of Object.keys(items))assert.equal(gate({prices,owned:[]},key),Object.hasOwn(prices,key));
- for(const key of ['sentinel','compass','phoenix']){
+ for(const key of ['sentinel','compass','phoenix','eclipse','summit','orca']){
   assert(gate({prices:expanded,owned:[]},key));assert(gate({prices,owned:[key]},key));
  }
  assert(readFileSync('db/pending/20261230_catalog_expansion_rollback.sql','utf8').includes('purchased items exist'));

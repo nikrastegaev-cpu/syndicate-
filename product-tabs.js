@@ -4,6 +4,10 @@
 const $=s=>document.querySelector(s),make=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!=null)a.textContent=text;return a};
 const LANG=['ru','uk','en','de','bg','ar'];
 const T={
+ frameName:['Название рамки','Назва рамки','Frame name','Rahmenname','Име на рамката','اسم الإطار'],
+ clear:['Сбросить','Скинути','Reset','Zurücksetzen','Изчисти','إعادة ضبط'],
+ expand:['Раскрыть группы','Розгорнути групи','Expand groups','Gruppen öffnen','Разгъване','توسيع المجموعات'],
+ collapse:['Свернуть группы','Згорнути групи','Collapse groups','Gruppen schließen','Свиване','طي المجموعات'],
  rank:['Ранг','Ранг','Rank','Rang','Ранг','الرتبة'],all:['Все','Усі','All','Alle','Всички','الكل'],found:['Найдено','Знайдено','Found','Gefunden','Намерени','النتائج'],empty:['Нет результатов','Немає результатів','No results','Keine Treffer','Няма резултати','لا توجد نتائج'],
  search:['Поиск по объявлениям','Пошук оголошень','Search announcements','Ankündigungen suchen','Търсене на съобщения','البحث في الإعلانات'],
  important:['Важные','Важливі','Important','Wichtig','Важни','مهم'],polls:['Опросы','Опитування','Polls','Umfragen','Анкети','استطلاعات'],
@@ -24,13 +28,22 @@ const observe=(root,paint)=>{const run=()=>paint();new MutationObserver(run).obs
 const roster=$('#rosterList');
 if(roster){
  const bar=make('div','pt-bar pt-roster'),pick=select('rank',[['all','all'],...['5','4','3','2','1'].map(x=>[x,'R'+x])]),out=status();bar.append(pick,out);
- roster.before(bar);
+ const toggle=btn('expand','<path d="m6 9 6 6 6-6"/>',()=>{
+  const groups=[...roster.querySelectorAll('details.roster-rank:not(.pt-hidden)')];
+  const expand=groups.some(d=>!d.open);
+  groups.forEach(d=>d.open=expand);syncToggle()
+ });
+ const syncToggle=()=>{
+  const groups=[...roster.querySelectorAll('details.roster-rank:not(.pt-hidden)')];toggle.hidden=!groups.length;
+  const word=groups.some(d=>!d.open)?'expand':'collapse';toggle.querySelector('span').dataset.ptText=word;toggle.querySelector('span').textContent=tr(word);
+ };
+ roster.addEventListener('toggle',syncToggle,true);bar.append(toggle);roster.before(bar);
  const paint=()=>{
   const rank=pick.value;let n=0;
   for(const group of roster.querySelectorAll('.roster-leaders,.roster-rank')){
    const match=rank==='all'||rank===(group.dataset.rank||'5');hidden(group,!match);
    if(match){const rows=[...group.querySelectorAll('.roster-entry')].filter(x=>!x.hidden);n+=rows.length;if(rank!=='all'&&rows.length&&group.tagName==='DETAILS')group.open=true}
-  }count(out,n);
+  }count(out,n);syncToggle();
  };
  pick.addEventListener('change',paint);
  for(const id of ['#rosterSearch','#rosterPresence'])$(id)?.addEventListener('input',()=>queueMicrotask(paint));
@@ -46,6 +59,7 @@ if(news){
   const ok=(!q||body.includes(q))&&(pick.value==='all'||(pick.value==='important'?item.classList.contains('nx-important'):item.classList.contains('nx-poll')||!!item.querySelector('[data-poll]')));
   hidden(item,!ok);n+=+ok;
  }count(out,n)};
+ const clear=btn('clear','<path d="m6 6 12 12M6 18 18 6"/>',()=>{field.value='';pick.value='all';paint();field.focus()});bar.append(clear);
  field.addEventListener('input',paint);pick.addEventListener('change',paint);observe(news,paint);
  new MutationObserver(paint).observe(news,{attributes:true,attributeFilter:['hidden']});paint();
  $('#lang')?.addEventListener('change',()=>{field.placeholder=tr('search');paint()});
@@ -53,18 +67,20 @@ if(news){
 const frames=$('#frames');
 if(frames){
  const bar=make('div','pt-bar pt-frames'),pick=select('collection',[['all','all'],['owned','owned'],['locked','locked'],['worn','worn']]),out=status();bar.append(pick,out);frames.before(bar);
+ const query=make('input','pt-search');query.type='search';query.placeholder=tr('frameName');query.setAttribute('aria-label',query.placeholder);bar.prepend(query);
+ $('#lang')?.addEventListener('change',()=>{query.placeholder=tr('frameName');query.setAttribute('aria-label',query.placeholder)});
  const paint=()=>{let n=0,group=null,items=[];
   const flush=()=>{if(group)hidden(group,!items.some(a=>!a.classList.contains('pt-hidden')));items=[]};
-  for(const a of frames.children){if(a.classList.contains('frames-group')){flush();group=a;continue}if(a.classList.contains('frames-next')){hidden(a,pick.value!=='all');continue}if(!a.classList.contains('frame-item'))continue;
-   const ok=pick.value==='all'||a.classList.contains({owned:'unlocked',locked:'locked',worn:'equipped'}[pick.value]);hidden(a,!ok);items.push(a);n+=+ok;
+  for(const a of frames.children){if(a.classList.contains('frames-group')){flush();group=a;continue}if(a.classList.contains('frames-next')){hidden(a,pick.value!=='all'||!!norm(query.value));continue}if(!a.classList.contains('frame-item'))continue;
+   const ok=(!norm(query.value)||norm(a.querySelector('strong')?.textContent||a.textContent).includes(norm(query.value)))&&(pick.value==='all'||a.classList.contains({owned:'unlocked',locked:'locked',worn:'equipped'}[pick.value]));hidden(a,!ok);items.push(a);n+=+ok;
   }flush();count(out,n);
- };pick.addEventListener('change',paint);observe(frames,paint);paint();
+ };pick.addEventListener('change',paint);query.addEventListener('input',paint);observe(frames,paint);paint();
 }
 const tools=$('#tools');
 if(tools){
  const nav=make('div','pt-bar pt-hq');
  const jump=id=>{const target=$(id);if(!tools.hidden&&target)target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- nav.append(btn('invites','<path d="M12 5v14M5 12h14"/>',()=>jump('#hqInvite')),btn('members','<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 6a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5"/>',()=>jump('#hqSearch')));
+ nav.append(btn('invites','<path d="M12 5v14M5 12h14"/>',()=>jump('#hqInvite')),btn('members','<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 6a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5"/>',()=>{if(!tools.hidden)$('.nav-item[data-t=roster]')?.click()}));
  tools.prepend(nav);
 }
 const settings=$('#settingsPage');
