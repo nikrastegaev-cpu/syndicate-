@@ -68,3 +68,30 @@
  #home .hero{box-shadow:none!important}
  #home .hero .home-stat{background:var(--surface)!important;color:var(--text)!important}
 }
+
+@layer prism {
+ #sindikasha.sg-command[open]{--tint:color-mix(in srgb,var(--acc) 10%,var(--card));display:flex!important;flex-direction:column;gap:12px;width:min(470px,calc(100% - 16px));height:min(740px,calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));margin:auto;padding:0 12px 12px;overflow:hidden;border-radius:26px;background:var(--bg)!important}
+ #sindikasha .sg-headline{flex:none;display:flex;align-items:center;gap:7px;margin:0 -12px;padding:8px 12px 8px 4px;background:linear-gradient(115deg,var(--tint),var(--card) 74%);border-bottom:1px solid var(--line)}
+ #sindikasha .sg-names{flex:1}
+ #sindikasha .sg-headline h2{margin:0;font-size:clamp(18px,5vw,24px);letter-spacing:-.03em}
+ #sindikasha .sg-eyebrow{letter-spacing:0;font-size:12px;line-height:1.35;font-weight:500}
+ #sindikasha .sg-art{flex:none;width:clamp(74px,22vw,106px);aspect-ratio:1;height:auto;margin:0;background:radial-gradient(closest-side,var(--acc),transparent)!important;border:0}
+ #sindikasha .sg-art:before,#sindikasha .sg-art:after{display:none}
+ #sindikasha .sg-art :is(canvas,.sg-fallback){position:absolute;inset:0;width:100%;height:100%}
+ #sindikasha .sg-thread{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:8px 0;scrollbar-width:thin}
+ #sindikasha .sg-thread :is(.sg-past,.sg-copy,.sg-user){width:fit-content;max-width:90%;margin:0 0 12px;padding:13px 15px;border:none;border-radius:18px 18px 18px 4px;font-size:15px;line-height:1.48;background:var(--card);color:var(--text);box-sizing:border-box}
+ #sindikasha .sg-thread .sg-user{margin-inline-start:auto;border-radius:18px 18px 4px 18px;background:var(--tint);border:1px solid var(--line)}
+ #sindikasha .sg-thread p{margin:4px 0 0;color:var(--text)!important;font-size:15px;line-height:1.48}
+ #sindikasha .sg-thread strong{font-size:13px;color:var(--acc)!important}
+ #sindikasha.sg-command .sg-thread .sg-action{width:fit-content;margin:0;border-radius:22px;padding:10px 18px;font-size:14px}
+ #sindikasha .sg-topics{display:flex;flex:none;margin:0;gap:7px;overflow-x:auto;scrollbar-width:none;overscroll-behavior:contain}
+ #sindikasha .sg-topics button{white-space:nowrap;flex:none;border-radius:20px;min-height:40px;padding:8px 13px;font-size:13px}
+ #sindikasha .sg-query{margin:0;flex:none;display:flex;align-items:center;gap:6px;border-radius:28px;padding:5px;background:var(--card);border:1px solid var(--line)}
+ #sindikasha .sg-query input{min-width:0;flex:1;height:44px;padding:0 10px;font-size:16px;border:0;outline:none}
+ #sindikasha .sg-query:focus-within{border-color:var(--acc)}
+ #sindikasha .sg-query .sg-send{flex:none;width:44px;height:44px;border-radius:50%;font-size:22px;padding:0}
+ #frameReveal .fr-clock{display:none}
+ #frameReveal .fr-relief[hidden]{display:none!important}
+ #frameReveal .fr-top span{font-size:10px;letter-spacing:.13em}
+ @media(max-height:560px){#sindikasha.sg-command[open]{gap:5px}#sindikasha .sg-art{width:52px}#sindikasha .sg-headline{padding-block:3px}}
+}

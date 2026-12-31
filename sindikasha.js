@@ -21,21 +21,7 @@ const topics=[
  ['adm','salute',['Штаб','Штаб','HQ','Hauptquartier','Щаб','المقر'],['Штаб доступен участникам с соответствующими полномочиями. Там управление приглашениями и составом.','Штаб доступний учасникам із відповідними правами. Там керування запрошеннями та складом.','HQ is available to authorized members for invitations and roster management.','Das Hauptquartier ist für berechtigte Mitglieder zur Verwaltung von Einladungen und Mitgliedern.','Щабът е за упълномощени членове за покани и състав.','المقر للأعضاء المخولين بإدارة الدعوات والقائمة.']],
  ['settingsPage','idle',['Настройки','Налаштування','Settings','Einstellungen','Настройки','الإعدادات'],['В настройках профиля меняй тему, язык и уведомления.','У налаштуваннях профілю змінюй тему, мову й сповіщення.','Change your theme, language and notifications in profile settings.','Ändere Thema, Sprache und Benachrichtigungen in den Profileinstellungen.','Промени тема, език и известия в настройките на профила.','غيّر المظهر واللغة والإشعارات في إعدادات الملف.']]
 ];
-const WARRIOR=`<svg viewBox="0 0 180 190" aria-hidden="true">
-<defs><linearGradient id="sg-armor" x2="1" y2="1"><stop stop-color="#587ca8"/><stop offset="1" stop-color="#142437"/></linearGradient><radialGradient id="sg-sky"><stop stop-color="#427b9d" stop-opacity=".7"/><stop offset="1" stop-color="#0e1c32" stop-opacity="0"/></radialGradient></defs>
-<ellipse fill="url(#sg-sky)" cx="90" cy="94" rx="88" ry="92"/><ellipse fill="#070e19" opacity=".8" cx="90" cy="179" rx="56" ry="8"/>
-<g class="sg-body" stroke="#101c29" stroke-width="3" stroke-linejoin="round"><path fill="#992f4e" d="M58 93 34 157 74 168 106 162 150 157 121 93z"/>
-<path fill="#263951" d="M63 139h24l-3 35-30 4 2-17zm54 0H93l3 35 30 4-2-17z"/>
-<path fill="url(#sg-armor)" d="m60 92-26 14-9 33 17 10 17-28 1 32h59l1-32 17 28 17-10-9-33-26-14z"/>
-<path fill="#d89e52" d="m62 101 28 16 28-16-9 31H71z"/><path fill="#c6d9e8" d="m90 112 9 10-9 12-9-12z"/><path fill="#2c3c4f" d="M59 139h61v10H59z"/><path fill="#efb75a" d="M84 139h12v10H84z"/>
-<g class="sg-arm"><path fill="#466483" d="m132 107 19 6-4 19-17-1z"/><path fill="#dca681" d="M142 123q12-4 13 5l-2 12-13-1z"/></g></g>
-<g class="sg-head" stroke="#151e2f" stroke-width="3" stroke-linejoin="round">
-<path fill="#dca681" d="M56 59h68v21q-8 22-34 25T56 80z"/><path fill="#96624e" d="M56 78q34 22 68 0l-4 10q-30 19-60-1z"/>
-<path fill="url(#sg-armor)" stroke="#a3bfd5" d="M46 69l7-29 17-15h40l17 15 7 29-20-9H66z"/>
-<path stroke="none" fill="#efb75a" d="M85 35h10l10 10-15 18-15-18z"/><path fill="none" stroke="#c3d6e5" d="M62 43l9-10m47 10-9-10"/>
-<g class="sg-eyes" fill="#182634" stroke="none"><rect x="69" y="71" width="10" height="9" rx="4"/><rect x="101" y="71" width="10" height="9" rx="4"/></g>
-<path class="sg-smile" fill="none" stroke="#6b3940" stroke-linecap="round" d="M83 88q7 8 14 0"/><path class="sg-think" fill="none" stroke="#6b3940" stroke-linecap="round" d="M85 91h10"/>
-</g></svg>`;
+const WARRIOR=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#e1edff"/><rect x="11" y="21" width="78" height="58" rx="28" fill="#102640"/><path d="M34 41v10m32-10v10M43 60q7 8 14 0" fill="none" stroke="#62f3ff" stroke-width="6" stroke-linecap="round"/></svg>`;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n};
 let modal=null,returnTo=null,rendererPromise=null;
 function loadRenderer(){
@@ -66,48 +52,115 @@ const actual=(route)=>{
  if(route==='dm'){document.querySelector('nav [data-t="chat"]')?.click();by('dmTab')?.click();return}
  const b=document.querySelector('nav [data-t="'+route+'"]');if(b&&!b.hidden)b.click()
 };
+// Nearest utterance classifier. IDF downweights overlapping character
+// n-grams. No messages, names or account keys leave this dialog.
+const samples={
+ events:'бонус дня|события|что сегодня делать|какая награда за операцию|как получить награду|задание союза|как заработать искры|открыть сундук|мой вклад|операция|missions|operation|reward|claim bonus|earn sparks|events',
+ scan:'разведка|где тайники|сколько ходов осталось|открыть сектор|разведку|scout|scan|cache|moves left',
+ shop:'магазин|что могу купить|хватит ли на покупку|что мне доступно|цена предмета|сколько стоит|фоны чата|как поставить знак|shop|buy|store|wallpaper|skin|how much',
+ history:'сколько у меня искр|искры|баланс|сколько денег|история начислений|история покупок|balance|history|my sparks',
+ frames:'рамки|как получить рамку|достижения|надеть рамку|профиль|аватар|frame|achievements|profile',
+ dm:'личные сообщения|личка|написать в личку|найти диалог|direct|private chat|dm',
+ chat:'общий чат|чаты|закладки|сохранить сообщение|стикеры|chat|bookmarks',
+ roster:'участники|список игроков|участника|members|roster',
+ news:'новости|объявления|опросы|news',
+ settingsPage:'настройки|сменить тему|звук|изменить язык|settings|theme|language|sound',
+ hello:'привет|что ты умеешь|помоги|спасибо|кто ты|hello|help|thanks'
+};
+function grams(q){
+ const v=new Set();
+ for(const w of q.toLowerCase().replace(/ё/g,'е').split(/[^а-яa-z0-9]+/).filter(w=>w.length>1)){
+  const s=' '+w+' ';
+  for(const n of [2,3])for(let i=0;i<=s.length-n;i++)v.add(s.slice(i,i+n))
+ }
+ return v
+}
+const examples=[],df=new Map();
+for(const [id,set] of Object.entries(samples))for(const phrase of set.split('|')){
+ const v=grams(phrase);examples.push([id,v]);for(const token of v)df.set(token,(df.get(token)||0)+1)
+}
+const weight=t=>Math.log((examples.length+1)/(1+(df.get(t)||0)));
+function predict(q){
+ const x=grams(q);let best=.35,label='';
+ for(const [id,v] of examples){
+  let common=0,all=0;
+  for(const token of x){all+=weight(token);if(v.has(token))common+=weight(token)}
+  for(const token of v)all+=weight(token);
+  const score=2*common/all;
+  if(score>best){best=score;label=id}
+ }
+ return label
+}
 function open(source,initial){
  if(modal||document.querySelector('dialog[open]'))return;
  returnTo=source;
  const d=modal=el('dialog','sg-dialog sg-command');d.id='sindikasha';d.setAttribute('aria-labelledby','sg-title');
  const head=el('div','sg-headline'),title=el('h2','',tr(L.title)),close=el('button','sg-close','×');
- const eyebrow=el('small','sg-eyebrow',local('ПОЛЕВОЙ ПОМОЩНИК','FIELD ASSISTANT')),names=el('div','sg-names');names.append(eyebrow,title);
+ const eyebrow=el('small','sg-eyebrow',local('ИИ-помощник · Бесплатно','Free AI assistant')),names=el('div','sg-names');names.append(title,eyebrow);
  title.id='sg-title';close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg>';close.type='button';close.setAttribute('aria-label',tr(L.close));head.append(names,close);
  const art=el('div','sg-art'),fallback=el('div','sg-fallback');fallback.innerHTML=WARRIOR;art.append(fallback);
- const tag=el('span','sg-model-tag',local('ЛОКАЛЬНЫЙ · ГОТОВ','LOCAL · READY')),signal=el('span','sg-model-signal');art.append(tag,signal);
- const text=el('div','sg-copy'),heading=el('strong'),tip=el('p');tip.setAttribute('aria-live','polite');text.append(heading,tip);
+ const thread=el('div','sg-thread');thread.setAttribute('role','log');
+ const text=el('div','sg-copy'),heading=el('strong'),tip=el('p');text.append(heading,tip);
  const buttons=el('div','sg-topics');buttons.setAttribute('role','group');buttons.setAttribute('aria-label',tr(L.topics));
- const next=el('button','sg-next',tr(L.next));next.type='button';let selected=0,tabs=[],renderer=null,pendingRoute='';
+ let renderer=null,pendingRoute='',previous='',lastProduct='';
  const action=el('button','sg-action');action.type='button';
- const query=el('form','sg-query'),input=el('input');input.type='search';input.maxLength=140;input.placeholder=local('Спроси о наградах, событиях…','Ask about rewards, missions…');input.setAttribute('aria-label',input.placeholder);
- const send=el('button','sg-send','↑');send.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';send.type='submit';send.setAttribute('aria-label',local('Спросить','Ask'));query.append(input,send);
- const question=el('div','sg-question');question.hidden=true;
- const setMood=m=>{d.dataset.mood=m;renderer?.mood(m);};
- const setAction=(route,label)=>{action.hidden=!route;action.textContent=label||'';action.onclick=()=>{pendingRoute=route;d.close()}};
- const go=(route,label)=>setAction(route,label||local('Открыть раздел','Open section')+'  ↗');
- const choose=i=>{selected=i;const topic=topics[i];question.hidden=true;setMood(topic[1]);heading.textContent=i===0?tr(L.welcome):tr(topic[2]);tip.textContent=i===0?missionText():tr(topic[3]);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
-  const routes=['events','chat','roster','frames','news','adm','settingsPage'];const route=routes[i];
-  if(route==='adm'&&document.querySelector('nav [data-t="adm"]')?.hidden)setAction('',null);else go(route,i===0?local('Открыть операцию','Open operation')+'  ↗':null);
- };
- tabs=topics.map((topic,i)=>{const b=el('button','',tr(topic[2]));b.type='button';b.onclick=()=>choose(i);buttons.append(b);return b});
- next.onclick=()=>choose((selected+1)%topics.length);
- query.onsubmit=e=>{
-  e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';
-  const t=q.toLowerCase(),state=window.SyndicateRewards?.read();question.textContent=q;question.hidden=false;heading.textContent=local('На связи, боец','I read you, fighter');
-  if(/магаз|куп|скин|обо|shop|buy|skin|store|wallpaper/i.test(t)){
-   setMood('help');tip.textContent=state?local('На счёте '+state.balance+' Искр. В магазине можно посмотреть цены и свою коллекцию.','Balance: '+state.balance+' Sparks. Check the shop for prices and your collection.'):local('Открой магазин, чтобы увидеть актуальные предметы и цены.','Open the shop to see current items and prices.');go('shop',local('Открыть магазин','Open shop')+'  ↗');
-  }else if(/развед|тайник|сектор|scan|scout|cache|sector/i.test(t)){
-   setMood('salute');tip.textContent=state?local('Найдено '+state.found+'/3 тайников. Осталось ходов: '+Math.max(0,6-state.opened)+'.','Found '+state.found+'/3 caches. Moves remaining: '+Math.max(0,6-state.opened)+'.'):local('В разведке ищи тайники. Сначала открой карту.','Find caches in scouting. Open the map first.');go('scan',local('Открыть разведку','Open scouting')+'  ↗');
-  }else if(/рамк|достиж|frame|achievement/i.test(t)){setMood('proud');tip.textContent=tr(topics[3][3]);go('frames',local('Открыть коллекцию','Open collection')+'  ↗')}
-  else if(/личн|личк|private|direct|dm/i.test(t)){setMood('help');tip.textContent=tr(topics[1][3]);go('dm',local('Личные сообщения','Private chats')+'  ↗')}
-  else if(/баланс|искр|истори|balance|spark|history/i.test(t)){setMood('help');tip.textContent=state?local('Текущий баланс: '+state.balance+' Искр. В истории видны последние начисления и покупки.','Current balance: '+state.balance+' Sparks. View recent rewards and purchases in history.'):local('Баланс появится после загрузки Центра союза.','Balance appears after loading the alliance hub.');go('history',local('История операций','View history')+'  ↗')}
-  else if(/бонус|наград|операц|событ|задан|reward|claim|mission|event|bonus|operation/i.test(t)){setMood(state?.claimed?'salute':'celebrate');tip.textContent=missionText();go('events',local('Открыть операцию','Open operation')+'  ↗')}
-  else if(/чат|chat/i.test(t)){setMood('help');tip.textContent=tr(topics[1][3]);go('chat')}
-  else {setMood('help');tip.textContent=local('Я локальный помощник Syndicate. Могу подсказать про операции, Искры, разведку, рамки, магазин и чаты. Выбери тему или задай вопрос о них.','I am Syndicate’s local guide. Ask about operations, Sparks, scouting, frames, the shop or chats.');setAction('',null)}
- };
+ const query=el('form','sg-query'),input=el('input');input.type='text';input.maxLength=220;input.placeholder=local('Спроси о Syndicate…','Ask about Syndicate…');input.setAttribute('aria-label',input.placeholder);
+ const send=el('button','sg-send','↑');send.type='submit';send.setAttribute('aria-label',local('Спросить','Ask'));query.append(input,send);
+ const routes=['events','chat','roster','frames','news','adm','settingsPage'];
+ function answer(id,q='',product=null){
+  const s=window.SyndicateRewards?.read(),i=routes.indexOf(id);
+  let mood=topics[i]?.[1]||'help',reply=i>=0?tr(topics[i][3]):'',route=id,label=local('Открыть раздел','Open section');
+  if(id==='events'){
+   reply=missionText();label=local('К операции','View operation');
+   if(s&&q)reply+=' '+local('Для сундука нужны твой вклад и 7 выходов союза. Сейчас '+s.total+'/7.','The chest requires your contribution and 7 alliance outings. Now '+s.total+'/7.');
+  }else if(id==='shop'){
+   label=local('В магазин','Shop');
+   const stock=(s?.stock||[]).filter(p=>!p.owned).sort((a,b)=>a.price-b.price);
+   const p=product||stock[0];
+   if(p){
+    lastProduct=p.name;const diff=p.price-s.balance;
+    reply=local('У тебя '+s.balance+' Искр. «'+p.name+'» стоит '+p.price+'. ','Balance '+s.balance+'. '+p.name+' costs '+p.price+'. ')+
+      (p.owned?local('Уже в коллекции.','Already owned.'):diff>0?local('Не хватает '+diff+'.','You need '+diff+' more.'):local('После покупки останется '+(-diff)+'.','You would have '+(-diff)+' left.'));
+    if(!product)reply+=' '+stock.slice(1).filter(p=>p.price<=s.balance).map(p=>p.name+' · '+p.price).join(', ')
+   }else reply=local('Открой магазин, чтобы проверить ассортимент.','Open the shop to check availability.')
+  }else if(id==='scan'){
+   mood='salute';label=local('К карте','View map');
+   reply=s?local('Тайники '+s.found+'/3. Осталось ходов — '+Math.max(0,6-s.opened)+'.','Caches '+s.found+'/3. Moves left '+Math.max(0,6-s.opened)+'.'):local('Открой карту разведки.','Open scouting.')
+  }else if(id==='history'){
+   label=local('История операций','View history');
+   reply=s?local('На счёте '+s.balance+' Искр. ','Balance '+s.balance+' Sparks. ')+(!s.claimed?local('С бонусом дня будет '+(s.balance+s.bonus)+'.','With today’s bonus '+(s.balance+s.bonus)+'.'):''):missionText()
+  }else if(id==='dm'){
+   reply=local('Открой «Личные», выбери собеседника и нажми на лупу, чтобы найти сообщение.','Open private chats and use the magnifier in a conversation.');label=local('Личные сообщения','Private chats')
+  }else if(i<0){
+   route='';reply=(id==='hello'?'':local('Не уверен, что понял. ','I’m not sure. '))+local('Могу рассчитать, на что хватит Искр, проверить ходы в разведке или подсказать, как получить награду.','I can check your budget, scouting moves or mission progress.')
+  }
+  if(id==='adm'&&document.querySelector('nav [data-t="adm"]')?.hidden)route='';
+  previous=id;
+  if(q){
+   const past=text.cloneNode(true);past.className='sg-past';text.before(past,el('div','sg-user',q));
+   while(thread.children.length>24)thread.firstElementChild.remove()
+  }
+  d.dataset.mood=mood;renderer?.mood(mood);
+  heading.textContent=q?tr(L.title):i===0?tr(L.welcome):tr(topics[i][2]);tip.textContent=reply;
+  action.hidden=!route;action.textContent=label+'  →';action.onclick=()=>{pendingRoute=route;d.close()};
+  requestAnimationFrame(()=>thread.scrollTop=thread.scrollHeight)
+ }
+ function ask(q){
+  const stock=window.SyndicateRewards?.read()?.stock||[],words=q.toLowerCase();
+  const product=stock.find(p=>words.includes(p.name.toLowerCase()));
+  const follow=/^(а )?(сколько( еще| ещё| осталось)?|хватит|и что дальше|что дальше|а дальше|how much|and now)[?!. ]*$/.test(words);
+  const id=product?'shop':follow&&previous?previous:predict(q);
+  answer(id,q,product||(follow&&id==='shop'?stock.find(p=>p.name===lastProduct):null))
+ }
+ for(const [id,name] of [['shop',local('Что могу купить?','What can I buy?')],['scan',local('Разведка','Scouting')],['history',local('Баланс','Balance')],...topics.map((t,i)=>[routes[i],tr(t[2])])]){
+  if(id==='adm'&&document.querySelector('nav [data-t="adm"]')?.hidden)continue;
+  const b=el('button','',name);b.type='button';b.onclick=()=>answer(id,name);buttons.append(b)
+ }
+ query.onsubmit=e=>{e.preventDefault();const q=input.value.trim();if(q){input.value='';ask(q)}};
  const finish=()=>{if(modal!==d)return;modal=null;renderer?.dispose();d.remove();try{returnTo?.focus({preventScroll:true})}catch(_){}returnTo=null;if(pendingRoute)requestAnimationFrame(()=>actual(pendingRoute))};
  close.onclick=()=>d.close();d.addEventListener('close',finish);d.addEventListener('cancel',e=>{e.preventDefault();d.close()});
- d.append(head,art,question,text,action,query,buttons,next);document.body.append(d);choose(Math.max(0,topics.findIndex(t=>t[0]===initial)));
+ head.prepend(art);thread.append(text,action);d.append(head,thread,buttons,query);document.body.append(d);
+ answer(routes[Math.max(0,topics.findIndex(t=>t[0]===initial))]);
  if(typeof d.showModal==='function'){d.showModal();close.focus({preventScroll:true})}
  else{d.setAttribute('open','');close.onclick=finish}
  loadRenderer().then(api=>{if(modal!==d)return;renderer=api.start(art,()=>{art.dataset.engine='fallback';fallback.hidden=false});if(renderer){fallback.hidden=true;renderer.mood(d.dataset.mood)}else{art.dataset.engine='fallback'}}).catch(()=>{if(modal===d)art.dataset.engine='fallback'});

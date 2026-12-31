@@ -338,7 +338,7 @@ function render(reset=false){
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 preview();
 window.SyndicateRewards={
- read(){return state?{operation:titles[state.operation]||'Операция',bonus:Number(state.bonus)||0,claimed:!!state.claimed,role:state.role||'',chest:!!state.chest,contributed:!!state.contributed,total:Number(state.total)||0,balance:Number(state.balance)||0,found:Number(state.found)||0,opened:Array.isArray(state.opened)?state.opened.length:0}:null},
+ read(){return state?{stock:Object.keys(items).filter(id=>validPrice(state,id)).map(id=>({name:items[id][0],price:Number(state.prices[id]),owned:state.owned?.includes(id)})),operation:titles[state.operation]||'Операция',bonus:Number(state.bonus)||0,claimed:!!state.claimed,role:state.role||'',chest:!!state.chest,contributed:!!state.contributed,total:Number(state.total)||0,balance:Number(state.balance)||0,found:Number(state.found)||0,opened:Array.isArray(state.opened)?state.opened.length:0}:null},
  open(route){const routes={events:'События',scan:'Разведка',shop:'Магазин',history:'История'};if(routes[route])open(routes[route])}
 };
 const refresh=()=>{if(navigator.onLine!==false&&!document.hidden&&Date.now()-last>120000&&(modal.open||!home.hidden||document.body.classList.contains('chat')))request()};

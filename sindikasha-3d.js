@@ -63,7 +63,7 @@ function screenLabel(){
  return data;
 }
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
-const palette={navy:'#292c31',deep:'#0c0e12',steel:'#3b4046',gold:'#797d85',light:'#cbd0d5',cloth:'#202229',skin:'#e6ab83',shade:'#b86e65',white:'#fdf2d9',eye:'#182637',cyan:'#f46a46',black:'#101723',screen:'#0a1720',signal:'#ff643b',warm:'#ffb16d',red:'#a53239'};
+const palette={navy:'#292c31',deep:'#0c0e12',steel:'#526d95',gold:'#797d85',light:'#cbd0d5',cloth:'#202229',skin:'#e6ab83',shade:'#b86e65',white:'#ecf6ff',eye:'#182637',cyan:'#5bf4ff',black:'#101723',screen:'#0a1720',signal:'#ff96af',warm:'#ffb16d',red:'#a53239'};
 function start(host,onFallback){
  const canvas=document.createElement('canvas');canvas.className='sg-3d-canvas';canvas.setAttribute('aria-hidden','true');
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
@@ -100,72 +100,28 @@ function start(host,onFallback){
   if(W!==w||H!==h){w=canvas.width=W;h=canvas.height=H;gl.viewport(0,0,w,h);gl.uniformMatrix4fv(vp,false,camera(w/h))}
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);bound=null;draws=0;
   const base=I(),bob=calm.matches?0:Math.sin(t*2.7)*.035+.08*celebrate*Math.abs(Math.sin(age*5));
-  part('disc',base,0,.03,0,1.04,.065,1.04,'deep',0,0,0,.45);part('ring',base,0,.105,0,.9,.16,.9,'cyan',0,0,0,.65);
-  part('disc',base,0,.11,0,.75,.045,.75,'navy',0,0,0,.35);
-  const root=chain(T(0,.12+bob,0),RY(-.12+angle+(calm.matches?0:Math.sin(t*.8)*.07)),RZ(.02*help));
+  // Floating ceramic companion with a curved visor and hinged ear pieces.
+  const head=chain(T(0,1.59+bob,0),RY(.29+angle+.17*help),RX(-.12-.07*proud),RZ(.11*help+.09*welcome));
+  part('orb',head,0,0,0,1.33,1.21,1.15,'white',0,0,0,.53);
+  part('orb',head,0,-.02,.52,1.215,.99,.83,'steel',0,0,0,.78);
+  part('orb',head,0,-.02,.59,1.18,.95,.81,'screen',0,0,0,.64);
+  const blink=calm.matches?1:1-.93*Math.pow(Math.max(0,Math.cos(t*1.72)),100);
   for(const side of [-1,1]){
-   const x=side*.29;
-   part('tube',root,x,.42,0,.16,.36,.19,'deep');part('plate',root,x,.52,.06,.22,.21,.23,'navy');
-   part('box',root,x,.16,.13,.255,.145,.32,'black',0,0,0,.5);part('box',root,x,.26,.12,.22,.14,.27,'navy',0,0,0,.5);
-   part('box',root,x,.08,.14,.26,.032,.32,'steel',0,0,0,.35);part('box',root,x,.29,.34,.13,.045,.02,'deep');
-   part('tube',root,x,.48,.21,.115,.045,.115,'steel',Math.PI/2,0,0,.6);part('tube',root,x,.48,.256,.052,.025,.052,'deep',Math.PI/2);
+   const ear=chain(head,T(side*1.25,0,0),RZ(side*Math.PI/2));
+   part('disc',ear,0,0,0,.57,.16,.57,'steel',0,0,0,.7);
+   part('disc',ear,0,-.145,0,.51,.092,.51,'cyan');
+   part('orb',ear,0,-.19,0,.45,.16,.45,'white',0,0,0,.6);
+   part('orb',head,side*.4,.09,1.36,.097,.225*blink,.062,'cyan');
+   part('orb',head,side*.4,.14*blink,1.4,.046,.09*blink,.02,'white');
+   for(let j=0;j<3;j++)part('orb',head,side*(.56+.07*j),-.18,1.27-j*.026,.021,.05,.024,'signal',0,0,-.22);
+   for(let j=0;j<7;j++){
+    const a=j*.17;
+    part('orb',head,side*.19*Math.sin(a),-.25-.14*Math.cos(a),1.344,.036,.035,.038,'cyan')
+   }
+   part('orb',head,side*.37,-1.28,0,.22,.33,.32,'white',0,0,side*(.54+.34*salute),.42);
   }
-  part('plate',root,0,.88,0,.49,.28,.31,'deep');part('tube',root,0,1.02,0,.47,.054,.32,'deep',0,0,0,.65);
-  part('box',root,0,1.37,0,.51,.39,.34,'navy',0,0,0,.48);
-  part('box',root,0,1.38,.315,.43,.305,.09,'deep',0,0,0,.6);part('box',root,0,1.38,.395,.36,.25,.032,'steel',0,0,0,.44);
-  for(const side of [-1,1]){part('box',root,side*.44,1.39,.12,.05,.22,.18,'deep');part('box',root,side*.425,1.10,.33,.06,.025,.02,'light')}
-  part('box',root,0,1.15,.403,.19,.014,.013,'deep');
-  part('ring',root,0,1.4,.445,.145,.13,.145,'light',Math.PI/2,0,0,.35);part('box',root,0,1.4,.455,.021,.19,.015,'light',0,0,.64,.35);
-  for(const side of [-1,1])part('plate',root,side*.37,1.19,.25,.10,.12,.12,'deep',0,0,side*.25);
-  part('plate',root,0,1.02,.34,.09,.055,.04,'steel',0,0,0,.7);
-  // Shoulders and forearms are independent 3D joints, including a real salute.
-  for(const side of [-1,1]){
-   const right=side===1, raise=right?salute*1.25+welcome*.78+celebrate*.5:celebrate*.75+help*.4;
-   const arm=chain(root,T(side*.61,1.61,0),RZ(side*(.15+raise)),RX(right?-.08-salute*.70-welcome*.35:-.10-help*.5));
-   part('orb',arm,0,0,0,.22,.20,.21,'steel',0,0,0,.52);part('box',arm,0,.04,.05,.23,.16,.20,'navy',0,0,0,.45);part('box',arm,0,.14,.06,.20,.028,.16,'deep');part('box',arm,0,.025,.242,.11,.025,.012,'deep');
-   part('tube',arm,0,-.26,0,.14,.24,.14,'deep');
-   const fore=chain(arm,T(0,-.45,0),RX(-.24-(right?salute*1.35+welcome*.65:help*.95)),RZ(side*(right?salute*.48:help*.30)));
-   part('orb',fore,0,0,0,.13,.13,.13,'steel',0,0,0,.7);part('box',fore,0,-.17,0,.17,.20,.16,'navy',0,0,0,.4);part('box',fore,0,-.15,.15,.135,.14,.027,'steel',0,0,0,.5);part('tube',fore,0,-.31,0,.16,.035,.16,'deep',0,0,0,.6);
-   part('box',fore,0,-.37,.02,.15,.17,.14,'deep',0,0,0,.4);part('plate',fore,0,-.39,.14,.12,.08,.04,'steel');part('orb',fore,-side*.09,-.34,.1,.07,.11,.07,'deep');
-  }
-  const head=chain(root,T(0,2.16,0),RY((calm.matches?0:Math.sin(t*.9)*.13)+help*.13),RZ(-.07*help+.035*proud));
-  // Compact tactical CRT head: original beveled shell, layered glass and a real antenna.
-  part('box',head,0,-.08,-.06,.64,.53,.49,'deep',0,0,0,.62);
-  part('box',head,0,-.06,.37,.59,.47,.12,'steel',0,0,0,.78);part('box',head,0,-.06,.43,.55,.42,.074,'navy',0,0,0,.6);
-  part('box',head,0,-.075,.477,.51,.36,.065,'black',0,0,0,.62);
-  part('box',head,0,-.075,.534,.465,.32,.022,'screen',0,0,0,.22);
-  part('plate',head,0,.41,-.04,.46,.085,.38,'navy',0,0,0,.55);
-  part('box',head,0,.347,.44,.11,.025,.02,'deep',0,0,0,.45);
-  for(const side of [-1,1]){
-   part('box',head,side*.62,-.09,-.06,.11,.28,.31,'steel',0,0,0,.52);
-   part('box',head,side*.716,-.07,-.09,.025,.20,.24,'navy',0,0,0,.6);
-   for(let j=0;j<3;j++)part('box',head,side*.741,-.01-j*.08,-.13,.011,.018,.13,'black');
-   for(const yy of [-.40,.27])part('orb',head,side*.49,yy,.472,.027,.027,.016,'light',0,0,0,.7);
-   part('tube',head,side*.73,-.10,.02,.10,.045,.10,'steel',0,0,Math.PI/2,.75);
-   part('box',head,side*.40,-.43,.39,.11,.065,.09,'navy');
-  }
-  const aerial=chain(head,T(-.38,.42,-.19),RZ(.26+(.04*Math.sin(t*2))*(!calm.matches)));
-  part('tube',aerial,0,.09,0,.026,.10,.026,'steel',0,0,0,.7);
-  part('tube',aerial,.018,.225,0,.023,.06,.023,'steel',0,0,-.35,.7);
-  part('tube',aerial,.062,.30,0,.020,.055,.020,'steel',0,0,-.68,.7);
-  part('orb',aerial,.101,.34,0,.047,.047,.047,'signal',0,0,0,-1);
-  part('box',head,.42,.40,-.18,.08,.105,.10,'gold',0,0,0,.65);
-  const showNull=mode==='idle'||(mode==='welcome'&&(calm.matches||age<1.8));
-  if(showNull){
-   part('label',head,0,-.075,.566,1.04,1.04,.02,'signal',0,0,0,-1);
-  }else{
-  const blink=calm.matches?1:Math.max(.09,Math.min(1,Math.abs((t%4.8)-4.5)/.105));
-  for(const side of [-1,1]){
-   part('box',head,side*.19,-.015,.56,.105,.074*blink,.012,'signal',0,0,side*(help*.12-proud*.08),.1);
-   part('box',head,side*.19,-.015,.573,.072,.036*blink,.009,'warm',0,0,side*(help*.12-proud*.08),.1);
-   part('box',head,side*.19,.095,.559,.11,.018,.009,'red',0,0,side*(-.15+help*.21));
-  }
-  const smile=welcome+proud+celebrate,open=.016+.045*celebrate;
-  part('box',head,0,-.23,.56,.12,open,.01,'signal');
-  if(smile>.3)for(const side of [-1,1])part('box',head,side*.105,-.2,.56,.028,.018,.011,'signal',0,0,side*.34);
-  }
-  // Tiny status pixels, separate meshes rather than screen text.
-  for(let i=0;i<3;i++)part('box',head,-.38+i*.055,-.33,.554,.016,.012,.008,i===0?'cyan':'navy');
+  part('orb',head,0,1.24,0,.09,.26,.09,'steel');
+  part('orb',head,0,1.5,0,.16,.16,.16,'cyan');
   if(host.dataset.draws!==String(draws))host.dataset.draws=String(draws);if(!calm.matches)raf=requestAnimationFrame(render);
  }
  const wake=()=>{cancelAnimationFrame(raf);if(active&&!document.hidden)raf=requestAnimationFrame(render)};

@@ -50,20 +50,6 @@ if(roster){
  $('#rosterPresence')?.addEventListener('change',()=>queueMicrotask(paint));
  observe(roster,paint);paint();
 }
-const news=$('#newsList');
-if(news){
- const bar=make('div','pt-bar pt-news'),field=make('input','pt-search'),pick=select('all',[['all','all'],['important','important'],['poll','polls']]),out=status();
- field.type='search';field.autocomplete='off';field.placeholder=tr('search');field.setAttribute('aria-label',tr('search'));field.dataset.ptLabel='search';bar.append(field,pick,out);news.before(bar);
- const paint=()=>{bar.hidden=news.hidden;let n=0;for(const item of news.querySelectorAll(':scope>article')){
-  const q=norm(field.value),body=norm([...item.querySelectorAll(':scope>h3,:scope>p,.nx-who b')].map(x=>x.textContent).join(' '));
-  const ok=(!q||body.includes(q))&&(pick.value==='all'||(pick.value==='important'?item.classList.contains('nx-important'):item.classList.contains('nx-poll')||!!item.querySelector('[data-poll]')));
-  hidden(item,!ok);n+=+ok;
- }count(out,n)};
- const clear=btn('clear','<path d="m6 6 12 12M6 18 18 6"/>',()=>{field.value='';pick.value='all';paint();field.focus()});bar.append(clear);
- field.addEventListener('input',paint);pick.addEventListener('change',paint);observe(news,paint);
- new MutationObserver(paint).observe(news,{attributes:true,attributeFilter:['hidden']});paint();
- $('#lang')?.addEventListener('change',()=>{field.placeholder=tr('search');paint()});
-}
 const frames=$('#frames');
 if(frames){
  const bar=make('div','pt-bar pt-frames'),pick=select('collection',[['all','all'],['owned','owned'],['locked','locked'],['worn','worn']]),out=status();bar.append(pick,out);frames.before(bar);
