@@ -1,11 +1,11 @@
-// shell-digest: aa15ec99fd31a95e
-const CACHE='syndicate-shell-v328';
+// shell-digest: 78e863b30c1dbabe
+const CACHE='syndicate-shell-v331';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
   "./theme-components.css?v=1",
   "./vendor/supabase-2.45.4.js",
-  "./app-4.js?v=247",
+  "./app-4.js?v=248",
   "./app-1.css?v=167",
   "./app-2.css?v=158",
   "./app-3.css?v=165",
@@ -31,20 +31,21 @@ const APP=[
   "./chat-v2.js?v=6",
   "./faq.css?v=2",
   "./faq.js?v=1",
-  "./rewards.css?v=9",
+  "./rewards.css?v=10",
   "./rewards.js?v=8",
   "./modernization.css?v=1",
   "./vendor/lucide-subset.js?v=1",
   "./bookmarks.js?v=1",
   "./frame-mesh.js?v=1",
-  "./prism.css?v=1",
+  "./prism.css?v=2",
   "./profile-polish.js?v=2",
   "./motion.css?v=8",
   "./sindikasha-3d.js?v=2",
   "./sindikasha.js?v=4",
   "./achievement-moments.js?v=2",
-  "./product-tabs.css?v=4",
-  "./product-tabs.js?v=3"
+  "./product-tabs.css?v=5",
+  "./product-tabs.js?v=4",
+  "./mobile-shell.css?v=1"
 ];
 const OPTIONAL=[
   "./outpost.webp?v=1",
