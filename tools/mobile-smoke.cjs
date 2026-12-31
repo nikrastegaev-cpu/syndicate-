@@ -220,7 +220,13 @@ const {chromium,webkit}=require('playwright');
    await dialog.waitFor({state:'visible',timeout:8000});
    assert.equal(await dialog.getAttribute('data-scene'),width===320?'forge':width===390?'tide':'eclipse');
    assert.equal(await dialog.locator('.fr-guide').count(),0);
-   if(width===390)await dialog.locator('.fr-skip').click();
+   if(width===390){
+    const hasGPU=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl'));
+    if(hasGPU)await dialog.locator('canvas.fr-world').waitFor({state:'visible'});
+    await dialog.locator('.fr-skip').click();
+    assert.equal(await dialog.locator('canvas.fr-world').count(),0);
+   }
+   if(width===320)assert.equal(await dialog.locator('canvas.fr-world').count(),0);
    await dialog.locator('.fr-close').waitFor({state:'visible',timeout:10000});
    assert.equal(await dialog.locator('.fr-use').count(),0);
    assert.equal(await dialog.locator('.fr-gems i').count(),width===320?1:width===390?2:3);
@@ -236,13 +242,20 @@ const {chromium,webkit}=require('playwright');
    if(width===320){
     const ceremony=page.evaluate(()=>{
      const user='ceremony-fixture', catalog=[['spark','Искра','Первая награда']];
-     window.FrameReveal.sync(user,[],catalog,{});
-     return new Promise(resolve=>window.FrameReveal.sync(user,['spark'],catalog,{use:resolve}));
+     window.frameEquipCalls=[];
+     const bridge={use:id=>{window.frameEquipCalls.push(id);resolveEquip(id)}};
+     let resolveEquip;
+     const applied=new Promise(resolve=>{resolveEquip=resolve});
+     window.FrameReveal.sync(user,[],catalog,bridge);
+     window.FrameReveal.sync(user,['spark'],catalog,bridge);
+     window.FrameReveal.sync(user,['spark'],catalog,bridge);
+     return applied;
     });
     await dialog.locator('.fr-guide').waitFor({state:'visible'});
     assert.match(await dialog.locator('.fr-guide').textContent(),/Синдикаша/);
     await dialog.locator('.fr-use').click();
     assert.equal(await ceremony,'spark');
+    assert.deepEqual(await page.evaluate(()=>frameEquipCalls),['spark']);
     await dialog.waitFor({state:'detached'});
    }
    if(width===430){

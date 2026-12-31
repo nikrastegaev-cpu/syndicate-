@@ -14,7 +14,7 @@ const TIER={1:{name:'Обычная рамка',hit:1350,end:2550,n:12,dust:70,p
             2:{name:'Редкая рамка',hit:2050,end:3450,n:18,dust:130,pts:460},
             3:{name:'Легендарная рамка',hit:2950,end:4550,n:26,dust:200,pts:700}};
 const queue=[];let active=null,waitTimer=0;
-let app={}; // api и перевод из app-4.js: там они объявлены внутри блока и снаружи не видны
+let app={}, currentUser; // api и перевод из app-4.js: там они объявлены внутри блока и снаружи не видны
 const WORDS={'Пропустить':['Пропустити','Skip'],'Повторить':['Повторити','Replay'],'Просмотр':['Перегляд','Preview'],'Новая рамка':['Нова рамка','Frame unlocked'],'Обычная рамка':['Звичайна рамка','Common frame'],'Редкая рамка':['Рідкісна рамка','Rare frame'],'Легендарная рамка':['Легендарна рамка','Legendary frame'],'Использовать':['Використати','Use'],'Закрыть':['Закрити','Close'],'Устанавливаем…':['Встановлюємо…','Applying…'],'Рамка установлена':['Рамку встановлено','Frame applied']};
 const tr=s=>{const l=localStorage.getItem('lang')||(navigator.language||'ru').slice(0,2),w=WORDS[s];
   if(l==='ru')return s;if(w)return w[l==='uk'?0:1];return app.t?app.t(s):s};
@@ -29,12 +29,20 @@ const write=(u,v)=>{try{localStorage.setItem(key(u),JSON.stringify(v))}catch(_){
 const mem={};
 function sync(user,got,catalog,bridge){
   app=bridge;
+  if(user!==currentUser){
+    queue.length=0;
+    currentUser=user;
+    if(active?.item.user&&active.item.user!==user){
+      if(active.dismiss)active.dismiss();
+      else active=null;
+    }
+  }
   if(!user)return;
   let seen=mem[user]||read(user);
   if(!seen){mem[user]=[...got];write(user,mem[user]);return} // первый запуск: старые награды не проигрываем
   mem[user]=seen;
   for(const id of got){
-    if(seen.includes(id)||queue.some(q=>q.id===id&&q.user===user)||(active&&active.item.id===id))continue;
+    if(seen.includes(id)||queue.some(q=>q.id===id&&q.user===user)||(active?.item.id===id&&active.item.user===user))continue;
     const m=catalog.find(x=>x[0]===id);if(m)queue.push({id,user,name:m[1],goal:m[2]});
   }
   pump();
@@ -259,15 +267,25 @@ const GUIDE_SVG='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="none" s
 function sound(tier,hit){
   try{
     if(localStorage.getItem('sound')==='off'||typeof ac==='undefined'||!ac)return null;
-    ac.resume();const bus=ac.createGain();bus.gain.value=.5;bus.connect(ac.destination);const n=ac.currentTime;
-    const tone=(type,f0,f1,at,len,vol,attack=.02)=>{const o=ac.createOscillator(),v=ac.createGain();o.type=type;
-      o.frequency.setValueAtTime(f0,n+at);o.frequency.exponentialRampToValueAtTime(f1,n+at+len);
-      v.gain.setValueAtTime(.001,n+at);v.gain.exponentialRampToValueAtTime(vol,n+at+attack);v.gain.exponentialRampToValueAtTime(.001,n+at+len);
-      o.connect(v).connect(bus);o.start(n+at);o.stop(n+at+len+.05)};
-    const h=hit/1000;
-    tone('sine',55,220,0,h,.25,h*.9);tone('triangle',220,880,h*.35,h*.65,.07,h*.6);
-    tone('sine',150,34,h,.5+tier*.3,.8);
-    [523,659,784,1047,1319].slice(0,2+tier).forEach((f,i)=>tone('sine',f,f,h+.05+i*.09,1.2+tier*.4,.11));
+    ac.resume().catch(()=>{});
+    const bus=ac.createGain(), now=ac.currentTime, impact=hit/1000;
+    bus.gain.value=.45;bus.connect(ac.destination);
+    function texture(offset,length,low,high,peak){
+      const buffer=ac.createBuffer(1,Math.ceil(ac.sampleRate*length),ac.sampleRate);
+      const data=buffer.getChannelData(0);
+      for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+      const source=ac.createBufferSource(),filter=ac.createBiquadFilter(),envelope=ac.createGain(),at=now+offset;
+      source.buffer=buffer;filter.type='bandpass';filter.Q.value=.7;
+      filter.frequency.setValueAtTime(low,at);
+      filter.frequency.exponentialRampToValueAtTime(high,at+length);
+      envelope.gain.setValueAtTime(.001,at);
+      envelope.gain.exponentialRampToValueAtTime(peak,at+Math.min(.08,length*.32));
+      envelope.gain.exponentialRampToValueAtTime(.001,at+length);
+      source.connect(filter).connect(envelope).connect(bus);source.start(at);
+    }
+    texture(Math.max(0,impact-.65),.64,180,1300,.25);
+    texture(impact,.24+tier*.1,1000,75,.64);
+    if(tier>1)texture(impact+.08,.24,4200,850,.16);
     return bus;
   }catch(_){return null}
 }
@@ -276,7 +294,12 @@ function sound(tier,hit){
 const CSS=`
 #frameReveal{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:transparent;color:#fff;z-index:2147483601;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #frameReveal::backdrop{background:transparent}
-#frameReveal canvas{position:absolute;inset:0;width:100%;height:100%}
+#frameReveal canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#frameReveal .fr-world{inset:auto}
+#frameReveal.is-spatial{background:radial-gradient(ellipse at 50% 40%,#141d34,#060911 73%)}
+#frameReveal.is-spatial canvas:not(.fr-world){visibility:hidden}
+#frameReveal#frameReveal .fr-actions .fr-close{transition:none}
+#frameReveal#frameReveal .fr-actions .fr-close:active{scale:none}
 #frameReveal .fr-guide{position:absolute;top:calc(-35px - 8px);left:50%;translate:-50% 0;display:flex;align-items:center;gap:6px;max-width:100%;padding:0 10px 0 3px;border:1px solid #b5d5fc44;border-radius:22px;background:#0b1528;color:#eff6ff;white-space:nowrap;font-size:12px;line-height:1.2}
 #frameReveal .fr-guide svg{display:block;width:34px;height:34px;flex:none}
 #frameReveal.is-done .fr-guide{opacity:1;transform:none}
@@ -286,12 +309,12 @@ const CSS=`
 @media(max-height:650px){#frameReveal .fr-guide{top:-29px}#frameReveal .fr-guide svg{width:24px;height:24px}}
 @media(orientation:landscape) and (max-height:560px){#frameReveal .fr-guide{position:static;translate:none;width:max-content;margin:0 auto 4px}}
 #frameReveal .fr-info{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));margin:auto;width:min(360px,calc(100% - 36px));text-align:center;text-shadow:0 2px 14px #000}
-#frameReveal .fr-info>*{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .9s cubic-bezier(.16,1,.3,1)}
+#frameReveal .fr-info>:not(.fr-actions){opacity:0;transform:translateY(14px);transition:opacity .7s,transform .9s cubic-bezier(.16,1,.3,1)}
 #frameReveal.is-named .fr-tier,#frameReveal.is-named .fr-name,#frameReveal.is-named .fr-goal,#frameReveal.is-done .fr-actions{opacity:1;transform:none}
 #frameReveal .fr-tier{font-size:13px;font-weight:700;color:var(--hi)}
 #frameReveal .fr-name{margin:6px 0 8px;font-size:clamp(26px,8vw,36px);line-height:1.1;font-weight:900;color:#fff;transition-delay:.12s}
 #frameReveal .fr-goal{font-size:14px;line-height:1.4;color:#c9d2e3;transition-delay:.3s}
-#frameReveal .fr-actions{display:grid;gap:8px;margin-top:18px;visibility:hidden}
+#frameReveal .fr-actions{opacity:0;display:grid;gap:8px;margin-top:18px;visibility:hidden}
 #frameReveal.is-done .fr-actions{visibility:visible}
 #frameReveal button{all:unset;box-sizing:border-box;min-height:48px;border-radius:14px;text-align:center;font-weight:800;font-size:16px;cursor:pointer;text-shadow:none}
 #frameReveal button:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -304,6 +327,8 @@ const node=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;
 async function open(item){
   const[tier,element,lo,hi]=STYLE[item.id]||[1,'dust','#8fb8ff','#fff'],T=TIER[tier];
   const me=active={item};
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const spatial=motion.matches?null:import('./frame-ceremony-scene.js?v=1').catch(()=>null);
   let assets=null;
   try{assets=prepare(await load(artUrl(item.id)),item.id,T,lo)}catch(_){}
   if(active!==me)return;
@@ -340,11 +365,35 @@ async function open(item){
   const sceneColors={bg:css.getPropertyValue('--bg').trim()||'#10151d',card:css.getPropertyValue('--card').trim()||'#1b232e',surface:css.getPropertyValue('--surface2').trim()||'#273341'};
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const lite=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=4;
-  let W,H,R,CX,CY,dpr;
+  let W,H,R,CX,CY,dpr,world,disposeWorld,worldToken=0;
+  function stopWorld(){
+    worldToken++;
+    disposeWorld?.();disposeWorld=null;
+    world?.remove();world=null;
+    root.classList.remove('is-spatial');
+  }
+  function sizeWorld(){
+    if(!world)return;
+    const wide=W>H&&H<=560;
+    const size=Math.min(R*1.4,W*(wide?.54:.97),H*.94);
+    Object.assign(world.style,{left:(CX-size/2)+'px',top:(CY-size/2)+'px',width:size+'px',height:size+'px'});
+  }
+  function startWorld(){
+    const token=++worldToken;
+    spatial?.then(mod=>{
+      if(!mod||token!==worldToken||done||closing||motion.matches||performance.now()-start>450)return;
+      world=node('canvas','fr-world');world.setAttribute('aria-hidden','true');
+      cv.after(world);sizeWorld();
+      world.addEventListener('webglcontextlost',()=>{if(token===worldToken)stopWorld()},{once:true});
+      disposeWorld=mod.mountFrameCeremonyScene(world,{tier,scene:root.dataset.scene,hi,lo,duration:T.end,hit:T.hit});
+      if(!disposeWorld){stopWorld();return}
+      root.classList.add('is-spatial');
+    }).catch(()=>{if(token===worldToken)stopWorld()});
+  }
   const resize=()=>{dpr=Math.min(devicePixelRatio||1,lite?1.5:2);W=root.clientWidth||innerWidth;H=root.clientHeight||innerHeight;
     cv.width=W*dpr;cv.height=H*dpr;
     const wide=W>H&&H<=560,room=wide?H-60:Math.max(110,info.offsetTop-top.offsetHeight-36);
-    R=Math.min(W*(wide?.42:tier===3?.79:.86),room*.89,490);CX=wide?W*.27:W/2;CY=wide?H*.54:info.offsetTop-room*.51};
+    R=Math.min(W*(wide?.42:tier===3?.79:.86),room*.89,490);CX=wide?W*.27:W/2;CY=wide?H*.54:info.offsetTop-room*.51;sizeWorld()};
   resize();const fit=()=>{resize();if(calm||done){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}};addEventListener('resize',fit);
 
   const spr=glow(lo),spr2=glow(hi),white=glow('#ffffff');
@@ -369,6 +418,7 @@ async function open(item){
     if(done||closing||document.hidden)return;
     clearTimeout(deadline);
     named=done=true;
+    stopWorld();
     root.classList.add('is-named','is-done');
     (item.preview?close:use).focus({preventScroll:true});
   }
@@ -385,6 +435,7 @@ async function open(item){
     const rise=seg(ms,T.hit*.12,T.hit),after=seg(h,0,900);
     g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
     if(!done)fill.style.transform="scaleX("+seg(ms,0,T.end)+")";
+    if(world)return;
     stage(g,W,H,CX,CY,R,tier,lo,hi,ms,h,rise,calm,root.dataset.scene,sceneColors);
     // мягкая вуаль над декорациями
     const veil=out(seg(ms,0,900));
@@ -505,29 +556,30 @@ async function open(item){
     g.globalAlpha=1;
     if(!named&&h>340){named=true;root.classList.add('is-named')}
     if(ms>=T.end)showActions()
-    if(calm||ms>T.end+1750){cancelAnimationFrame(raf)}
+    if(calm||done){cancelAnimationFrame(raf)}
   }
   raf=requestAnimationFrame(draw);
 
-  // пропуск: сразу к кульминации, звук завязки глушим
-  const skip=()=>{const at=performance.now()-start;if(at<T.hit-80){start=performance.now()-T.hit+80;snd?.disconnect();snd=null}
-    else if(!done&&at>T.hit+900)start=performance.now()-T.end};
-  let closing=false;arm();
+  let closing=false;me.dismiss=finish;arm();startWorld();
   skipBtn.onclick=()=>{start=performance.now()-T.end-1;snd?.disconnect();snd=null;showActions()};
   if(calm)replay.remove();
   replay.onclick=()=>{
     if(use.disabled||closing)return;
     cancelAnimationFrame(raf);snd?.disconnect();snd=sound(tier,T.hit);
     named=done=hitDone=false;root.classList.remove('is-named','is-done');
-    start=performance.now();lastFrame=-100;arm();skipBtn.focus({preventScroll:true});raf=requestAnimationFrame(draw);
+    start=performance.now();lastFrame=-100;arm();startWorld();skipBtn.focus({preventScroll:true});raf=requestAnimationFrame(draw);
   };
   const visibility=()=>{
     if(document.hidden){clearTimeout(deadline);pausedAt=performance.now();cancelAnimationFrame(raf);snd?.disconnect();snd=null}
     else if(!closing){if(pausedAt)start+=performance.now()-pausedAt;pausedAt=0;arm();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
   };
   document.addEventListener('visibilitychange',visibility);
+  const reduce=()=>{if(motion.matches&&!done)skipBtn.click()};
+  motion.addEventListener?.('change',reduce);
   function finish(){
     if(closing)return;closing=true;
+    stopWorld();snd?.disconnect();snd=null;
+    motion.removeEventListener?.('change',reduce);
     cancelAnimationFrame(raf);clearInterval(guard);clearTimeout(deadline);removeEventListener('resize',fit);document.removeEventListener('visibilitychange',visibility);removeEventListener('popstate',finish);
     root.style.transition=calm?'none':'opacity .25s';root.style.opacity='0';root.style.pointerEvents='none';
     setTimeout(()=>{snd?.disconnect();try{root.close()}catch(_){}root.remove();try{back?.focus?.({preventScroll:true})}catch(_){}active=null;pump()},calm?0:260);
@@ -535,13 +587,12 @@ async function open(item){
   // выход из аккаунта: сцену убираем
   const guard=setInterval(()=>{if(!item.preview&&!localStorage.getItem('code')&&!sessionStorage.getItem('code')){queue.length=0;finish()}},1000);
   addEventListener('popstate',finish);
-  root.addEventListener('pointerup',e=>{if(!e.target.closest('button'))skip()});
-  root.addEventListener('cancel',e=>{e.preventDefault();done?finish():skip()});
+  root.addEventListener('cancel',e=>{e.preventDefault();done?finish():skipBtn.click()});
   root.addEventListener('close',finish);
   root.addEventListener('click',e=>e.stopPropagation());
   close.onclick=finish;
   use.onclick=async()=>{
-    if(item.preview)return finish();
+    if(item.preview||item.user!==currentUser||use.disabled)return;
     replay.disabled=true;use.disabled=true;use.textContent=tr('Устанавливаем…');
     try{await app.use(item.id);use.textContent=tr('Рамка установлена');setTimeout(finish,800)}
     catch(_){replay.disabled=false;use.disabled=false;use.textContent=tr('Повторить');goal.textContent=tr('Не удалось установить рамку. Проверьте связь и попробуйте снова.')}

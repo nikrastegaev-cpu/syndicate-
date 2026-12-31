@@ -8,7 +8,7 @@ export function buildFixture(dest){
   const file=url.split('?')[0];if(!existsSync(file)||file.endsWith('.js')&&!/^(frame-mesh|frame-reveal|chat-tools|chat-v2|rewards|bookmarks|profile-polish|product-tabs|sindikasha|sindikasha-3d|achievement-moments|rank-events|app-8|vendor\/lucide-subset)\.js$/.test(file))continue;
   const target=join(dest,file);mkdirSync(dirname(target),{recursive:true});copyFileSync(file,target);
  }
- for(const file of ['outpost.webp','flag.png','expedition-reward-scene.js'])if(existsSync(file))copyFileSync(file,join(dest,file));
+ for(const file of ['outpost.webp','flag.png','expedition-reward-scene.js','frame-ceremony-scene.js'])if(existsSync(file))copyFileSync(file,join(dest,file));
  const frameSheet=html.match(/href="(frames-v\d+\.css)(?:\?[^"]*)?"/)?.[1];
  if(!frameSheet)throw Error('Missing frame stylesheet');
  for(const [,file] of read(frameSheet).matchAll(/url\("([^"]+\.webp)"\)/g)){
