@@ -189,9 +189,20 @@ const {chromium,webkit}=require('playwright');
    assert.deepEqual(moments,{baseline:0,tier:'2',duplicate:0,repeatAfterDecrease:0,variants:['aurora','citadel','crown','eclipse']});
    const frame=width===320?'spark':width===390?'gold':'legend';
    await page.emulateMedia({reducedMotion:width===320?'reduce':'no-preference'});
-   const art=page.waitForResponse(r=>r.url().endsWith('/'+frame+'-v7.webp'),{timeout:8000});
+   const art=page.waitForResponse(r=>r.url().endsWith('/'+frame+'-v6.webp'),{timeout:8000});
    await page.goto(origin+'/fixture.html?page=profile&reveal='+frame);
    assert((await art).ok());
+   const framePaths=await page.evaluate(id=>{
+    const contexts=[['section','profile','ava'],['div','frames','fr'],['div','log','ava'],['div','dmLog','dm-face']];
+    return contexts.map(([tag,context,cls])=>{
+     const root=document.createElement(tag), item=document.createElement('span');
+     root.dataset.frameFixture=context;item.className=cls+' f-'+id;
+     root.append(item);document.body.append(root);
+     const url=getComputedStyle(item).getPropertyValue('--art');
+     root.remove();return url;
+    });
+   },frame);
+   assert(framePaths.every(url=>url.includes('/'+frame+'-v6.webp')),framePaths.join(', '));
    const dialog=page.locator('#frameReveal');
    await dialog.waitFor({state:'visible',timeout:8000});
    assert.equal(await dialog.getAttribute('data-scene'),width===320?'forge':width===390?'tide':'eclipse');
@@ -202,7 +213,7 @@ const {chromium,webkit}=require('playwright');
    assert.equal(await dialog.locator('.fr-gems i').count(),width===320?1:width===390?2:3);
    const rect=await dialog.locator('.fr-close').boundingBox();
    assert(rect.y+rect.height<=height+1);
-   if(process.env.FRAME_SCREENSHOTS&&width===430)await page.screenshot({path:process.env.FRAME_SCREENSHOTS+'/Syndicate-v7-legend-reveal.png'});
+   if(process.env.FRAME_SCREENSHOTS&&width===430)await page.screenshot({path:process.env.FRAME_SCREENSHOTS+'/Syndicate-v6-legend-reveal.png'});
    if(width===430){
     await dialog.locator('.fr-repeat').click();
     await dialog.locator('.fr-skip').click();
@@ -227,7 +238,7 @@ const {chromium,webkit}=require('playwright');
      await dialog.waitFor({state:'visible'});
      assert.equal(await dialog.getAttribute('data-scene'),scene);
      await dialog.locator('.fr-skip').click();
-     if(process.env.FRAME_SCREENSHOTS&&['aurora','frost'].includes(id)){await dialog.locator('.fr-close').waitFor({state:'visible'});await page.screenshot({path:process.env.FRAME_SCREENSHOTS+'/Syndicate-v7-'+id+'-reveal.png'})}
+     if(process.env.FRAME_SCREENSHOTS&&['aurora','frost'].includes(id)){await dialog.locator('.fr-close').waitFor({state:'visible'});await page.screenshot({path:process.env.FRAME_SCREENSHOTS+'/Syndicate-v6-'+id+'-reveal.png'})}
      await dialog.locator('.fr-close').click();await dialog.waitFor({state:'detached'});
     }
    }
