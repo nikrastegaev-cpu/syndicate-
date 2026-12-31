@@ -124,3 +124,7 @@ body:has(#dm) #chat>.ct-bar{display:none!important}
 @media(max-width:365px){#dm .dm-workspace-search{padding:5px;gap:5px}#dm .dm-ws-filters input{width:105px}#dm .dm-ws-reset,#dm .dm-ws-latest{padding-inline:4px!important}}
 /* Preserve compositor and wallpaper dimensions; accent a matching existing bubble only. */
 #dmLog .ct-current article{outline:2px solid var(--acc,#7ccfd8);outline-offset:1px}
+#dm .dm-kinds{display:flex;gap:6px;max-width:100%;min-width:0;overflow-x:auto;scrollbar-width:none;flex:none}
+#dm .dm-kinds button{flex:none!important;margin:0!important;min-height:34px!important;padding:5px 12px!important;font-size:13px!important;border-radius:20px!important;background:color-mix(in srgb,currentColor 7%,transparent)!important;color:inherit!important}
+#dm .dm-kinds button[aria-pressed=true]{background:#99ebdc!important;color:#082524!important}
+#dm .dm-workspace-search{overflow-y:auto;max-height:49dvh;overscroll-behavior:contain}

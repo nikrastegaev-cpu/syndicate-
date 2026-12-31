@@ -88,6 +88,9 @@ const {chromium,webkit}=require('playwright');
    const ds=dm.locator('.dm-workspace-search');
    await ds.getByRole('searchbox').fill('Сбор');
    assert.equal(await ds.locator('.dm-ws-count').textContent(),'2 / 2');
+   await ds.getByRole('button',{name:'Мои',exact:true}).click();
+   assert.equal(await ds.locator('.dm-ws-count').textContent(),'1 / 1');
+   await ds.getByRole('button',{name:'Все',exact:true}).click();
    await ds.getByRole('button',{name:'Предыдущее совпадение'}).click();
    assert.equal(await ds.locator('.dm-ws-count').textContent(),'1 / 2');
    await ds.getByRole('combobox',{name:'Автор сообщения'}).selectOption('Ghost');
@@ -236,12 +239,18 @@ const {chromium,webkit}=require('playwright');
     await page.locator('#outpost .out-entry').click();
     await page.locator('.out-modal').getByRole('button',{name:'Магазин',exact:true}).click();
     await page.locator('.out-modal').getByRole('button',{name:'Знаки',exact:true}).click();
-    assert.equal(await page.locator('.out-badges .out-item').count(),6);
+    assert.equal(await page.locator('.out-badges .out-item').count(),9);
     await page.getByRole('button',{name:'Посмотреть · Страж',exact:true}).click();
     await page.locator('.out-badge-view').getByRole('button',{name:'К покупке · 90 ✦',exact:true}).click();
     await page.locator('.out-confirm').click();await page.locator('.out-badges .out-item[data-active=true]').waitFor({state:'visible'});
    }
    if(width===390){
+    await page.goto(origin+'/fixture.html?page=home&route=ready');
+    await page.locator('#outpost .out-entry').click();
+    await page.locator('.expedition button').click();
+    await page.getByText('Экспедиция завершена',{exact:true}).waitFor();
+    assert.equal(await page.locator('.expedition button').isDisabled(),true);
+    assert.equal(await page.evaluate(()=>fixtureActions.filter(x=>x==='expedition').length),1);
     await page.goto(origin+'/fixture.html?page=roster');
     await page.evaluate(()=>{
      document.querySelector('#rosterList').innerHTML='<div class="roster-leaders"><button class="roster-entry">Leader</button></div><details class="roster-rank" data-rank="3"><summary>R3</summary><button class="roster-entry">Ghost</button></details><details class="roster-rank" data-rank="2"><summary>R2</summary><button class="roster-entry">Raven</button></details>';
