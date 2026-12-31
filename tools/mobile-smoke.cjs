@@ -184,9 +184,22 @@ const {chromium,webkit}=require('playwright');
    assert(profileClearance>=12,'Profile content must clear fixed navigation when scrolled to the end');
    assert.equal(await page.locator('#profileHome .pm-row svg').count(),3);
    assert.equal(await page.locator('#profileHome .pm-row > .ic').count(),0);
+   const avatar=page.locator('#ava.f-legend');
+   await avatar.scrollIntoViewIfNeeded();
+   assert.match(await avatar.evaluate(e=>getComputedStyle(e).getPropertyValue('--art')),/legend-v6\.webp/);
+   const model=page.locator('.prism-model');
+   await model.waitFor();
+   const hasMesh=c=>c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0);
+   assert.equal(await model.evaluate(hasMesh),false);
+   await avatar.evaluate(e=>e.className='f-frost');
    await page.waitForFunction(()=>{
     const c=document.querySelector('.prism-model');
-    return c&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0)
+    return c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0);
+   },null,{timeout:6000});
+   await page.locator('#ava').evaluate(e=>e.className='f-legend');
+   await page.waitForFunction(()=>{
+    const c=document.querySelector('.prism-model');
+    return !c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0);
    },null,{timeout:6000});
    assert.equal(await page.locator('#pmStats').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
    await page.locator('#profileHome .sg-launch').click();
@@ -233,6 +246,7 @@ const {chromium,webkit}=require('playwright');
    if(width===390){
     const hasGPU=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl'));
     if(hasGPU)await dialog.locator('canvas.fr-world').waitFor({state:'visible'});
+    assert(await dialog.locator('canvas:not(.fr-world)').isVisible());
     await dialog.locator('.fr-skip').click();
     assert.equal(await dialog.locator('canvas.fr-world').count(),0);
    }
