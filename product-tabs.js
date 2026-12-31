@@ -6,7 +6,7 @@ const LANG=['ru','uk','en','de','bg','ar'];
 const T={
  frameName:['Название рамки','Назва рамки','Frame name','Rahmenname','Име на рамката','اسم الإطار'],
  clear:['Сбросить','Скинути','Reset','Zurücksetzen','Изчисти','إعادة ضبط'],
- all:['Все','Усі','All','Alle','Всички','الكل'],found:['Найдено','Знайдено','Found','Gefunden','Намерени','النتائج'],empty:['Нет результатов','Немає результатів','No results','Keine Treffer','Няма резултати','لا توجد نتائج'],
+ rank:['Ранг','Ранг','Rank','Rang','Ранг','الرتبة'],all:['Все','Усі','All','Alle','Всички','الكل'],found:['Найдено','Знайдено','Found','Gefunden','Намерени','النتائج'],empty:['Нет результатов','Немає результатів','No results','Keine Treffer','Няма резултати','لا توجد نتائج'],
  important:['Важные','Важливі','Important','Wichtig','Важни','مهم'],polls:['Опросы','Опитування','Polls','Umfragen','Анкети','استطلاعات'],
  owned:['Открыты','Відкриті','Unlocked','Freigeschaltet','Отключени','مفتوحة'],locked:['Закрыты','Закриті','Locked','Gesperrt','Заключени','مغلقة'],worn:['Установлена','Встановлена','Equipped','Ausgerüstet','Активна','مجهزة'],
  collection:['Коллекция','Колекція','Collection','Sammlung','Колекция','المجموعة'],invites:['Приглашения','Запрошення','Invitations','Einladungen','Покани','الدعوات'],members:['Участники','Учасники','Members','Mitglieder','Участници','الأعضاء'],help:['Справочник','Довідник','Help center','Hilfe','Помощ','مركز المساعدة'],
@@ -22,6 +22,13 @@ const hidden=(node,hide)=>node.classList.toggle('pt-hidden',!!hide);
 const count=(o,n)=>{o.textContent=n?tr('found')+' · '+n:tr('empty')};
 const refresh=()=>document.querySelectorAll('[data-pt-text],[data-pt-label]').forEach(a=>{if(a.dataset.ptText)a.textContent=tr(a.dataset.ptText);if(a.dataset.ptLabel)a.setAttribute('aria-label',tr(a.dataset.ptLabel))});
 const observe=(root,paint)=>{const run=()=>paint();new MutationObserver(run).observe(root,{childList:true});return run};
+const roster=$('#rosterList'),rosterTools=$('#roster .roster-tools');
+if(roster&&rosterTools){
+ const pick=select('rank',[['all','all'],...['5','4','3','2','1'].map(x=>[x,'R'+x])]);
+ pick.classList.add('pt-roster-rank');rosterTools.append(pick);
+ const paint=()=>{const rank=pick.value;for(const group of roster.querySelectorAll('.roster-leaders,.roster-rank'))group.classList.toggle('pt-rank-hidden',rank!=='all'&&rank!==(group.dataset.rank||'5'))};
+ pick.addEventListener('change',paint);observe(roster,paint);paint();
+}
 const news=$('#newsList');
 if(news){
  const bar=make('div','pt-bar pt-news'),pick=select('all',[['all','all'],['important','important'],['poll','polls']]),out=status();bar.append(pick,out);news.before(bar);
