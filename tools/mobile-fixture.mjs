@@ -5,7 +5,7 @@ export function buildFixture(dest){
  const read=p=>readFileSync(p,'utf8'),html=read('index.html'),app=read('app-4.js');
  mkdirSync(dest,{recursive:true});
  for(const [,url] of html.matchAll(/(?:src|href)="([\w./-]+\.(?:css|js|png|jpg|webp|woff2)(?:\?[^"]*)?)"/g)){
-  const file=url.split('?')[0];if(!existsSync(file)||file.endsWith('.js')&&!/^(frame-reveal|chat-tools|chat-v2|rewards|bookmarks|profile-polish|product-tabs|sindikasha|sindikasha-3d|achievement-moments|rank-events|app-8|vendor\/lucide-subset)\.js$/.test(file))continue;
+  const file=url.split('?')[0];if(!existsSync(file)||file.endsWith('.js')&&!/^(frame-mesh|frame-reveal|chat-tools|chat-v2|rewards|bookmarks|profile-polish|product-tabs|sindikasha|sindikasha-3d|achievement-moments|rank-events|app-8|vendor\/lucide-subset)\.js$/.test(file))continue;
   const target=join(dest,file);mkdirSync(dirname(target),{recursive:true});copyFileSync(file,target);
  }
  for(const file of ['outpost.webp','flag.png'])if(existsSync(file))copyFileSync(file,join(dest,file));
@@ -45,6 +45,16 @@ export function buildFixture(dest){
  const say=()=>{},holdBuzz=()=>{},admin=false,openForwardSheet=()=>{},setReply=()=>{};
  ${get(html,'function compactMenu(', '</script>')}
  ${get(app,'const showChatMessageMenu=', '  const log=$(\'#log\')')}
+ const testTheme=new URLSearchParams(location.search).get('theme');
+ if(['light','dark','game'].includes(testTheme))document.documentElement.dataset.theme=testTheme;
+ if(location.search.includes('portrait')){
+  $('#ava').className='f-legend';$('#ava').append(el('i','К'));$('#profileNick').textContent='Командир';$('#gameIdDisplay').textContent='ID: 67890';
+  for(const [x,y] of [[5,'Серия дней'],[63,'Сообщения'],[5,'Рамки']]){
+   const item=el('div');item.append(el('b',x),el('span',y));$('#pmStats').append(item)
+  }
+  $('#pmNext').hidden=false;$('#pmNext').innerHTML='<span><small>Следующая цель</small><strong>Золотая корона</strong><b>63 / 100</b></span><progress max="100" value="63"></progress>';
+  $('#pmAch').textContent='3 / 30';$('#pmFrames').textContent='5 / 15';
+ }
  const log=document.getElementById('log');
  for(const [id,nick,text] of [['1','Ghost','Всем привет!'],['2','Командир','Сбор в 18:00'],['3','Ghost','Привет, командир']]){
   const row=el('div'),avatar=el('div',nick[0]),who=el('button',nick),col=el('div'),article=el('article');
@@ -72,7 +82,7 @@ export function buildFixture(dest){
  route(new URLSearchParams(location.search).get('page')||'home');
  </script>`;
  let fixture=html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace('<body>','<body>').replace('<html lang="ru">','<html data-theme="game" lang="ru">').replace('id="syndicate-splash"','style="display:none!important"');
- fixture=fixture.replace('</body>',mock+['frame-reveal','chat-tools','chat-v2','rewards','vendor/lucide-subset','bookmarks','profile-polish','sindikasha','achievement-moments','rank-events','app-8','product-tabs'].map(p=>'<script src="'+p+'.js"></script>').join('')+'</body>');
+ fixture=fixture.replace('</body>',mock+['frame-mesh','frame-reveal','chat-tools','chat-v2','rewards','vendor/lucide-subset','bookmarks','profile-polish','sindikasha','achievement-moments','rank-events','app-8','product-tabs'].map(p=>'<script src="'+p+'.js"></script>').join('')+'</body>');
  writeFileSync(join(dest,'fixture.html'),fixture);
  for(const [w,h] of [[320,568],[390,844],[430,932]])for(const page of ['home','chat','profile']){
   writeFileSync(join(dest,page+w+'.html'),'<style>*{margin:0;border:0}</style><iframe src="fixture.html?page='+page+'" width="'+w+'" height="'+h+'"></iframe>')

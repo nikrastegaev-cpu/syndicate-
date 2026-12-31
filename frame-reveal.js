@@ -166,11 +166,11 @@ function prepare(img,id,T,color){
 
 /* Original stage sets: forge, tidal observatory and eclipse gate. No image assets. */
 const sceneOf=(id,tier)=>({aurora:"aurora",titan:"citadel",test:"crown",frost:"glacier",storm:"tempest",neon:"circuit",prism:"prismatic",zombie:"reactor",undead:"crypt",moon:"lunar",royal:"palace",silver:"silverwing",tester:"circuit"})[id]||[null,"forge","tide","eclipse"][tier];
-function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm,scene){
+function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm,scene,sceneColors){
  const t=calm?0:ms*.001, progress=calm?1:rise;
  g.save();g.translate(x,y);g.scale(R,R);
  const sky=g.createRadialGradient(0,-.12,.06,0,0,Math.max(W,H)/R);
- sky.addColorStop(0,lo+'59');sky.addColorStop(.43,tier===2?'#101b38':'#22182a');sky.addColorStop(1,'#03060f');
+ sky.addColorStop(0,lo);sky.addColorStop(.43,sceneColors.card);sky.addColorStop(1,sceneColors.bg);
  g.fillStyle=sky;g.fillRect(-x/R,-y/R,W/R,H/R);
  const line=(points,color,width)=>{g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.strokeStyle=color;g.lineWidth=width;g.stroke()};
  const ground=(tier===1?.37:tier===2?.44:.56);
@@ -179,7 +179,7 @@ function stage(g,W,H,x,y,R,tier,lo,hi,ms,h,rise,calm,scene){
   for(let i=0;i<=24;i++){const a=i/6-2;
    const wave=Math.sin(i*(tier===1?1.9:.75)+layer*2+t*(layer+1)*.25);
    g.lineTo(a,ground+.12*layer+wave*(tier===1?.08:.04)+Math.cos(a*7+t*.18)*.07)}
-  g.lineTo(2,3);g.closePath();g.fillStyle=['#121727','#0c1120','#070d1a'][layer];g.fill();
+  g.lineTo(2,3);g.closePath();g.fillStyle=[sceneColors.surface,sceneColors.card,sceneColors.bg][layer];g.fill();
  }
  g.globalAlpha=.46;
  if(scene==='aurora'){
@@ -336,6 +336,8 @@ async function open(item){
   if(root.showModal){root.showModal();root.focus()}else root.setAttribute('open','');
   if(!item.preview){const s=mem[item.user];if(s&&!s.includes(item.id)){s.push(item.id);write(item.user,s)}}
 
+  const css=getComputedStyle(document.documentElement);
+  const sceneColors={bg:css.getPropertyValue('--bg').trim()||'#10151d',card:css.getPropertyValue('--card').trim()||'#1b232e',surface:css.getPropertyValue('--surface2').trim()||'#273341'};
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const lite=(navigator.hardwareConcurrency||4)<=4||(navigator.deviceMemory||8)<=4;
   let W,H,R,CX,CY,dpr;
@@ -372,7 +374,7 @@ async function open(item){
     const rise=seg(ms,T.hit*.12,T.hit),after=seg(h,0,900);
     g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
     if(!done)fill.style.transform="scaleX("+seg(ms,0,T.end)+")";
-    stage(g,W,H,CX,CY,R,tier,lo,hi,ms,h,rise,calm,root.dataset.scene);
+    stage(g,W,H,CX,CY,R,tier,lo,hi,ms,h,rise,calm,root.dataset.scene,sceneColors);
     // мягкая вуаль над декорациями
     const veil=out(seg(ms,0,900));
     g.fillStyle=`rgba(3,4,10,${.55-.35*veil})`;g.fillRect(0,0,W,H);
@@ -387,7 +389,13 @@ async function open(item){
     const rayA=h>0?.75*Math.exp(-h/2600)+.25:seg(ms,T.hit*.55,T.hit)*.3;
     if(tier>1||h>0){const s=R*(tier===3?2.7:2.1);
       for(let i=0;i<(tier===3?2:1);i++){g.save();g.rotate((i?-1:1)*ms/(9000+i*4000));g.globalAlpha=rayA*(tier===1?.28:.49);g.drawImage(rays,-s/2,-s/2,s,s);g.restore()}}
-    insignia(g,R,ms,h,tier,lo,hi,rise);
+    const yaw=calm?0:1.4*(1-inOut(seg(ms,0,T.hit*.92)))+.15*Math.sin(rise*Math.PI*2);
+    if(window.FrameMesh){
+      g.save();g.globalAlpha=out(seg(ms,0,320));
+      FrameMesh.draw(g,R,tier,yaw,.38*Math.sin(rise*Math.PI),2.1*(1-rise),hi,lo,ms*.002);
+      g.restore();
+    }
+    if(!window.FrameMesh||h>0)insignia(g,R,ms,h,tier,lo,hi,rise);
     if(!calm)orbits(g,R,ms,h,tier,lo,hi,rise);
     // пылинки с глубиной
     for(const p of dust){const y=((p.r-ms*.000035*p.v*p.z)%1+1)%1-.5;

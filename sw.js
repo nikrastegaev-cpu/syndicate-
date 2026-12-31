@@ -1,5 +1,5 @@
-// shell-digest: 61b4163098ed172f
-const CACHE='syndicate-shell-v318';
+// shell-digest: 5a143902f7872213
+const CACHE='syndicate-shell-v321';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
@@ -15,8 +15,8 @@ const APP=[
   "./polls.js?v=1",
   "./rank-events.css?v=10",
   "./rank-events.js?v=5",
-  "./frame-reveal.js?v=6",
-  "./chat-tools.css?v=11",
+  "./frame-reveal.js?v=7",
+  "./chat-tools.css?v=12",
   "./chat-tools.js?v=7",
   "./app-5.js?v=165",
   "./app-6.css?v=158",
@@ -31,17 +31,19 @@ const APP=[
   "./chat-v2.js?v=6",
   "./faq.css?v=2",
   "./faq.js?v=1",
-  "./rewards.css?v=7",
+  "./rewards.css?v=8",
   "./rewards.js?v=7",
   "./modernization.css?v=1",
   "./vendor/lucide-subset.js?v=1",
   "./bookmarks.js?v=1",
-  "./profile-polish.js?v=1",
-  "./motion.css?v=7",
+  "./frame-mesh.js?v=1",
+  "./prism.css?v=1",
+  "./profile-polish.js?v=2",
+  "./motion.css?v=8",
   "./sindikasha-3d.js?v=2",
   "./sindikasha.js?v=4",
   "./achievement-moments.js?v=2",
-  "./product-tabs.css?v=2",
+  "./product-tabs.css?v=3",
   "./product-tabs.js?v=2"
 ];
 const OPTIONAL=[

@@ -258,3 +258,28 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
  .exp-track .passed svg{animation:checkpoint .35s ease-out}
  @keyframes checkpoint{from{transform:scale(.75)}70%{transform:scale(1.09)}}
 }
+/* Inherit the actual theme through the shadow host. Artwork keeps its own pigments. */
+:host{--stroke:var(--line);--dim:var(--mute);--blue:var(--acc);--gold:var(--text);color:var(--text)}
+:host .out-modal,:host .out-badge-view{background:var(--bg);color:var(--text);border-color:var(--line)}
+:host :is(.field-command,.out-card,.field-earned,.out-badge-chat,.out-badge-stage){background:var(--card);border-color:var(--line);color:var(--text)}
+:host .field-command,:host .out-card.out-hero,:host .out-inventory-hero{background:linear-gradient(115deg,var(--card),color-mix(in srgb,var(--surface2) 85%,transparent)),var(--contours) center/cover}
+:host .field-command button.out-entry{background:transparent;color:var(--text);text-shadow:none}
+:host :is(.out-head,.out-tabs,.out-content,.out-status):not(.out-earned){background:transparent;color:var(--text)}
+:host :is(.field-command,.out-card,.out-badge-chat,.out-badge-view,.field-earned) :is(h3,b,strong,.field-operation,.out-stack,.out-badge-chat span){color:var(--text)!important;text-shadow:none}
+:host :is(.field-command,.out-card,.field-earned) :is(p,small,.field-kicker,.field-label,.out-inv-summary span,.field-go,.field-earned-copy span){color:var(--mute)!important;text-shadow:none}
+:host :is(.field-routes button,button.field-guide,.out-shop-filter button,button.out-affordable,button.out-buy,.out-grid:not(.out-map) button,.out-goal-mark,.out-goal,.out-close,.out-money,.out-badges .out-item,.out-badge-medal){background:var(--surface2);color:var(--text);border-color:var(--line)}
+:host :is(button.out-active,.out-shop-filter button.out-active,button.out-affordable[aria-pressed=true],button.out-primary,.field-earned-go,.out-grid button.out-active){background:var(--btn-bg);color:var(--btn-fg);border:1px solid var(--acc)}
+:host .out-tabs button:not(.out-active){color:var(--mute)}
+:host :is(.field-guide::before,.out-goal-arrow,.out-plus,.exp-track span.passed){color:var(--acc)}
+:host :is(.field-meter i.on,.out-card progress::-webkit-progress-value){background:var(--acc)}
+:host .out-card.expedition{background:radial-gradient(ellipse at 87% 14%,color-mix(in srgb,var(--acc) 40%,transparent),transparent 60%),var(--card)}
+:host .expedition:before{background:repeating-radial-gradient(circle,transparent 0 11px,color-mix(in srgb,var(--acc) 28%,transparent) 12px,transparent 13px 22px)}
+:host .expedition:after{background:linear-gradient(var(--surface2),var(--card))}
+:host .exp-track span{color:var(--text)}
+:host .exp-track svg{background:var(--btn-bg);box-shadow:0 0 0 1px var(--line)}
+:host .exp-track .passed svg{background:var(--mine);box-shadow:0 0 0 1px var(--acc)}
+:host .exp-track:before{border-color:var(--acc)}
+:host .out-modal button:disabled{opacity:.68}
+:host .out-card .out-featured-title :is(b,small){color:white!important}
+:host .field-meter i.on,:host .out-card progress::-webkit-progress-value{background:var(--acc)}
+:host .field-command .out-money{background:var(--mine);color:var(--text);border-color:var(--line)}

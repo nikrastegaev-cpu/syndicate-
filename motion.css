@@ -185,38 +185,13 @@ html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .tiles button[
 .sg-command .sg-query input{background:#151a20;border-color:#a37a6c61}
 .sg-command button.sg-next{background:#262a30;color:#e8c1ac}
 .sg-command .sg-close{background:#303239;border-color:#ffffff25}
-html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero{background:linear-gradient(145deg,#30343b,#1a2028 77%)!important;border-color:#bd887344!important}
-html:root:is([data-theme=game],[data-theme=dark]) #home#home#home #hMe{color:#f3d9c7!important;font-weight:780!important;letter-spacing:-.03em}
-html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero .home-leader small{color:#d39c85!important;letter-spacing:.09em!important}
-html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .hero .home-stat{background:#1b222a!important;border-color:#8c8a8b38!important}
-html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .tiles button[data-tile]{background:linear-gradient(145deg,#333940,#20252d)!important;border-color:#88828655!important;color:#f0e9e5!important}
-html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .tiles button[data-tile]>i{color:#e49b7a!important}
-html:root:is([data-theme=game],[data-theme=dark]) #home#home#home .tiles button[data-tile]::after{background:#c1795866!important}
-html:root:is([data-theme=game],[data-theme=dark]) #home#home#home #hNews{background:#292c35!important;border-color:#88776948!important}
 #dm#dm#dm .dm-head h3{font-weight:750;letter-spacing:-.025em;line-height:1.2}
 #dmLog .msg article{line-height:1.4}
 #dmLog .msg-footer time{font-variant-numeric:tabular-nums;font-weight:500;letter-spacing:0}
 #dm .dm-workspace-search .dm-ws-count{font-variant-numeric:tabular-nums}
-html:root:is([data-theme=game],[data-theme=dark]) #dm#dm#dm .dm-workspace-search{background:#262d36;border-color:#a67b6666}
-html:root:is([data-theme=game],[data-theme=dark]) #dm#dm#dm .dm-ws-result{border-color:#bc8b7348!important;background:#222933!important}
-html:root:is([data-theme=game],[data-theme=dark]) #syndicate-bottom-nav .nav-item.on .nav-glyph{color:#f0a285!important}
 .sg-command :lang(ar),#dm :lang(ar),#home :lang(ar){letter-spacing:normal}
-/* Private dialog: retain bubble metrics, wallpaper layer and voice-player geometry. */
-html:root:is([data-theme=game],[data-theme=dark]) #dm#dm#dm{background:linear-gradient(180deg,#292e36,#171c24 38%,#151921)!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dmLog#dmLog#dmLog .msg article:not(:has(.voice-player)){background:#303943!important;color:#f6f1ee!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dmLog#dmLog#dmLog .msg.me article:not(:has(.voice-player)){background:#644a40!important;color:#fff4ec!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dmLog#dmLog#dmLog .msg article .voice-player{background:#303943!important;border-color:#303943!important;color:#f6f1ee!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dmLog#dmLog#dmLog .msg.me article .voice-player{background:#644a40!important;border-color:#644a40!important;color:#fff4ec!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dmLog#dmLog#dmLog .msg article time{color:#d3ceca!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dm#dm#dm .dm-row{background:#2b3038!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dm#dm#dm .dm-row:has(.dm-unread.count){background:#40332f!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dm#dm#dm form>input:not([type=file]){background:#242b33!important;border-color:#a4817066!important;color:#f0ece9!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dm#dm#dm form>.main{background:#edac85!important;color:#251b19!important;border-color:#d29b7a!important}
-#dmLog#dmLog#dmLog .ct-current article:not(:has(.voice-player)){outline:2px solid #e8a483!important;outline-offset:1px!important}
-#dmLog#dmLog#dmLog .ct-current article:has(.voice-player) .voice-player{outline:2px solid #e8a483!important;outline-offset:1px!important}
-html:root:is(#a#b#c#d#e#f#g#h#i#j#k#l#m#n,*):is([data-theme=game],[data-theme=dark]) #dm#dm#dm button:is(.dm-search,.ct-round){background:#a8786229!important;color:#edb18e!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dm .dm-workspace-search :is(.ct-field,.dm-ws-filters select,.dm-ws-filters input){background:#20252d!important;border-color:#ae897363!important;color:#f4ede9!important}
-html:root:is([data-theme=game],[data-theme=dark]) #dm .dm-ws-result strong{color:#e7ad8a}
+#dmLog#dmLog#dmLog .ct-current article:not(:has(.voice-player)){outline:2px solid var(--acc)!important;outline-offset:1px!important}
+#dmLog#dmLog#dmLog .ct-current article:has(.voice-player) .voice-player{outline:2px solid var(--acc)!important;outline-offset:1px!important}
 
 /* Reward stage: the portrait stays clear above the action panel. */
 #frameReveal .fr-clock{position:absolute;top:calc(100% + 6px);height:2px;inset-inline:0;background:#ffffff1a;transition:opacity .25s}

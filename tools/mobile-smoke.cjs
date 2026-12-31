@@ -168,7 +168,16 @@ const {chromium,webkit}=require('playwright');
    assert(guideRect.width<=width&&guideRect.y+guideRect.height<=height+1);
    await closeGuide.click();await guide.waitFor({state:'detached'});
    assert(await page.locator('#outpost .field-guide').evaluate(e=>e===e.getRootNode().activeElement));
-   await page.goto(origin+'/fixture.html?page=profile');
+   const theme=width===320?'light':width===390?'dark':'game';
+   await page.goto(origin+'/fixture.html?page=profile&portrait=1&theme='+theme);
+   assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+   assert.equal(await page.locator('#profileHome .pm-row svg').count(),3);
+   assert.equal(await page.locator('#profileHome .pm-row > .ic').count(),0);
+   await page.waitForFunction(()=>{
+    const c=document.querySelector('.prism-model');
+    return c&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0)
+   },null,{timeout:6000});
+   assert.equal(await page.locator('#pmStats').evaluate(e=>e.scrollWidth<=e.clientWidth+1),true);
    await page.locator('#profileHome .sg-launch').click();
    assert.equal(await page.locator('#sindikasha').getAttribute('data-mood'),'proud');
    await page.locator('#sindikasha .sg-close').click();
