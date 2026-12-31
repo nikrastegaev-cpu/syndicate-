@@ -144,9 +144,19 @@ const {chromium,webkit}=require('playwright');
    if(engineMode==='webgl'){await page.waitForFunction(()=>Number(document.querySelector('.sg-art')?.dataset.draws)>35)}
    if(process.env.FIELD_SCREENSHOTS&&width===390){assert.equal(engineMode,'webgl');await page.screenshot({path:process.env.FIELD_SCREENSHOTS+'/Syndicate-02-Sindikasha-3D.png'})}
    assert.match(await guide.locator('.sg-copy').textContent(),/бонус \+20/);
+   assert.equal(await guide.getAttribute('data-skin'),'null');
+   await guide.getByRole('button',{name:'Бело-синий',exact:true}).click();
+   await guide.locator('.sg-art[data-engine]').waitFor();
+   assert.equal(await guide.getAttribute('data-skin'),'white');
+   assert.equal(await guide.locator('canvas').count(),engineMode==='webgl'?1:0);
    await guide.locator('.sg-query input').fill('Какая награда за операцию?');
    await guide.locator('.sg-send').click();
    assert.match(await guide.locator('.sg-copy').textContent(),/бонус \+20/);
+   await guide.locator('.sg-query input').fill('Покажи баланс');
+   await guide.locator('.sg-send').click();
+   assert.match(await guide.locator('.sg-history').textContent(),/Какая награда/);
+   await guide.locator('.sg-query input').fill('Какая награда за операцию?');
+   await guide.locator('.sg-send').click();
    assert.equal(await page.evaluate(()=>fixtureActions.includes('claim')),false);
    await guide.locator('.sg-action').click();
    await guide.waitFor({state:'detached'});
@@ -161,6 +171,8 @@ const {chromium,webkit}=require('playwright');
    await events.getByRole('button',{name:'Все предметы',exact:true}).waitFor({state:'visible'});
    await events.getByRole('button',{name:'Закрыть',exact:true}).click();
    await page.locator('#outpost .field-guide').click();await guide.waitFor({state:'visible'});
+   assert.equal(await guide.getAttribute('data-skin'),'null');
+   await guide.locator('.sg-topics-menu summary').click();
    await guide.getByRole('button',{name:'Чаты',exact:true}).click();
    assert.equal(await guide.getAttribute('data-mood'),'help');
    assert.match(await guide.locator('.sg-copy').textContent(),/закладки/);

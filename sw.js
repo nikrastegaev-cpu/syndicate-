@@ -1,5 +1,5 @@
-// shell-digest: f23edd78ec61cbbb
-const CACHE='syndicate-shell-v339';
+// shell-digest: 4b61574af5995fa1
+const CACHE='syndicate-shell-v341';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
@@ -39,12 +39,13 @@ const APP=[
   "./prism.css?v=4",
   "./profile-polish.js?v=4",
   "./motion.css?v=8",
-  "./sindikasha-3d.js?v=2",
-  "./sindikasha.js?v=4",
+  "./sindikasha-3d.js?v=3",
+  "./sindikasha.js?v=5",
   "./achievement-moments.js?v=2",
   "./product-tabs.css?v=5",
   "./product-tabs.js?v=4",
-  "./mobile-shell.css?v=2"
+  "./mobile-shell.css?v=2",
+  "./sindikasha-panel.css?v=1"
 ];
 const OPTIONAL=[
   "./outpost.webp?v=1",
