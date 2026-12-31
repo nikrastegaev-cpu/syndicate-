@@ -29,8 +29,7 @@
    avatar.style.setProperty('--turn',yaw*.84+'rad');
    avatar.style.setProperty('--lean',-tilt+'rad');
    const size=canvas.width;ctx.setTransform(1,0,0,1,size/2,size/2);ctx.clearRect(-size/2,-size/2,size,size);
-   // Keep the original legend WebP and avatar pose; omit only its added angular mesh.
-   if(frameId!=='legend')FrameMesh.draw(ctx,size*.92,level,yaw,tilt,.45*(1-t)**3,palette[0],palette[1],t*5+spin);
+   // The authored WebP remains the frame artwork; preserve only the avatar pose interaction.
    if(t<1&&!drag)raf=requestAnimationFrame(paint)
  }
  function show(angle=1.2){
