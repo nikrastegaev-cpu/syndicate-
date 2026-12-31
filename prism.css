@@ -37,6 +37,12 @@
  #frameReveal .fr-info .fr-goal{color:var(--mute)!important}
  #frameReveal :is(.fr-repeat,.fr-close,.fr-skip){color:var(--text)!important;background:var(--surface2)!important;border:1px solid var(--line)!important}
  #frameReveal .fr-top span{background:var(--card)!important;padding:9px 13px;border-radius:28px}
+ #frameReveal.has-legend-film{background:#040914!important}
+ #frameReveal.has-legend-film .fr-info::before{background:linear-gradient(transparent,#040914b8 56%,#040914e8)!important}
+ #frameReveal.has-legend-film .fr-info>:not(.fr-actions){transform:none!important;transition:none!important}
+ #frameReveal.has-legend-film .fr-info :is(.fr-name,.fr-goal,.fr-tier){color:#f0eafc!important;text-shadow:0 2px 10px #030714!important}
+ #frameReveal.has-legend-film .fr-top :is(span,.fr-skip),
+ #frameReveal.has-legend-film :is(.fr-close,.fr-repeat){background:#0b1223d9!important;color:#eff0fa!important;border-color:#768caf72!important}
  #frameReveal .fr-use{background:var(--btn-bg)!important;color:var(--btn-fg)!important;border:1px solid var(--acc)!important;box-shadow:none!important}
  #dm .dm-kinds button[aria-pressed=true]{background:var(--btn-bg)!important;color:var(--btn-fg)!important}
  .pt-bar:is(.pt-roster,.pt-news,.pt-hq,.pt-frames){background:var(--card)!important;border-color:var(--line)!important}
