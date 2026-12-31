@@ -1,5 +1,5 @@
-// shell-digest: 78e863b30c1dbabe
-const CACHE='syndicate-shell-v331';
+// shell-digest: 40f8283749cb9622
+const CACHE='syndicate-shell-v332';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
@@ -15,7 +15,7 @@ const APP=[
   "./polls.js?v=1",
   "./rank-events.css?v=10",
   "./rank-events.js?v=5",
-  "./frame-reveal.js?v=9",
+  "./frame-reveal.js?v=10",
   "./chat-tools.css?v=12",
   "./chat-tools.js?v=7",
   "./app-5.js?v=165",
@@ -38,7 +38,7 @@ const APP=[
   "./bookmarks.js?v=1",
   "./frame-mesh.js?v=1",
   "./prism.css?v=2",
-  "./profile-polish.js?v=2",
+  "./profile-polish.js?v=3",
   "./motion.css?v=8",
   "./sindikasha-3d.js?v=2",
   "./sindikasha.js?v=4",
@@ -61,7 +61,7 @@ const OPTIONAL=[
 const absolute=path=>new URL(path,self.registration.scope).href;
 const home=absolute('./index.html');
 const WALLPAPERS=['northern','sunset','aurora'].flatMap(key=>['','-small'].map(size=>'./art/'+key+size+'.webp?v=1'));
-const files=new Set([...APP.filter(path=>path!=='./index.html'),...OPTIONAL,...WALLPAPERS,'./expedition-reward-scene.js?v=1','./frame-ceremony-scene.js?v=1'].map(absolute));
+const files=new Set([...APP.filter(path=>path!=='./index.html'),...OPTIONAL,...WALLPAPERS,'./expedition-reward-scene.js?v=1','./frame-ceremony-scene.js?v=2'].map(absolute));
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);

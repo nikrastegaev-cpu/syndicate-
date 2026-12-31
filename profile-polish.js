@@ -21,7 +21,7 @@
  avatar.before(viewport);viewport.append(canvas,avatar);
  const ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  if(!ctx)return;
- let active=false,raf=0,start=0,drag=null,spin=0,peak=0,block=false,palette,level;
+ let active=false,raf=0,start=0,drag=null,spin=0,peak=0,block=false,palette,level,frameId='';
  function paint(now){
    if(!active||document.hidden)return;
    const t=reduced.matches?1:Math.min(1,(now-start)/1900);
@@ -29,14 +29,15 @@
    avatar.style.setProperty('--turn',yaw*.84+'rad');
    avatar.style.setProperty('--lean',-tilt+'rad');
    const size=canvas.width;ctx.setTransform(1,0,0,1,size/2,size/2);ctx.clearRect(-size/2,-size/2,size,size);
-   FrameMesh.draw(ctx,size*.92,level,yaw,tilt,.45*(1-t)**3,palette[0],palette[1],t*5+spin);
+   // Keep the original legend WebP and avatar pose; omit only its added angular mesh.
+   if(frameId!=='legend')FrameMesh.draw(ctx,size*.92,level,yaw,tilt,.45*(1-t)**3,palette[0],palette[1],t*5+spin);
    if(t<1&&!drag)raf=requestAnimationFrame(paint)
  }
  function show(angle=1.2){
   cancelAnimationFrame(raf);
   const css=getComputedStyle(avatar);
-  const id=Array.from(avatar.classList).find(s=>s.startsWith('f-'))?.slice(2);
-  level=id?window.FrameReveal?.describe(id)?.tier||1:1;
+  frameId=Array.from(avatar.classList).find(s=>s.startsWith('f-'))?.slice(2)||'';
+  level=frameId?window.FrameReveal?.describe(frameId)?.tier||1:1;
   palette=[css.getPropertyValue('--glint').trim()||css.getPropertyValue('--acc').trim(),css.getPropertyValue('--acc').trim()];
   start=performance.now();peak=angle;raf=requestAnimationFrame(paint);
  }
