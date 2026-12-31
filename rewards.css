@@ -293,3 +293,11 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 :host .out-close svg.out-glyph path,:host .out-tabs button svg.out-glyph path,:host .field-routes svg.out-glyph path,:host .exp-track svg.out-glyph path,:host .out-goal-mark svg.out-glyph path{stroke:currentColor}
 :host .out-close svg.out-glyph,:host .out-tabs svg.out-glyph,:host .field-routes svg.out-glyph{filter:none}
 :host .out-goal-mark.done,:host .out-tabs button.out-active{color:var(--btn-fg);background:var(--btn-bg)}
+
+.out-status:has(.reward-scene:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr)}
+.reward-scene{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:#0b1528}
+.reward-scene canvas{display:block;width:100%;height:clamp(110px,22dvh,200px)}
+:host button.reward-skip{
+ position:absolute;right:6px;bottom:6px;padding:0 12px;min-height:44px;
+ border:1px solid #aebccd;border-radius:10px;background:#112137;color:#fff;font-size:12px
+}
