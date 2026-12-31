@@ -152,6 +152,7 @@ const {chromium,webkit}=require('playwright');
    await events.getByRole('button',{name:'Забрать +20 ✦',exact:true}).click();
    await events.locator('.field-earned').waitFor({state:'visible'});
    assert.match(await events.locator('.field-earned').textContent(),/\+20.*185/s);
+   assert.equal(await events.locator('.reward-scene').count(),0);
    assert.equal(await page.evaluate(()=>fixtureActions.filter(x=>x==='claim').length),1);
    if(process.env.FIELD_SCREENSHOTS&&width===390)await page.screenshot({path:process.env.FIELD_SCREENSHOTS+'/Syndicate-03-earned.png'});
    await events.locator('.field-earned-go').click();
@@ -265,9 +266,21 @@ const {chromium,webkit}=require('playwright');
     await page.locator('.out-confirm').click();await page.locator('.out-badges .out-item[data-active=true]').waitFor({state:'visible'});
    }
    if(width===390){
+    await page.emulateMedia({reducedMotion:'no-preference'});
     await page.goto(origin+'/fixture.html?page=home&route=ready');
     await page.locator('#outpost .out-entry').click();
+    const gpu=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl'));
+    const sceneLoad=page.waitForResponse(r=>r.url().includes('/expedition-reward-scene.js?v=1'));
     await page.locator('.expedition button').click();
+    assert.equal((await sceneLoad).status(),200);
+    if(gpu){
+     await page.locator('.reward-skip').waitFor();
+     await page.waitForFunction(()=>document.querySelector('#outpost').shadowRoot.querySelector('.reward-scene canvas')?.height!==150);
+     await page.locator('.reward-skip').click();
+    }
+    await page.locator('.reward-scene').waitFor({state:'detached'});
+    assert.match(await page.locator('.field-earned').textContent(),/\+15.*215/s);
+    await page.emulateMedia({reducedMotion:'reduce'});
     await page.getByText('Экспедиция завершена',{exact:true}).waitFor();
     assert.equal(await page.locator('.expedition button').isDisabled(),true);
     assert.equal(await page.evaluate(()=>fixtureActions.filter(x=>x==='expedition').length),1);
@@ -283,10 +296,11 @@ const {chromium,webkit}=require('playwright');
     assert.equal(await page.locator('.pt-roster select').inputValue(),'3');
     await page.goto(origin+'/fixture.html?page=news');
     await page.evaluate(()=>{document.querySelector('#newsList').innerHTML='<article class="nx nx-important"><h3>Сбор</h3><p>Сегодня</p><div data-poll="7"></div></article><article class="nx nx-news"><h3>Обновление</h3><p>Завтра</p></article>'});
+    assert.equal(await page.locator('.pt-news input[type=search]').count(),0);
     await page.locator('.pt-news select').selectOption('poll');
     assert(await page.locator('#newsList .nx-important').isVisible());
     assert(!(await page.locator('#newsList .nx-news').isVisible()));
-    await page.locator('.pt-news input').fill('нет совпадений');assert.equal(await page.locator('.pt-news output').textContent(),'Нет результатов');
+    assert.equal(await page.locator('.pt-news output').textContent(),'Найдено · 1');
     await page.goto(origin+'/fixture.html?page=profile');
     await page.evaluate(()=>{document.querySelector('#profileHome').hidden=true;document.querySelector('#framesPage').hidden=false;document.querySelector('#frames').innerHTML='<h4 class="frames-group">Чат</h4><div class="frames-next">Следующая цель</div><div class="frame-item unlocked equipped">Искра</div><div class="frame-item locked">Секрет</div>'});
     await page.locator('.pt-frames select').selectOption('worn');

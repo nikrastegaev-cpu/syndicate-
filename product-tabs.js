@@ -9,7 +9,6 @@ const T={
  expand:['Раскрыть группы','Розгорнути групи','Expand groups','Gruppen öffnen','Разгъване','توسيع المجموعات'],
  collapse:['Свернуть группы','Згорнути групи','Collapse groups','Gruppen schließen','Свиване','طي المجموعات'],
  rank:['Ранг','Ранг','Rank','Rang','Ранг','الرتبة'],all:['Все','Усі','All','Alle','Всички','الكل'],found:['Найдено','Знайдено','Found','Gefunden','Намерени','النتائج'],empty:['Нет результатов','Немає результатів','No results','Keine Treffer','Няма резултати','لا توجد نتائج'],
- search:['Поиск по объявлениям','Пошук оголошень','Search announcements','Ankündigungen suchen','Търсене на съобщения','البحث في الإعلانات'],
  important:['Важные','Важливі','Important','Wichtig','Важни','مهم'],polls:['Опросы','Опитування','Polls','Umfragen','Анкети','استطلاعات'],
  owned:['Открыты','Відкриті','Unlocked','Freigeschaltet','Отключени','مفتوحة'],locked:['Закрыты','Закриті','Locked','Gesperrt','Заключени','مغلقة'],worn:['Установлена','Встановлена','Equipped','Ausgerüstet','Активна','مجهزة'],
  collection:['Коллекция','Колекція','Collection','Sammlung','Колекция','المجموعة'],invites:['Приглашения','Запрошення','Invitations','Einladungen','Покани','الدعوات'],members:['Участники','Учасники','Members','Mitglieder','Участници','الأعضاء'],help:['Справочник','Довідник','Help center','Hilfe','Помощ','مركز المساعدة'],
@@ -52,17 +51,13 @@ if(roster){
 }
 const news=$('#newsList');
 if(news){
- const bar=make('div','pt-bar pt-news'),field=make('input','pt-search'),pick=select('all',[['all','all'],['important','important'],['poll','polls']]),out=status();
- field.type='search';field.autocomplete='off';field.placeholder=tr('search');field.setAttribute('aria-label',tr('search'));field.dataset.ptLabel='search';bar.append(field,pick,out);news.before(bar);
+ const bar=make('div','pt-bar pt-news'),pick=select('all',[['all','all'],['important','important'],['poll','polls']]),out=status();bar.append(pick,out);news.before(bar);
  const paint=()=>{bar.hidden=news.hidden;let n=0;for(const item of news.querySelectorAll(':scope>article')){
-  const q=norm(field.value),body=norm([...item.querySelectorAll(':scope>h3,:scope>p,.nx-who b')].map(x=>x.textContent).join(' '));
-  const ok=(!q||body.includes(q))&&(pick.value==='all'||(pick.value==='important'?item.classList.contains('nx-important'):item.classList.contains('nx-poll')||!!item.querySelector('[data-poll]')));
+  const ok=pick.value==='all'||(pick.value==='important'?item.classList.contains('nx-important'):item.classList.contains('nx-poll')||!!item.querySelector('[data-poll]'));
   hidden(item,!ok);n+=+ok;
  }count(out,n)};
- const clear=btn('clear','<path d="m6 6 12 12M6 18 18 6"/>',()=>{field.value='';pick.value='all';paint();field.focus()});bar.append(clear);
- field.addEventListener('input',paint);pick.addEventListener('change',paint);observe(news,paint);
+ pick.addEventListener('change',paint);observe(news,paint);
  new MutationObserver(paint).observe(news,{attributes:true,attributeFilter:['hidden']});paint();
- $('#lang')?.addEventListener('change',()=>{field.placeholder=tr('search');paint()});
 }
 const frames=$('#frames');
 if(frames){

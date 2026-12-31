@@ -310,7 +310,41 @@ function history(){
   line.append(info,elem('strong',op.amount>0?'out-plus':'',(op.amount>0?'+':'')+op.amount+' ✦'));box.append(line);
  }
 }
+let endCeremony;
+function stopCeremony(){
+ endCeremony?.();
+ endCeremony=undefined;
+}
+function showCeremony(moment,receipt){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const stage=elem('div','reward-scene'),canvas=elem('canvas');
+ canvas.setAttribute('aria-hidden','true');
+ const skip=btn('Пропустить',()=>{
+  endCeremony?.();
+  endCeremony=undefined;
+  receipt.querySelector('.field-earned-go')?.focus({preventScroll:true});
+ },'reward-skip');
+ stage.hidden=true;
+ stage.append(canvas,skip);
+ receipt.before(stage);
+ let dispose;
+ endCeremony=()=>{
+  dispose?.();
+  stage.remove();
+ };
+ import('./expedition-reward-scene.js?v=1').then(({mountExpeditionRewardScene})=>{
+  if(!stage.isConnected||!modal.open)return;
+  stage.hidden=false;
+  const rarity=moment.kind==='expedition'?['rare','epic','legendary'][state.route]:'common';
+  dispose=mountExpeditionRewardScene(canvas,{rarity});
+  if(!dispose){stopCeremony();return}
+  canvas.addEventListener('webglcontextlost',stopCeremony,{once:true});
+ }).catch(()=>{
+  if(stage.isConnected)stopCeremony();
+ });
+}
 function render(reset=false){
+ stopCeremony();
  const top=reset?0:body.scrollTop;
  const close=btn('',()=>modal.close(),'out-close');close.append(glyph('close'));close.setAttribute('aria-label','Закрыть');
  head.replaceChildren(elem('h2','','Центр союза'),money(state?.balance,()=>open('История')),close);
@@ -326,6 +360,7 @@ function render(reset=false){
   visual.append(glyph(rewardMoment.kind==='expedition'?'gem':'spark',36));
   for(let n=0;n<12;n++){const ray=elem('i');ray.style.setProperty('--a',n*30+'deg');visual.append(ray)}copy.append(elem('small','','НАГРАДА ПОДТВЕРЖДЕНА'),elem('strong','','+'+rewardMoment.amount+' ✦'),elem('span','','Баланс: '+rewardMoment.balance+' Искр'));
   moment.dataset.kind=rewardMoment.kind;moment.append(visual,copy,btn('Магазин',()=>open('Магазин'),'field-earned-go'));status.append(moment);
+  if(rewardMoment.kind==='expedition'||rewardMoment.kind==='claim')showCeremony(rewardMoment,moment);
  }else if(notice)status.textContent=notice;
  if(notice&&state?.delta>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const wallet=head.querySelector('.out-money');
@@ -335,6 +370,7 @@ function render(reset=false){
  if(state)pages[tab]();else body.append(elem('p','','Загружаем данные…'));
  body.scrollTop=top;
 }
+modal.addEventListener('close',()=>{if(!modal.open)stopCeremony()});
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 preview();
 window.SyndicateRewards={
