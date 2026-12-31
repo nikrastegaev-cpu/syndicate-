@@ -105,3 +105,7 @@
 #sindikasha .sg-ideas small{font-size:12px;color:var(--mute);margin:0 6px}
 #sindikasha .sg-ideas button{display:flex;align-items:center;text-align:start;justify-content:space-between;gap:10px;font-size:14px;min-height:52px;padding-inline:16px;border-radius:16px}
 #sindikasha .sg-ideas button:after{content:'↗';font-size:19px;color:var(--acc)}
+#frameReveal .fr-inspect{display:none;pointer-events:none}
+@media(min-height:675px) and (orientation:portrait){
+ #frameReveal.is-done .fr-inspect{display:block;position:absolute;inset:calc(65px + env(safe-area-inset-top,0px)) 0 auto;text-align:center;color:var(--text);font-size:12px;font-weight:500}
+}

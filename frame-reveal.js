@@ -95,6 +95,7 @@ function relief(surface,image){
  attribute vec4 point;
  uniform mediump float time;
  uniform vec4 view;
+  uniform float tilt;
  varying vec2 uv;
  varying float shade;
  void main(){
@@ -112,11 +113,11 @@ function relief(surface,image){
   float spin=k*1.04+.3*(1.-smoothstep(0.,1.,time));
   p=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*p;
   z+=k*(.7+1.6*sin(slot*7.));
-  float yaw=.78*(1.-smoothstep(0.,1.,time));
+  float yaw=tilt+.78*(1.-smoothstep(0.,1.,time));
   vec3 world=vec3(p.x*cos(yaw)+z*sin(yaw),p.y,z*cos(yaw)-p.x*sin(yaw));
   float w=1.-world.z*.23;
   gl_Position=vec4(view.xy*w+world.xy*view.zw,-world.z*.18,w);
-  shade=point.z<0.? .24 : .68+.32*cos(turn+yaw);
+  shade=point.z<0.? .24 : .68+.32*cos(turn+yaw)+abs(tilt)*.48*pow(max(0.,cos(p.x*4.+tilt*7.)),8.);
  }`);
  compile(gl.FRAGMENT_SHADER,`
  precision mediump float;
@@ -156,8 +157,9 @@ function relief(surface,image){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
- const time=gl.getUniformLocation(program,'time'),view=gl.getUniformLocation(program,'view'),count=vertices.length/4;
- return {draw(t,x,y,size,w,h){
+ const tilt=gl.getUniformLocation(program,'tilt'),time=gl.getUniformLocation(program,'time'),view=gl.getUniformLocation(program,'view'),count=vertices.length/4;
+ return {draw(t,x,y,size,w,h,angle){
+  gl.uniform1f(tilt,angle);
   gl.viewport(0,0,surface.width,surface.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform1f(time,t);gl.uniform4f(view,2*x/w-1,1-2*y/h,size/w,-size/h);
   gl.drawArrays(gl.TRIANGLES,0,count);
@@ -259,8 +261,8 @@ async function open(item){
     const art=node('span','');art.innerHTML=GUIDE_SVG;
     guide.append(art,label);info.prepend(guide);
   }
-  const clock=node('div','fr-clock'),fill=node('i','');clock.setAttribute('aria-hidden','true');
-  clock.append(fill);top.append(clock);goal.setAttribute('aria-live','polite');
+  
+  goal.setAttribute('aria-live','polite');
   root.append(cv,top,info);document.body.append(root);
   const back=document.activeElement;back?.blur?.();
   if(root.showModal){root.showModal();root.focus()}else root.setAttribute('open','');
@@ -352,23 +354,23 @@ async function open(item){
    halo(ice,0,0,W*2,8+hit*85,hit+.8*Math.sin(open*Math.PI));
    const face=radius*.532*lock;
    if(face>0){
-    g.save();g.globalAlpha=lock;g.beginPath();g.arc(0,0,face,0,TAU);g.clip();
+    g.save();g.scale(Math.cos(tilt),1);g.globalAlpha=lock;g.beginPath();g.arc(0,0,face,0,TAU);g.clip();
     g.fillStyle=bg;g.fillRect(-face,-face,face*2,face*2);
     if(avatar?.naturalWidth){
      const w=avatar.naturalWidth,h=avatar.naturalHeight,d=Math.min(w,h);
      g.drawImage(avatar,(w-d)/2,(h-d)/2,d,d,-face,-face,face*2,face*2)
     }else{
-     halo(ice,0,0,face*3,face*3,.32);g.fillStyle=hi;g.globalAlpha=lock;
+     halo(ice,0,0,face*3,face*3,.32);g.fillStyle=css.getPropertyValue('--text').trim()||hi;g.globalAlpha=lock;
      g.font='900 '+face+'px Georgia';g.textAlign='center';g.fillText(document.querySelector('#ava i')?.textContent?.trim().slice(0,1)||'S',0,face*.34)
     }
     g.restore()
    }
    // The final pose always uses the unmodified high-resolution artwork.
-   const gpu=mesh&&t<1.53&&!done;
+   const gpu=mesh&&((t<1.53&&!done)||tilt!==0);
    layer.hidden=!gpu;
    if(gpu){
     if(layer.width!==cv.width||layer.height!==cv.height){layer.width=cv.width;layer.height=cv.height}
-    mesh.draw(t,CX,CY,size,W,H)
+    mesh.draw(t,CX,CY,size,W,H,tilt)
    }else if(t<1){
     for(let i=0;i<12;i++){
      const angle=i*TAU/12,k=1-out(seg(t,.1+Math.abs(i-5.5)*.05,1));
@@ -381,7 +383,25 @@ async function open(item){
   }
   let start=performance.now(),raf=0,snd=calm?null:sound(tier,T.hit),named=false,done=false;
   if(calm)start-=T.end+4000;
-  let lastFrame=-100,pausedAt=0,deadline=0;
+  let lastFrame=-100,pausedAt=0,deadline=0,tilt=0,drag=null;
+  if(mesh){
+   const hint=node('small','fr-inspect',localStorage.getItem('lang')==='en'?'Drag to rotate':'Проведи по рамке, чтобы повернуть');
+   root.append(hint);
+   const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
+   root.addEventListener('pointerdown',e=>{
+    if(!mesh||!done||closing||drag||e.target.tagName!=='CANVAS'||Math.abs(e.clientY-CY)>R*.55)return;
+    drag={id:e.pointerId,x:e.clientX};root.setPointerCapture(e.pointerId)
+   });
+   root.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return;
+    tilt=Math.max(-.84,Math.min(.84,(e.clientX-drag.x)*3/R));redraw()
+   });
+   root.addEventListener('lostpointercapture',e=>{
+    if(drag?.id!==e.pointerId)return;
+    drag=null;if(!closing)redraw()
+   });
+   layer.addEventListener('webglcontextlost',()=>hint.remove(),{once:true});
+  }
   function showActions(){
     if(done||closing||document.hidden)return;
     clearTimeout(deadline);
@@ -401,11 +421,12 @@ async function open(item){
     const ms=Math.max(done?T.end:0,performance.now()-start),h=ms-T.hit; // h: время от кульминации
 
     g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
-    if(!done)fill.style.transform="scaleX("+seg(ms,0,T.end)+")";
+
+    if(!drag&&tilt){tilt*=.78;if(Math.abs(tilt)<.005)tilt=0}
     paint(ms,h);
     if(!named&&h>340){named=true;root.classList.add('is-named')}
     if(ms>=T.end)showActions()
-    if(calm||ms>T.end+1750){cancelAnimationFrame(raf)}
+    if(calm||(ms>T.end+1750&&(drag||!tilt))){cancelAnimationFrame(raf)}
   }
   raf=requestAnimationFrame(draw);
 
@@ -418,7 +439,7 @@ async function open(item){
   replay.onclick=()=>{
     if(use.disabled||closing)return;
     cancelAnimationFrame(raf);snd?.disconnect();snd=sound(tier,T.hit);
-    named=done=false;root.classList.remove('is-named','is-done');
+    drag=null;tilt=0;named=done=false;root.classList.remove('is-named','is-done');
     start=performance.now();lastFrame=-100;arm();skipBtn.focus({preventScroll:true});raf=requestAnimationFrame(draw);
   };
   const visibility=()=>{
