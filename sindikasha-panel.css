@@ -1,0 +1,41 @@
+#sindikasha.sg-command{
+ --robot-body:#89929f;--robot-joint:#293244;--robot-screen:#221721;--robot-light:#ff8057;
+ display:none;
+ max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px);
+ padding:12px;
+}
+#sindikasha.sg-command[open]{display:block}
+#sindikasha[data-skin=white]{--robot-body:#eaf5fc;--robot-joint:#5f7895;--robot-screen:#133964;--robot-light:#81e5ff}
+#sindikasha .sg-names{display:flex;flex-direction:column-reverse;gap:2px}
+#sindikasha .sg-eyebrow{font-size:12px;letter-spacing:0;font-weight:500}
+#sindikasha .sg-art{height:clamp(152px,30dvh,250px);border-radius:16px;isolation:isolate}
+#sindikasha .sg-art::before,#sindikasha .sg-art::after{content:none}
+#sindikasha .sg-art .sg-fallback svg{height:94%;width:min(74%,200px)}
+#sindikasha .sg-appearance{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 10px}
+#sindikasha .sg-appearance small{font-size:12px;color:var(--mute)}
+#sindikasha .sg-skins{display:flex;gap:4px}
+#sindikasha .sg-skins button{min-height:44px;padding:3px 9px;font-size:12px;border-radius:9px;white-space:nowrap}
+#sindikasha .sg-transcript{
+ display:flex;flex-direction:column;align-items:stretch;gap:6px;
+ max-height:clamp(145px,31dvh,245px);overflow:auto;overscroll-behavior:contain;
+ padding:1px 0 6px;
+}
+#sindikasha .sg-history:empty{display:none}
+#sindikasha .sg-past-turn{font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+#sindikasha .sg-past-turn p{margin:0;padding:5px 8px;overflow-wrap:anywhere}
+#sindikasha .sg-past-question{color:var(--text);text-align:end}
+#sindikasha .sg-past-answer{color:var(--mute)}
+#sindikasha .sg-question{margin:0 0 0 auto;background:var(--surface2);color:var(--text)}
+#sindikasha .sg-copy{margin:0;padding:8px 10px;text-align:start;border-radius:12px}
+#sindikasha .sg-copy p{margin:4px 0 0}
+#sindikasha .sg-action{margin:0;width:auto;align-self:flex-start;min-height:44px}
+#sindikasha .sg-query{margin:6px 0;gap:6px}
+#sindikasha .sg-query input{min-height:44px;line-height:1.25}
+#sindikasha .sg-topics-menu{color:var(--text);border-top:1px solid var(--line);margin-top:6px}
+#sindikasha .sg-topics-menu summary{cursor:pointer;min-height:44px;padding:12px 3px 8px;font-size:13px}
+#sindikasha .sg-topics{display:flex;flex-wrap:wrap}
+#sindikasha .sg-topics button{min-height:44px;padding:4px 9px;font-size:12px}
+@media(max-height:650px){
+ #sindikasha .sg-art{height:150px}
+ #sindikasha .sg-transcript{max-height:168px}
+}

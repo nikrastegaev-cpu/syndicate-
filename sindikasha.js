@@ -21,20 +21,19 @@ const topics=[
  ['adm','salute',['Штаб','Штаб','HQ','Hauptquartier','Щаб','المقر'],['Штаб доступен участникам с соответствующими полномочиями. Там управление приглашениями и составом.','Штаб доступний учасникам із відповідними правами. Там керування запрошеннями та складом.','HQ is available to authorized members for invitations and roster management.','Das Hauptquartier ist für berechtigte Mitglieder zur Verwaltung von Einladungen und Mitgliedern.','Щабът е за упълномощени членове за покани и състав.','المقر للأعضاء المخولين بإدارة الدعوات والقائمة.']],
  ['settingsPage','idle',['Настройки','Налаштування','Settings','Einstellungen','Настройки','الإعدادات'],['В настройках профиля меняй тему, язык и уведомления.','У налаштуваннях профілю змінюй тему, мову й сповіщення.','Change your theme, language and notifications in profile settings.','Ändere Thema, Sprache und Benachrichtigungen in den Profileinstellungen.','Промени тема, език и известия в настройките на профила.','غيّر المظهر واللغة والإشعارات في إعدادات الملف.']]
 ];
-const WARRIOR=`<svg viewBox="0 0 180 190" aria-hidden="true">
-<defs><linearGradient id="sg-armor" x2="1" y2="1"><stop stop-color="#587ca8"/><stop offset="1" stop-color="#142437"/></linearGradient><radialGradient id="sg-sky"><stop stop-color="#427b9d" stop-opacity=".7"/><stop offset="1" stop-color="#0e1c32" stop-opacity="0"/></radialGradient></defs>
-<ellipse fill="url(#sg-sky)" cx="90" cy="94" rx="88" ry="92"/><ellipse fill="#070e19" opacity=".8" cx="90" cy="179" rx="56" ry="8"/>
-<g class="sg-body" stroke="#101c29" stroke-width="3" stroke-linejoin="round"><path fill="#992f4e" d="M58 93 34 157 74 168 106 162 150 157 121 93z"/>
-<path fill="#263951" d="M63 139h24l-3 35-30 4 2-17zm54 0H93l3 35 30 4-2-17z"/>
-<path fill="url(#sg-armor)" d="m60 92-26 14-9 33 17 10 17-28 1 32h59l1-32 17 28 17-10-9-33-26-14z"/>
-<path fill="#d89e52" d="m62 101 28 16 28-16-9 31H71z"/><path fill="#c6d9e8" d="m90 112 9 10-9 12-9-12z"/><path fill="#2c3c4f" d="M59 139h61v10H59z"/><path fill="#efb75a" d="M84 139h12v10H84z"/>
-<g class="sg-arm"><path fill="#466483" d="m132 107 19 6-4 19-17-1z"/><path fill="#dca681" d="M142 123q12-4 13 5l-2 12-13-1z"/></g></g>
-<g class="sg-head" stroke="#151e2f" stroke-width="3" stroke-linejoin="round">
-<path fill="#dca681" d="M56 59h68v21q-8 22-34 25T56 80z"/><path fill="#96624e" d="M56 78q34 22 68 0l-4 10q-30 19-60-1z"/>
-<path fill="url(#sg-armor)" stroke="#a3bfd5" d="M46 69l7-29 17-15h40l17 15 7 29-20-9H66z"/>
-<path stroke="none" fill="#efb75a" d="M85 35h10l10 10-15 18-15-18z"/><path fill="none" stroke="#c3d6e5" d="M62 43l9-10m47 10-9-10"/>
-<g class="sg-eyes" fill="#182634" stroke="none"><rect x="69" y="71" width="10" height="9" rx="4"/><rect x="101" y="71" width="10" height="9" rx="4"/></g>
-<path class="sg-smile" fill="none" stroke="#6b3940" stroke-linecap="round" d="M83 88q7 8 14 0"/><path class="sg-think" fill="none" stroke="#6b3940" stroke-linecap="round" d="M85 91h10"/>
+// Lightweight portrait for reduced-power devices and unavailable WebGL.
+const ROBOT=`<svg viewBox="0 0 180 190" aria-hidden="true">
+<ellipse cx="90" cy="174" rx="46" ry="8" fill="#050c16" opacity=".6"/>
+<path d="M80 43V26l12-8M63 111l-19 15 6 21m66-36 20 15-6 21" fill="none" stroke="var(--robot-joint)" stroke-width="7" stroke-linecap="round"/>
+<circle cx="94" cy="17" r="6" fill="var(--robot-light)"/>
+<rect x="57" y="102" width="65" height="54" rx="17" fill="var(--robot-body)" stroke="var(--robot-joint)" stroke-width="3"/>
+<path d="M73 151v14h-9m44-14v14h9" fill="none" stroke="var(--robot-body)" stroke-width="12" stroke-linecap="round"/>
+<rect x="77" y="121" width="26" height="13" rx="4" fill="var(--robot-joint)"/><path d="m82 128 4-3 4 3 4-3 4 3" fill="none" stroke="var(--robot-light)" stroke-width="2"/>
+<g class="sg-head"><rect x="40" y="41" width="100" height="69" rx="22" fill="var(--robot-body)" stroke="var(--robot-joint)" stroke-width="4"/>
+<rect x="49" y="49" width="82" height="53" rx="15" fill="var(--robot-screen)"/>
+<path class="sg-eyes" d="M65 74q6-10 12 0m26 0q6-10 12 0" fill="none" stroke="var(--robot-light)" stroke-width="4" stroke-linecap="round"/>
+<path class="sg-smile" d="M82 80q8 10 16 0" fill="none" stroke="var(--robot-light)" stroke-width="4" stroke-linecap="round"/>
+<path class="sg-think" d="M85 84h10" fill="none" stroke="var(--robot-light)" stroke-width="3" stroke-linecap="round"/>
 </g></svg>`;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n};
 let modal=null,returnTo=null,rendererPromise=null;
@@ -66,33 +65,64 @@ const actual=(route)=>{
  if(route==='dm'){document.querySelector('nav [data-t="chat"]')?.click();by('dmTab')?.click();return}
  const b=document.querySelector('nav [data-t="'+route+'"]');if(b&&!b.hidden)b.click()
 };
-function open(source,initial){
+function open(source,initial,previewSkin){
  if(modal||document.querySelector('dialog[open]'))return;
  returnTo=source;
  const d=modal=el('dialog','sg-dialog sg-command');d.id='sindikasha';d.setAttribute('aria-labelledby','sg-title');
  const head=el('div','sg-headline'),title=el('h2','',tr(L.title)),close=el('button','sg-close','×');
- const eyebrow=el('small','sg-eyebrow',local('ПОЛЕВОЙ ПОМОЩНИК','FIELD ASSISTANT')),names=el('div','sg-names');names.append(eyebrow,title);
+ const eyebrow=el('small','sg-eyebrow',local('Локальный справочник','Local guide')),names=el('div','sg-names');names.append(eyebrow,title);
  title.id='sg-title';close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6"/></svg>';close.type='button';close.setAttribute('aria-label',tr(L.close));head.append(names,close);
- const art=el('div','sg-art'),fallback=el('div','sg-fallback');fallback.innerHTML=WARRIOR;art.append(fallback);
- const tag=el('span','sg-model-tag',local('ЛОКАЛЬНЫЙ · ГОТОВ','LOCAL · READY')),signal=el('span','sg-model-signal');art.append(tag,signal);
+ const art=el('div','sg-art'),fallback=el('div','sg-fallback');fallback.innerHTML=ROBOT;art.append(fallback);
+ const skins=el('div','sg-skins');skins.setAttribute('role','group');skins.setAttribute('aria-label',local('Предпросмотр облика','Appearance preview'));
+ const dark=el('button','', 'NULL'),white=el('button','',local('Бело-синий','White & blue'));
+ dark.type=white.type='button';skins.append(dark,white);
+ const appearance=el('div','sg-appearance');appearance.append(el('small','',local('Предпросмотр облика','Appearance preview')),skins);
  const text=el('div','sg-copy'),heading=el('strong'),tip=el('p');tip.setAttribute('aria-live','polite');text.append(heading,tip);
  const buttons=el('div','sg-topics');buttons.setAttribute('role','group');buttons.setAttribute('aria-label',tr(L.topics));
- const next=el('button','sg-next',tr(L.next));next.type='button';let selected=0,tabs=[],renderer=null,pendingRoute='';
+ const next=el('button','sg-next',tr(L.next));next.type='button';let selected=0,tabs=[],renderer=null,pendingRoute='',lastRender=0,explicitPreview=previewSkin==='white';
  const action=el('button','sg-action');action.type='button';
- const query=el('form','sg-query'),input=el('input');input.type='search';input.maxLength=140;input.placeholder=local('Спроси о наградах, событиях…','Ask about rewards, missions…');input.setAttribute('aria-label',input.placeholder);
+ const query=el('form','sg-query'),input=el('input');input.type='search';input.maxLength=140;input.placeholder=local('Операции, рамки, Искры…','Operations, frames, Sparks…');input.setAttribute('aria-label',input.placeholder);
  const send=el('button','sg-send','↑');send.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';send.type='submit';send.setAttribute('aria-label',local('Спросить','Ask'));query.append(input,send);
  const question=el('div','sg-question');question.hidden=true;
+ const history=el('div','sg-history'),conversation=el('div','sg-transcript');
+ conversation.append(history,question,text,action);
+ const archive=()=>{
+  if(question.hidden)return;
+  const turn=el('div','sg-past-turn');
+  turn.append(el('p','sg-past-question',question.textContent),el('p','sg-past-answer',tip.textContent));history.append(turn);
+  while(history.children.length>3)history.firstElementChild.remove();
+ };
+ const revealLatest=()=>{conversation.scrollTop=conversation.scrollHeight};
+ function showSkin(skin){
+  const ticket=++lastRender;
+  renderer?.dispose();renderer=null;
+  d.dataset.skin=skin;fallback.hidden=false;delete art.dataset.engine;
+  dark.setAttribute('aria-pressed',String(skin==='null'));white.setAttribute('aria-pressed',String(skin==='white'));
+  loadRenderer().then(api=>{
+   if(modal!==d||ticket!==lastRender)return;
+   const instance=api.start(art,()=>{if(ticket===lastRender){art.dataset.engine='fallback';fallback.hidden=false}},{skin});
+   if(instance){renderer=instance;fallback.hidden=true;renderer.mood(d.dataset.mood)}
+   else art.dataset.engine='fallback';
+  }).catch(()=>{if(modal===d&&ticket===lastRender)art.dataset.engine='fallback'});
+ }
+ dark.onclick=()=>{explicitPreview=true;showSkin('null')};
+ white.onclick=()=>{explicitPreview=true;showSkin('white')};
+ const equipped=()=>window.SyndicateRewards?.read()?.mascot==='mascot_white'?'white':'null';
+ const syncEquipped=()=>{
+  if(modal===d&&!explicitPreview&&d.dataset.skin!==equipped())showSkin(equipped());
+ };
+ window.addEventListener('syndicate:rewards-state',syncEquipped);
  const setMood=m=>{d.dataset.mood=m;renderer?.mood(m);};
  const setAction=(route,label)=>{action.hidden=!route;action.textContent=label||'';action.onclick=()=>{pendingRoute=route;d.close()}};
  const go=(route,label)=>setAction(route,label||local('Открыть раздел','Open section')+'  ↗');
- const choose=i=>{selected=i;const topic=topics[i];question.hidden=true;setMood(topic[1]);heading.textContent=i===0?tr(L.welcome):tr(topic[2]);tip.textContent=i===0?missionText():tr(topic[3]);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ const choose=i=>{archive();selected=i;const topic=topics[i];question.hidden=true;setMood(topic[1]);heading.textContent=i===0?tr(L.welcome):tr(topic[2]);tip.textContent=i===0?missionText():tr(topic[3]);tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
   const routes=['events','chat','roster','frames','news','adm','settingsPage'];const route=routes[i];
-  if(route==='adm'&&document.querySelector('nav [data-t="adm"]')?.hidden)setAction('',null);else go(route,i===0?local('Открыть операцию','Open operation')+'  ↗':null);
+  if(route==='adm'&&document.querySelector('nav [data-t="adm"]')?.hidden)setAction('',null);else go(route,i===0?local('Открыть операцию','Open operation')+'  ↗':null);revealLatest();
  };
  tabs=topics.map((topic,i)=>{const b=el('button','',tr(topic[2]));b.type='button';b.onclick=()=>choose(i);buttons.append(b);return b});
  next.onclick=()=>choose((selected+1)%topics.length);
  query.onsubmit=e=>{
-  e.preventDefault();const q=input.value.trim();if(!q)return;input.value='';
+  e.preventDefault();const q=input.value.trim();if(!q)return;archive();input.value='';
   const t=q.toLowerCase(),state=window.SyndicateRewards?.read();question.textContent=q;question.hidden=false;heading.textContent=local('На связи, боец','I read you, fighter');
   if(/магаз|куп|скин|обо|shop|buy|skin|store|wallpaper/i.test(t)){
    setMood('help');tip.textContent=state?local('На счёте '+state.balance+' Искр. В магазине можно посмотреть цены и свою коллекцию.','Balance: '+state.balance+' Sparks. Check the shop for prices and your collection.'):local('Открой магазин, чтобы увидеть актуальные предметы и цены.','Open the shop to see current items and prices.');go('shop',local('Открыть магазин','Open shop')+'  ↗');
@@ -104,13 +134,15 @@ function open(source,initial){
   else if(/бонус|наград|операц|событ|задан|reward|claim|mission|event|bonus|operation/i.test(t)){setMood(state?.claimed?'salute':'celebrate');tip.textContent=missionText();go('events',local('Открыть операцию','Open operation')+'  ↗')}
   else if(/чат|chat/i.test(t)){setMood('help');tip.textContent=tr(topics[1][3]);go('chat')}
   else {setMood('help');tip.textContent=local('Я локальный помощник Syndicate. Могу подсказать про операции, Искры, разведку, рамки, магазин и чаты. Выбери тему или задай вопрос о них.','I am Syndicate’s local guide. Ask about operations, Sparks, scouting, frames, the shop or chats.');setAction('',null)}
+  revealLatest();
  };
- const finish=()=>{if(modal!==d)return;modal=null;renderer?.dispose();d.remove();try{returnTo?.focus({preventScroll:true})}catch(_){}returnTo=null;if(pendingRoute)requestAnimationFrame(()=>actual(pendingRoute))};
+ const finish=()=>{if(modal!==d)return;modal=null;window.removeEventListener('syndicate:rewards-state',syncEquipped);renderer?.dispose();d.remove();try{returnTo?.focus({preventScroll:true})}catch(_){}returnTo=null;if(pendingRoute)requestAnimationFrame(()=>actual(pendingRoute))};
  close.onclick=()=>d.close();d.addEventListener('close',finish);d.addEventListener('cancel',e=>{e.preventDefault();d.close()});
- d.append(head,art,question,text,action,query,buttons,next);document.body.append(d);choose(Math.max(0,topics.findIndex(t=>t[0]===initial)));
+ const topicsMenu=el('details','sg-topics-menu');topicsMenu.append(el('summary','',tr(L.topics)),buttons,next);
+ d.append(head,art,appearance,conversation,query,topicsMenu);document.body.append(d);choose(Math.max(0,topics.findIndex(t=>t[0]===initial)));
  if(typeof d.showModal==='function'){d.showModal();close.focus({preventScroll:true})}
  else{d.setAttribute('open','');close.onclick=finish}
- loadRenderer().then(api=>{if(modal!==d)return;renderer=api.start(art,()=>{art.dataset.engine='fallback';fallback.hidden=false});if(renderer){fallback.hidden=true;renderer.mood(d.dataset.mood)}else{art.dataset.engine='fallback'}}).catch(()=>{if(modal===d)art.dataset.engine='fallback'});
+ showSkin(explicitPreview?'white':equipped());
 }
 function mount(id,topic){
  const target=by(id);if(!target)return;

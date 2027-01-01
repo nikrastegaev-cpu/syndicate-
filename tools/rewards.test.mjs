@@ -28,11 +28,13 @@ test('a single timer expires only the due award, and the empty day',()=>{
 test('catalog UI respects current and pending server prices, and repeated taps share one request',async()=>{
  const sql=readFileSync('db/syndicate_rewards.sql','utf8');
  const prices=JSON.parse(sql.match(/prices jsonb:='([^']+)'/)[1]);
- const items=runInNewContext(js.slice(js.indexOf('const items='),js.indexOf('const roles='))+'items');
+ const items=runInNewContext(js.slice(js.indexOf('const mascotId='),js.indexOf('const roles='))+'items');
  const pending=readFileSync('db/expedition.sql','utf8').split('end $guard$;')[1];
  const expanded=JSON.parse(pending.match(/prices jsonb:='([^']+)'/)[1]);
- const gate=runInNewContext(js.slice(js.indexOf('const validPrice='),js.indexOf('const featured='))+';available');
- assert.deepEqual(Object.keys(items).sort(),Object.keys(expanded).sort());
+ const gate=runInNewContext(js.slice(js.indexOf('const validPrice='),js.indexOf('const featured='))+';available',{mascotId:'mascot_white'});
+ assert.deepEqual(Object.keys(items).sort(),[...Object.keys(expanded),'mascot_white'].sort());
+ assert.equal(gate({prices:{mascot_white:120},owned:[]},'mascot_white'),false);
+ assert.equal(gate({prices:{mascot_white:120},owned:[],mascot:null},'mascot_white'),true);
  for(const key of Object.keys(items))assert.equal(gate({prices,owned:[]},key),Object.hasOwn(prices,key));
  for(const key of ['sentinel','compass','phoenix','eclipse','summit','orca']){
   assert(gate({prices:expanded,owned:[]},key));assert(gate({prices,owned:[key]},key));
@@ -42,7 +44,7 @@ test('catalog UI respects current and pending server prices, and repeated taps s
  const env={state:{day:'2026-12-30',marks:{}},busy:false,ctx:{code:'fixture',db:{rpc(name,payload){
   assert.equal(name,'syndicate_rewards');assert.equal(payload.p_day,'2026-12-30');calls++;
   return {abortSignal:()=>new Promise(done=>release=done)};
- }}},AbortController,setTimeout,clearTimeout,modal:{setAttribute(){},removeAttribute(){}},log:{dataset:{}},preview(){},items};
+ }}},window:{dispatchEvent(){}},Event,AbortController,setTimeout,clearTimeout,modal:{setAttribute(){},removeAttribute(){}},log:{dataset:{}},preview(){},items};
  const fn=runInNewContext(js.slice(js.indexOf('async function request('),js.indexOf('function open(next)'))+'request',env);
  const first=fn('claim');await fn('claim');assert.equal(calls,1);
  release({data:{marks:{},balance:20,delta:20}});await first;

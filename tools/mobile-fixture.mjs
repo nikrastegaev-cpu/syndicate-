@@ -35,6 +35,7 @@ export function buildFixture(dest){
  if(location.search.includes('expanded'))Object.assign(state.prices,{sentinel:90,compass:130,phoenix:190,eclipse:220,summit:115,orca:65});
  if(location.search.includes('route=ready'))Object.assign(state,{route:0,opened:[1,2,3],role:'medic',claimed:true,completed:false});
  window.fixtureActions=[];window.stickerCtx={code,db:{rpc:(_,a)=>({abortSignal:async()=>{
+ if(window.fixtureRewardsRpc)return window.fixtureRewardsRpc(a);
  window.fixtureActions.push(a.p_action);state.delta=0;
  if(a.p_action==='expedition'&&!state.completed){state.completed=true;state.balance+=15;state.delta=15}
  if(a.p_action==='claim'&&!state.claimed){state.claimed=true;state.balance+=state.bonus;state.delta=state.bonus}
