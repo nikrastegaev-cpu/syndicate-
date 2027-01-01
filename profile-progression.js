@@ -58,7 +58,7 @@ function paint() {
   const list = element('ul', 'pm-trophy-list');
   for (const {id, name, icon} of trophies) {
    const item = element('li');
-   const art = element('span', 'fr f-' + id, icon);
+   const art = element('span', 'pm-trophy-art ava f-' + id, icon);
    art.setAttribute('aria-hidden', 'true');
    item.append(art, element('span', '', name));
    list.append(item);

@@ -193,6 +193,7 @@ const {chromium,webkit}=require('playwright');
    assert.equal(await progression.locator('progress').getAttribute('value'),'10');
    assert.equal(await progression.locator('.pm-trophy-list li').count(),2);
    assert.match(await progression.locator('.pm-trophy-list').innerText(),/Ледяной боец/);
+   assert.match(await progression.locator('.pm-trophy-art.f-frost').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/frost-v6\.webp/);
    assert((await progression.boundingBox()).width<=width);
    await progression.getByRole('button',{name:'К экспедиции дня',exact:true}).click();
    await page.locator('.out-modal').getByRole('button',{name:'Закрыть',exact:true}).click();

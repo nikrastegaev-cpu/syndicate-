@@ -22,4 +22,4 @@
 .pm-trophy-shelf h3{font-size:14px;margin:0}
 .pm-trophy-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
 .pm-trophy-list li{min-width:0;display:grid;justify-items:center;align-content:start;gap:5px;font-size:11px;text-align:center;overflow-wrap:anywhere}
-.pm-trophy-list .fr{display:grid;place-items:center;width:43px;height:43px;position:relative;border-radius:50%;background:var(--surface2)}
+.pm-trophy-list .pm-trophy-art{display:grid;place-items:center;width:43px;height:43px;position:relative;border-radius:50%;background:var(--surface2)}
