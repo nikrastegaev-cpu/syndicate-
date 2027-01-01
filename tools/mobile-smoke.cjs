@@ -130,7 +130,16 @@ const {chromium,webkit}=require('playwright');
    await shelf.getByText('В загруженных сообщениях таких вложений нет.',{exact:true}).waitFor();
    await shelf.getByRole('button',{name:'Медиа 1',exact:true}).click();
    if(process.env.ATTACHMENT_SCREENSHOTS)await page.screenshot({path:process.env.ATTACHMENT_SCREENSHOTS+'/dm-attachments-'+width+'.png'});
-   await shelf.getByRole('button',{name:'К сообщению · Фото перевала'}).click();
+   const photoMessage=shelf.getByRole('button',{name:'К сообщению · Фото перевала'});
+   await photoMessage.focus();
+   assert(await photoMessage.evaluate(async control=>{
+    const row=document.createElement('div');
+    row.className='msg';row.dataset.id='504';row._dmSearch={author:'Ghost',text:'Новое сообщение'};
+    row.textContent='Новое сообщение';document.getElementById('dmLog').append(row);
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    return document.activeElement===control;
+   }),'A new text message must preserve focus in the attachments shelf');
+   await photoMessage.click();
    await shelf.waitFor({state:'detached'});
    assert.equal(await page.evaluate(()=>document.activeElement?.dataset.id),'501');
    assert.equal(await composerInput.inputValue(),'Черновик для Ghost');
