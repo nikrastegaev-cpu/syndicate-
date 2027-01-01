@@ -328,13 +328,41 @@ const {chromium,webkit}=require('playwright');
     await page.locator('.out-badge-view').getByRole('button',{name:'К покупке · 90 ✦',exact:true}).click();
     await page.locator('.out-confirm').click();await page.locator('.out-badges .out-item[data-active=true]').waitFor({state:'visible'});
    }
+   {
+    const theme=width===320?'light':width===390?'dark':'game';
+    const cycle=origin+'/fixture.html?page=home&route=cycle&theme='+theme;
+    await page.goto(cycle);
+    const entry=page.locator('#outpost .out-entry');
+    const expedition=page.locator('.expedition');
+    await entry.click();
+    await expedition.getByRole('button',{name:'Забрать бонус · +20 ✦',exact:true}).click();
+    await expedition.getByRole('button',{name:/Медики/}).click();
+    for(const sector of [1,2,3]){
+     await expedition.getByRole('button',{name:'Сектор '+sector,exact:true}).click();
+     if(sector<3)await expedition.getByRole('button',{name:'Сектор '+sector+' · рядом тайников: 1',exact:true}).waitFor();
+     if(sector===1){
+      await page.reload();
+      await entry.click();
+      await expedition.getByRole('button',{name:'Сектор 1 · рядом тайников: 1',exact:true}).waitFor();
+      if(process.env.EXPEDITION_SCREENSHOTS)await page.screenshot({path:process.env.EXPEDITION_SCREENSHOTS+'/expedition-'+theme+'.png'});
+     }
+    }
+    await expedition.getByRole('button',{name:'Получить +15 ✦',exact:true}).click();
+    assert.match(await page.locator('.field-earned').textContent(),/\+15.*245/s);
+    assert.equal(await expedition.getByRole('button',{name:'Экспедиция завершена',exact:true}).isDisabled(),true);
+    await expedition.getByRole('button',{name:'История наград',exact:true}).click();
+    await page.locator('.out-content .out-item').filter({hasText:'Экспедиция'}).waitFor();
+    await page.reload();
+    await entry.click();
+    assert.equal(await expedition.getByRole('button',{name:'Экспедиция завершена',exact:true}).isDisabled(),true);
+   }
    if(width===390){
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.goto(origin+'/fixture.html?page=home&route=ready');
     await page.locator('#outpost .out-entry').click();
     const gpu=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl'));
     const sceneLoad=page.waitForResponse(r=>r.url().includes('/expedition-reward-scene.js?v=1'));
-    await page.locator('.expedition button').click();
+    await page.locator('.expedition .exp-action').click();
     assert.equal((await sceneLoad).status(),200);
     if(gpu){
      await page.locator('.reward-skip').waitFor();
@@ -345,7 +373,7 @@ const {chromium,webkit}=require('playwright');
     assert.match(await page.locator('.field-earned').textContent(),/\+15.*215/s);
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.getByText('Экспедиция завершена',{exact:true}).waitFor();
-    assert.equal(await page.locator('.expedition button').isDisabled(),true);
+    assert.equal(await page.locator('.expedition .exp-action').isDisabled(),true);
     assert.equal(await page.evaluate(()=>fixtureActions.filter(x=>x==='expedition').length),1);
     await page.goto(origin+'/fixture.html?page=roster');
     await page.evaluate(()=>{

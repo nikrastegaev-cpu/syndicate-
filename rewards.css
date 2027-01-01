@@ -59,7 +59,7 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 .out-map button.out-miss{color:#b1d9f6;border-color:#35516c}
 @media(max-width:540px){.out-modal[open]{height: min(94dvh,760px)}.out-content{flex:1}}
 @media(prefers-reduced-motion:no-preference){.out-hit{animation:outpostPulse .38s ease-out}@keyframes outpostPulse{50%{transform:scale(.94);box-shadow:0 0 14px #39f5ce96}}}
-.out-modal:has(.out-map) .out-status:empty{display:flex;background:transparent;min-height:36px}
+.out-modal:has(.out-map):not(:has(.expedition)) .out-status:empty{display:flex;background:transparent;min-height:36px}
 :host .out-money{display:inline-flex;align-items:center;gap:5px}
 .out-glyph{display:block;flex:none}
 .out-tabs button{flex-direction:column;gap:4px;padding:6px 0;height:auto;font-size:13px}
@@ -210,28 +210,46 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 .out-view.out-badge-view{background:radial-gradient(ellipse at 50% 28%,#4b403c,#242a32 57%,#11161e);border-color:#cf9d8553}
 
 /* Expedition route and award burst */
-.out-modal .expedition{--sky:#087e83;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 87% 14%,var(--sky),transparent 58%),#0a1427;color:#f5fbff;border:1px solid #9edbff49;padding:17px}
-.expedition[data-route="1"]{--sky:#2253aa}.expedition[data-route="2"]{--sky:#74428a}
-.expedition:before,.expedition:after{content:'';position:absolute;z-index:-1;pointer-events:none}
-.expedition:before{width:55%;height:100%;right:-6%;top:-21%;background:repeating-radial-gradient(circle,#fff0 0 11px,#a5fff635 12px,#fff0 13px 22px);transform:rotate(-26deg) skew(20deg)}
-.expedition:after{inset:23% 0 0;background:linear-gradient(#132541ba,#060c1a);clip-path:polygon(0 30%,23% 20%,42% 34%,63% 12%,68% 17%,82% 0,100% 14%,100% 100%,0 100%)}
-.out-content .expedition h3{font-size:clamp(20px,5.7vw,28px);margin:9px 0 6px;letter-spacing:-.03em;color:white}
-.out-content .expedition p{color:#d8e8ff;max-width:29ch;font-size:13px;line-height:1.45}
-.exp-label{color:#ffdc90;letter-spacing:.13em;font-weight:800;font-size:11px}
-.exp-track{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0;gap:6px;position:relative}
-.exp-track:before{content:'';position:absolute;top:15px;left:16%;right:16%;border-top:1px dashed #7abec7;z-index:-1}
-.exp-track span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:12px;color:#d4def0}
-.exp-track svg{background:#152638;padding:6px;box-sizing:content-box;border-radius:50%;box-shadow:0 0 0 1px #ffffff38}
-.exp-track span.passed{color:#84f7dc}.exp-track .passed svg{background:#12483e;box-shadow:0 0 12px #42ffcd5c}
-.exp-totals{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
-.exp-map-info{display:block;font-size:14px;margin:12px 0}
+.out-modal .out-card.expedition {
+  --route-ink:#d2fff0;
+  --route-flare:#55e3be;
+  isolation:isolate; position:relative; overflow:hidden;
+  background:linear-gradient(100deg,#061724 14%,#061724d9 54%,#06172452),url('./outpost.webp?v=1') center 37%/cover;
+  color:#f1f9ff; border:1px solid #7ba2ae65; border-radius:6px 24px 6px 6px;
+  border-inline-start:3px solid var(--route-flare); padding:clamp(12px,4vw,20px);
+}
+.out-modal .expedition[data-route="1"]{--route-ink:#e0f1ff;--route-flare:#86c8ff}
+.out-modal .expedition[data-route="2"]{--route-ink:#f3e4ff;--route-flare:#d7a7ff}
+.out-content .expedition h3{font-size:clamp(23px,6vw,32px);margin:7px 0;letter-spacing:-.035em;color:#fff}
+.out-content .expedition p{color:#dce9f2;max-width:44ch;font-size:13px;line-height:1.45}
+.exp-label{color:var(--route-ink);font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.exp-track{list-style:none;margin:16px 0 10px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.exp-track li{
+ display:grid;justify-items:start;gap:3px;padding:7px 3px;min-width:0;
+ border-top:2px solid #93b2c273;color:#d0e0ec;font:600 clamp(10px,3vw,13px)/1.3 system-ui,sans-serif
+}
+.exp-track li small{font-weight:400;color:#baccda}
+.exp-track li.passed,.exp-track li[aria-current]{border-color:var(--route-flare);color:var(--route-ink)}
+.exp-track li[aria-current] small{color:var(--route-ink)}
+.exp-track li svg{margin-bottom:2px}
+.exp-totals{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;margin:7px 0}
+.exp-sector-map .out-map{margin:0}
+.exp-sector-map .out-map button{position:relative;aspect-ratio:1.8;border-radius:4px;min-height:44px}
+.exp-sector-map .out-map button:disabled{opacity:1}
+.exp-cell-index{position:absolute;top:4px;left:5px;font:600 9px/1.2 ui-monospace,monospace;color:#e0f4ff}
+.exp-sector-map .out-map .out-hit{border-color:#8dffe2;background:#125b53}
+.exp-sector-map .out-map .out-miss{color:#d7eaff}
+.exp-sector-map p{margin:8px 0 0}
+.expedition .exp-secondary{margin-top:8px;min-height:44px;color:var(--route-ink);background:#102838;border:1px solid #a8d3dd66}
+@media(prefers-reduced-motion:no-preference){
+ .exp-track li[aria-current] svg{animation:exp-arrival .22s ease-out both}
+ @keyframes exp-arrival{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+}
 .out-badges .out-item{background:linear-gradient(112deg,#71b9ff12,transparent);border-radius:16px}
 .field-earned-visual{position:relative}
 @media(prefers-reduced-motion:no-preference){
  .field-earned-visual i{position:absolute;left:50%;top:50%;width:3px;height:7px;background:#ffe19b;border-radius:100%;animation:exp-burst .82s cubic-bezier(.15,.7,.25,1) both;pointer-events:none}
  @keyframes exp-burst{from{transform:rotate(var(--a)) translateY(-8px);opacity:0}25%{opacity:1}to{transform:rotate(var(--a)) translateY(-42px) scale(.25);opacity:0}}
- .exp-track .passed svg{animation:checkpoint .35s ease-out}
- @keyframes checkpoint{from{transform:scale(.75)}70%{transform:scale(1.09)}}
 }
 /* Inherit the actual theme through the shadow host. Artwork keeps its own pigments. */
 :host{--stroke:var(--line);--dim:var(--mute);--blue:var(--acc);--gold:var(--text);color:var(--text)}
@@ -245,15 +263,8 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 :host :is(.field-routes button,button.field-guide,.out-shop-filter button,button.out-affordable,button.out-buy,.out-grid:not(.out-map) button,.out-goal-mark,.out-goal,.out-close,.out-money,.out-badges .out-item,.out-badge-medal){background:var(--surface2);color:var(--text);border-color:var(--line)}
 :host :is(button.out-active,.out-shop-filter button.out-active,button.out-affordable[aria-pressed=true],button.out-primary,.field-earned-go,.out-grid button.out-active){background:var(--btn-bg);color:var(--btn-fg);border:1px solid var(--acc)}
 :host .out-tabs button:not(.out-active){color:var(--mute)}
-:host :is(.field-guide::before,.out-goal-arrow,.out-plus,.exp-track span.passed){color:var(--acc)}
+:host :is(.field-guide::before,.out-goal-arrow,.out-plus){color:var(--acc)}
 :host :is(.field-meter i.on,.out-card progress::-webkit-progress-value){background:var(--acc)}
-:host .out-card.expedition{background:radial-gradient(ellipse at 87% 14%,color-mix(in srgb,var(--acc) 40%,transparent),transparent 60%),var(--card)}
-:host .expedition:before{background:repeating-radial-gradient(circle,transparent 0 11px,color-mix(in srgb,var(--acc) 28%,transparent) 12px,transparent 13px 22px)}
-:host .expedition:after{background:linear-gradient(var(--surface2),var(--card))}
-:host .exp-track span{color:var(--text)}
-:host .exp-track svg{background:var(--btn-bg);box-shadow:0 0 0 1px var(--line)}
-:host .exp-track .passed svg{background:var(--mine);box-shadow:0 0 0 1px var(--acc)}
-:host .exp-track:before{border-color:var(--acc)}
 :host .out-modal button:disabled{opacity:.68}
 :host .out-card .out-featured-title :is(b,small){color:white!important}
 :host .field-meter i.on,:host .out-card progress::-webkit-progress-value{background:var(--acc)}
@@ -358,3 +369,13 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
   :host .field-command button.out-entry {padding-inline:10px}
   :host .field-command .field-routes button {flex-direction:column;gap:2px}
 }
+
+/* The expedition illustration is dark under every application theme. */
+:host .out-content .out-card.expedition h3,
+:host .out-card.expedition .exp-totals strong,
+:host .out-card.expedition .out-map strong{color:#f1f9ff!important}
+:host .out-card.expedition p,
+:host .out-card.expedition .exp-track small,
+:host .out-card.expedition .exp-cell-index{color:#dce9f2!important}
+:host .out-card.expedition .exp-label,
+:host .out-card.expedition .exp-track [aria-current] small{color:var(--route-ink)!important}
