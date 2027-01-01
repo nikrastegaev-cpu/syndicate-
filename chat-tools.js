@@ -7,7 +7,10 @@
     up:'<path d="M6 14l6-6 6 6"/>',
     down:'<path d="M6 10l6 6 6-6"/>',
     close:'<path d="M6 6l12 12M18 6L6 18"/>',
-    check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+    check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    attachments:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8" r="1"/>',
+    file:'<path d="M7 3h7l4 4v14H6V3h1zM14 3v5h4M9 13h6M9 17h6"/>',
+    link:'<path d="M10 13l4-4m-6 7-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 6a3 3 0 0 0 4 0l4-4a3 3 0 0 0-4-4l-1 1"/>'
   };
   const icon=name=>'<svg class="ct-ic" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[name]+'</svg>';
   const button=(cls,label,html)=>{const b=el('button');b.type='button';b.className=cls;if(label)b.setAttribute('aria-label',label);if(html)b.innerHTML=html;return b};
@@ -266,6 +269,113 @@
   /* Private search only indexes currently loaded, authorized dialog rows. */
   const dmPlain=value=>String(value||'').trim().replace(/^data:[\s\S]*$/i,'').replace(/https?:\/\/[^\s]+/gi,'').replace(/\[\[[\s\S]*?\]\]/g,'').trim();
   const dayOf=value=>{const d=new Date(value);if(!Number.isFinite(+d))return'';return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+  const privateRows=box=>[...box.querySelectorAll('.msg[data-id]')].filter(row=>row._dmSearch&&!row.dataset.id.startsWith('pending-'));
+  const scrollToPrivateRow=(box,row)=>{
+    if(!row?.isConnected||!box.contains(row))return;
+    const r=row.getBoundingClientRect(),b=box.getBoundingClientRect();
+    box.scrollTo({top:box.scrollTop+r.top-b.top-(box.clientHeight-r.height)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  };
+  const webURL=value=>{
+    try{const url=new URL(value);return /^https?:$/.test(url.protocol)?url:null}catch{return null}
+  };
+  function collectAttachments(box){
+    const sections={media:[],files:[],links:[]};
+    for(const row of privateRows(box).reverse()){
+      const payload=row.querySelector('article > span:not(.tr)');
+      if(!payload)continue;
+      const base={id:row.dataset.id,author:row._dmSearch.author,date:dayOf(row._dmSearch.date)};
+      const used=new Set();
+      const add=(kind,title,url,thumbnail)=>{
+        const key=kind+':'+(url?.href||title);
+        if(used.has(key))return;
+        used.add(key);
+        sections[kind].push({...base,title,url,thumbnail});
+      };
+      for(const item of payload.querySelectorAll('img,video,audio,a[href]')){
+        if(item.closest('.sticker'))continue;
+        if(item.tagName==='IMG'){
+          const src=item.currentSrc||item.src,url=webURL(src);
+          const thumb=url?.href||(/^data:image\/(?:png|jpeg|gif|webp);base64,/i.test(src)?src:null);
+          add('media',item.alt||'Фотография',url,thumb);
+        }else if(item.tagName==='VIDEO'){
+          add('media','Видео',webURL(item.currentSrc||item.src));
+        }else if(item.tagName==='AUDIO'){
+          add('files',item.closest('.voice-player')?'Голосовое сообщение':item.closest('.music-track-player')?.getAttribute('aria-label')||'Аудиофайл',webURL(item.currentSrc||item.src));
+        }else{
+          const url=webURL(item.href);
+          if(!url)continue;
+          if(item.textContent.startsWith('📎 ')&&/^\/storage\/v1\/object\/(?:public|sign|authenticated)\/files\//i.test(url.pathname)){
+            add('files',item.textContent.slice(3).trim()||'Файл',url);
+          }else add('links',url.hostname,url);
+        }
+      }
+    }
+    return sections;
+  }
+  function openAttachments(box,trigger){
+    const panel=box.closest('#dm');
+    if(!panel||document.querySelector('.dm-attachment-sheet'))return;
+    const dialog=el('dialog');dialog.className='dm-attachment-sheet';dialog.setAttribute('aria-label','Вложения переписки');
+    const head=el('div'),heading=el('h2','Вложения переписки');head.className='dm-att-head';
+    const close=button('ct-round','Закрыть вложения',icon('close'));close.onclick=()=>dialog.close();head.append(heading,close);
+    const filters=el('div');filters.className='dm-att-filters';filters.setAttribute('role','group');filters.setAttribute('aria-label','Тип вложений');
+    const list=el('div');list.className='dm-att-list';
+    const scope=el('p','Из загруженных сообщений этого диалога');scope.className='dm-att-scope';
+    const tabs=[['media','Медиа','attachments'],['files','Файлы','file'],['links','Ссылки','link']];
+    let data=collectAttachments(box);
+    let selected=tabs.find(([id])=>data[id].length)?.[0]||'media',limit=36,frame=0,jump=null;
+    const render=()=>{
+      for(const b of filters.children){
+        b.textContent=b.dataset.label+' '+data[b.value].length;
+        b.setAttribute('aria-pressed',String(b.value===selected));
+      }
+      const entries=data[selected],out=[];
+      for(const entry of entries.slice(0,limit)){
+        const card=el('article'),go=button('dm-att-message','К сообщению · '+entry.title);
+        const art=el('span');art.className='dm-att-art';art.innerHTML=icon(tabs.find(([id])=>id===selected)[2]);
+        if(entry.thumbnail){const img=el('img');img.alt='';img.loading='lazy';img.decoding='async';img.src=entry.thumbnail;art.replaceChildren(img)}
+        const copy=el('span');copy.className='dm-att-copy';
+        copy.append(el('strong',entry.title),el('small',[entry.author,entry.date].filter(Boolean).join(' · ')));
+        go.append(art,copy);
+        go.onclick=()=>{
+          jump=privateRows(box).find(row=>row.dataset.id===entry.id)||null;
+          dialog.close();
+        };
+        card.append(go);
+        if(entry.url){
+          const link=el('a','Открыть');link.href=entry.url.href;link.target='_blank';link.rel='noopener noreferrer';
+          link.setAttribute('aria-label','Открыть · '+entry.title);card.append(link);
+        }
+        out.push(card);
+      }
+      if(!entries.length)out.push(el('p','В загруженных сообщениях таких вложений нет.'));
+      if(entries.length>limit){
+        const more=button('dm-att-more','');more.textContent='Показать ещё';
+        more.onclick=()=>{limit+=36;render()};out.push(more);
+      }
+      list.replaceChildren(...out);
+    };
+    for(const [id,label] of tabs){
+      const b=button('dm-att-filter','');b.value=id;b.dataset.label=label;
+      b.onclick=()=>{selected=id;limit=36;list.scrollTop=0;render()};filters.append(b);
+    }
+    const updates=new MutationObserver(()=>{
+      if(frame)return;
+      frame=requestAnimationFrame(()=>{frame=0;data=collectAttachments(box);render()});
+    });
+    const route=new MutationObserver(()=>{if(!panel.isConnected||!box.isConnected)dispose()});
+    const dispose=()=>{cancelAnimationFrame(frame);updates.disconnect();route.disconnect();dialog.remove()};
+    dialog.addEventListener('close',()=>{
+      dispose();
+      if(!panel.isConnected)return;
+      if(jump?.isConnected){
+        jump.tabIndex=-1;jump.focus({preventScroll:true});scrollToPrivateRow(box,jump);
+      }else trigger.focus({preventScroll:true});
+    },{once:true});
+    dialog.append(head,scope,filters,list);
+    panel.append(dialog);updates.observe(box,{childList:true});route.observe(document.body,{childList:true});route.observe(panel,{childList:true});
+    render();dialog.showModal();
+  }
   function openPrivateSearch(box,head,trigger){
     const panel=head.parentElement,old=panel.querySelector('.dm-workspace-search');
     if(old){old.querySelector('input[type=search]').focus();return}
@@ -273,7 +383,9 @@
     const top=el('div');top.className='dm-ws-top';
     const field=el('label');field.className='ct-field';field.innerHTML=icon('search');
     const input=searchInput('Текст или @автор','Поиск по переписке');field.append(input);
-    const closeBtn=button('ct-round','Закрыть поиск',icon('close'));top.append(field,closeBtn);
+    const closeBtn=button('ct-round','Закрыть поиск',icon('close'));
+    const attachments=button('ct-round','Вложения переписки',icon('attachments'));
+    attachments.onclick=()=>openAttachments(box,attachments);top.append(field,attachments,closeBtn);
     const filters=el('div');filters.className='dm-ws-filters';
     const author=el('select');author.setAttribute('aria-label','Автор сообщения');const day=el('input');day.type='date';day.setAttribute('aria-label','Дата сообщения');
     const all=el('option','Все авторы');all.value='';author.append(all);
@@ -299,7 +411,7 @@
     for(const [id,title] of types){const b=el('button',title);b.type='button';b.value=id;b.setAttribute('aria-pressed',String(!id));b.onclick=()=>selectKind(id);kinds.append(b)}
     bar.append(top,filters,kinds,nav,result);head.after(bar);
     let hits=[],at=-1,current=null,frame=0,closed=false;
-    const rows=()=>[...box.querySelectorAll('.msg[data-id]')].filter(row=>row._dmSearch&&!String(row.dataset.id).startsWith('pending-'));
+    const rows=()=>privateRows(box);
     const refreshAuthors=list=>{
       const selected=author.value,opts=[...new Set(list.map(r=>r._dmSearch.author).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
       if(author._keys===JSON.stringify(opts))return;author._keys=JSON.stringify(opts);
@@ -307,7 +419,7 @@
       author.replaceChildren(first,...opts.map(name=>{const o=el('option',name);o.value=name;return o}));
       if(opts.includes(selected))author.value=selected;
     };
-    const clampScroll=(row)=>{if(!row?.isConnected||!box.contains(row))return;const r=row.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollTo({top:box.scrollTop+r.top-b.top-(box.clientHeight-r.height)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+    const clampScroll=row=>scrollToPrivateRow(box,row);
     const show=scroll=>{
       if(current&&current!==hits[at])current.classList.remove('ct-current');
       current=hits[at]||null;current?.classList.add('ct-current');
