@@ -178,6 +178,26 @@ const {chromium,webkit}=require('playwright');
    const engineMode=await guide.locator('.sg-art').getAttribute('data-engine');
    assert(['webgl','fallback'].includes(engineMode));
    if(engineMode==='webgl'){await page.waitForFunction(()=>Number(document.querySelector('.sg-art')?.dataset.draws)>35)}
+   if(engineMode==='webgl'&&width===320){
+    await page.setViewportSize({width,height:420});
+    const art=guide.locator('.sg-art');
+    await guide.evaluate(dialog=>{
+     dialog.querySelector('.sg-topics-menu').open=true;
+     dialog.scrollTop=dialog.scrollHeight;
+     const renderer=dialog.querySelector('canvas').getContext('webgl');
+     const clear=renderer.clear.bind(renderer);
+     renderer.clear=(...args)=>{window.fixtureRobotFrames=(window.fixtureRobotFrames||0)+1;return clear(...args)};
+    });
+    const clipped=await art.evaluate(node=>node.getBoundingClientRect().bottom<=node.closest('dialog').getBoundingClientRect().top);
+    assert(clipped,'Sindikasha is completely above the dialog viewport');
+    await page.waitForTimeout(200);
+    const paused=await page.evaluate(()=>window.fixtureRobotFrames||0);
+    await page.waitForTimeout(350);
+    assert.equal(await page.evaluate(()=>window.fixtureRobotFrames||0),paused,'Offscreen renderer must stop issuing frames');
+    await guide.evaluate(dialog=>{dialog.scrollTop=0;dialog.querySelector('.sg-topics-menu').open=false});
+    await page.setViewportSize({width,height});
+    await page.waitForFunction(count=>(window.fixtureRobotFrames||0)>count,paused);
+   }
    if(process.env.FIELD_SCREENSHOTS&&width===390){assert.equal(engineMode,'webgl');await page.screenshot({path:process.env.FIELD_SCREENSHOTS+'/Syndicate-02-Sindikasha-3D.png'})}
    assert.match(await guide.locator('.sg-copy').textContent(),/бонус \+20/);
    assert.equal(await guide.getAttribute('data-skin'),'null');

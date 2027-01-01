@@ -141,8 +141,9 @@ function start(host,onFallback,{skin}={}){
   part('tube',antenna,0,.17,0,.026,.126,.026,'alloy',0,0,0,.70);
   part('orb',antenna,0,.32,0,.084,.092,.084,'azure',0,0,0,.48);
  }
+ let visible=typeof IntersectionObserver!=='function';
  function render(now){
-  if(!active||document.hidden)return;
+  if(!active||!visible||document.hidden)return;
   if(!calm.matches&&now-last<32){raf=requestAnimationFrame(render);return}
   last=now;const t=calm.matches?0:now/1000;const age=calm.matches?10:(now-phase)/1000;
   const target=mode==='salute'?1:mode==='help'?2:mode==='proud'?3:mode==='celebrate'?4:mode==='welcome'?5:0;
@@ -226,7 +227,13 @@ function start(host,onFallback,{skin}={}){
   }
   if(host.dataset.draws!==String(draws))host.dataset.draws=String(draws);if(!calm.matches)raf=requestAnimationFrame(render);
  }
- const wake=()=>{cancelAnimationFrame(raf);if(active&&!document.hidden)raf=requestAnimationFrame(render)};
+ const wake=()=>{cancelAnimationFrame(raf);if(active&&visible&&!document.hidden)raf=requestAnimationFrame(render)};
+ const visibleThreshold=.001;
+ const intersection=visible?null:new IntersectionObserver(([entry])=>{
+  const next=entry.isIntersecting&&entry.intersectionRatio>=visibleThreshold;
+  if(next!==visible){visible=next;wake()}
+ },{threshold:visibleThreshold});
+ intersection?.observe(host);
  const resize=typeof ResizeObserver==='function'?new ResizeObserver(wake):null;resize?.observe(host);
  const visibility=()=>{cancelAnimationFrame(raf);if(!document.hidden)wake()};document.addEventListener('visibilitychange',visibility);
  const motion=()=>wake();calm.addEventListener?.('change',motion);
@@ -234,7 +241,7 @@ function start(host,onFallback,{skin}={}){
  const down=e=>{drag={x:e.clientX,angle:goalAngle};canvas.setPointerCapture?.(e.pointerId)};
  const move=e=>{if(drag){goalAngle=Math.max(-.8,Math.min(.8,drag.angle+(e.clientX-drag.x)*.012));if(calm.matches)wake()}};
  const up=()=>{drag=null};canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
- function dispose(){if(!active)return;active=false;cancelAnimationFrame(raf);resize?.disconnect();document.removeEventListener('visibilitychange',visibility);calm.removeEventListener?.('change',motion);for(const k of Object.values(meshes))gl.deleteBuffer(k.buffer);for(const s of shaders)gl.deleteShader(s);gl.deleteProgram(program);canvas.remove()}
+ function dispose(){if(!active)return;active=false;cancelAnimationFrame(raf);resize?.disconnect();intersection?.disconnect();document.removeEventListener('visibilitychange',visibility);calm.removeEventListener?.('change',motion);for(const k of Object.values(meshes))gl.deleteBuffer(k.buffer);for(const s of shaders)gl.deleteShader(s);gl.deleteProgram(program);canvas.remove()}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();dispose();onFallback?.()},{once:true});
  host.append(canvas);host.dataset.engine='webgl';phase=performance.now();wake();
  return {mood(value){mode=value;phase=performance.now();if(calm.matches)wake()},dispose};
