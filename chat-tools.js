@@ -324,11 +324,15 @@
     const tabs=[['media','Медиа','attachments'],['files','Файлы','file'],['links','Ссылки','link']];
     let data=collectAttachments(box);
     let selected=tabs.find(([id])=>data[id].length)?.[0]||'media',limit=36,frame=0,jump=null;
-    const render=()=>{
+    const updateFilters=()=>{
       for(const b of filters.children){
-        b.textContent=b.dataset.label+' '+data[b.value].length;
+        const label=b.dataset.label+' '+data[b.value].length;
+        if(b.textContent!==label)b.textContent=label;
         b.setAttribute('aria-pressed',String(b.value===selected));
       }
+    };
+    const render=()=>{
+      updateFilters();
       const entries=data[selected],out=[];
       for(const entry of entries.slice(0,limit)){
         const card=el('article'),go=button('dm-att-message','К сообщению · '+entry.title);
@@ -361,7 +365,18 @@
     }
     const updates=new MutationObserver(()=>{
       if(frame)return;
-      frame=requestAnimationFrame(()=>{frame=0;data=collectAttachments(box);render()});
+      frame=requestAnimationFrame(()=>{
+        frame=0;
+        const previous=data[selected];
+        data=collectAttachments(box);
+        const entries=data[selected];
+        // Keep the focused control and scroll position when the displayed items are unchanged.
+        const unchanged=entries.length===previous.length&&entries.every((item,i)=>{
+          const old=previous[i];
+          return item.id===old.id&&item.title===old.title&&item.author===old.author&&item.date===old.date&&item.url?.href===old.url?.href&&item.thumbnail===old.thumbnail;
+        });
+        if(unchanged)updateFilters();else render();
+      });
     });
     const route=new MutationObserver(()=>{if(!panel.isConnected||!box.isConnected)dispose()});
     const dispose=()=>{cancelAnimationFrame(frame);updates.disconnect();route.disconnect();dialog.remove()};
