@@ -109,6 +109,7 @@ async function request(action='load',value=''){
   if(!old||JSON.stringify(old.marks)!==JSON.stringify(state.marks))log.querySelectorAll('.msg').forEach(paintRow);
   if(state.skin)log.dataset.outpost=state.skin;else delete log.dataset.outpost;
   window.dispatchEvent(new Event('syndicate:rewards-state'));
+  if(action==='mission'||action==='expedition')window.dispatchEvent(new Event('syndicate:field-progress'));
   if(action==='buy')notice='Куплено и применено · '+items[value][0];
   else if(action==='equip'||action==='remove')notice=action==='remove'?'Оформление снято':'Применено';
   else if(action==='scan'&&state.feedback==='miss')notice='Тайников в соседних секторах: '+state.clues[value];

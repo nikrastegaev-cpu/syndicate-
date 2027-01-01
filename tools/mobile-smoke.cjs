@@ -188,6 +188,23 @@ const {chromium,webkit}=require('playwright');
    assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
    assert.equal(await page.locator('#pageTitle').textContent(),'Профиль');
    assert.equal(await page.locator('#pageTitle').evaluate(el=>getComputedStyle(el).filter),'none');
+   const progression=page.locator('#pmProgression');
+   await progression.getByRole('heading',{name:'Уровень 2',exact:true}).waitFor();
+   assert.equal(await progression.locator('progress').getAttribute('value'),'10');
+   assert.equal(await progression.locator('.pm-trophy-list li').count(),2);
+   assert.match(await progression.locator('.pm-trophy-list').innerText(),/Ледяной боец/);
+   assert.match(await progression.locator('.pm-trophy-art.f-frost').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/frost-v6\.webp/);
+   assert((await progression.boundingBox()).width<=width);
+   await progression.getByRole('button',{name:'К экспедиции дня',exact:true}).click();
+   await page.locator('.out-modal').getByRole('button',{name:'Закрыть',exact:true}).click();
+   await page.evaluate(()=>{
+    window.fixtureProgress={xp:135,level:2,level_xp:35,level_size:100,missions:1,expeditions:5};
+    window.dispatchEvent(new Event('syndicate:field-progress'));
+    document.querySelector('nav [data-t="profile"]').click();
+   });
+   await progression.getByText('135 XP всего',{exact:true}).waitFor();
+   assert.equal(await progression.locator('progress').getAttribute('value'),'35');
+   if(process.env.PROGRESSION_SCREENSHOTS)await page.screenshot({path:process.env.PROGRESSION_SCREENSHOTS+'/progression-'+theme+'.png'});
    const profileClearance=await page.evaluate(()=>{
     window.scrollTo(0,document.documentElement.scrollHeight);
     return document.querySelector('#syndicate-bottom-nav').getBoundingClientRect().top-

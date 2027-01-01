@@ -719,6 +719,11 @@ function render(d){
     item.append(b,info);
     if(selected)item.classList.add('equipped');item.onclick=e=>{if(open&&!e.target.closest('button'))b.click()};return item;
   });
+  const profileTrophies=frameCatalog.filter(([id])=>got.includes(id)&&id!=='test').slice(-3).reverse().map(([id,name,,icon])=>({id,name,icon}));
+  if(JSON.stringify(window.syndicateProfileTrophies)!==JSON.stringify(profileTrophies)){
+    window.syndicateProfileTrophies=profileTrophies;
+    window.dispatchEvent(new Event('syndicate:profile-trophies'));
+  }
   const total=frameCatalog.filter(x=>x[0]!=='test').length,have=frameCatalog.filter(x=>x[0]!=='test'&&got.includes(x[0])).length,progress=el('div'),bar=el('progress');progress.className='frames-progress';bar.max=total;bar.value=have;progress.append(el('span','Открыто '+have+' из '+total),bar);
   // Витрина сверху: как рамка выглядит на вас прямо сейчас
   const worn=frameCatalog.find(x=>x[0]===frames[d.nick]),me=(d.people||[]).find(p=>p.nick===d.nick),hero=el('div'),heroAva=el('div'),heroText=el('div');
