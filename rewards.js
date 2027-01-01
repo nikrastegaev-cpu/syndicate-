@@ -124,26 +124,57 @@ function open(next){tab=next;confirmItem='';notice='';rewardMoment=null;if(!moda
 function card(title,hint){
  const box=elem('div','out-card');box.append(elem('h3','',title));if(hint)box.append(elem('p','',hint));body.append(box);return box;
 }
-const routesOfDay=['Сигнал в тумане','Путь по льду','Тёмная сторона'];
+const routesOfDay=[
+ ['Сигнал в тумане','Перехвати сигнал и найди путь через низину.'],
+ ['Путь по льду','Разведай подход к переправе, пока проход открыт.'],
+ ['Тёмная сторона','Найди укрытия на дальнем склоне до смены маршрута.']
+];
 function expedition(s){
- if(!Number.isInteger(s.route)||!routesOfDay[s.route])return;
+ const route=Number.isInteger(s.route)&&routesOfDay[s.route];
+ if(!route)return;
  const target=[3,5,6][s.route],amount=15+s.route*5;
  const ready=s.found===3||s.opened.length>=target;
- const tasks=[['Забрать бонус',s.claimed,'.out-daily'],['Выбрать отряд',s.role,'.out-team'],['Секторы · '+Math.min(target,s.opened.length)+'/'+target,ready,'']];
- const next=tasks.find(t=>!t[1]);
- const box=card(routesOfDay[s.route],'Открой '+target+(target===3?' сектора':' секторов')+' из девяти или найди все тайники. До 00:00 МСК.');
- box.classList.add('expedition');box.dataset.route=s.route;
- box.prepend(elem('small','exp-label','ЭКСПЕДИЦИЯ ДНЯ   /   +'+amount+' ✦'));
- const track=elem('div','exp-track');
- for(const [title,ok] of tasks){
-  const node=elem('span',ok?'passed':'',title);node.prepend(glyph(ok?'check':'target',20));track.append(node)
+ const steps=[
+  ['Снабжение',s.claimed],
+  ['Отряд',Boolean(s.role)],
+  ['Разведка',ready]
+ ];
+ const next=steps.findIndex(([,done])=>!done);
+ const box=card(route[0],route[1]);
+ box.classList.add('expedition');
+ box.dataset.route=s.route;
+ box.prepend(elem('small','exp-label','Экспедиция дня · '+amount+' Искр'));
+ const track=elem('ol','exp-track');
+ for(const [index,[label,done]] of steps.entries()){
+  const step=elem('li',done?'passed':'');
+  if(index===next&&!s.completed)step.setAttribute('aria-current','step');
+  step.append(glyph(done?'check':'target',17),elem('span','',label),elem('small','',done?'Готово':index===next?'Сейчас':'Ожидает'));
+  track.append(step);
  }
- const go=()=>{
-  if(!next)return request('expedition');
-  if(!next[2])return open('Разведка');
-  body.querySelector(next[2])?.scrollIntoView({block:'start'})
- };
- box.append(track,btn(s.completed?'Экспедиция завершена':next?next[2]?next[0]:'Начать разведку':'Получить +'+amount+' ✦',go,'out-primary',s.completed));
+ box.append(track);
+ if(s.completed){
+  box.append(elem('p','exp-brief','Награда начислена. Следующий маршрут откроется в 00:00 МСК.'));
+  box.append(btn('Экспедиция завершена',null,'out-primary exp-action',true),btn('История наград',()=>open('История'),'exp-secondary'));
+ }else if(next===0){
+  box.append(elem('p','exp-brief','Забери ежедневный бонус, чтобы подготовить экспедицию.'));
+  box.append(btn('Забрать бонус · +'+s.bonus+' ✦',()=>request('claim'),'out-primary exp-action'));
+ }else if(next===1){
+  box.append(elem('p','exp-brief','Выбери отряд на сегодня. Это засчитается и в недельную операцию.'),squadOptions(s));
+ }else if(next===2){
+  box.append(elem('p','exp-brief','Открыто '+s.opened.length+'/'+target+' секторов.'+(target>3?' Можно завершить раньше, если найдёшь все три тайника.':'')),sectorMap(s));
+ }else{
+  box.append(elem('p','exp-brief','Маршрут открыт. Забери награду до 00:00 МСК.'));
+  box.append(btn('Получить +'+amount+' ✦',()=>request('expedition'),'out-primary exp-action'));
+ }
+}
+function squadOptions(s){
+ const group=elem('div','out-grid');
+ for(const [id,label] of Object.entries(roles)){
+  const b=btn('',()=>request('mission',id),s.role===id?'out-active':'',!!s.role);
+  b.append(glyph(id,29),elem('span','',label),elem('small','',(s.roles[id]||0)+' вых.'));
+  group.append(b);
+ }
+ return group;
 }
 function events(){
  const s=state;
@@ -164,30 +195,34 @@ function events(){
  const daily=card('Бонус дня','Серия: '+s.streak+' дн. · От 20 до 50 Искр за ежедневный вход. Забирай каждый день до 00:00 МСК.');daily.classList.add('out-daily');
  daily.append(btn(s.claimed?'✓ Сегодня получено':'Забрать +'+s.bonus+' ✦',()=>request('claim'),'out-primary',s.claimed));
  const team=card('Командная операция','Выбери отряд один раз в день и получи 10 Искр. За 7 выходов за неделю каждый участник операции сможет забрать ещё 60 до конца воскресенья.');
- team.classList.add('out-team');const group=elem('div','out-grid');
- for(const [id,label] of Object.entries(roles)){
-  const b=btn('',()=>request('mission',id),s.role===id?'out-active':'',!!s.role);
-  b.append(glyph(id,29),elem('span','',label),elem('small','',(s.roles[id]||0)+' вых.'));group.append(b);
- }
- team.append(group);
+ team.classList.add('out-team');team.append(squadOptions(s));
  if(s.role)team.append(elem('p','','Сегодня ваш отряд · '+roles[s.role]));
  team.append(btn(s.chest?'✓ Награда получена':s.total<7?'До награды · '+(7-s.total)+' вых.':s.contributed?'Забрать +60 ✦':'Сначала выберите отряд',()=>request('chest'),'out-primary',s.chest||s.total<7||!s.contributed));
 }
-function scan(){
- const s=state,end=s.found===3||s.opened.length>=6;
- const box=card('Тайники перевала','В девяти секторах спрятаны три тайника. Открой до шести клеток. Тайник даёт 5 Искр, ещё 15 — за все три.');
- box.append(elem('strong','','Найдено '+s.found+'/3 · Осталось ходов '+(end?0:6-s.opened.length)));
+function sectorMap(s){
+ const end=s.found===3||s.opened.length>=6;
+ const map=elem('section','exp-sector-map');
+ const stats=elem('div','exp-totals');
+ stats.append(elem('strong','','Тайники '+s.found+'/3'),elem('span','','Ходов: '+(end?0:6-s.opened.length)));
  const grid=elem('div','out-grid out-map');
  for(let i=1;i<=9;i++){
   const hit=s.hits.includes(i),seen=s.opened.includes(i);
-  const b=btn(seen&&!hit?String(s.clues[i]):'',()=>request('scan',i),hit?'out-hit':seen?'out-miss':'',seen||end);
-  if(hit||!seen)b.append(glyph(hit?'gem':'target',27));
+  const b=btn('',()=>request('scan',i),hit?'out-hit':seen?'out-miss':'',seen||end);
+  b.append(elem('small','exp-cell-index',String(i).padStart(2,'0')));
+  if(hit||!seen)b.append(glyph(hit?'gem':'target',23));
+  else b.append(elem('strong','',String(s.clues[i])));
   b.style.backgroundPosition=((i-1)%3)*50+'% '+Math.floor((i-1)/3)*50+'%';
-  b.setAttribute('aria-label','Сектор '+i+(hit?' · тайник':seen?' · рядом тайников: '+s.clues[i]:''));grid.append(b);
+  b.setAttribute('aria-label','Сектор '+i+(hit?' · тайник':seen?' · рядом тайников: '+s.clues[i]:''));
+  grid.append(b);
  }
- box.append(elem('strong','exp-map-info','Тайники '+s.found+'/3   ·   Осталось ходов '+(end?0:6-s.opened.length)));
- if(end&&Number.isInteger(s.route)&&!s.completed)box.append(btn('К экспедиции',()=>open('События'),'out-primary'));
- box.append(grid,elem('p','',end?'Разведка окончена. Новая карта в 00:00 МСК.':'Открой сектор. Число покажет, сколько тайников рядом по вертикали и горизонтали, включая уже найденные.'));
+ map.append(stats,grid,elem('p','',end?'Разведка окончена. Новая карта в 00:00 МСК.':'Число в открытом секторе — тайники по соседству по вертикали и горизонтали.'));
+ return map;
+}
+function scan(){
+ const s=state;
+ const box=card('Тайники перевала','Три тайника в девяти секторах. До шести ходов в день.');
+ box.append(sectorMap(s));
+ if(Number.isInteger(s.route)&&!s.completed)box.append(btn('К экспедиции',()=>open('События'),'out-primary'));
 }
 function applyLight(value){
  const level=Math.min(100,Math.max(0,Number(value)||0));

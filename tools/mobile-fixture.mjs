@@ -33,12 +33,21 @@ export function buildFixture(dest){
  window.fixtureForward=[];window.chatCtx={data:()=>({game_id:fixtureUser,nick:'Командир',people:[{nick:'Ghost'},{nick:'Raven'}]}),say:()=>{},list:()=>({conversations:[{nick:'Ghost'},{nick:'Raven'}]}),person:n=>({nick:n}),call:async(body,target)=>{window.fixtureForward.push({body,target});return {}},refresh:()=>{}};
  const state={balance:200,day:'2026-12-30',weekEnd:'03.01',operation:0,owned:['aurora'],skin:'aurora',marks:{Ghost:'fox'},streak:1,claimed:false,bonus:20,total:3,opened:[],hits:[],found:0,history:[],roles:{},prices:{northern:20,sunset:55,aurora:110,fox:35,pilot:75,crown:160}};
  if(location.search.includes('expanded'))Object.assign(state.prices,{sentinel:90,compass:130,phoenix:190,eclipse:220,summit:115,orca:65});
+ const cycle=new URLSearchParams(location.search).get('route')==='cycle';
+ if(cycle)Object.assign(state,{route:0,clues:{},completed:false},JSON.parse(sessionStorage.getItem('fixture-expedition')||'{}'));
  if(location.search.includes('route=ready'))Object.assign(state,{route:0,opened:[1,2,3],role:'medic',claimed:true,completed:false});
  window.fixtureActions=[];window.stickerCtx={code,db:{rpc:(_,a)=>({abortSignal:async()=>{
  if(window.fixtureRewardsRpc)return window.fixtureRewardsRpc(a);
  window.fixtureActions.push(a.p_action);state.delta=0;
  if(a.p_action==='expedition'&&!state.completed){state.completed=true;state.balance+=15;state.delta=15}
  if(a.p_action==='claim'&&!state.claimed){state.claimed=true;state.balance+=state.bonus;state.delta=state.bonus}
+ if(cycle&&a.p_action==='mission'){state.role=a.p_value;state.total++;state.roles[a.p_value]=1;state.balance+=10;state.delta=10}
+ if(cycle&&a.p_action==='scan'){
+  const sector=Number(a.p_value);
+  state.opened.push(sector);state.clues[sector]=1;state.feedback='miss';
+ }
+ if(cycle&&a.p_action==='expedition')state.history=[{reason:'expedition',amount:15,at_time:'2026-12-30T12:00:00Z'}];
+ if(cycle)sessionStorage.setItem('fixture-expedition',JSON.stringify(state));
  if(a.p_action==='remove')delete state[a.p_value];
  const kind=['northern','sunset','aurora'].includes(a.p_value)?'skin':'badge';
  if(a.p_action==='equip')state[kind]=a.p_value;
