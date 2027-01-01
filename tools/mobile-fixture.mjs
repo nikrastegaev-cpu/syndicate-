@@ -2,8 +2,11 @@
 import {readFileSync,mkdirSync,copyFileSync,existsSync,writeFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 export function buildFixture(dest){
- const read=p=>readFileSync(p,'utf8'),html=read('index.html'),app=read('app-4.js');
+ const read=p=>readFileSync(p,'utf8'),entry=read('index.html'),app=read('app-4.js');
+ const parked=entry.split('<template id="syndicate-paused-application">\n')[1];
+ const html=parked ? parked.split('\n</template>')[0] : entry;
  mkdirSync(dest,{recursive:true});
+ if(parked)writeFileSync(join(dest,'maintenance.html'),entry);
  for(const [,url] of html.matchAll(/(?:src|href)="([\w./-]+\.(?:css|js|png|jpg|webp|woff2)(?:\?[^"]*)?)"/g)){
   const file=url.split('?')[0];if(!existsSync(file)||file.endsWith('.js')&&!/^(frame-reveal|chat-tools|chat-v2|rewards|bookmarks|profile-progression|profile-polish|product-tabs|sindikasha|sindikasha-3d|achievement-moments|rank-events|app-8|vendor\/lucide-subset)\.js$/.test(file))continue;
   const target=join(dest,file);mkdirSync(dirname(target),{recursive:true});copyFileSync(file,target);

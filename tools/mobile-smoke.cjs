@@ -27,6 +27,19 @@ const {chromium,webkit}=require('playwright');
    await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
    const page=await context.newPage(),errors=[];
    page.on('pageerror',err=>errors.push(err.message));
+   if(width===390&&fs.existsSync(path.join(dest,'maintenance.html'))){
+    const requests=[];
+    const track=request=>requests.push(request.url());
+    page.on('request',track);
+    await page.goto(origin+'/maintenance.html');
+    await page.getByRole('heading',{name:'С Новым 2027 годом!'}).waitFor();
+    assert.match(await page.locator('main').innerText(),/временно закрыт на технические работы/);
+    assert.equal(await page.locator('input, form, button').count(),0);
+    assert.equal(await page.evaluate(()=>typeof window.EMOJI),'undefined');
+    assert(requests.every(url=>new URL(url).origin===origin),'Maintenance does not contact app services');
+    assert(!requests.some(url=>/app-4\.js|vendor\//.test(url)),'Maintenance leaves application assets inert');
+    page.off('request',track);
+   }
    const b=name=>page.getByRole('button',{name,exact:typeof name==='string'});
    await page.goto(origin+'/fixture.html?page=chat');
    const composer=await page.locator('#cf .row').boundingBox();
