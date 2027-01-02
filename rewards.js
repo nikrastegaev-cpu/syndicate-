@@ -107,6 +107,14 @@ function paintRow(row){
  }
 }
 new MutationObserver(records=>{if(state)for(const r of records)r.addedNodes.forEach(paintRow)}).observe(log,{childList:true});
+function expeditionAdvice(){
+ if(!state)return '';
+ if(!state.claimed&&state.bonus>0)return 'bonus';
+ const route=routesOfDay[state.route];
+ if(!route||state.completed||!state.claimed)return '';
+ if(!state.role)return 'squad';
+ return state.found===3||state.opened.length>=[3,5,6][state.route]?'reward':'';
+}
 function preview(){
  const heading=elem('span','field-copy');
  const title=state?titles[state.operation]||'Операция':'Операция союза';
@@ -518,7 +526,7 @@ modal.addEventListener('close',()=>{if(!modal.open)stopCeremony()});
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 preview();
 window.SyndicateRewards={
- read(){return state?{day:state.day,operation:titles[state.operation]||'Операция',bonus:Number(state.bonus)||0,claimed:!!state.claimed,role:state.role||'',chest:!!state.chest,contributed:!!state.contributed,total:Number(state.total)||0,balance:Number(state.balance)||0,mascot:state.mascot===mascotId?mascotId:null,found:Number(state.found)||0,opened:Array.isArray(state.opened)?state.opened.length:0}:null},
+ read(){return state?{day:state.day,advice:expeditionAdvice(),operation:titles[state.operation]||'Операция',bonus:Number(state.bonus)||0,claimed:!!state.claimed,role:state.role||'',chest:!!state.chest,contributed:!!state.contributed,total:Number(state.total)||0,balance:Number(state.balance)||0,mascot:state.mascot===mascotId?mascotId:null,found:Number(state.found)||0,opened:Array.isArray(state.opened)?state.opened.length:0}:null},
  open(route){const routes={events:'События',scan:'Разведка',shop:'Магазин',history:'История'};if(routes[route])open(routes[route])}
 };
 const refresh=()=>{if(navigator.onLine!==false&&!document.hidden&&Date.now()-last>120000&&(modal.open||!home.hidden||document.body.classList.contains('chat')))request()};

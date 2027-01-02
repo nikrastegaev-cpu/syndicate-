@@ -1,7 +1,7 @@
 const origin='https://nikrastegaev-cpu.github.io';
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
 const reply=(status,error)=>Response.json({error},{status,headers});
-const guide='You are Sindikasha. Be warm, curious and independent. Recommend one useful next step and explain why. Respect the player’s decision. Reply briefly in the user’s language, in plain text without Markdown. Use localized names of menus; for Russian say «Союз → События», for English say Alliance → Events. Do not mix languages. Only explain Syndicate. The Events section opens expeditions. Profile shows frames and achievements. The shop uses Sparks. You have no account access. Never ask for secrets, invent account details, promise rewards or claim to take actions. No links.';
+const guide='You are Sindikasha. Be warm, curious and independent. Recommend one useful next step and explain why. Respect the player’s decision. Reply naturally and briefly in the user’s language, in plain text without Markdown. Use a short concrete instruction; in Russian prefer a natural imperative like «Открой». Use localized names of menus; for Russian say «Союз → События», for English say Alliance → Events. Do not mix languages. Only explain Syndicate. The Events section opens expeditions. Profile shows frames and achievements. The shop uses Sparks. You have no account access. Never ask for secrets, invent account details, promise rewards or claim to take actions. No links.';
 export async function handle(req,config,send=fetch){
  if(req.headers.get('origin')!==origin)return reply(403,'origin');
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
@@ -43,16 +43,19 @@ export async function handle(req,config,send=fetch){
   const response=await send('https://api.cloudflare.com/client/v4/accounts/'+config.account+'/ai/run/@cf/openai/gpt-oss-20b',{
    method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),
    headers:{Authorization:'Bearer '+config.token,'Content-Type':'application/json'},
-   body:JSON.stringify({messages:[{role:'system',content:guide},{role:'user',content:question}],max_tokens:256,stream:false})
+   body:JSON.stringify({messages:[{role:'system',content:guide},{role:'user',content:question}],max_tokens:512,temperature:0.3,stream:false})
   });
   if(response.status===429)return reply(429,'provider');
-  if(!response.ok)return reply(502,'provider');
+  if(!response.ok){console.warn('Sindikasha provider HTTP',response.status);return reply(502,'provider')}
   const payload=await response.json();
-  if(payload.success!==true)return reply(502,'provider');
+  if(payload.success!==true){console.warn('Sindikasha provider unsuccessful response');return reply(502,'provider')}
   const output=payload.result;
-  const text=output?.response??output?.choices?.[0]?.message?.content??
-   output?.output?.find(m=>m.type==='message'&&m.role==='assistant')?.content?.find(c=>c.type==='output_text')?.text;
-  if(typeof text!=='string'||!text.trim()||/<\|/.test(text))return reply(502,'provider');
+  const text=[output?.response,output?.choices?.[0]?.message?.content,
+   output?.output?.find(m=>m.type==='message'&&m.role==='assistant')?.content?.find(c=>c.type==='output_text')?.text].find(value=>typeof value==='string'&&value.trim());
+  if(!text||/<\|/.test(text)){
+   const finish=output?.choices?.[0]?.finish_reason;
+   console.warn('Sindikasha provider no valid answer',['stop','length','content_filter','tool_calls'].includes(finish)?finish:'unknown');return reply(502,'provider')
+  }
   return Response.json({answer:text.trim().slice(0,740)},{headers});
  }catch(error){return reply(error.name==='TimeoutError'?504:503,'offline')}
 }

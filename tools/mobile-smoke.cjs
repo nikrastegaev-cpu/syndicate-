@@ -257,10 +257,12 @@ const {chromium,webkit}=require('playwright');
    if(process.env.FIELD_SCREENSHOTS&&width===390){assert.equal(engineMode,'webgl');await page.screenshot({path:process.env.FIELD_SCREENSHOTS+'/Syndicate-02-Sindikasha-3D.png'})}
    assert.match(await guide.locator('.sg-copy').textContent(),/бонус \+20/);
    assert.equal(await guide.getAttribute('data-skin'),'null');
+   await guide.locator('.sg-options summary').click();
    await guide.getByRole('button',{name:'Бело-синий',exact:true}).click();
    await guide.locator('.sg-art[data-engine]').waitFor();
    assert.equal(await guide.getAttribute('data-skin'),'white');
    assert.equal(await guide.locator('canvas').count(),engineMode==='webgl'?1:0);
+   await guide.locator('.sg-options summary').click();
    await guide.locator('.sg-query input').fill('Какая награда за операцию?');
    await guide.locator('.sg-send').click();
    assert.match(await guide.locator('.sg-copy').textContent(),/бонус \+20/);

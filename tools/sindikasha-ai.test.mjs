@@ -17,13 +17,14 @@ test('only validated and reserved questions reach the model',async()=>{
  assert.equal(calls,1);
 });
 test('one provider attempt, no credentials or history in model input',async()=>{
- for(const [result,status] of [[{response:'Ответ'},200],[{output:[{type:'message',role:'assistant',content:[{type:'output_text',text:'Ответ'}]}]},200],[{},502],[429,429],['timeout',504]]){
+ for(const [result,status] of [[{response:'Ответ'},200],[{choices:[{message:{content:'Ответ'},finish_reason:'stop'}]},200],[{choices:[{message:{content:''},finish_reason:'length'}]},502],[{output:[{type:'message',role:'assistant',content:[{type:'output_text',text:'Ответ'}]}]},200],[{},502],[429,429],['timeout',504]]){
   let calls=0;
   const response=await handle(request(body),config,async(url,options)=>{
    if(url.startsWith(config.url))return Response.json('ok');
    calls++;
    assert(!options.body.includes(body.token));
    assert.equal(JSON.parse(options.body).messages[1].content,body.question);
+   assert.equal(JSON.parse(options.body).max_tokens,512,'bounded headroom for reasoning and final answer');
    if(result===429)return new Response(null,{status:429});
    if(result==='timeout')throw new DOMException('timeout','TimeoutError');
    return Response.json({success:true,result});

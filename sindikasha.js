@@ -85,6 +85,13 @@ const actual=(route)=>{
  if(route==='dm'){document.querySelector('nav [data-t="chat"]')?.click();by('dmTab')?.click();return}
  const b=document.querySelector('nav [data-t="'+route+'"]');if(b&&!b.hidden)b.click()
 };
+const coachText={
+ bonus:['Дневное снабжение доступно','Денне постачання доступне','Daily supplies are ready','Tagesvorräte sind verfügbar','Дневните запаси са готови','الإمدادات اليومية جاهزة'],
+ squad:['Выбери отряд, чтобы начать экспедицию','Обери загін, щоб почати експедицію','Choose a squad to start the expedition','Wähle einen Trupp für die Expedition','Избери отряд за експедицията','اختر فرقة لبدء الحملة'],
+ reward:['Награда экспедиции готова к получению','Нагорода експедиції готова','Your expedition reward is ready','Deine Expeditionsbelohnung ist bereit','Наградата от експедицията е готова','مكافأة الحملة جاهزة']
+};
+const coachLabel=['Подсказки на экране «Союз»','Підказки на екрані «Союз»','Tips on the Alliance screen','Tipps auf dem Allianzbildschirm','Подсказки на екрана „Съюз“','تلميحات شاشة التحالف'];
+const readCoach=key=>JSON.parse(localStorage.getItem(key)||'{}');
 async function open(source,initial,previewSkin){
  if(opening||modal||document.querySelector('dialog[open]'))return;
  const account=accountCode();
@@ -258,12 +265,27 @@ async function open(source,initial,previewSkin){
   else {setMood('help');tip.textContent=local('Я локальный помощник Syndicate. Могу подсказать про операции, Искры, разведку, рамки, магазин и чаты. Выбери тему или задай вопрос о них.','I am Syndicate’s local guide. Ask about operations, Sparks, scouting, frames, the shop or chats.');setAction('',null)}
   remember();revealLatest();
  };
- const finish=()=>{if(modal!==d)return;aiToken='';pass.value='';modal=null;window.removeEventListener('syndicate:rewards-state',syncEquipped);renderer?.dispose();d.remove();try{returnTo?.focus({preventScroll:true})}catch(_){}returnTo=null;if(pendingRoute)requestAnimationFrame(()=>{if(account===accountCode())actual(pendingRoute)})};
+ const finish=()=>{if(modal!==d)return;aiToken='';pass.value='';modal=null;window.removeEventListener('syndicate:rewards-state',syncEquipped);renderer?.dispose();d.remove();try{returnTo?.focus({preventScroll:true})}catch(_){}returnTo=null;if(!pendingRoute)coach();if(pendingRoute)requestAnimationFrame(()=>{if(account===accountCode())actual(pendingRoute)})};
  close.onclick=()=>d.close();d.addEventListener('close',finish);d.addEventListener('cancel',e=>{e.preventDefault();d.close()});
  const topicsMenu=el('details','sg-topics-menu');topicsMenu.append(el('summary','',tr(L.topics)),buttons,next);
  const footer=el('div','sg-history-tools');
+ const preferences=el('details','sg-options');
+ preferences.append(el('summary','',tr(['Облик и настройки','Вигляд і налаштування','Appearance and settings','Aussehen und Einstellungen','Облик и настройки','المظهر والإعدادات'])),appearance);
+ const guideSwitch=el('input');guideSwitch.type='checkbox';
+ const coachKey=scope?scope+':coach':'';
+ if(coachKey){
+  try{guideSwitch.checked=!readCoach(coachKey).off}catch{guideSwitch.disabled=true}
+  const label=el('label','sg-ai-choice');label.append(guideSwitch,el('span','',tr(coachLabel)));
+  preferences.append(label);
+  guideSwitch.onchange=()=>{
+   if(account!==accountCode())return;
+   try{localStorage.setItem(coachKey,JSON.stringify({...readCoach(coachKey),off:!guideSwitch.checked}))}
+   catch{guideSwitch.checked=!guideSwitch.checked;return}
+   if(!guideSwitch.checked)removeCoach();
+  };
+ }
  footer.append(consent,clear);
- d.append(head,art,appearance,conversation,query,unlock,footer,topicsMenu);document.body.append(d);
+ d.append(head,art,conversation,query,unlock,footer,topicsMenu,preferences);document.body.append(d);
  choose(Math.max(0,topics.findIndex(t=>t[0]===initial)));
  const latest=saved.at(-1);
  if(latest){
@@ -286,25 +308,31 @@ async function coach(){
  const account=accountCode(),scope=await historyScope(account);
  if(!scope||account!==accountCode())return;
  const state=window.SyndicateRewards?.read();
- if(!state?.day||state.claimed||!state.bonus){removeCoach();return}
+ const signal=state?.advice;
+ const displayed=by('sg-coach');
+ if(displayed&&(displayed.dataset.signal!==signal||displayed.dataset.scope!==scope))removeCoach();
+ if(!state?.day||!Object.hasOwn(coachText,signal))return;
  if(modal||document.hidden||by('home').hidden||by('dm')||by('sg-coach')||
     document.querySelector('dialog[open],input:focus,textarea:focus,[contenteditable]:focus'))return;
  const key=scope+':coach';
  try{
-  const previous=JSON.parse(localStorage.getItem(key)||'{}');
-  if(previous.off||previous.day===state.day||Date.now()-previous.time<21600000)return;
-  localStorage.setItem(key,JSON.stringify({day:state.day,time:Date.now()}));
+  const previous=readCoach(key);
+  const seen=previous.day===state.day?(previous.seen||[]):[];
+  if(previous.off||seen.includes(signal)||Date.now()-previous.time<900000)return;
+  localStorage.setItem(key,JSON.stringify({day:state.day,seen:[...seen,signal],time:Date.now()}));
  }catch{return}
- const box=el('aside','sg-coach');box.id='sg-coach';
- const go=el('button','',local('Синдикаша · Забери +','Sindikasha · Claim +')+state.bonus+local(' Искр за вход',' daily Sparks'));
+ const box=el('aside','sg-coach');box.id='sg-coach';box.dataset.signal=signal;box.dataset.scope=scope;
+ const go=el('button','','Синдикаша · '+tr(coachText[signal]));
  go.onclick=()=>{removeCoach();if(account===accountCode())actual('events')};
  const dismiss=el('button','','×');dismiss.setAttribute('aria-label',local('Закрыть','Dismiss'));
  dismiss.onclick=removeCoach;
  const off=el('button','',local('Выключить подсказки','Disable tips'));
- off.onclick=()=>{removeCoach();try{localStorage.setItem(key,'{"off":true}')}catch{}};
+ off.onclick=()=>{removeCoach();try{localStorage.setItem(key,JSON.stringify({...readCoach(key),off:true}))}catch{}};
  box.append(go,off,dismiss);by('home').append(box);
 }
 window.addEventListener('syndicate:rewards-state',coach);
+document.addEventListener('close',coach,true);
+coach();
 new MutationObserver(()=>{if(by('home').hidden)removeCoach();else coach()}).observe(by('home'),{attributes:true,attributeFilter:['hidden']});
 window.Sindikasha={open};
 if(!by('outpost'))mount('home','home');

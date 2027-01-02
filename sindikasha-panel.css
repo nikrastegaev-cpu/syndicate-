@@ -77,3 +77,7 @@
 #sindikasha .sg-unlock:not([hidden]){display:flex;gap:6px}
 #sindikasha .sg-unlock input{min-width:0;flex:1;min-height:44px;font-size:16px}
 #sindikasha .sg-unlock button{min-height:44px}
+
+#sindikasha.sg-command .sg-art{height:clamp(84px,16dvh,138px)}
+#sindikasha .sg-options summary{min-height:36px;padding-block:8px;cursor:pointer}
+#sindikasha .sg-options .sg-ai-choice{min-height:44px}
