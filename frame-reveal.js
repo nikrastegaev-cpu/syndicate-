@@ -14,8 +14,29 @@ const TIER={1:{name:'Обычная рамка',hit:1350,end:2550,n:8,dust:18},
             2:{name:'Редкая рамка',hit:2050,end:3450,n:10,dust:28},
             3:{name:'Легендарная рамка',hit:2950,end:4550,n:14,dust:40}};
 // Registration values are normalized to the authored portrait render.
-const LEGEND_FILM={src:'assets/ceremony/legend-v2.mp4',width:432,height:768,
-  centerX:.5,centerY:365/768,portraitRadius:86/432,impact:2.62,portraitAt:3.10};
+const filmAsset=(stem,profile)=>({
+ mp4:'assets/ceremony/'+stem+'.mp4',webm:'assets/ceremony/'+stem+'.webm',
+ poster:'assets/ceremony/'+stem+'-final.webp',y:.5,...profile
+});
+const FILMS={
+ legend:filmAsset('legend-forged',{portraitRadius:.225,impact:2.92,portraitAt:2.92,portraitEnd:3.28,overlayFrame:true}),
+ frost:filmAsset('frost-crystallized',{duration:3.6,portraitRadius:.235,impact:2.52,portraitAt:2.70,portraitEnd:3.02,edgeShade:'#06111a'}),
+ spark:filmAsset('spark-forged',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#140a08'}),
+ neon:filmAsset('neon-optic',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#0a0920'}),
+ silver:filmAsset('silver-assembly',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#080d19'}),
+ zombie:filmAsset('zombie-growth',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#070e0b'}),
+ prism:filmAsset('prism-refraction',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#0d091b'}),
+ moon:filmAsset('moon-watch',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#050917'}),
+ royal:filmAsset('royal-seal',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#14060e'}),
+ titan:filmAsset('titan-rivet',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#0a0f17'}),
+ storm:filmAsset('storm-conductor',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#040c19'}),
+ undead:filmAsset('undead-runes',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#0e0816'}),
+ gold:filmAsset('gold-coronation',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#150c08'}),
+ aurora:filmAsset('aurora-sweep',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#051116'}),
+ tester:filmAsset('tester-calibration',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#0c100d'}),
+ test:filmAsset('test-radiance',{duration:3.2,portraitRadius:.248,artScale:.98,artY:.46875,impact:2.27,portraitAt:2.34,portraitEnd:2.66,edgeShade:'#110719'})
+};
+const FILM_ASPECT=9/16;
 const queue=[];let active=null,waitTimer=0;
 let app={}, currentUser; // api и перевод из app-4.js: там они объявлены внутри блока и снаружи не видны
 const WORDS={'Пропустить':['Пропустити','Skip'],'Повторить':['Повторити','Replay'],'Просмотр':['Перегляд','Preview'],'Новая рамка':['Нова рамка','Frame unlocked'],'Обычная рамка':['Звичайна рамка','Common frame'],'Редкая рамка':['Рідкісна рамка','Rare frame'],'Легендарная рамка':['Легендарна рамка','Legendary frame'],'Использовать':['Використати','Use'],'Закрыть':['Закрити','Close'],'Устанавливаем…':['Встановлюємо…','Applying…'],'Рамка установлена':['Рамку встановлено','Frame applied']};
@@ -145,6 +166,13 @@ const CSS=`
 #frameReveal .fr-world{inset:auto}
 #frameReveal .fr-film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;visibility:hidden}
 #frameReveal .fr-film.is-playing{visibility:visible}
+#frameReveal[data-film]{background:#090f1c}
+#frameReveal[data-film-edges] .fr-film{mask-image:linear-gradient(transparent var(--film-inset,0px),#000 calc(var(--film-inset,0px) + 34px),#000 calc(100% - var(--film-inset,0px) - 34px),transparent calc(100% - var(--film-inset,0px)))}
+#frameReveal[data-film] .fr-actions{grid-template-columns:1fr 1.4fr 1fr;margin-top:12px}
+#frameReveal[data-film] .fr-actions:not(:has(.fr-use)){grid-template-columns:1fr 1fr}
+#frameReveal[data-film] .fr-actions button{font-size:clamp(12px,3.6vw,15px);min-height:44px}
+#frameReveal[data-film] .fr-info{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+@media(orientation:landscape) and (max-height:560px){#frameReveal[data-film] .fr-info{bottom:auto}}
 #frameReveal#frameReveal .fr-actions .fr-close{transition:none}
 #frameReveal#frameReveal .fr-actions .fr-close:active{scale:none}
 #frameReveal .fr-guide{position:absolute;top:calc(-35px - 8px);left:50%;translate:-50% 0;display:flex;align-items:center;gap:6px;max-width:100%;padding:0 10px 0 3px;border:1px solid #b5d5fc44;border-radius:22px;background:#0b1528;color:#eff6ff;white-space:nowrap;font-size:12px;line-height:1.2}
@@ -175,15 +203,21 @@ async function open(item){
   const[tier,,lo,hi]=STYLE[item.id]||[1,'dust','#8fb8ff','#fff'],T=TIER[tier];
   const me=active={item};
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  const spatial=motion.matches?null:import('./frame-ceremony-scene.js?v=2').catch(()=>null);
+  const clip=FILMS[item.id];
+  const spatial=clip||motion.matches?null:import('./frame-ceremony-scene.js?v=2').catch(()=>null);
   let assets=null;
-  try{assets=prepare(await load(artUrl(item.id)),T,lo)}catch(_){}
+  if(!clip){
+    try{assets=prepare(await load(artUrl(item.id)),T,lo)}catch(_){}
+    if(!assets)assets=prepare(medal(lo,hi),T,lo);
+  }
   if(active!==me)return;
-  if(!assets)assets=prepare(medal(lo,hi),T,lo);
   if(!item.preview&&busy()){active=null;queue.unshift(item);return pump()}
   if(!document.getElementById('frameRevealCss')){const s=node('style','',CSS);s.id='frameRevealCss';document.head.append(s)}
   const root=node('dialog','');root.id='frameReveal';root.style.setProperty('--lo',lo);root.style.setProperty('--hi',hi);
   root.setAttribute('aria-label',tr(T.name)+': '+tr(item.name));
+  if(clip)root.dataset.film=item.id;
+  if(clip?.edgeShade){root.dataset.filmEdges='';root.style.backgroundColor=clip.edgeShade}
+  if(item.id==='legend')root.dataset.legend='forged';
   const cv=node('canvas',''),g=cv.getContext('2d'),info=node('div','fr-info'),actions=node('div','fr-actions');
   const use=node('button','fr-use',tr('Использовать')),close=node('button','fr-close',tr('Закрыть'));
   use.type=close.type='button';actions.append(use,close);
@@ -196,7 +230,7 @@ async function open(item){
   const gems=node('div','fr-gems');gems.setAttribute('aria-hidden','true');
   for(let i=0;i<tier;i++)gems.append(node('i',''));
   info.prepend(gems);root.dataset.tier=tier;root.dataset.scene=sceneOf(item.id,tier);
-  if(!item.preview){
+  if(!item.preview&&!clip){
     const guide=node('div','fr-guide'), label=node('span','','Синдикаша · '+tr('Новая рамка'));
     const art=node('span','');art.innerHTML=GUIDE_SVG;
     guide.append(art,label);info.prepend(guide);
@@ -233,51 +267,56 @@ async function open(item){
   }
   const resize=()=>{dpr=Math.min(devicePixelRatio||1,lite?1.5:2);W=root.clientWidth||innerWidth;H=root.clientHeight||innerHeight;
     cv.width=W*dpr;cv.height=H*dpr;
+    if(clip?.edgeShade)root.style.setProperty('--film-inset',Math.max(0,(H-W/FILM_ASPECT)/2)+'px');
     const wide=W>H&&H<=560,room=wide?H-60:Math.max(110,info.offsetTop-top.offsetHeight-36);
     R=Math.min(W*(wide?.42:tier===3?.79:.86),room*.89,490);CX=wide?W*.27:W/2;CY=wide?H*.54:info.offsetTop-room*.51;sizeWorld()};
   resize();const fit=()=>{resize();if(calm||done){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}};addEventListener('resize',fit);
 
-  const mote=glow(hi),dust=Array.from({length:T.dust},()=>({
+  const mote=clip?null:glow(hi),dust=clip?[]:Array.from({length:T.dust},()=>({
     angle:rnd(0,TAU),radius:rnd(.22,.75),depth:rnd(.25,1),phase:rnd(0,1)
   }));
-  const [lit,l]=canvas(400);
+  const [lit,l]=clip?[]:canvas(400);
   const avatar=document.querySelector('#ava img');
   const portraitInitial=Array.from(document.querySelector('#profileNick')?.textContent?.trim()||'✦')[0];
-  let start=performance.now(),raf=0,snd=calm?null:sound(tier,T.hit),named=false,done=false,hitDone=false;
+  let start=performance.now(),raf=0,snd=calm||clip?null:sound(tier,T.hit),named=false,done=false,hitDone=false;
   if(calm)start-=T.end;
   let lastFrame=-100,pausedAt=0,deadline=0,film,tuneIn;
+  const poster=clip?new Image():null;
   function stopFilm(){
     clearTimeout(tuneIn);
     if(!film)return;
     const video=film;film=null;
-    root.classList.remove('has-legend-film');
+    root.classList.remove('has-frame-film');
     video.pause();video.removeAttribute('src');video.load();video.remove();
   }
   function startFilm(){
-    if(item.id!=='legend'||motion.matches||W>H)return;
+    if(!clip||motion.matches||W>H)return false;
     const video=node('video','fr-film');
     video.muted=true;video.defaultMuted=true;video.playsInline=true;video.preload='auto';
     video.setAttribute('aria-hidden','true');video.disablePictureInPicture=true;
-    if(!video.canPlayType('video/mp4; codecs="avc1.42E01E"'))return;
-    film=video;cv.before(video);video.src=LEGEND_FILM.src;
-    tuneIn=setTimeout(()=>{if(film===video&&!video.classList.contains('is-playing'))stopFilm()},620);
+    const source=video.canPlayType('video/mp4; codecs="avc1.64001f"')?clip.mp4:
+      video.canPlayType('video/webm; codecs="vp9"')?clip.webm:null;
+    if(!source)return false;
+    film=video;cv.before(video);video.src=source;
     const fail=()=>{
       if(film!==video)return;
-      const wasPlaying=video.classList.contains('is-playing');
       stopFilm();
-      if(wasPlaying&&!done){start=performance.now()-T.hit;arm()}
+      showActions();
     };
+    tuneIn=setTimeout(()=>{if(film===video&&!video.classList.contains('is-playing'))fail()},950);
     video.addEventListener('error',fail,{once:true});
     video.addEventListener('playing',()=>{
       if(film!==video||done||closing||motion.matches){if(film===video)stopFilm();return}
       clearTimeout(tuneIn);stopWorld();
       video.classList.add('is-playing');
-      root.classList.add('has-legend-film');
-      snd?.disconnect();snd=sound(tier,LEGEND_FILM.impact*1000);
+      root.classList.add('has-frame-film');
+      snd?.disconnect();snd=sound(tier,clip.impact*1000);
       start=performance.now()-video.currentTime*1000;arm();
+      cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);
     },{once:true});
     video.addEventListener('ended',()=>{if(film===video)showActions()},{once:true});
     video.play().catch(fail);
+    return true;
   }
   function paintPortrait(radius,opacity){
     g.save();g.globalCompositeOperation='source-over';g.globalAlpha=opacity;
@@ -294,17 +333,45 @@ async function open(item){
     }
     g.restore();
   }
-  function drawFilm(){
-    const clip=LEGEND_FILM,time=film.currentTime;
-    const scale=Math.min(W/clip.width,H/clip.height);
-    const width=clip.width*scale,height=clip.height*scale;
-    const opacity=done?1:out(seg(time,clip.portraitAt,clip.portraitAt+.52));
-    if(opacity){
-      g.save();
-      g.translate((W-width)/2+width*clip.centerX,(H-height)/2+height*clip.centerY);
-      paintPortrait(width*clip.portraitRadius,opacity);
-      g.restore();
+  function filmLayout(){
+    const wide=W>H&&H<=560;
+    const width=Math.min(W*(wide?.52:1),H*FILM_ASPECT);
+    return {width,height:width/FILM_ASPECT,x:wide?W*.27:W/2,y:(H-width/FILM_ASPECT)/2+width/FILM_ASPECT*clip.y};
+  }
+  function paintFilmPortrait(layout,opacity,frameOpacity,showFrame){
+    if(opacity<=0)return;
+    const {width,x,y}=layout;
+    g.save();
+    g.translate(x,y);
+    paintPortrait(width*clip.portraitRadius,opacity);
+    g.globalAlpha=frameOpacity;
+    if(showFrame&&assets?.full){
+      const artWidth=width*(clip.artScale??1);
+      g.drawImage(assets.full,-artWidth/2,-artWidth*(clip.artY??.5),artWidth,artWidth);
     }
+    g.restore();
+  }
+  function drawFilmFallback(){
+    if(!done)return;
+    const layout=filmLayout();
+    const {width,height,x,y}=layout;
+    if(poster?.naturalWidth){
+      const left=x-width/2,top=y-height*clip.y;
+      g.drawImage(poster,left,top,width,height);
+      if(clip.edgeShade){
+        const shade=g.createLinearGradient(0,top,0,top+height),fade=Math.min(.15,34/height);
+        shade.addColorStop(0,clip.edgeShade);shade.addColorStop(fade,clip.edgeShade+'00');
+        shade.addColorStop(1-fade,clip.edgeShade+'00');shade.addColorStop(1,clip.edgeShade);
+        g.fillStyle=shade;g.fillRect(left,top,width,height);
+      }
+    }
+    paintFilmPortrait(layout,1,1,clip.overlayFrame||!poster?.naturalWidth);
+  }
+  function drawFilm(){
+    const time=film.currentTime;
+    const opacity=done?1:out(seg(time,clip.portraitAt,clip.portraitEnd));
+    const frameOpacity=done?1:out(seg(time,clip.portraitEnd,clip.portraitEnd+.18));
+    paintFilmPortrait(filmLayout(),opacity,frameOpacity,clip.overlayFrame);
     if(!named&&time>=clip.impact+.12){named=true;root.classList.add('is-named')}
     if(!done){
       fill.style.transform='scaleX('+clamp(time/film.duration)+')';
@@ -325,7 +392,7 @@ async function open(item){
     clearTimeout(deadline);
     if(done||document.hidden)return;
     const playing=film?.classList.contains('is-playing');
-    const end=playing&&Number.isFinite(film.duration)?film.duration*1000+180:T.end;
+    const end=playing?(Number.isFinite(film.duration)?film.duration*1000+180:(clip.duration||T.end/1000)*1000):T.end;
     deadline=setTimeout(showActions,Math.max(0,end-(performance.now()-start)));
   }
   function draw(now){
@@ -337,6 +404,7 @@ async function open(item){
     g.setTransform(dpr,0,0,dpr,0,0);
     g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
     if(film?.classList.contains('is-playing')){drawFilm();return}
+    if(clip){drawFilmFallback();return}
     if(!done)fill.style.transform='scaleX('+seg(ms,0,T.end)+')';
 
     // Soft illumination follows the artwork even if the spatial layer is unavailable.
@@ -400,18 +468,30 @@ async function open(item){
   }
   raf=requestAnimationFrame(draw);
 
-  let closing=false;me.dismiss=finish;arm();startWorld();startFilm();
+  let closing=false;me.dismiss=finish;arm();startWorld();
+  function repaintFilm(){
+    if(done&&!closing){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
+  }
+  if(poster){
+    poster.onload=repaintFilm;
+    poster.src=clip.poster;
+    avatar?.addEventListener('load',repaintFilm,{once:true});
+    load(artUrl(item.id)).then(art=>{assets={full:art};repaintFilm()}).catch(()=>{});
+  }
+  if(!startFilm()&&clip)showActions();
   skipBtn.onclick=()=>{stopFilm();start=performance.now()-T.end-1;snd?.disconnect();snd=null;showActions()};
   if(calm)replay.remove();
   replay.onclick=()=>{
     if(use.disabled||closing)return;
-    cancelAnimationFrame(raf);stopFilm();snd?.disconnect();snd=sound(tier,T.hit);
+    cancelAnimationFrame(raf);stopFilm();snd?.disconnect();snd=clip?null:sound(tier,T.hit);
     named=done=hitDone=false;root.classList.remove('is-named','is-done');
-    start=performance.now();lastFrame=-100;arm();startWorld();startFilm();skipBtn.focus({preventScroll:true});raf=requestAnimationFrame(draw);
+    start=performance.now();lastFrame=-100;arm();startWorld();
+    if(!startFilm()&&clip){showActions();return}
+    skipBtn.focus({preventScroll:true});raf=requestAnimationFrame(draw);
   };
   const visibility=()=>{
     if(document.hidden){film?.pause();clearTimeout(deadline);pausedAt=performance.now();cancelAnimationFrame(raf);snd?.disconnect();snd=null}
-    else if(!closing){if(pausedAt)start+=performance.now()-pausedAt;pausedAt=0;if(film&&!done)film.play().catch(()=>{stopFilm();arm()});arm();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
+    else if(!closing){if(pausedAt)start+=performance.now()-pausedAt;pausedAt=0;if(film&&!done)film.play().catch(()=>{stopFilm();if(clip)showActions();else arm()});arm();cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
   };
   document.addEventListener('visibilitychange',visibility);
   const reduce=()=>{if(motion.matches&&!done)skipBtn.click()};
@@ -420,6 +500,7 @@ async function open(item){
     if(closing)return;closing=true;
     stopFilm();stopWorld();snd?.disconnect();snd=null;
     motion.removeEventListener?.('change',reduce);
+    avatar?.removeEventListener('load',repaintFilm);
     cancelAnimationFrame(raf);clearInterval(guard);clearTimeout(deadline);removeEventListener('resize',fit);document.removeEventListener('visibilitychange',visibility);removeEventListener('popstate',finish);
     root.style.transition=calm?'none':'opacity .25s';root.style.opacity='0';root.style.pointerEvents='none';
     setTimeout(()=>{snd?.disconnect();try{root.close()}catch(_){}root.remove();try{back?.focus?.({preventScroll:true})}catch(_){}active=null;pump()},calm?0:260);

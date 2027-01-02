@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+const alliance = document.getElementById('home');
 const profile = document.getElementById('profile');
 const home = document.getElementById('profileHome');
 const panel = document.getElementById('pmProgression');
@@ -72,7 +73,8 @@ function paint() {
 }
 
 async function refresh() {
- if (profile.hidden || home.hidden || pending || (!dirty && Date.now() - last < 30000)) return;
+ const visible = (alliance && !alliance.hidden) || (!profile.hidden && !home.hidden);
+ if (!visible || pending || (!dirty && Date.now() - last < 30000)) return;
  dirty = false;
  pending = true;
  last = Date.now();
@@ -82,6 +84,7 @@ async function refresh() {
   const {data, error} = await ctx.db.rpc('player_progress', {p_code:ctx.code}).abortSignal(controller.signal);
   if (error || !data || !['level','xp','level_xp','level_size','missions','expeditions'].every(key => Number.isSafeInteger(data[key]) && data[key] >= 0) || data.level_size < 1) return;
   summary = data;
+  window.dispatchEvent(new CustomEvent('syndicate:player-progress',{detail:data}));
   paint();
  } catch {} finally {
   clearTimeout(timeout);
@@ -91,7 +94,7 @@ async function refresh() {
 }
 
 const observer = new MutationObserver(refresh);
-for (const node of [profile, home]) observer.observe(node, {attributes:true, attributeFilter:['hidden']});
+for (const node of [alliance, profile, home].filter(Boolean)) observer.observe(node, {attributes:true, attributeFilter:['hidden']});
 window.addEventListener('syndicate:profile-trophies', paint);
 window.addEventListener('syndicate:field-progress', () => { dirty = true; refresh(); });
 refresh();

@@ -32,7 +32,12 @@ test('catalog UI respects current and pending server prices, and repeated taps s
  const pending=readFileSync('db/expedition.sql','utf8').split('end $guard$;')[1];
  const expanded=JSON.parse(pending.match(/prices jsonb:='([^']+)'/)[1]);
  const gate=runInNewContext(js.slice(js.indexOf('const validPrice='),js.indexOf('const featured='))+';available',{mascotId:'mascot_white'});
- assert.deepEqual(Object.keys(items).sort(),[...Object.keys(expanded),'mascot_white'].sort());
+ const catalogAdditions=['iron_lattice','night_chart','polar_beacon','quiet_citadel'];
+ assert.deepEqual(Object.keys(items).sort(),[...Object.keys(expanded),'mascot_white',...catalogAdditions].sort());
+ for(const key of catalogAdditions){
+  assert.equal(gate({prices:expanded,owned:[]},key),false);
+  assert.equal(gate({prices,owned:[key]},key),true);
+ }
  assert.equal(gate({prices:{mascot_white:120},owned:[]},'mascot_white'),false);
  assert.equal(gate({prices:{mascot_white:120},owned:[],mascot:null},'mascot_white'),true);
  for(const key of Object.keys(items))assert.equal(gate({prices,owned:[]},key),Object.hasOwn(prices,key));

@@ -39,3 +39,32 @@
  #sindikasha .sg-art{height:150px}
  #sindikasha .sg-transcript{max-height:168px}
 }
+
+#sindikasha.sg-command .sg-art { height:clamp(138px,25dvh,205px) }
+#sindikasha .sg-transcript {
+ border:1px solid var(--line);
+ border-radius:10px;
+ background:var(--surface);
+ padding:8px;
+ max-height:clamp(144px,33dvh,275px);
+}
+#sindikasha .sg-question,#sindikasha .sg-past-question {
+ align-self:flex-end;
+ width:fit-content;
+ max-width:92%;
+ margin-inline-start:auto;
+ padding:7px 10px;
+ border-radius:10px 10px 3px 10px;
+ background:var(--surface2);
+ color:var(--text);
+ overflow-wrap:anywhere;
+}
+#sindikasha .sg-copy { background:var(--card); color:var(--text) }
+#sindikasha .sg-action { display:inline-flex;align-items:center;gap:6px }
+#sindikasha .sg-action[hidden],#sindikasha .sg-clear[hidden] { display:none }
+#sindikasha .sg-query input { font-size:16px }
+#sindikasha .sg-history-tools { display:flex;align-items:center;justify-content:space-between;gap:7px }
+#sindikasha .sg-history-tools small { color:var(--mute);font-size:11px }
+#sindikasha .sg-clear { color:var(--text);background:transparent;min-height:44px;font-size:12px;flex:none }
+#sindikasha .sg-transcript:focus-visible,#sindikasha .sg-clear:focus-visible { outline:2px solid var(--acc);outline-offset:-2px }
+#sindikasha .sg-transcript > * { flex-shrink:0 }

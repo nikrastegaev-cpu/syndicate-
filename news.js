@@ -5,6 +5,12 @@
 const $=s=>document.querySelector(s);
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const button=(cls,text,fn)=>{const b=el('button',cls,text);b.type='button';b.onclick=e=>{e.stopPropagation();fn?.(b)};return b};
+function icon(path){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ const line=document.createElementNS(svg.namespaceURI,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('class','line-ic');
+ svg.setAttribute('aria-hidden','true');line.setAttribute('d',path);svg.append(line);return svg;
+}
 const openReacts=new Set(),openTalk=new Set(),shown=new Set();let openMenu=null,seen=0;
 try{seen=+localStorage.getItem('newsSeenId')||0}catch(_){}
 const store=v=>{try{localStorage.setItem('newsSeenId',v)}catch(_){}};
@@ -25,9 +31,12 @@ function decorate(a,n,d,ctx){
 
   const head=el('div','nx-head'),face=el('span','nx-ava'),who=el('div','nx-who'),tags=el('div','nx-tags');
   const author=n.author&&(d.people||[]).find(p=>p.nick===n.author);
-  if(author&&author.avatar)face.append(ctx.photo(author.avatar));else face.textContent=n.author?[...n.author][0].toUpperCase():(n.poll?'📊':'📰');
-  who.append(el('b',null,n.author||'Союз'),el('time',null,ctx.when(n.created_at)));
-  tags.append(el('span','nx-tag',n.important?'★ Важное':n.poll?'Опрос':'Новость'));
+  if(author&&author.avatar)face.append(ctx.photo(author.avatar));else if(n.author)face.textContent=[...n.author][0].toUpperCase();
+  else face.append(icon(n.poll?'M5 19v-6M12 19V5M19 19V9':'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'));
+  const time=el('time',null,ctx.when(n.created_at));
+  if(n.created_at)time.dateTime=n.created_at;
+  who.append(el('b',null,n.author||'Союз'),time);
+  tags.append(el('span','nx-tag',n.important?'Важное':n.poll?'Опрос':'Новость'));
   if(seen&&n.id>seen)tags.append(el('span','nx-tag nx-new','Новое'));
   head.append(face,who,tags);
 
@@ -54,7 +63,8 @@ function decorate(a,n,d,ctx){
   const bar=el('div','nx-bar');
   if(reacts){
     [...reacts.children].forEach((b,i)=>{const emoji=['👍','❤️','😂','🔥','😮','😢'][i];if(!(n.reactions||[]).some(r=>r.emoji===emoji&&r.n))b.classList.add('nx-zero')});
-    const add=button('nx-add','☺＋',b=>toggle(openReacts,key,reacts,'nx-all',b));
+    const add=button('nx-add',null,b=>toggle(openReacts,key,reacts,'nx-all',b));
+    add.append(icon('M13 5A7 7 0 1 0 19 13M17 7h6M20 4v6M8 13q3 3 6 0M8 9h.01M13 9h.01'));
     add.setAttribute('aria-label','Поставить реакцию');add.setAttribute('aria-expanded',openReacts.has(key));
     reacts.classList.toggle('nx-all',openReacts.has(key));reacts.append(add);bar.append(reacts);
   }

@@ -1,0 +1,653 @@
+/* The existing prism layer precedes the legacy unlayered !important shell.
+   The same resource is linked into #outpost's shadow root below. */
+@layer prism {
+  body:not(.chat):has(#home.alliance-home:not([hidden])) {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #home.alliance-home {
+    --station-rule: color-mix(in srgb, var(--line) 75%, transparent);
+    --station-gap: clamp(10px, 3.2vw, 16px);
+    color: var(--text);
+    text-align: start;
+  }
+  #home .alliance-heading {
+    position: relative !important;
+    margin: 0 0 8px !important;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 56px 10px !important;
+    min-height: 56px !important;
+    border: none !important;
+    background: transparent !important;
+  }
+  #home .alliance-heading > strong {
+    color: var(--text) !important;
+    font: 680 23px/1.2 system-ui, sans-serif !important;
+    letter-spacing: -.025em !important;
+  }
+  #home .alliance-heading .flag {
+    position: absolute !important;
+    inset: auto auto 4px 0 !important;
+    width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    margin: 0 !important;
+    object-fit: contain !important;
+    filter: none !important;
+  }
+  #home .alliance-heading button.bell {
+    inset: auto 0 5px auto !important;
+    width: 44px !important;
+    height: 44px !important;
+    max-height: 44px !important;
+  }
+
+  #home.alliance-home #outpost { margin: 0 0 var(--station-gap) !important }
+  #home .alliance-identity .stats::after { content: none !important }
+  #home .alliance-identity [hidden] { display: none !important }
+  #home .alliance-identity .stats {
+    min-height: 0 !important;
+    justify-content: stretch !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto auto !important;
+    align-items: center !important;
+    gap: clamp(8px, 3vw, 16px) !important;
+    margin: 0 !important;
+    padding: 3px 4px 3px 0 !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  #home .alliance-identity .home-leader {
+    padding: 0 !important;
+    gap: 7px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    --slot: clamp(60px, 17vw, 78px);
+    display: grid !important;
+    grid-template-columns: var(--slot) minmax(0, 1fr);
+
+    align-items: center;
+    min-height: var(--slot) !important;
+    text-align: start !important;
+  }
+  #home .alliance-identity #hLeaderAvatar {
+    place-items: center !important;
+    display: grid !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    color: var(--text) !important;
+    width: calc(var(--slot) / 2) !important;
+    height: calc(var(--slot) / 2) !important;
+    justify-self: center !important;
+    background-color: var(--surface2) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    place-self: center;
+  }
+  #home .alliance-identity .home-leader > div:last-child {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  #home .alliance-identity :is(.home-leader small, .home-stat span, .alliance-rank) {
+    font: 510 clamp(11px, 2.9vw, 13px)/1.25 system-ui, sans-serif !important;
+    color: var(--mute) !important;
+    opacity: 1 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+  }
+  #home .alliance-identity #hMe {
+    font: 650 clamp(15px, 4vw, 18px)/1.2 system-ui, sans-serif !important;
+    color: var(--text) !important;
+    overflow-wrap: anywhere;
+    white-space: normal !important;
+  }
+  #home .alliance-identity .alliance-rank { color: var(--acc) !important; overflow-wrap: anywhere }
+  #home .alliance-identity .home-stat {
+    min-height: 0 !important;
+    box-shadow: none !important;
+    gap: 3px !important;
+    display: grid !important;
+    justify-items: center;
+
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    text-align: center;
+  }
+  #home .alliance-identity .home-stat b {
+    font: 630 clamp(18px, 5vw, 22px)/1.05 system-ui, sans-serif !important;
+    font-variant-numeric: tabular-nums !important;
+    color: var(--text) !important;
+  }
+  #home .alliance-identity #hOnline b::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-end: 5px;
+    border-radius: 50%;
+    vertical-align: .16em;
+    background: #2ac987;
+  }
+  #home.alliance-home .hub-strip:not([hidden]) { margin: 6px 0 var(--station-gap) !important }
+  #home.alliance-home .hub-strip button {
+    min-height: 44px !important;
+    border: 0 !important;
+    background: var(--surface2) !important;
+    color: var(--text) !important;
+    font-weight: 550 !important;
+    box-shadow: none !important;
+  }
+  #home.alliance-home #hNews {
+    min-height: 48px !important;
+    margin: var(--station-gap) 0 0 !important;
+    padding: 12px 26px 12px 4px !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-block: 1px solid var(--station-rule) !important;
+    border-radius: 0 !important;
+    text-align: start !important;
+    overflow-wrap: anywhere;
+  }
+  #home.alliance-home #hNews h3 {
+    margin: 0 !important;
+    font: 620 15px/1.3 system-ui, sans-serif !important;
+  }
+  #home.alliance-home #hNews p {
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 4px 0 0 !important;
+    color: var(--mute) !important;
+    font: 400 13px/1.38 system-ui, sans-serif !important;
+  }
+  #home.alliance-home .tiles {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    margin: var(--station-gap) 0 0 !important;
+    gap: 8px !important;
+  }
+  #home.alliance-home .tiles button[data-tile] {
+    justify-content: center !important;
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 7px !important;
+    height: auto !important;
+    min-height: 48px !important;
+    padding: 8px 4px !important;
+    border-radius: 12px !important;
+    border: 0 !important;
+    background: var(--surface2) !important;
+    text-shadow: none !important;
+  }
+  #home.alliance-home .tiles button[data-tile] > i {
+    display: grid !important;
+    place-items: center;
+    width: 20px !important;
+    height: 20px !important;
+    filter: none !important;
+  }
+  #home.alliance-home .tiles button[data-tile] svg {
+    width: 20px !important;
+    height: 20px !important;
+    stroke: currentColor !important;
+    fill: none !important;
+    stroke-width: 1.7;
+  }
+  #home.alliance-home .tiles button[data-tile] span {
+    width: auto !important;
+    flex: 0 1 auto !important;
+    font: 550 13px/1.25 system-ui, sans-serif !important;
+    overflow-wrap: anywhere;
+  }
+
+  /* Keep the established keyboard, chat, bottom offset and permission rules.
+     Give the long roster label a little more room even with all six routes. */
+  #syndicate-bottom-nav#syndicate-bottom-nav .nav-item[hidden] { display: none !important }
+  body:has(#home:not([hidden])) main > .app-credit {
+    bottom: 0 !important;
+    padding: 3px 0 calc(3px + env(safe-area-inset-bottom, 0px)) !important;
+    background: var(--bg) !important;
+  }
+  body:not(.chat) #syndicate-bottom-nav {
+    left: max(6px, env(safe-area-inset-left, 0px)) !important;
+    right: max(6px, env(safe-area-inset-right, 0px)) !important;
+    gap: 0 !important;
+    padding: 4px 2px !important;
+    background: var(--card) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 17px !important;
+    box-shadow: 0 4px 18px #0000000d !important;
+  }
+  body:not(.chat) #syndicate-bottom-nav .nav-item {
+    flex: 1 1 44px !important;
+    padding: 3px 0 !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    color: var(--mute) !important;
+    gap: 3px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  body:not(.chat) #syndicate-bottom-nav [data-t=roster] { flex-basis: 61px !important }
+  body:not(.chat) #syndicate-bottom-nav :is([data-t=news],[data-t=profile]) { flex-basis: 51px !important }
+  body:not(.chat) #syndicate-bottom-nav .nav-item.on {
+    color: var(--acc) !important;
+    background: color-mix(in srgb, var(--acc) 12%, var(--card)) !important;
+  }
+  body:not(.chat) #syndicate-bottom-nav .nav-label {
+    font: 560 clamp(10px, 2.65vw, 12px)/1.2 system-ui, sans-serif !important;
+    letter-spacing: -.015em !important;
+  }
+  body:not(.chat) #syndicate-bottom-nav .nav-glyph {
+    color: inherit !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  body:not(.chat) #syndicate-bottom-nav .nav-glyph svg {
+    stroke: currentColor !important;
+    stroke-width: 2 !important;
+    filter: none !important;
+  }
+  body:not(.chat) #syndicate-bottom-nav .nav-item.on svg { stroke-width: 2.5 !important }
+}
+
+/* The illustration is a single cached scene. A scrim protects foreground
+   text independently of the app theme and of the network image response. */
+:host(#outpost) .field-command {
+  --flare: #ffcf82;
+  --gutter: clamp(14px, 4.2vw, 23px);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+  font-family: system-ui, sans-serif;
+}
+:host(#outpost) .field-command .field-main {
+  background: #0a1726;
+  border-radius: 19px;
+}
+:host(#outpost) .field-main::before { content: none }
+:host(#outpost) .field-command button.out-entry {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: start;
+  justify-content: stretch;
+  gap: 20px;
+  min-height: clamp(222px, 59vw, 290px);
+  padding: var(--gutter);
+  border-radius: inherit;
+  background:
+    linear-gradient(0deg, #091422 2%, #091422e8 18%, transparent 50%),
+    linear-gradient(92deg, #061222f7, #081728ce 31%, #07162977 56%, transparent 78%),
+    url('./outpost.webp?v=1') right top / auto 88% no-repeat,
+    #0a1726;
+  color: white;
+}
+:host(#outpost) .out-entry .field-copy {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 9px;
+  width: 68%;
+  overflow-wrap: anywhere;
+}
+:host(#outpost) .field-command .field-copy .field-kicker {
+  color: var(--flare) !important;
+  font-size: 10px;
+  letter-spacing: .115em;
+  line-height: 1.35;
+}
+:host(#outpost) .field-command .field-copy .field-operation {
+  color: white !important;
+  font: 680 clamp(26px, 7.7vw, 38px)/1.02 system-ui, sans-serif;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+:host(#outpost) .field-command .field-copy .field-hint {
+  color: #e6f3ff !important;
+  font: 490 13px/1.35 system-ui, sans-serif;
+}
+:host(#outpost) .field-command .field-side {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-rows: auto auto;
+  justify-items: start;
+  align-items: center;
+  gap: 6px 12px;
+  text-align: start;
+}
+:host(#outpost) .field-command .field-side .out-money {
+  position: absolute;
+  inset: 11px 12px auto auto;
+  max-width: 30%;
+  min-height: 26px;
+  padding: 4px 8px;
+  background: #061120e6;
+  border: 1px solid #ffe5b33b;
+  border-radius: 20px;
+  color: #ffe0a0 !important;
+  font-size: 13px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+:host(#outpost) .field-command .field-side small {
+  color: #d8e6fa !important;
+  font: 550 12px/1.3 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+:host(#outpost) .field-side .field-meter {
+  display: flex;
+  gap: 3px;
+  width: min(100%, 162px);
+  margin: 0;
+}
+:host(#outpost) .field-meter i {
+  flex: 1;
+  height: 5px;
+  border-radius: 1px;
+  background: #465972;
+  transform: skewX(-18deg);
+}
+:host(#outpost) .field-meter i.on { background: var(--flare) }
+:host(#outpost) .field-command .field-side .field-go {
+  grid-area: 1 / 2 / 3 / 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: 38vw;
+  padding: 8px clamp(10px, 3.2vw, 16px);
+  background: var(--flare);
+  color: #271c0e !important;
+  font: 700 13px/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+  border: 1px solid rgb(255 242 216 / .35);
+  border-radius: 8px;
+}
+:host(#outpost) .field-go svg { flex: none }
+:host(#outpost) .out-entry:active .field-go { background: #efb968 }
+@media (prefers-reduced-motion: no-preference) {
+  :host(#outpost) .field-go svg { transition: transform 120ms ease-out }
+  :host(#outpost) .out-entry:active .field-go svg { transform: translateX(2px) }
+}
+:host(#outpost) .field-command .field-routes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 6px;
+  border: 0;
+  margin-top: 8px;
+}
+:host(#outpost) .field-command .field-routes button {
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  align-items: center;
+  gap: 4px;
+  min-height: 72px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 11px 3px;
+  text-align: center;
+  border: none;
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--text);
+  font: 560 clamp(12px, 3.2vw, 14px)/1.16 system-ui, sans-serif;
+  letter-spacing: -.01em;
+}
+:host(#outpost) .field-routes button.field-guide::before { content: none }
+:host(#outpost) .field-command .field-routes button > svg {
+  color: var(--acc);
+  width: 22px;
+  height: 22px;
+}
+:host(#outpost) .field-routes .field-route-copy { display: grid; gap: 3px; min-width: 0 }
+:host(#outpost) .field-routes .field-route-title { font-weight: 620 }
+:host(#outpost) .field-command .field-routes .field-route-detail {
+  color: var(--mute) !important;
+  font: 480 11px/1.2 system-ui, sans-serif;
+}
+:host(#outpost) .field-command button:focus-visible { outline: 3px solid var(--acc); outline-offset: -3px }
+:host(#outpost) .field-command .out-entry:focus-visible { outline-color: white }
+@media (prefers-reduced-motion: no-preference) {
+  :host(#outpost) .field-meter .on {
+    animation: station-start .35s ease-out backwards;
+    transform-origin: left;
+  }
+  :host(#outpost) .field-meter .on:nth-child(n+3) { animation-delay: 60ms }
+  :host(#outpost) .field-meter .on:nth-child(n+5) { animation-delay: 120ms }
+  @keyframes station-start { from { transform: skewX(-18deg) scaleX(.1); opacity: .2 } }
+}
+
+@layer prism {
+  body:not(.chat):has(:is(#roster,#profile):not([hidden])) {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #roster .roster-heading {
+    display: block !important;
+    margin: 0 0 12px !important;
+    padding: 6px 4px 10px !important;
+    color: var(--text) !important;
+    border-bottom: 1px solid var(--line);
+    text-align: start;
+  }
+  #roster .roster-heading .roster-overview {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 6px 14px !important;
+    margin: 0 !important;
+    color: var(--mute);
+    font: 500 12px/1.3 system-ui, sans-serif;
+  }
+  #roster .roster-overview strong {
+    color: var(--text) !important;
+    font: 680 13px/1.3 system-ui, sans-serif !important;
+  }
+  #roster .roster-overview span+span::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-inline-end: 5px;
+    border-radius: 50%;
+    background: #47a77b;
+    vertical-align: 2px;
+  }
+  #roster .roster-tools {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 12px !important;
+  }
+  #roster .roster-tools #rosterSearch { grid-column: 1/-1 }
+  #roster .roster-tools :is(input,select) {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 44px;
+    color: var(--text) !important;
+    background-color: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 8px !important;
+    font-size: 16px !important;
+  }
+  #roster .roster-tools select { font-size: 13px !important }
+  #roster [hidden] { display: none !important }
+  #roster .roster-rank {
+    margin: 0 0 5px !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 9px !important;
+    background: var(--surface) !important;
+    box-shadow: none !important;
+  }
+  #roster .roster-rank summary { min-height: 44px }
+  #roster .roster-list .roster-person {
+    min-height: 65px !important;
+    border-radius: 8px !important;
+    color: var(--text) !important;
+    background: var(--card) !important;
+    box-shadow: none !important;
+  }
+  #roster .roster-entry > .roster-avatar.ava { margin: 8px 11px !important }
+  #roster .roster-person-info { min-width: 0; overflow-wrap: anywhere }
+  #roster button:focus-visible,
+  #roster summary:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px }
+
+  #profileHome { padding-inline: 0 !important }
+  #profile #profileHome #pf {
+    background: linear-gradient(175deg,var(--surface2),var(--card) 65%) !important;
+  }
+  #profile #profileHome #pf::before {
+    background: repeating-linear-gradient(118deg,transparent 0 37px,color-mix(in srgb,var(--line) 42%,transparent) 38px 39px);
+    mask-image: linear-gradient(#000,transparent 85%);
+  }
+  #profileHome .profile-identity-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 5px 10px;
+  }
+  #profileRank:not([hidden]) {
+    padding: 3px 8px;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: 650 12px/1.3 system-ui, sans-serif;
+  }
+  #profileHome #profileNick { overflow-wrap: anywhere }
+}
+
+@layer prism {
+  body:not(.chat):has(#news:not([hidden])) {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #news .news-tabs { background: transparent !important; box-shadow: none !important }
+  #news .news-tabs button {
+    min-height: 44px;
+    opacity: 1;
+    color: var(--text) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 8px !important;
+    background: var(--surface) !important;
+    box-shadow: none !important;
+  }
+  #news .news-tabs button.on {
+    border-bottom: 2px solid var(--acc) !important;
+    background: var(--surface2) !important;
+  }
+  #news #newsList article.nx {
+    --editorial-edge: var(--line);
+    padding: 13px 14px 11px !important;
+    background: var(--card) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--line) !important;
+    border-inline-start: 3px solid var(--editorial-edge) !important;
+    border-radius: 9px !important;
+    box-shadow: none !important;
+  }
+  #news #newsList article.nx-important { --editorial-edge: #d49a43 }
+  #news #newsList article.nx-poll { --editorial-edge: var(--acc) }
+  #news #newsList article.nx::before { content: none !important }
+  #news .nx article, #news .nx p { overflow-wrap: anywhere }
+  #news #newsList .nx > h3 {
+    color: var(--text) !important;
+    font: 670 18px/1.25 system-ui, sans-serif !important;
+    text-align: start !important;
+    letter-spacing: -.015em;
+  }
+  #news #newsList .nx-important > h3 { font-size: 21px !important }
+  #news #newsList .nx > p {
+    color: var(--text) !important;
+    font: 450 14px/1.5 system-ui, sans-serif !important;
+    text-align: start !important;
+  }
+  #news .nx .nx-ava {
+    width: 31px; height: 31px; flex-basis: 31px;
+    color: var(--text); background: var(--surface2); border: 1px solid var(--line);
+  }
+  #news .nx .nx-who time { color: var(--mute); font-size: 12px }
+  #news .nx .nx-tag { color: var(--text); background: var(--surface2); border-radius: 5px }
+  #news .nx .nx-add .line-ic { width: 17px; height: 17px }
+  #news .nx .poll-option { min-height: 44px }
+  body.chat:not(:has(#dm)) #chat > .tabs :is(#toNews,#dmTab) {
+    gap: 6px;
+    border-color: var(--line) !important;
+    border-radius: 8px !important;
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    font-weight: 650 !important;
+  }
+  body.chat #chat > .tabs :is(#toNews,#dmTab) .line-ic {
+    width: 14px; height: 14px; color: var(--mute);
+  }
+  body.chat #chat > .tabs button:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px }
+}
+
+@layer prism {
+  body:not(.chat):has(#adm:not([hidden])) {
+    padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #adm #tools:not([hidden]) {
+    gap: 12px !important;
+    margin: 0 !important;
+    padding: 4px 0 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #adm #tools > .pt-hq {
+    gap: 6px;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  #adm #tools:has(#hqInvite[hidden]) .pt-hq button:has([data-pt-text=invites]) { display: none !important }
+  #adm #tools:has(#hqInvite[hidden]) .pt-hq { grid-template-columns: 1fr }
+  #adm #tools :is(.pt-hq button,#me) {
+    min-height: 44px;
+    border: 1px solid var(--line) !important;
+    border-radius: 8px !important;
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    box-shadow: none !important;
+  }
+  #adm #hqInvite {
+    color: var(--text) !important;
+    font: 680 17px/1.3 system-ui, sans-serif !important;
+  }
+  #adm #tools :is(#common,#if) {
+    margin: 0 !important;
+    padding: 12px !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 9px !important;
+    background: var(--card) !important;
+    color: var(--text) !important;
+    box-shadow: none !important;
+  }
+  #adm #common h3 { margin: 0; font: 640 14px/1.3 system-ui, sans-serif }
+  #adm #common p {
+    margin: 7px 0 10px;
+    color: var(--mute);
+    overflow-wrap: anywhere;
+    font: 500 12px/1.45 system-ui, sans-serif;
+  }
+  #adm #tools input { min-width: 0; font-size: 16px }
+  #adm #common button,
+  #adm #if button { min-height: 44px; border-radius: 8px !important }
+  #adm .hq-invite-row { display: grid; gap: 7px; grid-template-columns: minmax(0,1fr) }
+  #adm .hq-field-label { color: var(--mute); font: 550 12px/1.3 system-ui, sans-serif }
+  #adm #if button { display: flex; justify-content: center; align-items: center; gap: 7px }
+  #adm #if button .line-ic { width: 16px; height: 16px }
+  #adm #tools > #me { margin: 0 !important; align-self: start }
+  #adm #tools :is(input,button):focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
+}
