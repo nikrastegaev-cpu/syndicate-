@@ -4,6 +4,8 @@ html:root body #log#log#log#log[data-outpost]{background-size:cover!important;ba
 html:root body #log#log#log#log[data-outpost=northern]{background-image:linear-gradient(rgb(0 0 0 / var(--wall-dim,.22)),rgb(0 0 0 / var(--wall-dim,.22))),url('./art/northern.webp?v=1')!important}
 html:root body #log#log#log#log[data-outpost=sunset]{background-image:linear-gradient(rgb(0 0 0 / var(--wall-dim,.22)),rgb(0 0 0 / var(--wall-dim,.22))),url('./art/sunset.webp?v=1')!important}
 html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gradient(rgb(0 0 0 / var(--wall-dim,.22)),rgb(0 0 0 / var(--wall-dim,.22))),url('./art/aurora.webp?v=1')!important}
+html:root body #log#log#log#log[data-outpost=quiet_citadel]{background-image:linear-gradient(rgb(0 0 0 / var(--wall-dim,.22)),rgb(0 0 0 / var(--wall-dim,.22))),url('./art/quiet_citadel.webp?v=1')!important}
+html:root body #log#log#log#log[data-outpost=night_chart]{background-image:linear-gradient(rgb(0 0 0 / var(--wall-dim,.22)),rgb(0 0 0 / var(--wall-dim,.22))),url('./art/night_chart.webp?v=1')!important}
 #log#log#log .who .out-insignia{display:inline-flex!important;vertical-align:middle!important;align-items:center!important;margin-inline-start:4px!important;width:17px!important;height:17px!important;pointer-events:none}
 #log#log#log .who .out-insignia svg{display:block!important;width:17px!important;height:17px!important;filter:drop-shadow(0 1px 1px #07112777)}
 :host{display:block;--blue:#6bbfff;--gold:#ffdb81;--dim:#afc3d8;--stroke:#c2e0ff1f;color:#f3f7ff;text-align:left;font:15px/1.38 RubikLocal,system-ui,sans-serif}
@@ -379,3 +381,24 @@ html:root body #log#log#log#log[data-outpost=aurora]{background-image:linear-gra
 :host .out-card.expedition .exp-cell-index{color:#dce9f2!important}
 :host .out-card.expedition .exp-label,
 :host .out-card.expedition .exp-track [aria-current] small{color:var(--route-ink)!important}
+
+.season-operation {
+  display:grid;
+  gap:7px;
+  padding:13px 14px;
+  border:1px solid var(--line);
+  border-inline-start:3px solid var(--acc);
+  border-radius:9px;
+  background:var(--card);
+  color:var(--text);
+}
+.season-operation h3,.season-operation p { margin:0 }
+.season-operation h3 { font:670 19px/1.2 system-ui,sans-serif }
+.season-operation .season-label,.season-operation .season-dates,.season-operation .season-status {
+  color:var(--mute);
+  font-size:12px;
+}
+.season-operation .season-label { font-weight:700; letter-spacing:.055em }
+.season-operation .season-count,.season-operation .season-mine { font-size:14px }
+.season-operation progress { width:100%; height:8px; accent-color:var(--acc) }
+.season-operation .out-primary { justify-self:start; min-height:44px }

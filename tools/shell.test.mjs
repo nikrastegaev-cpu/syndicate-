@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
+import {ceremonyAssets} from './ceremony-assets.mjs';
 const read=file=>readFileSync(file,'utf8');
 const scope='https://example.org/syndicate/';
 function worker(){
@@ -37,6 +38,24 @@ test('install requests each URL once and tolerates optional failures',async()=>{
   assert(urls.includes(scope+'theme-components.css?v=1'));
   w.cache.addAll=async()=>{throw Error('missing script')};
   w.events.install({waitUntil:p=>work=p});await assert.rejects(work,/missing script/);
+});
+test('ceremony stills install for offline use and film formats bypass the worker',async()=>{
+  const w=worker();
+  let work;
+  w.events.install({waitUntil:p=>work=p});await work;
+  const installed=w.installed.map(r=>r.url);
+  for(const {art,poster,mp4,webm} of ceremonyAssets()){
+    for(const image of [art,poster]){
+      assert(installed.includes(scope+image));
+      w.cache.match=async()=>new Response('still');
+      assert.equal(await (await w.get(image)).text(),'still');
+    }
+    for(const video of [mp4,webm]){
+      assert(!installed.includes(scope+video));
+      assert.equal(w.get(video),undefined);
+      assert.equal(w.get(video,{headers:new Headers({Range:'bytes=0-'})}),undefined);
+    }
+  }
 });
 test('unknown URLs, private requests and partial downloads bypass the worker',()=>{
   const {get}=worker();
@@ -137,7 +156,7 @@ test('portrait backgrounds are cached on demand and previews keep their aspect r
   w.events.install({waitUntil:p=>work=p});await work;
   assert(!w.installed.some(r=>r.url.includes('/art/')));
   w.cache.match=async()=>new Response('hit');
-  for(const id of ['northern','sunset','aurora']){
+  for(const id of ['northern','sunset','aurora','quiet_citadel','night_chart']){
     for(const suffix of ['','-small']){
       const path='art/'+id+suffix+'.webp';
       const img=readFileSync(path);

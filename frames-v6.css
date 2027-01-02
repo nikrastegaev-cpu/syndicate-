@@ -1,20 +1,20 @@
 /* Рамки v6: новые изображения и блики по форме металла. Геометрию задаёт app-3.css. Убрать подключение = вернуть старый вид. */
-.f-spark:not(#_){--art:url("assets/frame-art/spark-v6.webp");--glint:#ffd27a}
-.f-silver:not(#_){--art:url("assets/frame-art/silver-v6.webp");--glint:#ffffff}
-.f-neon:not(#_){--art:url("assets/frame-art/neon-v6.webp");--glint:#7ff6ff}
-.f-zombie:not(#_){--art:url("assets/frame-art/zombie-v6.webp");--glint:#e2ff9a}
-.f-frost:not(#_){--art:url("assets/frame-art/frost-v6.webp");--glint:#ffffff}
-.f-gold:not(#_){--art:url("assets/frame-art/gold-v6.webp");--glint:#fff4b8}
-.f-royal:not(#_){--art:url("assets/frame-art/royal-v6.webp");--glint:#ffd9a0}
-.f-prism:not(#_){--art:url("assets/frame-art/prism-v6.webp");--glint:#d9fff4}
-.f-moon:not(#_){--art:url("assets/frame-art/moon-v6.webp");--glint:#e4ecff}
-.f-storm:not(#_){--art:url("assets/frame-art/storm-v6.webp");--glint:#ffffff}
-.f-undead:not(#_){--art:url("assets/frame-art/undead-v6.webp");--glint:#e6dcff}
-.f-tester:not(#_){--art:url("assets/frame-art/tester-v6.webp");--glint:#fff0bd}
-.f-legend:not(#_){--art:url("assets/frame-art/legend-v6.webp");--glint:#fff6d8}
-.f-aurora:not(#_){--art:url("assets/frame-art/aurora-v6.webp");--glint:#8dffe0}
-.f-titan:not(#_){--art:url("assets/frame-art/titan-v6.webp");--glint:#ffb070}
-.f-test:not(#_){--art:url("assets/frame-art/test-v6.webp");--glint:#f2c4ff}
+.f-spark:not(#_){--art:url("assets/frame-art/spark-forged.webp");--glint:#ffd27a}
+.f-silver:not(#_){--art:url("assets/frame-art/silver-assembly.webp");--glint:#ffffff}
+.f-neon:not(#_){--art:url("assets/frame-art/neon-optic.webp");--glint:#7ff6ff}
+.f-zombie:not(#_){--art:url("assets/frame-art/zombie-growth.webp");--glint:#e2ff9a}
+.f-frost:not(#_){--art:url("assets/frame-art/frost-crystallized.webp");--glint:#ffffff}
+.f-gold:not(#_){--art:url("assets/frame-art/gold-coronation.webp");--glint:#fff4b8}
+.f-royal:not(#_){--art:url("assets/frame-art/royal-seal.webp");--glint:#ffd9a0}
+.f-prism:not(#_){--art:url("assets/frame-art/prism-refraction.webp");--glint:#d9fff4}
+.f-moon:not(#_){--art:url("assets/frame-art/moon-watch.webp");--glint:#e4ecff}
+.f-storm:not(#_){--art:url("assets/frame-art/storm-conductor.webp");--glint:#ffffff}
+.f-undead:not(#_){--art:url("assets/frame-art/undead-runes.webp");--glint:#e6dcff}
+.f-tester:not(#_){--art:url("assets/frame-art/tester-calibration.webp");--glint:#fff0bd}
+.f-legend:not(#_){--art:url("assets/frame-art/legend-forged.webp");--glint:#fff6d8}
+.f-aurora:not(#_){--art:url("assets/frame-art/aurora-sweep.webp");--glint:#8dffe0}
+.f-titan:not(#_){--art:url("assets/frame-art/titan-rivet.webp");--glint:#ffb070}
+.f-test:not(#_){--art:url("assets/frame-art/test-radiance.webp");--glint:#f2c4ff}
 .f-undead:not(#_):not(#__):not(#___):not(#____):not(#_____)::before{filter:none!important}
 :is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava,.frame-item .fr)[class*="f-"]:not(#_):not(#__):not(#___):not(#____):not(#_____)::after{content:""!important;display:block!important;pointer-events:none!important;background:linear-gradient(115deg,transparent 38%,var(--glint) 50%,transparent 62%) 100% 0/300% 100% no-repeat!important;-webkit-mask:var(--art) center/contain no-repeat!important;mask:var(--art) center/contain no-repeat!important;mix-blend-mode:screen!important;opacity:.75!important;filter:none!important;animation:v6-glide 9s cubic-bezier(.45,0,.25,1) infinite!important}
 :is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava,.frame-item .fr):is(.f-gold,.f-royal,.f-prism,.f-moon,.f-storm,.f-undead,.f-tester):not(#_):not(#__):not(#___):not(#____):not(#_____)::after{animation-duration:6.5s!important;opacity:.9!important}
@@ -25,3 +25,15 @@
 :root[data-theme=light] :is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava,.frame-item .fr)[class*="f-"]:not(#_):not(#__):not(#___):not(#____):not(#_____)::before{filter:drop-shadow(0 1px 2px #16203a99)!important}
 #profile #frames .frame-item.unlocked:has(:is(.f-legend,.f-aurora,.f-titan,.f-test)){background-image:radial-gradient(circle at 50% 35%,#e9a52c33,transparent 68%)!important}
 @media(prefers-reduced-motion:reduce){:is(.ava,.face,.dm-face,.dm-avatar,.home-leader-avatar,.member-profile-avatar,#ava,.frame-item .fr)[class*="f-"]:not(#_):not(#__):not(#___):not(#____):not(#_____)::after{display:none!important}}
+
+/* The compact DM header reserves eight pixels between portrait and name. */
+#dm>.dm-head .dm-peer-avatar[class*="f-"]{overflow:visible}
+#dm>.dm-head .dm-peer-avatar[class*="f-"]:has(>img){background:transparent}
+#dm>.dm-head .dm-peer-avatar[class*="f-"]>img{
+  position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px)
+}
+#dm>.dm-head .dm-peer-avatar[class*="f-"]::before{
+  content:"";position:absolute;pointer-events:none;z-index:1;
+  left:-6px;top:-5px;width:calc(100% + 12px);height:calc(100% + 12px);
+  background:var(--art) center/contain no-repeat
+}

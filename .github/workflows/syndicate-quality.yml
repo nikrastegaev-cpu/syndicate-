@@ -30,6 +30,11 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.56.1
       - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node tools/sindikasha-coach-smoke.cjs
+        if: matrix.engine == 'chromium'
+      - run: node tools/profile-avatar-smoke.cjs
+        env:
+          MOBILE_ENGINE: ${{ matrix.engine }}
       - run: node tools/mobile-smoke.cjs
         env:
           MOBILE_ENGINE: ${{ matrix.engine }}

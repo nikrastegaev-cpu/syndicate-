@@ -172,7 +172,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   try{dmContactsOpen=false;dmWith=null;dmSeen=''}catch(e){}
   document.querySelectorAll('nav button').forEach(x=>{
     x.classList.toggle('on',x===b);
-    if(x===b)delete x.dataset.n;
+    if(x===b){x.setAttribute('aria-current','page');delete x.dataset.n}else x.removeAttribute('aria-current');
     if(x===b&&b.dataset.t==='news')try{seeNews()}catch(e){}
     document.body.classList.toggle('chat',b.dataset.t==='chat');
     const section=$('#'+x.dataset.t);
@@ -435,7 +435,9 @@ function saveHomeSnapshot(d){
     cachedHomeState=seen;
   }catch{}
 }
+let appRequest=0,appApplied=0;
 const api=async(action='load',data={})=>{
+  const request=++appRequest;
   // Fetch the optional VS avatar alongside the main payload instead of adding a serial network round-trip.
   if(!vsAvatarLoaded&&!vsAvatarPromise)vsAvatarPromise=db.rpc('vs_bot_avatar',{p_code:code});
   const{data:d,error}=await db.rpc('api',{p_code:code,p_action:action,p_data:data});
@@ -447,8 +449,12 @@ const api=async(action='load',data={})=>{
     throw error;
   }
   if(!vsAvatarLoaded&&vsAvatarPromise)Promise.resolve(vsAvatarPromise).then(v=>{if(!v.error){vsAvatarCache=v.data;vsAvatarLoaded=true}vsAvatarPromise=null},()=>{vsAvatarPromise=null});
+  // A load started before a newer snapshot can arrive late after network recovery.
+  if(action==='load'&&request<appApplied){
+    window.dispatchEvent(new Event('syndicate:app-ready'));return d;
+  }
   d.vs_avatar=vsAvatarCache;
-  if(netError){netError=false;say()}try{render(d)}finally{if(action==='load')window.dispatchEvent(new Event('syndicate:app-ready'))}if(action==='load'&&data0===d)saveHomeSnapshot(d);
+  if(netError){netError=false;say()}try{render(d);if(action!=='img')appApplied=Math.max(appApplied,request)}finally{if(action==='load')window.dispatchEvent(new Event('syndicate:app-ready'))}if(action==='load'&&data0===d)saveHomeSnapshot(d);
   maybeDeliverVsBroadcast();return d;
 };
 const btn=(text,fn,sure)=>{const b=el('button',text);b.onclick=()=>{if(sure&&!b.dataset.s){b.dataset.s=1;b.textContent=t('Точно?');return}fn()};return b};
@@ -515,6 +521,10 @@ function renderRoster(d){
   const people=Array.isArray(d.people)?d.people:[];
   const ranks=d.ranks||{},frames=d.frames||{};
   const ranked=people.map(p=>({...p,rank:memberRank(d,p.nick,p)??1}));
+  if(!root.childElementCount){
+    const firstRank=[4,3,2,1].find(rank=>ranked.some(person=>person.rank===rank));
+    if(firstRank)expanded.add(String(firstRank));
+  }
   const leaders=ranked.filter(p=>p.rank===5).sort((a,b)=>a.nick.localeCompare(b.nick,'ru'));
   const leaderBox=el('div');leaderBox.className='roster-leaders';
   for(const person of leaders){
@@ -522,7 +532,7 @@ function renderRoster(d){
     card.dataset.nick=person.nick;card.dataset.online=person.online?'1':'0';
     const avatar=el('div');avatar.className='ava roster-avatar'+(frames[person.nick]?' f-'+frames[person.nick]:'');
     if(person.nick==='VS')applyVsAvatar(avatar,d.vs_avatar||person.avatar);else avatar.append(person.avatar?photo(person.avatar):el('span',[...person.nick][0]?.toUpperCase()||'?'));
-    const title=el('strong',person.nick),role=el('small','👑 ГЛАВА СОЮЗА');
+    const title=el('strong',person.nick),role=el('small','Глава союза');
     const status=el('small',person.online?'● В СЕТИ':'○ НЕ В СЕТИ');status.className='roster-leader-status '+(person.online?'roster-online':'roster-offline');
     card.append(avatar,title,role,status);card.onclick=()=>openMemberProfile(person.nick);leaderBox.append(card);
   }
@@ -586,7 +596,7 @@ function filterRoster(openRank=false){
   root.querySelectorAll('.roster-rank').forEach(section=>{
     const hasVisible=[...section.querySelectorAll('.roster-entry')].some(row=>!row.hidden);
     section.hidden=!hasVisible;
-    if(openRank&&rank!=='all'&&hasVisible)section.open=true;
+    if(hasVisible&&(query||mode!=='all'||(openRank&&rank!=='all')))section.open=true;
   });
   const leaders=root.querySelector('.roster-leaders');
   if(leaders)leaders.hidden=(rank!=='all'&&rank!=='5')||!([...leaders.querySelectorAll('.roster-entry')].some(row=>!row.hidden)||!leaders.querySelector('.roster-entry'));
@@ -764,32 +774,44 @@ $('#frames').replaceChildren(hero,...sections,...frameTestControls);
   const all=d.people||[];
   const leaderNick=Object.keys(d.ranks||{}).find(n=>d.ranks[n]===5)||'—',leader=all.find(p=>p.nick===leaderNick);
   $('#hMe').textContent=leaderNick;
+  const homeRank=$('.alliance-rank'),rank=memberRank(d,d.nick,all.find(p=>p.nick===d.nick));
+  homeRank.hidden=!rank;
+  homeRank.textContent=rank?'Ваш ранг · Р'+rank:'';
   $('#hLeaderAvatar').className='ava'+(frames[leaderNick]?' f-'+frames[leaderNick]:'');$('#hLeaderAvatar').replaceChildren(leader?.avatar?photo(leader.avatar):el('span','👑'));$('#hLeaderAvatar').style.cursor=leader?'pointer':'default';$('#hLeaderAvatar').onclick=()=>{if(leader)openMemberProfile(leader.nick)};
   $('#hMembers').replaceChildren(el('b',String(all.length)),el('span',t('Участники')));
   $('#hOnline').replaceChildren(el('b',String(all.filter(p=>p.online).length)),el('span',t('В сети')));
   renderRoster(d);
   rankNotice(d);
   $('#hNews').replaceChildren(...(d.news[0]?[el('h3',d.news[0].title),el('p',d.news[0].body.slice(0,140))]:[el('p',t('Новостей пока нет.'))]));
-  $('.tiles').replaceChildren(...[['roster','Участники'],['news','Новости'],['faq','FAQ'],['chat','Чат'],['profile','Профиль'],['dm','Личные']].map(([id,name])=>{const b=el('button'),i=el('i');
-    const glyph=document.querySelector('nav [data-t="'+id+'"] svg');
-    if(glyph)i.append(glyph.cloneNode(true));
-    else{
-      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
-      svg.setAttribute('viewBox','0 0 24 24');
-      path.setAttribute('d',id==='dm'?'M3 5H21V19H3ZM3 6L12 13 21 6':'M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2M9 9A3 3 0 1 1 13 12Q12 12 12 14M12 17V17.2');svg.append(path);i.append(svg);
-    }
-    i.setAttribute('aria-hidden','true');b.append(i,el('span',t(name)));b.dataset.tile=id;b.onclick=()=>{if(id==='dm'){dmList();return}if(id==='faq'){document.querySelectorAll('main>section').forEach(x=>x.hidden=true);$('#faq').hidden=false;setPageTitle('FAQ');document.body.classList.remove('chat');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));return}document.querySelector('[data-t='+id+']').click()};return b}));
+  $('.tiles').replaceChildren(...[['dm','Личные'],['faq','FAQ']].map(([id,name])=>{
+    const button=el('button'),icon=el('i');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
+    svg.setAttribute('viewBox','0 0 24 24');
+    path.setAttribute('d',id==='dm'?'M3 5H21V19H3ZM3 6L12 13 21 6':'M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2M9 9A3 3 0 1 1 13 12Q12 12 12 14M12 17V17.2');
+    svg.append(path);icon.append(svg);icon.setAttribute('aria-hidden','true');
+    button.append(icon,el('span',t(name)));button.dataset.tile=id;button.type='button';
+    button.onclick=()=>{
+      if(id==='dm'){dmList();return}
+      document.querySelectorAll('main>section').forEach(section=>section.hidden=true);
+      $('#faq').hidden=false;setPageTitle('FAQ');document.body.classList.remove('chat');
+      document.querySelectorAll('nav button').forEach(tab=>{tab.classList.remove('on');tab.removeAttribute('aria-current')});
+    };
+    return button;
+  }));
   dot();
   const mine=(d.people||[]).find(p=>p.nick===d.nick),nickInput=$('#pf [name=nick]');
   if(nickInput.dataset.saved!==d.nick){nickInput.value=nickInput.dataset.saved=d.nick}
   $('#profileNick').textContent=d.nick||'';
+  const profileRank=$('#profileRank');
+  profileRank.hidden=!rank;
+  profileRank.textContent=rank?'Ранг · Р'+rank:'';
   if(d.game_id)localStorage.setItem('lastAccount',JSON.stringify({gameId:String(d.game_id),nick:String(d.nick||'')}));
   $('#gameIdDisplay').textContent=d.game_id?'ID: '+d.game_id:'';const nickAvailable=Date.parse(d.nick_change_available_at||'')||0,nickWait=nickAvailable-Date.now();nickInput.readOnly=nickWait>0;nickInput.title=nickWait>0?'Смена имени будет доступна '+new Date(nickAvailable).toLocaleString('ru-RU'):'';$('#editNick').disabled=nickWait>0;$('#editNick').title=nickWait>0?'Смена имени будет доступна '+new Date(nickAvailable).toLocaleString('ru-RU'):'Изменить ник';$('#nickCooldown').textContent=nickWait>0?'Имя можно будет изменить '+new Date(nickAvailable).toLocaleString('ru-RU')+'.':'Имя можно менять один раз в 24 часа.';
   $('#ava').className=frames[d.nick]?'f-'+frames[d.nick]:'';$('#ava').replaceChildren(mine&&mine.avatar?photo(mine.avatar):el('i',[...d.nick][0].toUpperCase()));$('#ava').style.cursor='pointer';$('#ava').onclick=()=>openMemberProfile(d.nick);
   $('#if').hidden=$('#me').hidden=!d.owner;if(!d.owner)$('#link').hidden=true;
   const url=c=>location.origin+location.pathname+'#'+c;
   const copy=c=>{navigator.clipboard?.writeText(url(c)).then(()=>say(t('Ссылка скопирована.')),()=>prompt('',url(c)))};
-  $('#me').textContent='🔗 '+t('Мой личный вход');$('#me').onclick=()=>{if(confirm('Эта ссылка открывает ваш аккаунт без пароля. Никому её не передавайте. Скопировать?'))copy(code)};
+  $('#me').textContent=t('Мой личный вход');$('#me').onclick=()=>{if(confirm('Эта ссылка открывает ваш аккаунт без пароля. Никому её не передавайте. Скопировать?'))copy(code)};
   if(d.join){const box=$('#common');box.replaceChildren(el('h3',t('Общая ссылка-приглашение')),el('p',url('join-'+d.join)),btn(t('Копировать'),()=>copy('join-'+d.join)));if(d.owner)box.append(' ',btn(t('Сменить ссылку'),()=>api('newjoin'),true))}
   $('#common').hidden=!d.join;$('#hqInvite').hidden=!d.join&&!d.owner;
   const people=d.people||[];
@@ -1852,7 +1874,7 @@ const dmPendingByTarget=Object.create(null);
 const dmTotal=()=>Object.values(unread).reduce((a,b)=>a+b,0);
 paintDm=()=>{const n=dmTotal(),label=t('Личные');
   if(n)$('#dmTab').dataset.n=n>99?'99+':n;else delete $('#dmTab').dataset.n;
-  $('#dmTab').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
+  $('#dmTab > span').textContent=label;const tile=$('.tiles [data-tile=dm] span');if(tile)tile.textContent=label;
   const nav=$('nav [data-t=chat]');if(chatN+n)nav.dataset.n=chatN+n>99?'99+':chatN+n;else delete nav.dataset.n};
 const dmCall=async(body,w)=>{const{data,error}=await db.rpc('dm',{p_code:code,p_with:w,p_body:body||null});if(error)throw error;return data};
 window.chatCtx={data:()=>data0,list:()=>dmListCache,setList:v=>{dmListCache=v},call:(body,w)=>dmCall(body,w),person:n=>personByNick(n),seen:(...x)=>seenEl(...x),photo:id=>photo(id),say:m=>say(m),upload:f=>upload(f),image:id=>db.rpc('api',{p_code:code,p_action:'img',p_data:{id}}).then(r=>{if(r.error)throw r.error;return r.data}),refresh:()=>{if(!dmWith)return;dmSeen='';dmPoll().catch(showNetworkError)}};

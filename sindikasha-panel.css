@@ -39,3 +39,45 @@
  #sindikasha .sg-art{height:150px}
  #sindikasha .sg-transcript{max-height:168px}
 }
+
+#sindikasha.sg-command .sg-art { height:clamp(138px,25dvh,205px) }
+#sindikasha .sg-transcript {
+ border:1px solid var(--line);
+ border-radius:10px;
+ background:var(--surface);
+ padding:8px;
+ max-height:clamp(144px,33dvh,275px);
+}
+#sindikasha .sg-question,#sindikasha .sg-past-question {
+ align-self:flex-end;
+ width:fit-content;
+ max-width:92%;
+ margin-inline-start:auto;
+ padding:7px 10px;
+ border-radius:10px 10px 3px 10px;
+ background:var(--surface2);
+ color:var(--text);
+ overflow-wrap:anywhere;
+}
+#sindikasha .sg-copy { background:var(--card); color:var(--text) }
+#sindikasha .sg-action { display:inline-flex;align-items:center;gap:6px }
+#sindikasha .sg-action[hidden],#sindikasha .sg-clear[hidden] { display:none }
+#sindikasha .sg-query input { font-size:16px }
+#sindikasha .sg-history-tools { display:flex;align-items:center;justify-content:space-between;gap:7px }
+#sindikasha .sg-history-tools small { color:var(--mute);font-size:11px }
+#sindikasha .sg-clear { color:var(--text);background:transparent;min-height:44px;font-size:12px;flex:none }
+#sindikasha .sg-transcript:focus-visible,#sindikasha .sg-clear:focus-visible { outline:2px solid var(--acc);outline-offset:-2px }
+#sindikasha .sg-transcript > * { flex-shrink:0 }
+
+#sindikasha .sg-ai-choice,.sg-coach{display:flex;align-items:center;gap:8px;color:var(--text);font-size:13px;line-height:1.35}
+#sindikasha .sg-ai-choice input{width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--acc)}
+.sg-coach{padding:6px;background:var(--card);border-radius:12px;flex-wrap:wrap}
+.sg-coach button{min-height:44px;background:transparent;color:var(--text)}
+.sg-coach button:first-child{flex:1;color:var(--acc)}
+#sindikasha .sg-unlock:not([hidden]){display:flex;gap:6px}
+#sindikasha .sg-unlock input{min-width:0;flex:1;min-height:44px;font-size:16px}
+#sindikasha .sg-unlock button{min-height:44px}
+
+#sindikasha.sg-command .sg-art{height:clamp(84px,16dvh,138px)}
+#sindikasha .sg-options summary{min-height:36px;padding-block:8px;cursor:pointer}
+#sindikasha .sg-options .sg-ai-choice{min-height:44px}

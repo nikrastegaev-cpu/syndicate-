@@ -10,17 +10,19 @@ const items={
  fox:['Лис','badge'],pilot:['Пилот','badge'],crown:['Монарх','badge']
 };
 /* Catalog expansion is hidden until the server explicitly advertises a price. */
-const futureItems={eclipse:['Затмение','badge'],orca:['Касатка','badge'],summit:['Вершина','badge'],sentinel:['Страж','badge'],compass:['Компас','badge'],phoenix:['Феникс','badge']};
+const futureItems={quiet_citadel:['Тихая цитадель','skin'],night_chart:['Ночная карта','skin'],polar_beacon:['Полярный маяк','badge'],iron_lattice:['Железный бастион','badge'],eclipse:['Затмение','badge'],orca:['Касатка','badge'],summit:['Вершина','badge'],sentinel:['Страж','badge'],compass:['Компас','badge'],phoenix:['Феникс','badge']};
 Object.assign(items,futureItems);
 const roles={scout:'Разведка',medic:'Медики',builder:'Инженеры'};
 const titles=['Северный рубеж','Затерянный конвой','Маяк в горах'];
-const reasons={expedition:'Экспедиция',daily:'Бонус дня',mission:'Вклад в операцию',chest:'Награда союза',scan:'Разведка',buy:'Покупка'};
+const reasons={season:'Сигнальная цепь',expedition:'Экспедиция',daily:'Бонус дня',mission:'Вклад в операцию',chest:'Награда союза',scan:'Разведка',buy:'Покупка'};
 const elem=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 function btn(label,fn,cls='',disabled=false){
  const b=elem('button',cls,label);b.type='button';b.onclick=fn;b.disabled=disabled;return b;
 }
 // Shared vector artwork for shop samples, chat badges and activity controls.
 const designs={
+ polar_beacon:['#aaffed','#12425a','M12 1.5 20 6 21 16 12 22.5 3 16 4 6Z','M7 8.5 10 7M14 7 17 8.5M6 15l3-2 3 2 3-2 3 2M8 18h8','M12 4.4 15 10.2 12 13 9 10.2Z'],
+ iron_lattice:['#ffbc80','#492e37','M2.5 4 7 5 12 2 17 5 21.5 4 21.5 15 17 19 12 22.5 7 19 2.5 15Z','M5.5 9.5 9 8 12 10 15 8 18.5 9.5M6 13l6 5 6-5','M12 11 14 13.5 12 16 10 13.5Z'],
  fox:['#ffba65','#eb6524','M3 3 10 7 14 7 21 3 20 15 12 22 4 15Z','M3 3 8 12 4 15M21 3 16 12 20 15M8 12 12 18 16 12','M6 12 10 13 9 15ZM18 12 14 13 15 15ZM10 17H14L12 20Z'],
  pilot:['#89e2ff','#3989ee','M9 9 5 9 2 14 8 14 10 16 10 22 15 19 15 15Q22 11 22 2Q13 2 9 9Z','M9 9 15 15M6 16 3 20 8 18','M18 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
  eclipse:['#ffd795','#3c2057','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12','M16 4A8 8 0 0 0 17 20M2 14L22 10','M17 3 18 6 21 7 18 8 17 11 16 8 13 7 16 6Z'],
@@ -37,8 +39,10 @@ const designs={
  spark:['#ffecab','#e99622','M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9Z','M12 6V18M6 12H18'],
  event:['#a5d3ff','none','M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7','M8 14H10M14 14H16M8 17H10'],
  target:['#a5d3ff','none','M12 4a8 8 0 1 0 0 16 8 8 0 1 0 0-16M12 2V7M12 17V22M2 12H7M17 12H22','M11.5 12H12.5'],
+ guide:['#a5d3ff','none','M5 8H19V19H5ZM12 8V4M9 13H9.2M14.8 13H15M9 16H15M2 11V16M22 11V16'],
  bag:['#a5d3ff','none','M4 8H20L21 21H3ZM8 10V6a4 4 0 0 1 8 0V10','M9 14Q12 18 15 14'],
  history:['#a5d3ff','none','M3 4V10H9M3 10A9 9 0 1 1 4 17','M12 7V12L16 14'],
+ arrow:['currentColor','none','M5 12H19M13 6L19 12L13 18'],
  expand:['#fff','none','M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15'],
  close:['#fff','none','M6 6 18 18M6 18 18 6'],
  check:['#8bffe4','none','M3 12 9 18 21 5']
@@ -60,20 +64,34 @@ function money(amount,action){
 }
 const host=elem('div');host.id='outpost';
 home.querySelector('#hNews')?.before(host);
-const root=host.attachShadow({mode:'open'}),sheet=elem('link');
+const root=host.attachShadow({mode:'open'}),sheet=elem('link'),layout=elem('link');
 sheet.rel='stylesheet';sheet.href=document.querySelector('link[href^="rewards.css"]').href;
+layout.rel='stylesheet';layout.href=document.querySelector('link[href^="alliance-home.css"]').href;
 const entry=btn('',()=>open('События'),'out-entry');
 const command=elem('div','field-command'),main=elem('div','field-main');
-const guide=btn('Синдикаша · помощник',()=>window.Sindikasha?.open(guide,'home'),'field-guide');
 const routes=elem('div','field-routes');
-for(const [id,title,icon] of [['Разведка','Разведка','target'],['Магазин','Магазин','bag'],['История','История','history']]){
- const b=btn(title,()=>open(id));b.prepend(glyph(icon,19));routes.append(b);
+function shortcut(title,action,className,icon,detail){
+ const button=btn('',action,className);
+ const copy=elem('span','field-route-copy');
+ copy.append(elem('strong','field-route-title',title),detail);
+ button.append(glyph(icon,21),copy);
+ return button;
 }
-main.append(entry,guide);command.append(main,routes);
+const profileDetail=elem('small','field-route-detail','Полевой уровень');
+const progress=shortcut('Развитие',()=>document.querySelector('nav [data-t="profile"]')?.click(),'field-progress','target',profileDetail);
+const shopDetail=elem('small','field-route-detail','Предметы и облики');
+const store=shortcut('Магазин',()=>open('Магазин'),'field-shop','bag',shopDetail);
+const guide=shortcut('Синдикаша',()=>window.Sindikasha?.open(guide,'home'),'field-guide','guide',elem('small','field-route-detail','Помощник'));
+routes.append(progress,store,guide);
+window.addEventListener('syndicate:player-progress',({detail})=>{
+ profileDetail.textContent='Ур. '+detail.level+' · '+(detail.level_size-detail.level_xp)+' XP до цели';
+});
+main.append(entry);command.append(main,routes);
 const modal=elem('dialog','out-modal');modal.setAttribute('aria-label','Центр союза');
 const head=elem('div','out-head'),tabs=elem('div','out-tabs'),body=elem('div','out-content'),status=elem('div','out-status');
 status.setAttribute('role','status');
-modal.append(head,tabs,status,body);root.append(sheet,command,modal);
+modal.append(head,tabs,status,body);root.append(sheet,layout,command,modal);
+let season=null,seasonAt=0,seasonRequest=null,seasonSequence=0;
 let state=null,tab='События',busy=false,last=0,error='',notice='',confirmItem='',rewardMoment=null;
 function paintRow(row){
  if(!state||!row.matches?.('.msg:not(.system)'))return;
@@ -89,12 +107,28 @@ function paintRow(row){
  }
 }
 new MutationObserver(records=>{if(state)for(const r of records)r.addedNodes.forEach(paintRow)}).observe(log,{childList:true});
+function expeditionAdvice(){
+ if(!state)return '';
+ if(!state.claimed&&state.bonus>0)return 'bonus';
+ const route=routesOfDay[state.route];
+ if(!route||state.completed||!state.claimed)return '';
+ if(!state.role)return 'squad';
+ return state.found===3||state.opened.length>=[3,5,6][state.route]?'reward':'';
+}
 function preview(){
- const heading=elem('span','out-stack');
- heading.append(elem('small','field-kicker','1ST / ПОЛЕВОЙ ШТАБ'),elem('b','','Центр союза'),elem('strong','field-operation',state?titles[state.operation]||'Операция':'Связь с штабом'),elem('small','field-hint',!state?'События и магазин':!state.claimed?'Бонус дня · +'+state.bonus+' ✦':state.chest?'Награда получена':state.role?'Отряд выбран':'Выбери отряд'));
+ const heading=elem('span','field-copy');
+ const title=state?titles[state.operation]||'Операция':'Операция союза';
+ const route=state&&routesOfDay[state.route];
+ const routeTarget=route?[3,5,6][state.route]:0;
+ const routeState=route?(state.completed?'Завершена':!state.claimed?'Забери снабжение':!state.role?'Выбери отряд':state.found===3||state.opened.length>=routeTarget?'Награда доступна':state.opened.length+'/'+routeTarget+' секторов'):'';
+ const update=route?route[0]+' · '+routeState:state&&!state.claimed?'Бонус дня · +'+state.bonus+' Искр':'Экспедиции и награды';
+ heading.append(elem('small','field-kicker','Операция союза'),elem('strong','field-operation',title),elem('small','field-hint',update));
  const side=elem('span','field-side'),meter=elem('span','field-meter');
  if(state){for(let i=0;i<7;i++){const tick=elem('i',i<state.total?'on':'');tick.setAttribute('aria-hidden','true');meter.append(tick)}}
- side.append(money(state?.balance),meter,elem('small','',state?Math.min(7,state.total)+'/7 выходов':'…'),elem('span','field-go','Открыть ↗'));
+ const openLabel=elem('span','field-go','Открыть');
+ openLabel.append(glyph('arrow',16));
+ side.append(money(state?.balance),meter,elem('small','',state?Math.min(7,state.total)+'/7 выходов':'…'),openLabel);
+ entry.setAttribute('aria-label','Открыть операцию «'+title+'»');
  entry.replaceChildren(heading,side);
 }
 async function request(action='load',value=''){
@@ -103,25 +137,42 @@ async function request(action='load',value=''){
  const old=state;
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
+  if(action==='season'){
+   const receipt=await ctx.db.rpc('syndicate_claim_season',{p_code:ctx.code,p_season:value}).abortSignal(controller.signal);
+   if(receipt.error)throw receipt.error;
+   const {balance,delta,at_time,season:updated}=receipt.data;
+   ++seasonSequence;seasonRequest?.abort();seasonRequest=null;
+   season=updated;seasonAt=Date.now();
+   state={...state,balance,delta};
+   if(delta>0){
+    state.history=[{reason:'season',amount:delta,at_time},...(state.history||[])].slice(0,15);
+    rewardMoment={amount:delta,balance,kind:'season'};
+   }
+   notice=delta>0?'+'+delta+' ✦ на счёт':'Сезонная награда уже получена';
+   return;
+  }
   const r=await ctx.db.rpc('syndicate_rewards',{p_code:ctx.code,p_action:action,p_value:String(value),p_day:state?.day||''}).abortSignal(controller.signal);
   if(r.error)throw r.error;
   state=r.data;last=Date.now();
   if(!old||JSON.stringify(old.marks)!==JSON.stringify(state.marks))log.querySelectorAll('.msg').forEach(paintRow);
   if(state.skin)log.dataset.outpost=state.skin;else delete log.dataset.outpost;
   window.dispatchEvent(new Event('syndicate:rewards-state'));
+  if(action==='expedition')loadSeason(true);
+  else if(tab==='События'&&modal.open)loadSeason();
   if(action==='mission'||action==='expedition')window.dispatchEvent(new Event('syndicate:field-progress'));
   if(action==='buy')notice='Куплено и применено · '+items[value][0];
   else if(action==='equip'||action==='remove')notice=action==='remove'?'Оформление снято':'Применено';
   else if(action==='scan'&&state.feedback==='miss')notice='Тайников в соседних секторах: '+state.clues[value];
   else if(state.delta>0&&['claim','mission','chest','scan','expedition'].includes(action)){notice=(action==='scan'&&state.feedback==='complete'?'Все тайники найдены! ':'')+'+'+state.delta+' ✦ на счёт';rewardMoment={amount:state.delta,balance:state.balance,kind:action}}
  }catch(e){
-  error=({low_balance:'Не хватает Искр',not_owned:'Облик не куплен',bad_item:'Предмет недоступен',already:'Действие уже выполнено',locked:'Цель ещё не достигнута',new_day:'Начался новый день',invite:'Войдите в союз заново'})[e?.message]||'Не удалось обновить данные';
+  error=({season_expired:'Этот сезон уже завершился',low_balance:'Не хватает Искр',not_owned:'Облик не куплен',bad_item:'Предмет недоступен',already:'Действие уже выполнено',locked:'Цель ещё не достигнута',new_day:'Начался новый день',invite:'Войдите в союз заново'})[e?.message]||'Не удалось обновить данные';
   last=0;
+  if(action==='season')loadSeason(true);
  }finally{
   clearTimeout(timeout);busy=false;modal.removeAttribute('aria-busy');preview();if(modal.open)render();
  }
 }
-function open(next){tab=next;confirmItem='';notice='';rewardMoment=null;if(!modal.open)modal.showModal();render(true);if(Date.now()-last>30000)request()}
+function open(next){tab=next;confirmItem='';notice='';rewardMoment=null;if(!modal.open)modal.showModal();render(true);if(next==='События')loadSeason();if(Date.now()-last>30000)request()}
 function card(title,hint){
  const box=elem('div','out-card');box.append(elem('h3','',title));if(hint)box.append(elem('p','',hint));body.append(box);return box;
 }
@@ -177,8 +228,55 @@ function squadOptions(s){
  }
  return group;
 }
+async function loadSeason(force=false){
+ if(!force&&(seasonRequest||Date.now()-seasonAt<30000))return;
+ const sequence=++seasonSequence;
+ seasonRequest?.abort();
+ const controller=seasonRequest=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),8000);
+ try{
+  const result=await ctx.db.rpc('syndicate_season',{p_code:ctx.code}).abortSignal(controller.signal);
+  if(sequence!==seasonSequence||result.error||!result.data)return;
+  season=result.data;seasonAt=Date.now();
+  body.querySelector('.season-operation')?.replaceWith(seasonCard(state));
+  if(tab==='События'&&modal.open&&state&&!body.querySelector('.season-operation')){
+   body.prepend(seasonCard(state));
+  }
+ }catch(_){/* The weekly chest and daily expedition remain available. */}
+ finally{clearTimeout(timer);if(sequence===seasonSequence)seasonRequest=null}
+}
+function seasonCard(s){
+ const {starts,ends,goal,participants,eligible,contributed,status,reward,claimed}=season;
+ const box=elem('section','season-operation');
+ const format=date=>new Date(date+'T00:00:00Z').toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
+ const end=new Date(ends+'T00:00:00Z');end.setUTCDate(end.getUTCDate()-1);
+ const label=elem('small','season-label','СЕЗОННАЯ ОПЕРАЦИЯ');
+ const progress=elem('progress');progress.max=goal;progress.value=Math.min(participants,goal);
+ progress.setAttribute('aria-label','Участники сезонной операции');
+ const result=status==='upcoming'?'Скоро начнётся':status==='complete'?'Цель достигнута':'Операция идёт';
+ box.append(label,elem('h3','','Сигнальная цепь'),elem('p','season-dates',format(starts)+' — '+format(end.toISOString().slice(0,10))+' · МСК'),
+  elem('strong','season-count',participants+' / '+goal+' участников'),progress,
+  elem('p','season-status',result+' · Нужны завершённые экспедиции разных участников.'),
+  elem('p','season-mine',!eligible?'Тестовый аккаунт не участвует':contributed?'Ваш вклад засчитан':status==='upcoming'?'Вклад станет доступен с началом сезона':'Ваш вклад ещё не засчитан'));
+ if(reward>0){
+  const rewardLabel=claimed?'Получено · '+reward+' Искр':reward+' Искр за вклад · до конца сезона';
+  box.append(elem('p','season-mine',rewardLabel));
+  if(eligible&&contributed&&status==='complete'&&!claimed){
+   box.append(btn('Получить '+reward+' Искр',()=>request('season',starts),'out-primary',busy));
+  }
+ }
+ if(eligible&&!contributed&&status!=='upcoming'&&Number.isInteger(s.route)&&!s.completed){
+  box.append(btn('К экспедиции дня',()=>{
+   const target=body.querySelector('.expedition');
+   target?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+   target?.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+  },'out-primary'));
+ }
+ return box;
+}
 function events(){
  const s=state;
+ if(season)body.append(seasonCard(s));
  expedition(s);
  const hero=card(titles[s.operation],'До '+s.weekEnd+' включительно · МСК');hero.classList.add('out-hero');
  hero.prepend(elem('span','field-label','ОПЕРАЦИЯ / АКТИВНА'));const bar=elem('progress');bar.max=7;bar.value=Math.min(s.total,7);
@@ -414,7 +512,7 @@ function render(reset=false){
   visual.append(glyph(rewardMoment.kind==='expedition'?'gem':'spark',36));
   for(let n=0;n<12;n++){const ray=elem('i');ray.style.setProperty('--a',n*30+'deg');visual.append(ray)}copy.append(elem('small','','НАГРАДА ПОДТВЕРЖДЕНА'),elem('strong','','+'+rewardMoment.amount+' ✦'),elem('span','','Баланс: '+rewardMoment.balance+' Искр'));
   moment.dataset.kind=rewardMoment.kind;moment.append(visual,copy,btn('Магазин',()=>open('Магазин'),'field-earned-go'));status.append(moment);
-  if(rewardMoment.kind==='expedition'||rewardMoment.kind==='claim')showCeremony(rewardMoment,moment);
+  if(['expedition','claim','season'].includes(rewardMoment.kind))showCeremony(rewardMoment,moment);
  }else if(notice)status.textContent=notice;
  if(notice&&state?.delta>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const wallet=head.querySelector('.out-money');
@@ -428,7 +526,7 @@ modal.addEventListener('close',()=>{if(!modal.open)stopCeremony()});
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 preview();
 window.SyndicateRewards={
- read(){return state?{operation:titles[state.operation]||'Операция',bonus:Number(state.bonus)||0,claimed:!!state.claimed,role:state.role||'',chest:!!state.chest,contributed:!!state.contributed,total:Number(state.total)||0,balance:Number(state.balance)||0,mascot:state.mascot===mascotId?mascotId:null,found:Number(state.found)||0,opened:Array.isArray(state.opened)?state.opened.length:0}:null},
+ read(){return state?{day:state.day,advice:expeditionAdvice(),operation:titles[state.operation]||'Операция',bonus:Number(state.bonus)||0,claimed:!!state.claimed,role:state.role||'',chest:!!state.chest,contributed:!!state.contributed,total:Number(state.total)||0,balance:Number(state.balance)||0,mascot:state.mascot===mascotId?mascotId:null,found:Number(state.found)||0,opened:Array.isArray(state.opened)?state.opened.length:0}:null},
  open(route){const routes={events:'События',scan:'Разведка',shop:'Магазин',history:'История'};if(routes[route])open(routes[route])}
 };
 const refresh=()=>{if(navigator.onLine!==false&&!document.hidden&&Date.now()-last>120000&&(modal.open||!home.hidden||document.body.classList.contains('chat')))request()};

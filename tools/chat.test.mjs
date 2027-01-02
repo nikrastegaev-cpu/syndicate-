@@ -184,3 +184,39 @@ test('startup notifications tolerate a missing event feed and keep the last know
  notify({...data,events:[{id:7}]});notify({...data,events:null});
  assert.equal(env.last.events,7);assert.equal(data.events,undefined);
 });
+
+test('a delayed public refresh after reconnect cannot roll back a newer edit, deletion or reaction',async()=>{
+  let chat=[msg(1,'before'),msg(2,'to delete'),msg(3,'react here')],reacts=[];
+  let online=true,releaseOldLoad,holdNextLoad=false;
+  async function transport(name,{p_action,p_data}){
+    if(name==='vs_bot_avatar')return {data:null};
+    if(!online)return {error:Error('offline')};
+    if(p_action==='edit_chat')chat=chat.map(row=>row.id===p_data.id?{...row,body:p_data.body}:row);
+    if(p_action==='del_chat')chat=chat.filter(row=>row.id!==p_data.id);
+    if(p_action==='react')reacts=[{id:p_data.id,emoji:'🔥',n:1}];
+    if(p_action==='chat')chat=[...chat,msg(4,p_data.body)];
+    const response={data:{nick:'Alice',chat:structuredClone(chat),reacts:structuredClone(reacts)}};
+    if(p_action==='load'&&holdNextLoad){holdNextLoad=false;return new Promise(resolve=>releaseOldLoad=()=>resolve(response))}
+    return response;
+  }
+  function client(){
+    const c=fixture(),ctx={db:{rpc:transport},code:'synthetic',vsAvatarLoaded:true,vsAvatarPromise:null,vsAvatarCache:null,
+      netError:false,say(){},t:text=>text,window:{dispatchEvent(){}},Event,maybeDeliverVsBroadcast(){},saveHomeSnapshot(){},
+      render(data){ctx.data0=data;c.draw(data)},data0:null};
+    runInNewContext(part('let appRequest=','const btn=')+'this.api=api;',ctx);
+    return {c,load:ctx.api};
+  }
+  const a=client(),b=client();
+  await a.load();
+  online=false;await assert.rejects(()=>a.load(),/offline/);
+  online=true;holdNextLoad=true;
+  const reconnect=a.load();
+  await b.load('edit_chat',{id:1,body:'after'});
+  await b.load('del_chat',{id:2});
+  await b.load('react',{id:3});
+  await a.load('chat',{body:'new message'});
+  releaseOldLoad();await reconnect;
+  assert.deepEqual(ids(a.c.log),['date','1','3','4']);
+  assert.equal(a.c.log.children[1].querySelector('span').firstChild.textContent,'after');
+  assert.equal(a.c.log.children[2].querySelector('.msg-footer > .rc').firstChild.textContent,'🔥 1');
+});

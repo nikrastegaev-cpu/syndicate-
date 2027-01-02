@@ -18,8 +18,98 @@ function camera(aspect){
  const f=1/Math.tan(.23),n=.1,far=40,p=new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]);
  return mul(p,v);
 }
-const VERT='attribute vec3 p,n;uniform mat4 m,vp;uniform mat3 nm;varying vec3 N,P;void main(){vec4 w=m*vec4(p,1.);N=normalize(nm*n);P=w.xyz;gl_Position=vp*w;}';
-const FRAG='precision mediump float;uniform vec3 col;uniform float metal;varying vec3 N,P;void main(){if(metal<0.){gl_FragColor=vec4(col,1.);return;}vec3 normal=normalize(N);vec3 key=normalize(vec3(-.6,.9,1.));vec3 eye=normalize(vec3(2.6,2.85,7.8)-P);float diffuse=max(dot(normal,key),0.);float rim=pow(1.-max(dot(normal,eye),0.),2.5)*max(dot(normal,normalize(vec3(.8,.4,-.7))),0.);float spec=pow(max(dot(normal,normalize(key+eye)),0.),mix(15.,45.,metal));vec3 lit=col*(.38+.72*diffuse)+vec3(.31,.67,1.)*rim*.31+vec3(1.,.78,.53)*spec*(.13+.5*metal);gl_FragColor=vec4(lit,1.);}';
+const VERT=`
+attribute vec3 p,n;
+uniform mat4 m,vp;
+uniform mat3 nm;
+varying vec3 N,P,L,A;
+void main(){
+ vec4 w=m*vec4(p,1.);
+ N=normalize(nm*n);P=w.xyz;L=p;A=n;
+ gl_Position=vp*w;
+}`;
+const FRAG=`
+precision mediump float;
+uniform vec3 col,material;
+uniform sampler2D grain;
+varying vec3 N,P,L,A;
+
+void main(){
+ float metallic=material.x;
+ if(metallic<0.){gl_FragColor=vec4(col,1.);return;}
+ vec3 face=abs(A);
+ vec2 uv=face.z>=max(face.x,face.y)?L.xy:face.x>face.y?L.zy:L.xz;
+ vec3 sampleGrain=texture2D(grain,uv*1.35).rgb;
+ vec3 normal=normalize(N);
+ vec3 tangent=abs(normal.y)<.96?normalize(cross(vec3(0.,1.,0.),normal)):normalize(cross(vec3(0.,0.,1.),normal));
+ vec3 bitangent=cross(normal,tangent);
+ float relief=material.z;
+ normal=normalize(normal+(tangent*(sampleGrain.r-.5)+bitangent*(sampleGrain.g-.5))*relief);
+ float roughness=clamp(material.y+(sampleGrain.b-.5)*relief*.65,.21,.95);
+
+ vec3 light=normalize(vec3(-.62,.87,1.));
+ vec3 view=normalize(vec3(2.6,2.85,7.8)-P);
+ vec3 halfway=normalize(light+view);
+ float nv=max(dot(normal,view),.02),nl=max(dot(normal,light),0.);
+ float nh=max(dot(normal,halfway),0.),vh=max(dot(view,halfway),0.);
+ vec3 base=col*col*(1.+(sampleGrain.b-.5)*relief*.65);
+ vec3 f0=mix(vec3(.04),base,metallic);
+ float edge=1.-vh;
+ vec3 fresnel=f0+(1.-f0)*edge*edge*edge*edge*edge;
+ float a2=roughness*roughness;
+ a2*=a2;
+ float d=nh*nh*(a2-1.)+1.;
+ float distribution=a2/max(3.14159*d*d,.006);
+ float k=(roughness+1.)*(roughness+1.)*.125;
+ float visibility=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));
+ vec3 diffuse=(1.-fresnel)*(1.-metallic)*base*.3183;
+ vec3 lit=(diffuse+distribution*visibility*fresnel/max(4.*nv*nl,.08))*nl*vec3(2.55,2.32,2.12);
+
+ // Analytic studio environment: a broad ceiling bounce and two softboxes.
+ vec3 reflected=reflect(-view,normal);
+ float ceiling=normal.y*.5+.5;
+ vec3 ambient=mix(vec3(.13,.17,.24),vec3(.46,.52,.60),ceiling);
+ float spread=mix(19.,4.,roughness);
+ float mainBox=pow(max(dot(reflected,normalize(vec3(-.58,.37,.76))),0.),spread);
+ float edgeBox=pow(max(dot(reflected,normalize(vec3(.85,.21,-.45))),0.),spread*.6);
+ float grazing=1.-nv;
+ vec3 reflectance=f0+(max(vec3(1.-roughness),f0)-f0)*grazing*grazing*grazing*grazing*grazing;
+ lit+=base*ambient*(1.-metallic)+reflectance*(ambient*.52+mainBox*vec3(.92,.95,1.)+edgeBox*vec3(.30,.63,1.));
+ if(relief==0.){
+  float band=smoothstep(.09,.18,L.y+L.x*.24)-smoothstep(.26,.49,L.y+L.x*.24);
+  lit+=base*.52+band*vec3(.025,.040,.058)*(.28+.72*nv);
+ }
+ gl_FragColor=vec4(sqrt(clamp(lit,0.,1.)),1.);
+}`;
+
+const surfaceMaterials={
+ navy:[.24,.54,.25],deep:[.10,.61,.23],steel:[.68,.39,.24],gold:[.66,.38,.19],
+ light:[.78,.35,.12],black:[.14,.52,.14],ceramic:[0,.61,.13],porcelain:[0,.51,.10],
+ alloy:[.69,.34,.19],seal:[0,.77,.12],screen:[0,.25,0],display:[0,.23,0]
+};
+function createSurfaceTexture(gl){
+ const size=64,data=new Uint8Array(size*size*4),heights=new Float32Array(size*size);
+ let seed=4139;
+ for(let i=0;i<heights.length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  heights[i]=seed/4294967296;
+ }
+ const height=(x,y)=>heights[(y&63)*size+(x&63)];
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const i=(y*size+x)*4;
+  data[i]=128+86*(height(x-1,y)-height(x+1,y));
+  data[i+1]=128+86*(height(x,y-1)-height(x,y+1));
+  data[i+2]=Math.round(255*(height(x,y)*.65+height(x+1,y)*.2+height(x,y+1)*.15));
+  data[i+3]=255;
+ }
+ const texture=gl.createTexture();
+ gl.bindTexture(gl.TEXTURE_2D,texture);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ return texture;
+}
+
 // Every mesh consists of actual vertices and normals, animated in world-space.
 function sphere(steps=20,rows=12,top=Math.PI){
  const a=[];const at=(i,j)=>{const t=top*j/rows,u=2*Math.PI*i/steps;return [Math.sin(t)*Math.cos(u),Math.cos(t),Math.sin(t)*Math.sin(u)]};
@@ -81,15 +171,17 @@ function start(host,onFallback,{skin}={}){
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
  if(!gl)return null;
  const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);throw Error('shader')}return s};
- let program,shaders=[],meshes={};
+ let program,surfaceTexture,shaders=[],meshes={};
  try{shaders=[shader(gl.VERTEX_SHADER,VERT),shader(gl.FRAGMENT_SHADER,FRAG)];program=gl.createProgram();for(const s of shaders)gl.attachShader(program,s);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('link');
+  surfaceTexture=createSurfaceTexture(gl);
   for(const [name,data] of Object.entries({...(white?{shell:roundBox(12,.54),smile:faceArc()}:{}),orb:sphere(),label:screenLabel(),box:roundBox(),dome:sphere(20,10,Math.PI*.61),plate:lathe([[-1,0],[-1,.66],[-.78,.92],[.7,1],[1,.7],[1,0]],8),tube:lathe([[-1,0],[-1,.8],[-.78,1],[.78,1],[1,.8],[1,0]],12),disc:lathe([[-1,0],[-1,.94],[-.75,1],[.8,1],[1,.94],[1,0]],28),ring:torus(),gem:lathe([[-1,0],[-.28,.75],[.22,1],[.6,.65],[1,0]],4)})){
    const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);meshes[name]={buffer,count:data.length/6};
   }
- }catch(_){for(const m of Object.values(meshes))gl.deleteBuffer(m.buffer);for(const s of shaders)gl.deleteShader(s);if(program)gl.deleteProgram(program);return null}
- gl.useProgram(program);const p=gl.getAttribLocation(program,'p'),n=gl.getAttribLocation(program,'n'),m=gl.getUniformLocation(program,'m'),vp=gl.getUniformLocation(program,'vp'),nm=gl.getUniformLocation(program,'nm'),col=gl.getUniformLocation(program,'col'),metal=gl.getUniformLocation(program,'metal');
+ }catch(_){for(const m of Object.values(meshes))gl.deleteBuffer(m.buffer);for(const s of shaders)gl.deleteShader(s);if(program)gl.deleteProgram(program);if(surfaceTexture)gl.deleteTexture(surfaceTexture);return null}
+ gl.useProgram(program);const p=gl.getAttribLocation(program,'p'),n=gl.getAttribLocation(program,'n'),m=gl.getUniformLocation(program,'m'),vp=gl.getUniformLocation(program,'vp'),nm=gl.getUniformLocation(program,'nm'),col=gl.getUniformLocation(program,'col'),material=gl.getUniformLocation(program,'material');
  gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(p);gl.enableVertexAttribArray(n);
  const colorCache={};for(const [k,v] of Object.entries(white?{...palette,ceramic:'#e6eff4',porcelain:'#f7fbff',alloy:'#91a9bb',seal:'#233e55',display:'#0749ac',ice:'#bdf9ff',blush:'#ffa6bd',azure:'#298aff'}:palette))colorCache[k]=rgb(v);
+ const defaultSurface=[0,.49,.12],emissive=[-1,0,0];
  let active=true,raf=0,mode='welcome',phase=0,last=-100,angle=0,goalAngle=0,pose=0,prevMood=0,draws=0,w=0,h=0;
  const calm=matchMedia('(prefers-reduced-motion: reduce)');
  const normals=a=>{const cols=[[a[0],a[1],a[2]],[a[4],a[5],a[6]],[a[8],a[9],a[10]]];const x=cross(cols[1],cols[2]),y=cross(cols[2],cols[0]),z=cross(cols[0],cols[1]),d=dot(cols[0],x)||1;return new Float32Array([...x,...y,...z].map(v=>v/d))};
@@ -97,7 +189,7 @@ function start(host,onFallback,{skin}={}){
  function part(shape,parent,x,y,z,sx,sy,sz,color,rx=0,ry=0,rz=0,shine=.15){
   const k=meshes[shape],a=chain(parent,T(x,y,z),RY(ry),RX(rx),RZ(rz),S(sx,sy,sz));
   if(bound!==k){gl.bindBuffer(gl.ARRAY_BUFFER,k.buffer);gl.vertexAttribPointer(p,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(n,3,gl.FLOAT,false,24,12);bound=k}
-  gl.uniformMatrix4fv(m,false,a);gl.uniformMatrix3fv(nm,false,normals(a));gl.uniform3fv(col,colorCache[color]);gl.uniform1f(metal,shine);gl.drawArrays(gl.TRIANGLES,0,k.count);draws++;
+  gl.uniformMatrix4fv(m,false,a);gl.uniformMatrix3fv(nm,false,normals(a));gl.uniform3fv(col,colorCache[color]);gl.uniform3fv(material,shine<0?emissive:surfaceMaterials[color]||defaultSurface);gl.drawArrays(gl.TRIANGLES,0,k.count);draws++;
  }
  function ceramicRobot(root,t,salute,help,proud,celebrate,welcome){
   const hull=(parent,x,y,z,sx,sy,sz,color='ceramic',shine=.36)=>
@@ -241,7 +333,7 @@ function start(host,onFallback,{skin}={}){
  const down=e=>{drag={x:e.clientX,angle:goalAngle};canvas.setPointerCapture?.(e.pointerId)};
  const move=e=>{if(drag){goalAngle=Math.max(-.8,Math.min(.8,drag.angle+(e.clientX-drag.x)*.012));if(calm.matches)wake()}};
  const up=()=>{drag=null};canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
- function dispose(){if(!active)return;active=false;cancelAnimationFrame(raf);resize?.disconnect();intersection?.disconnect();document.removeEventListener('visibilitychange',visibility);calm.removeEventListener?.('change',motion);for(const k of Object.values(meshes))gl.deleteBuffer(k.buffer);for(const s of shaders)gl.deleteShader(s);gl.deleteProgram(program);canvas.remove()}
+ function dispose(){if(!active)return;active=false;cancelAnimationFrame(raf);resize?.disconnect();intersection?.disconnect();document.removeEventListener('visibilitychange',visibility);calm.removeEventListener?.('change',motion);for(const k of Object.values(meshes))gl.deleteBuffer(k.buffer);for(const s of shaders)gl.deleteShader(s);gl.deleteProgram(program);gl.deleteTexture(surfaceTexture);canvas.remove()}
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();dispose();onFallback?.()},{once:true});
  host.append(canvas);host.dataset.engine='webgl';phase=performance.now();wake();
  return {mood(value){mode=value;phase=performance.now();if(calm.matches)wake()},dispose};
