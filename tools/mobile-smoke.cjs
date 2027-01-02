@@ -155,7 +155,10 @@ const {chromium,webkit}=require('playwright');
     return document.activeElement===control;
    }),'A new text message must preserve focus in the attachments shelf');
    await photoMessage.click();
-   await shelf.waitFor({state:'detached'});
+   // A role locator stops matching when dialog.close() hides the modal, before its
+   // queued close handler removes the DOM node and restores focus. Wait for both.
+   await page.locator('.dm-attachment-sheet').waitFor({state:'detached'});
+   await page.waitForFunction(()=>document.activeElement?.dataset.id==='501',null,{timeout:3000});
    assert.equal(await page.evaluate(()=>document.activeElement?.dataset.id),'501');
    assert.equal(await composerInput.inputValue(),'Черновик для Ghost');
    await page.evaluate(()=>document.documentElement.dataset.theme='game');
