@@ -68,3 +68,12 @@
 #sindikasha .sg-clear { color:var(--text);background:transparent;min-height:44px;font-size:12px;flex:none }
 #sindikasha .sg-transcript:focus-visible,#sindikasha .sg-clear:focus-visible { outline:2px solid var(--acc);outline-offset:-2px }
 #sindikasha .sg-transcript > * { flex-shrink:0 }
+
+#sindikasha .sg-ai-choice,.sg-coach{display:flex;align-items:center;gap:8px;color:var(--text);font-size:13px;line-height:1.35}
+#sindikasha .sg-ai-choice input{width:20px;height:20px;min-height:20px;flex:none;accent-color:var(--acc)}
+.sg-coach{padding:6px;background:var(--card);border-radius:12px;flex-wrap:wrap}
+.sg-coach button{min-height:44px;background:transparent;color:var(--text)}
+.sg-coach button:first-child{flex:1;color:var(--acc)}
+#sindikasha .sg-unlock:not([hidden]){display:flex;gap:6px}
+#sindikasha .sg-unlock input{min-width:0;flex:1;min-height:44px;font-size:16px}
+#sindikasha .sg-unlock button{min-height:44px}

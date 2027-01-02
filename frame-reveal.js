@@ -200,7 +200,7 @@ const CSS=`
 const node=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e};
 
 async function open(item){
-  const[tier,,lo,hi]=STYLE[item.id]||[1,'dust','#8fb8ff','#fff'],T=TIER[tier];
+  const[tier,,lo,hi]=STYLE[item.id]||[1,'dust','#8fb8ff','#ffffff'],T=TIER[tier];
   const me=active={item};
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const clip=FILMS[item.id];

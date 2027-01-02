@@ -1,5 +1,5 @@
-// shell-digest: bccb608cc7a9c785
-const CACHE='syndicate-shell-v392';
+// shell-digest: 506e93d8e6b9d25d
+const CACHE='syndicate-shell-v398';
 // Списки обновляются командой node tools/check-shell.mjs --sync
 const APP=[
   "./index.html",
@@ -8,14 +8,14 @@ const APP=[
   "./app-4.js?v=254",
   "./app-1.css?v=167",
   "./app-2.css?v=158",
-  "./app-3.css?v=165",
+  "./app-3.css?v=166",
   "./news.css?v=4",
   "./news.js?v=4",
   "./polls.css?v=1",
   "./polls.js?v=1",
   "./rank-events.css?v=10",
   "./rank-events.js?v=5",
-  "./frame-reveal.js?v=19",
+  "./frame-reveal.js?v=20",
   "./chat-tools.css?v=13",
   "./chat-tools.js?v=9",
   "./app-5.js?v=165",
@@ -32,7 +32,7 @@ const APP=[
   "./faq.css?v=2",
   "./faq.js?v=1",
   "./rewards.css?v=13",
-  "./rewards.js?v=17",
+  "./rewards.js?v=18",
   "./player-progression.css?v=2",
   "./profile-progression.js?v=3",
   "./modernization.css?v=1",
@@ -42,13 +42,13 @@ const APP=[
   "./profile-polish.js?v=4",
   "./motion.css?v=8",
   "./sindikasha-3d.js?v=5",
-  "./sindikasha.js?v=7",
+  "./sindikasha.js?v=9",
   "./achievement-moments.js?v=2",
   "./product-tabs.css?v=5",
   "./product-tabs.js?v=4",
   "./mobile-shell.css?v=2",
   "./alliance-home.css?v=5",
-  "./sindikasha-panel.css?v=2"
+  "./sindikasha-panel.css?v=4"
 ];
 const OPTIONAL=[
   "./outpost.webp?v=1",

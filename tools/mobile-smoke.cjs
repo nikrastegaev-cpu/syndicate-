@@ -200,7 +200,7 @@ const {chromium,webkit}=require('playwright');
    await page.locator('.out-modal').getByRole('button',{name:'Магазин',exact:true}).waitFor();
    await page.locator('.out-modal').getByRole('button',{name:'Закрыть',exact:true}).click();
    await page.goto(origin+'/fixture.html?page=home');
-   await b(/Центр союза/).click();await page.locator('.out-modal').getByRole('button',{name:'Магазин',exact:true}).click();await b(/Моя коллекция/).click();
+   await b(/^Открыть операцию «/).click();await page.locator('.out-modal').getByRole('button',{name:'Магазин',exact:true}).click();await b(/Моя коллекция/).click();
    assert.equal(await page.locator('.out-poster').count(),1);
    await b('Посмотреть · Сияние').click();await b('Назад в магазин').click();
    await b('Все предметы').click();assert.equal(await page.locator('.out-poster').count(),3);
@@ -219,7 +219,7 @@ const {chromium,webkit}=require('playwright');
    assert.equal(await page.evaluate(()=>fixtureActions.filter(a=>a==='buy').length),1);
    await page.locator('.out-modal').getByRole('button',{name:'Все предметы',exact:true}).click();
 
-   await b('Закрыть').click();
+   await page.locator('.out-modal').getByRole('button',{name:'Закрыть',exact:true}).click();
    assert(await page.locator('#home .tiles [data-tile=dm]').isVisible());
    assert.equal(await page.locator('#sindikasha').count(),0);
    if(process.env.FIELD_SCREENSHOTS&&width===390)await page.screenshot({path:process.env.FIELD_SCREENSHOTS+'/Syndicate-01-command.png'});
@@ -302,7 +302,8 @@ const {chromium,webkit}=require('playwright');
    assert.equal(await progression.locator('progress').getAttribute('value'),'10');
    assert.equal(await progression.locator('.pm-trophy-list li').count(),2);
    assert.match(await progression.locator('.pm-trophy-list').innerText(),/Ледяной боец/);
-   assert.match(await progression.locator('.pm-trophy-art.f-frost').evaluate(el=>getComputedStyle(el,'::before').backgroundImage),/frost-v6\.webp/);
+   const frostArt=await progression.locator('.pm-trophy-art.f-frost').evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+   assert(frostArt.includes('/'+ceremonyArt.frost),frostArt);
    assert((await progression.boundingBox()).width<=width);
    await progression.getByRole('button',{name:'К экспедиции дня',exact:true}).click();
    await page.locator('.out-modal').getByRole('button',{name:'Закрыть',exact:true}).click();
@@ -377,7 +378,7 @@ const {chromium,webkit}=require('playwright');
    assert.deepEqual(moments,{baseline:0,tier:'2',duplicate:0,repeatAfterDecrease:0,variants:['aurora','citadel','crown','eclipse']});
    const frame=width===320?'spark':width===390?'gold':'legend';
    await page.emulateMedia({reducedMotion:width===320?'reduce':'no-preference'});
-   const artFile=frame==='legend'?'legend-forged.webp':frame+'-v6.webp';
+   const artFile=ceremonyArt[frame];
    const art=page.waitForResponse(r=>r.url().endsWith('/'+artFile),{timeout:8000});
    await page.goto(origin+'/fixture.html?page=profile&reveal='+frame);
    assert((await art).ok());
@@ -391,17 +392,19 @@ const {chromium,webkit}=require('playwright');
      root.remove();return url;
     });
    },frame);
-   assert(framePaths.every(url=>url.includes('/'+artFile)),framePaths.join(', '));
+   assert(framePaths.every(url=>url.includes(artFile)),framePaths.join(', '));
    const dialog=page.locator('#frameReveal');
    await dialog.waitFor({state:'visible',timeout:8000});
    assert.equal(await dialog.getAttribute('data-scene'),width===320?'forge':width===390?'tide':'eclipse');
    assert.equal(await dialog.locator('.fr-guide').count(),0);
    if(width===390){
-    const hasGPU=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl'));
-    if(hasGPU)await dialog.locator('canvas.fr-world').waitFor({state:'visible'});
+    // Gold has a pre-rendered ceremony; keep the overlay and skip assertions on the real movie path.
+    assert.equal(await dialog.getAttribute('data-film'),'gold');
     assert(await dialog.locator('canvas:not(.fr-world)').isVisible());
-    await dialog.locator('.fr-skip').click();
     assert.equal(await dialog.locator('canvas.fr-world').count(),0);
+    if(engine===chromium)await dialog.locator('video.fr-film.is-playing').waitFor({state:'visible'});
+    if(await dialog.locator('.fr-skip').isVisible())await dialog.locator('.fr-skip').click();
+    assert.equal(await dialog.locator('video.fr-film,canvas.fr-world').count(),0);
    }
    if(width===320)assert.equal(await dialog.locator('canvas.fr-world').count(),0);
    await dialog.locator('.fr-close').waitFor({state:'visible',timeout:10000});
@@ -416,24 +419,35 @@ const {chromium,webkit}=require('playwright');
    }
    await dialog.locator('.fr-close').click();
    await dialog.waitFor({state:'detached'});
+   if(width===390){
+    // Preserve the original real GPU rendering/cleanup coverage on the reachable non-film fallback.
+    await page.evaluate(()=>FrameReveal.preview('legacy-fixture','Рамка','Проверка резервной сцены'));
+    await dialog.waitFor({state:'visible'});
+    assert.equal(await dialog.getAttribute('data-film'),null);
+    const hasGPU=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl'));
+    if(hasGPU)await dialog.locator('canvas.fr-world').waitFor({state:'visible'});
+    assert(await dialog.locator('canvas:not(.fr-world)').isVisible());
+    await dialog.locator('.fr-skip').click();
+    assert.equal(await dialog.locator('canvas.fr-world').count(),0);
+    await dialog.locator('.fr-close').click();
+    await dialog.waitFor({state:'detached'});
+   }
    if(width===320){
-    const ceremony=page.evaluate(()=>{
+    await page.evaluate(()=>{
      const user='ceremony-fixture', catalog=[['spark','Искра','Первая награда']];
      window.frameEquipCalls=[];
-     const bridge={use:id=>{window.frameEquipCalls.push(id);resolveEquip(id)}};
-     let resolveEquip;
-     const applied=new Promise(resolve=>{resolveEquip=resolve});
+     const bridge={use:async id=>{window.frameEquipCalls.push(id)}};
      window.FrameReveal.sync(user,[],catalog,bridge);
      window.FrameReveal.sync(user,['spark'],catalog,bridge);
      window.FrameReveal.sync(user,['spark'],catalog,bridge);
-     return applied;
     });
-    await dialog.locator('.fr-guide').waitFor({state:'visible'});
-    assert.match(await dialog.locator('.fr-guide').textContent(),/Синдикаша/);
+    await dialog.locator('.fr-use').waitFor({state:'visible'});
+    assert.equal(await dialog.getAttribute('data-film'),'spark');
+    assert.match(await dialog.innerText(),/Искра/);
+    assert.equal(await dialog.locator('video,.fr-world').count(),0);
     await dialog.locator('.fr-use').click();
-    assert.equal(await ceremony,'spark');
-    assert.deepEqual(await page.evaluate(()=>frameEquipCalls),['spark']);
     await dialog.waitFor({state:'detached'});
+    assert.deepEqual(await page.evaluate(()=>frameEquipCalls),['spark']);
     await page.evaluate(()=>{
      const catalog=[['legend','Легенда союза','500 сообщений в общем чате']];
      const bridge={use:async id=>{window.frameEquipCalls.push(id)}};
